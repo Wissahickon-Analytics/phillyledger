@@ -387,13 +387,15 @@ parent = "section=phl_dept_public_health"
 labels = ["Early Childhood, Youth & Women's Hlth."]
 until = "2017-06-30"
 
-# ENT-Q06: the scans print "Hlth.", and Textract reads it "Hith." in these 17, each named by
+# ENT-Q06: the scans print "Hlth.", and Textract reads it "Hith." in these 20, each named by
 # its period end. Crops at 200 dpi of 2007-09-30 page 32, 2007-12-31 page 29, 2010-09-30 page 31
 # and 2013-12-31 page 35 show "Hlth.".
 [[row.edition_labels]]
 label = "Early Childhood, Youth & Women's Hith."
 editions = [
   "0982cbda9888f79abd22049590eef307fa39cba8606cfe710a9cfeee55e559ab",  # 2006-09-30
+  "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb",  # 2007-03-31
+  "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20",  # 2007-06-30
   "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2",  # 2007-09-30
   "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182",  # 2007-12-31
   "92b13848098414bf4baf88d291373aedc6456ec88b5e1da8d516f8b6b6da82ff",  # 2008-03-31
@@ -440,6 +442,13 @@ kind = "breakdown"
 parent = "section=phl_dept_public_health"
 labels = ["Behavioral Health / Mental Retardation"]
 until = "2007-06-30"
+
+# Page 33 prints "Behavioral Health / Mental Retardation" at 200 dpi.
+[[row.edition_labels]]
+label = "Behavioral Health Montal Relardation"
+editions = [
+  "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20",  # 2007-06-30
+]
 
 [[row]]
 key = "line=medical_examiners_office|section=phl_dept_public_health"

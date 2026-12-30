@@ -346,6 +346,7 @@ QCASH-Q59	artifact	Exact Decimal values are enforced only for cash and monthly C
 QCASH-Q60	unsure	Release notes say seven FY07 Q4 cells were corrected; config holds three. A fixture names an FY07 Q4 August fixed-decimal cell not in config
 QCASH-Q61	unsure	Catalog says 79 documents; FY07 Q3 to FY26 Q3 is 77 quarters
 QCASH-Q62	inherent	FY2007: the first cash page is titled GENERAL FUND 2007, not FY2007
+QCASH-Q63	inherent	FY2007 Q4: the cash page is actual through May 31, a month before the quarter's end
 QOBL-Q01	inherent	Sections are marked by "TABLE O-2" and "TABLE O-3" in the page header.
 QOBL-Q02	unsure	Header band is the first two non-empty lines; U+00A0 spacing must be collapsed.
 QOBL-Q03	unsure	A code can appear outside its section (contents); keep the longest contiguous run.
@@ -406,7 +407,7 @@ QOBL-Q57	inherent	Value year is set by column role offsets.
 QOBL-Q58	inherent	No canonical edition rule; notebooks choose last edition or Q4.
 QOBL-Q59	unsure	FY14 Q2 container may hold Q3 content.
 QOBL-Q60	artifact	Neither dataset has an exact Decimal release contract.
-QOBL-Q61	inherent	FY2007 Q1 and Q2 print rows that no report from FY2008 on prints: Civic Center, Tax Reform Commission and four O-3 sub-blocks
+QOBL-Q61	inherent	The four reports of FY2007 print rows that no report from FY2008 on prints: Civic Center, Tax Reform Commission and four O-3 sub-blocks
 QPOS-Q01	inherent	Ten count columns: three fund triplets plus one variance
 QPOS-Q02	unsure	Columns mapped right to left by count; printed headers not verified (`verify_templates` empty)
 QPOS-Q03	inherent	Counts add exactly; no rounding allowance
@@ -446,6 +447,7 @@ QPOS-Q36	inherent	Quarter-end count is a point-in-time value stored as `month_ac
 QPOS-Q37	inherent	Parent labels print as "X Total" or "X - Total", both in one edition
 QPOS-Q38	inherent	Eight fonts of the FY2027 Q1 report, the cover's among them, do not say which characters they draw
 QPOS-Q39	inherent	FY2007 Q1 and Q2: Table P-1 prints the General Fund alone, in the eleven columns of Table O-3
+QPOS-Q40	inherent	FY2007 Q3 and Q4: Table P-1 prints Civic Center and Tax Reform Commission, which no later report prints, and no Board of Ethics
 RTT-Q01	inherent	One listing page per calendar year; 2015 slug ends `-2`
 RTT-Q02	inherent	Listing pages carry unrelated PDFs
 RTT-Q03	unsure	Filename can name the wrong year or month; title is the better witness

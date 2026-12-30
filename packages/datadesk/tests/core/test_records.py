@@ -361,6 +361,34 @@ def test_a_table_pages_record_refuses_a_turn_that_is_not_a_turn(turn: object) ->
         replace(PAGES, turn=turn)
 
 
+def test_a_page_with_a_turn_of_its_own_does_not_take_the_turn_of_the_run() -> None:
+    turned = replace(PAGES, first=34, last=37, other_turns=((34, Turn.NONE), (36, Turn.HALF)))
+    assert [turned.turn_of(page) for page in range(34, 38)] == [
+        Turn.NONE,
+        Turn.QUARTER,
+        Turn.HALF,
+        Turn.QUARTER,
+    ]
+
+
+@pytest.mark.parametrize(
+    ("other_turns", "message"),
+    [
+        pytest.param(((34, Turn.HALF),), "from 35 to 36", id="a_page_before_the_run"),
+        pytest.param(((37, Turn.HALF),), "from 35 to 36", id="a_page_after_the_run"),
+        pytest.param(((36, Turn.HALF), (35, Turn.HALF)), "strictly ascending", id="out_of_order"),
+        pytest.param(((35, Turn.HALF), (35, Turn.NONE)), "strictly ascending", id="two_turns"),
+        pytest.param(((35, 180),), "180 is not a Turn", id="a_number"),
+        pytest.param(((35, Turn.QUARTER),), "the run's own turn", id="the_turn_of_the_run"),
+    ],
+)
+def test_a_table_pages_record_refuses_a_turn_of_a_page_it_cannot_use(
+    other_turns: tuple[tuple[int, Turn], ...], message: str
+) -> None:
+    with pytest.raises(ValueError, match=message):
+        replace(PAGES, other_turns=other_turns)
+
+
 def test_records_for_gives_the_table_pages_of_one_file_beside_its_word_sources() -> None:
     other = replace(PAGES, id="tp2", doc_sha256=OTHER)
     records = RepoRecords(

@@ -1551,3 +1551,11 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     `qcmr:2013-06-30:none`, and 60 of them are canonical. Of the other released reports with an
     earlier June report to compare, none has more than two rows that differ from it. To withhold the
     240 removes released rows, so a plan must list them first.
+- **What the review of the two reports of 2007 leaves** (December 29, 2026, pull request 139,
+  `docs/plans/fy2007.md`).
+  - Two tables of one file may name one page with two turns, and `load_records` accepts it.
+    `ocr_pages` then lists the page once for each turn, so `datadesk ocr --spend` would pay for it
+    twice. Without the `other_turns` of `qcmr_cash_balances` in the records of March 31, 2007, the
+    report has 19 page jobs in place of 18, with page 71 at 0 and at 180. The committed records
+    agree, and `test_each_fy2007_page_has_one_ocr_job` holds the four reports of FY2007 to one job a
+    page. The loader should refuse the two turns.

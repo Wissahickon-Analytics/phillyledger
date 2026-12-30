@@ -192,15 +192,21 @@ class TablePages:
     first, last
         The first and the last page of the table, both included, 1-based in the whole report.
     turn
-        The `Turn` that sets each of the pages upright. Only a page with no glyph reads it,
-        since a page with glyphs takes its frame from them.
+        The `Turn` that sets each of the pages upright, but those that `other_turns` names. Only a
+        page with no glyph reads it, since a page with glyphs takes its frame from them.
     reason
         Why code cannot find the pages, such as "scan; no text to find the TABLE P-1 band".
+    other_turns
+        Each page of the run that lies another way than the rest, with the `Turn` that sets it
+        upright, strictly ascending by page. A report may be scanned with a few pages of one table
+        on their side, as pages 24, 31 and 34 of the report of March 31, 2007 are.
 
     Raises
     ------
     ValueError
-        When `first` is under 1, `last` is before `first`, or `turn` is not a `Turn`.
+        When `first` is under 1, `last` is before `first`, or a turn is not a `Turn`, and when
+        `other_turns` names a page outside the run, names one twice or out of order, or gives one
+        the run's own turn.
     """
 
     id: str
@@ -210,13 +216,27 @@ class TablePages:
     last: int
     turn: Turn
     reason: str
+    other_turns: tuple[tuple[int, Turn], ...] = ()
 
     def __post_init__(self) -> None:
-        """Refuse pages that are not a run from page 1, and a turn that is not a `Turn`."""
+        """Refuse pages that are not a run from page 1, and turns that its pages cannot take."""
         if not 1 <= self.first <= self.last:
             raise ValueError(f"{self.id}: pages {self.first} to {self.last} are not a run")
-        if not isinstance(self.turn, Turn):
-            raise ValueError(f"{self.id}: the turn {self.turn!r} is not a Turn")
+        for turn in (self.turn, *(turn for _, turn in self.other_turns)):
+            if not isinstance(turn, Turn):
+                raise ValueError(f"{self.id}: the turn {turn!r} is not a Turn")
+        pages = [page for page, _ in self.other_turns]
+        if pages != sorted(set(pages).intersection(range(self.first, self.last + 1))):
+            raise ValueError(
+                f"{self.id}: the pages {pages} of the other turns are not strictly ascending "
+                f"from {self.first} to {self.last}"
+            )
+        if self.turn in (turn for _, turn in self.other_turns):
+            raise ValueError(f"{self.id}: a page of the other turns takes the run's own turn")
+
+    def turn_of(self, page: int) -> Turn:
+        """Return the turn that sets a page of the run upright, its own or the run's."""
+        return dict(self.other_turns).get(page, self.turn)
 
 
 @dataclass(frozen=True, slots=True)

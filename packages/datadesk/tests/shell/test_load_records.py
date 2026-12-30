@@ -243,6 +243,18 @@ def test_load_records_reads_each_table_pages_record_beside_the_word_source_of_it
     )
 
 
+def test_load_records_reads_the_turn_of_each_page_that_differs_from_its_run() -> None:
+    of_40 = P1.replace("turn = 0", "turn = 0\nother_turns = { 40 = 90 }")
+    of_both = P1.replace("turn = 0", "turn = 0\nother_turns = { 40 = 90, 39 = 180 }")
+    for text, other_turns in (
+        (of_40, ((40, Turn.QUARTER),)),
+        (of_both, ((39, Turn.HALF), (40, Turn.QUARTER))),
+    ):
+        assert load_records([(PATH, text)], EMPTY, TABLES) == RepoRecords(
+            (RecordsFile("qcmr_2007_12_31", (), (replace(PAGES, other_turns=other_turns),)),)
+        )
+
+
 @pytest.mark.parametrize(
     ("text", "expected"),
     [
@@ -275,6 +287,26 @@ def test_load_records_reads_each_table_pages_record_beside_the_word_source_of_it
             P1.replace("turn = 0\n", ""),
             [("records_missing_field", TABLE_PAGES)],
             id="no_turn",
+        ),
+        pytest.param(
+            P1.replace("turn = 0", "turn = 0\nother_turns = { 39 = 45 }"),
+            [("records_bad_value", TABLE_PAGES)],
+            id="a_page_s_turn_of_45",
+        ),
+        pytest.param(
+            P1.replace("turn = 0", 'turn = 0\nother_turns = { 39 = "90" }'),
+            [("records_wrong_type", TABLE_PAGES)],
+            id="a_page_s_turn_that_is_text",
+        ),
+        pytest.param(
+            P1.replace("turn = 0", "turn = 0\nother_turns = { 039 = 90 }"),
+            [("records_bad_value", TABLE_PAGES)],
+            id="a_page_with_a_zero_before_it",
+        ),
+        pytest.param(
+            P1.replace("turn = 0", "turn = 0\nother_turns = { 41 = 90 }"),
+            [("records_bad_value", TABLE_PAGES)],
+            id="a_turn_of_a_page_outside_the_run",
         ),
         pytest.param(
             P1.replace("first = 39", "first = 41"),

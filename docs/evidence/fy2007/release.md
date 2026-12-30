@@ -27,5 +27,5 @@ run of December 28, 2026.
   Cash, O-2 and O-3 count the new rows of each grade and the new blank rows. The note of O-2 on the
   held edition of FY2008 Q1 takes the text that decision 59 gave it.
 - **The ten other gates of FY2007 stop**, and the plan names each as `blocked`: Table P-1 of the two
-  reports of 2006, which has no era, and the four datasets of the two reports of 2007, which declare
-  no page.
+  reports of 2006, which has no era, and the four datasets of the two reports of 2007, which declared
+  no page on that day.

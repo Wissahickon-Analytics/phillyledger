@@ -1479,6 +1479,11 @@ class TablePages:
     turn: Turn                       # read only for a page with no glyph; the constructor
                                      # refuses a value that is not a Turn (step 7, S7-D)
     reason: str                      # "scan; no text to find the TABLE P-1 band"
+    other_turns: tuple[tuple[int, Turn], ...] = ()  # each page of the run that lies another way
+                                     # than turn, strictly ascending; the constructor refuses a
+                                     # page outside the run and one that takes the run's turn
+
+    def turn_of(self, page: int) -> Turn: ...       # the page's own turn, or the run's
 
 
 @dataclass(frozen=True, slots=True)
@@ -1564,6 +1569,13 @@ and 35 hold `/Rotate 270` and lie on their side as drawn, so their turn is 90 an
 0, the page drawn with no rotation. A page with glyphs takes its frame from them (section 4), so a
 record's turn applies to a page with no glyph alone, and `render` refuses any turn but
 `Turn.NONE` on a page with glyphs, so a turn is never silently passed over.
+
+`other_turns` exists because one table may lie two ways. In the report of March 31, 2007, pages 24,
+31 and 34 of Table O-3 lie a quarter turn from the nine others, and cash page 71 lies upside down to
+page 72. In the report of June 30, 2007, pages 35 and 36 of Table O-3 lie a quarter turn from the
+ten others. A file and table have one record, so the record keeps the turn of its run and names each
+page that differs, as `other_turns = { 24 = 90, 31 = 90, 34 = 90 }`. A record whose pages all lie
+one way leaves the key out.
 
 `GlyphNames` exists because eight fonts of the report of September 30, 2026 do not say which
 characters they draw (QPOS-Q38). Each is a Type0 font with the encoding `Identity-H`, an identity
@@ -3167,7 +3179,10 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex,
     # September 30, 2026 reads [[glyph_names]], whose names is a TOML table from a code, written as
     # Python prints it, to its text. It refuses as records_bad_value a key that is no code and what
     # GlyphNames refuses, and adds records_two_glyph_names, with "<sha>:<font>", for two records of
-    # one file and font. Later kinds add their own refusals
+    # one file and font. The reports of 2007 add other_turns to [[table_pages]], a TOML table from
+    # a page, written as a code of [[glyph_names]] is, to its turn. It refuses as records_bad_value
+    # a key that is no page, a turn that Turn does not hold and what TablePages refuses. Later kinds
+    # add their own refusals
 
 
 # datadesk/shell/loaders/acks.py: in the shell (section 4), and listed here beside its values
@@ -3505,7 +3520,7 @@ ENVELOPE = 1                             # numbers the envelope's layout
 class OcrPage:                           # one declared page of a scan, read by OCR
     doc_sha256: Sha256
     number: int
-    turn: Turn                           # from its TablePages record
+    turn: Turn                           # turn_of its TablePages record
     config: str                          # OCR_CONFIG
     @property
     def key(self) -> str: ...            # ocr/<sha>/<page>/<sha256 of [config, turn]>.json
@@ -4406,7 +4421,7 @@ from `to_image`, saved with every color pdfium draws, with the page's width, hei
 in the frame it was drawn in. pdfium draws the page by the `/Rotate` of the file's bytes, so
 `render` turns the image to the page's frame. One function of the adapter gives that frame. A page
 with glyphs takes it from them, as above, and is the frame `words` uses. A page with no glyph, such
-as a scan, takes its `/Rotate` turned on by the `turn` its `TablePages` record gives (section 2.2),
+as a scan, takes its `/Rotate` turned on by the turn its `TablePages` record gives it (section 2.2),
 which `datadesk ocr` passes, and a crop of a text page passes `Turn.NONE`. A turn on a page with
 glyphs would contradict them, so `render` refuses it as `EffectError`.
 
@@ -5201,20 +5216,21 @@ A row of the table's own labels may also hold `[[row.edition_labels]]`, each a `
 `[[alias]]` with `editions` does for an entity (section 7.2). It is how an OCR spelling of a
 table line binds, never as a label of every edition (ENT-Q06, QCASH-Q25, WAGE-Q43). An edition
 label that names no file is refused, and a row that names an entity holds none, since the
-registry spells it. Table O-3 binds `Early Childhood, Youth & Women's Hith.` this way in the 18
+registry spells it. Table O-3 binds `Early Childhood, Youth & Women's Hith.` this way in the 20
 scans whose words print it, where the page prints `Hlth.` (step 8, S8-H).
 
-The file holds the rows of the 77 editions, FY2008 Q1 to FY2027 Q1: the 26 scans and the 51
+The file holds the rows of the 79 editions, FY2007 Q3 to FY2027 Q1: the 28 scans and the 51
 text editions. A row that every one of them prints has no periods. Another row's period starts
 on the first day of the first quarter that prints it and ends on the last day of the last
-quarter that prints it. Its start stays open when FY2008 Q1 prints it, and its end when FY2027
-Q1 does. `Streets` is the department in FY2008 to FY2013, and `Streets - Transportation` is
-the same department in FY2014 to FY2017 (decision 33). `Streets - Sanitation` prints through
-FY2017 Q4, a department of its own, and `Streets` labels the group Streets with Sanitation from
-FY2018 Q1 (QPOS-Q12). The four FY2008 editions print `City Rep. / Commerce`, a group row that
-FY2009 Q1 splits into City Representative and Commerce (QPOS-Q13). Fairmount Park and
-Recreation print through FY2010 Q4, and Parks and Recreation from FY2011 Q1, beside a Fairmount
-Park row through FY2011 Q4.
+quarter that prints it. Its start stays open when FY2007 Q3 prints it, and its end when FY2027
+Q1 does. Civic Center and Tax Reform Commission print in FY2007 alone, and the Board of Ethics
+from FY2008 Q1 (QPOS-Q40). `Streets` is the department in FY2007 to FY2013, and
+`Streets - Transportation` is the same department in FY2014 to FY2017 (decision 33).
+`Streets - Sanitation` prints through FY2017 Q4, a department of its own, and `Streets` labels the
+group Streets with Sanitation from FY2018 Q1 (QPOS-Q12). The six editions of FY2007 Q3 to FY2008 Q4
+print `City Rep. / Commerce`, a group row that FY2009 Q1 splits into City Representative and
+Commerce (QPOS-Q13). Fairmount Park and Recreation print through FY2010 Q4, and Parks and Recreation
+from FY2011 Q1, beside a Fairmount Park row through FY2011 Q4.
 
 ```toml
 # datadesk/data/registry/aliases/qcmr_positions.toml (an excerpt)
@@ -6043,14 +6059,19 @@ or `Current` chooses and whose target needs it. The sideways page number, which 
 `-20-` or `I`, is a line prefix. Through FY2013 Sanitation prints as a department of its own and
 Streets as the sum of five divisions in italics, `BREAKDOWN` lines under Streets, and
 `(See footnote above)` under a division's Overtime row is a note. FY2008 Q4, FY2009 Q4 and
-FY2010 Q4 print the in-year form. Each scan's words bind its rows. Textract's misreadings of the metric labels
-on FY2008 Q2 and FY2014 Q2, such as `Fuß-Time Positions` and `Oblig./Aporop.`, are labels of
-every block, and its `Hith.` for `Hlth.` in 17 scans is an edition label (section 5.1, ENT-Q06).
+FY2010 Q4 print the in-year form. Each scan's words bind its rows. Textract's misreadings of the
+metric labels on FY2007 Q3 and Q4, FY2008 Q2 and FY2014 Q2, such as `Fuß-Time Positions` and
+`Overlime`, are labels of every block, and its `Hith.` for `Hlth.` in 20 scans is an edition label
+(section 5.1, ENT-Q06).
 A title that OCR reads `SEPTEMBER 30. 2007`, with a point for the comma after the day, prints
 the period end (QOBL-Q04). On page 36 FY2013 Q1 prints the Non-Rep/Exempt Compensation Package
 above TOTAL GENERAL FUND, as a block of its heading and Class 100 Total alone. It is a section of
 that quarter, and the total adds it. On pages 26, 27 and 31 FY2008 Q2 prints `FY 06` over the second
-prior year's actual and Textract reads `FY 08`, a wrong digit that a `HEADER_MISREAD` note mends.
+prior year's actual and Textract reads `FY 08`, a wrong digit that a `HEADER_MISREAD` note mends, as
+one does on pages 26, 31 and 32 of FY2007 Q3 and on page 23 of its Table O-2. On both pages of Table
+O-2 of FY2007 Q4 the last digit of the year is filled in, and Textract reads `FY os` and `FY as`. With
+no other page to prove a note, the caption's pattern takes both spellings, and `title_findings` has no
+digits of that prior year to hold.
 
 Unlabeled subtotal on QCMR cash (QCASH-Q27). The dossier read Current Year Appropriation as a
 line that prints amounts and no label. It prints its label on every page seen, scans included,
@@ -8555,7 +8576,8 @@ unpublished (decision 59), so no batch of the checkout holds a cell of it.
   archived after batch 3, and their Table O-3 prints actuals that FY2008 repeats, so with them the
   score cells, the reports that batches 2 and 3 name and `other_figures.tsv` would change
   (`docs/plans/fy2007.md`, shape 6). `_ARCHIVED_FROM` names the two files with batch 4, and the
-  checkout that `before_the_panel` gives for a batch before it holds neither in its index.
+  checkout that `before_the_panel` gives for a batch before it holds neither in its index. It names
+  the two reports of 2007 with batch 6, since their envelopes came after batch 5 was decided.
 - **The second pass of a later piece comes straight from its sums, with no check.** In the piece of
   FY2008 Q2 the check read as held five numbers that the sums pointed to, and the panel then gave
   each another. `second_pass` gives each number that `unread_operands` names, less the score cells

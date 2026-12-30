@@ -1,7 +1,9 @@
 import csv
 import os
+from collections.abc import Collection, Iterable
 from datetime import date
 from hashlib import sha256
+from itertools import product
 from pathlib import Path
 
 import pytest
@@ -10,11 +12,15 @@ from tests.test_fy2007_pages import (
     CASH,
     DECEMBER,
     FY2007,
+    JUNE,
+    MARCH,
     O2,
     O3,
     P1,
     PAGES,
     SEPTEMBER,
+    TABLE_PAGES,
+    TABLES,
     checked_fy2007,
 )
 from tests.test_held_reports import HELD_PDFS, archived_scan
@@ -32,7 +38,6 @@ from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.gather import RECORDS_PATH
 from datadesk.shell.run_panel import score_command
 
-MARCH, JUNE = FY2007[2:]
 MEDIA = "https://www.phila.gov/media"
 FILES = {
     SEPTEMBER: (
@@ -63,14 +68,12 @@ FILES = {
 }
 TEXT_LAYER = REPO / "docs" / "evidence" / "fy2007" / "text_layer.tsv"
 NAMES = {O2: "O-2", O3: "O-3", P1: "P-1", BALANCES: "cash"}
-TABLE_PAGES = PAGES | {
-    MARCH: {O2: (22, 23), O3: tuple(range(24, 36)), P1: (42, 43), BALANCES: (71, 72)},
-    JUNE: {O2: (23, 24), O3: tuple(range(25, 37)), P1: (43, 44), BALANCES: (71, 72)},
-}
 # The sha256 of the names and the digests of the 37 records files at 5979db7, the commit that
 # docs/plans/fy2007.md is built on.
 OTHER_RECORDS = "6f53c49ee76d4ab439a464afb88be43fbcd8fb07231161158f6c5b78a9ae0cd1"
 UNBOUND = {"missing_row", "unknown_row", "blank_cell"}
+OF_2006 = set(product(PAGES, (O2, O3, "qcmr_cash")))
+OF_2007 = set(product((MARCH, JUNE), (O2, O3, P1, "qcmr_cash")))
 
 
 def held_file(edition: str) -> Path:
@@ -132,39 +135,55 @@ def test_no_declared_fy2007_page_lacks_an_envelope() -> None:
         for version in (versions()[edition],)
         for page in ocr_pages(records_for(repo().records, version.sha256, version.edition.period))
     ]
-    assert len(declared) == 36
+    assert len(declared) == 72
     for edition, page in declared:
         held = store.list(f"{OCR_PREFIX}{page.doc_sha256}/{page.number}/")
         assert held == (page.key,), (edition, page.number)
 
 
-def unbound(checked: tuple[CheckedEdition, ...]) -> dict[tuple[str, str], set[str]]:
-    six = {
-        (each.version.edition.id(), each.dataset): {f.code for f in each.gate.findings} & UNBOUND
+def unbound(
+    checked: tuple[CheckedEdition, ...], editions: Collection[tuple[str, str]]
+) -> dict[tuple[str, str], set[str]]:
+    codes = {
+        at: {f.code for f in each.gate.findings} & UNBOUND
         for each in checked
-        if each.version.edition.id() in PAGES and each.dataset != P1
+        if (at := (each.version.edition.id(), each.dataset)) in editions
     }
-    assert len(six) == 6
-    return {edition: codes for edition, codes in six.items() if codes}
+    assert codes.keys() == set(editions)
+    return {at: found for at, found in codes.items() if found}
 
 
 def test_the_words_of_the_fixtures_of_2006_bind_every_row() -> None:
-    assert unbound(checked_fy2007()) == {}
+    assert unbound(checked_fy2007(), OF_2006) == {}
+
+
+def test_the_words_of_the_fixtures_of_2007_bind_every_row() -> None:
+    assert unbound(checked_fy2007(), OF_2007) == {}
+
+
+def read_from_the_archive(
+    editions: Iterable[str], tables: Iterable[str], batch: int
+) -> tuple[CheckedEdition, ...]:
+    store = held_deps().store
+    unread = before_the_panel(repo(), batch_cells(), batch)
+    documents = []
+    for edition, table in product(editions, tables):
+        version = versions()[edition]
+        records = records_for(unread.records, version.sha256, version.edition.period)
+        doc = archived_scan(store, ocr_pages(records.of_tables(frozenset({table}))))
+        job = ParseJob(version.sha256, table, ())
+        documents.append(run_parse_job(job, doc, parse_context(job, unread)))
+    return check_all(documents, unread)
 
 
 @pytest.mark.enable_socket
 def test_editions_of_2006_bind_every_row_or_are_held() -> None:
-    store = held_deps().store
-    unread = before_the_panel(repo(), batch_cells(), 4)
-    documents = []
-    for edition in PAGES:
-        version = versions()[edition]
-        records = records_for(unread.records, version.sha256, version.edition.period)
-        for table in (O2, O3, *CASH):
-            doc = archived_scan(store, ocr_pages(records.of_tables(frozenset({table}))))
-            job = ParseJob(version.sha256, table, ())
-            documents.append(run_parse_job(job, doc, parse_context(job, unread)))
-    assert unbound(check_all(documents, unread)) == {}
+    assert unbound(read_from_the_archive(PAGES, (O2, O3, *CASH), 4), OF_2006) == {}
+
+
+@pytest.mark.enable_socket
+def test_editions_of_2007_bind_every_row_or_are_held() -> None:
+    assert unbound(read_from_the_archive((MARCH, JUNE), TABLES, 6), OF_2007) == {}
 
 
 @pytest.mark.enable_socket

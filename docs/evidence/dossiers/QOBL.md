@@ -303,7 +303,7 @@ defect is not recorded. The FY2025 Q3 report was missing and restored in release
 | QOBL-Q58 | No canonical edition rule; notebooks choose last edition or Q4. | notebooks cited in section 8 | inherent need |
 | QOBL-Q59 | FY14 Q2 container may hold Q3 content. | `release-notes/data/2026.08.02.yml:98-102` | unsure: settle by reading the FY14 Q2 O-2 and O-3 period lines |
 | QOBL-Q60 | Neither dataset has an exact Decimal release contract. | `config/release_contracts.yml:4-6` | artifact |
-| QOBL-Q61 | The reports for September 30 and December 31, 2006 print rows that no report from September 30, 2007 on prints: Civic Center in both tables, and in O-3 Tax Reform Commission and the sub-blocks Riverview Home, Behavioral Health / Mental Retardation, Stadium Complex and All But Stadium | pages 21, 24, 27, 31, 32 and 33 of `qcmr-2006-09-30.pdf`, 25, 28, 31, 35, 36 and 37 of `qcmr-2006-12-31.pdf` | inherent |
+| QOBL-Q61 | The four reports of FY2007 print rows that no report from September 30, 2007 on prints: Civic Center in both tables, and in O-3 Tax Reform Commission and the sub-blocks Riverview Home, Behavioral Health / Mental Retardation, Stadium Complex and All But Stadium | pages 21, 24, 27, 31, 32 and 33 of `qcmr-2006-09-30.pdf`, 25, 28, 31, 35, 36 and 37 of `qcmr-2006-12-31.pdf`, 22, 25, 28, 32, 33 and 34 of `qcmr-2007-03-31.pdf`, 23, 26, 29, 33, 34 and 35 of `qcmr-2007-06-30.pdf` | inherent |
 
 ## 10. Old code that serves this family
 

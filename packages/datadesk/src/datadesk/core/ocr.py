@@ -87,7 +87,7 @@ def ocr_pages(records: EditionRecords) -> tuple[OcrPage, ...]:
     if ocr_source(records) is None:
         return ()
     pages = {
-        OcrPage(record.doc_sha256, number, record.turn, OCR_CONFIG)
+        OcrPage(record.doc_sha256, number, record.turn_of(number), OCR_CONFIG)
         for record in records.table_pages
         for number in range(record.first, record.last + 1)
     }

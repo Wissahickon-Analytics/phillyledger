@@ -19,7 +19,7 @@ from packages.datadesk.tests.fixtures.p1 import (
     TEXT_RUNS,
 )
 from tests.test_archive_inventory import SCAN_PAGES, p1_pages
-from tests.test_fy2007_pages import FY2007, read_as_the_run_does
+from tests.test_fy2007_pages import FY2007, JUNE, MARCH, read_as_the_run_does
 from tests.test_fy2007_pages import PAGES as PAGES_OF_2006
 from tests.test_qcmr_positions import (
     BY_EDITION,
@@ -1521,7 +1521,7 @@ def test_while_the_cash_and_o2_pages_wait_p1_passes_in_the_26_and_each_wait_name
     snapshot = ParseSnapshot(repo().index, repo().records, frozenset(), "tool", archived)
     waiting = [each for each in plan_parse(snapshot).waiting if each.version.sha256 in p1]
     parsed = [parsed_document(run.edition) for run in SCAN_RUNS]
-    parsed += [read_as_the_run_does(edition, TABLE) for edition in PAGES_OF_2006]
+    parsed += [read_as_the_run_does(edition, TABLE) for edition in FY2007]
     gates = {
         (each.dataset, each.version.edition.id()): each.gate
         for each in check_all([*parsed, *waiting], repo())
@@ -1529,17 +1529,23 @@ def test_while_the_cash_and_o2_pages_wait_p1_passes_in_the_26_and_each_wait_name
     datasets = ("qcmr_positions", "qcmr_obligations", "qcmr_cash", "qcmr_personal_services")
     for edition, scan in SCAN_PAGES.items():
         sha8 = versions()[edition].sha256[:8]
-        no_era = [
-            ("no_grid_page", f"{sha8}:{TABLE}"),
-            ("parse_failed", f"{sha8}:{TABLE}"),
-            ("unused_record", f"{sha8}:{versions()[edition].edition.stem()}_p1"),
-        ]
+        stopped = []
+        if edition in PAGES_OF_2006:
+            stopped = [
+                ("no_grid_page", f"{sha8}:{TABLE}"),
+                ("parse_failed", f"{sha8}:{TABLE}"),
+                ("unused_record", f"{sha8}:{versions()[edition].edition.stem()}_p1"),
+            ]
         found = {
             dataset: sorted((f.code, f.subject) for f in gates[dataset, edition].findings)
             for dataset in datasets
         }
+        p1_findings = found.pop("qcmr_positions")
+        if edition in (MARCH, JUNE):
+            assert {code for code, _ in p1_findings} <= {"unreadable_cell", "check_all_missing"}
+        else:
+            assert p1_findings == stopped, edition
         assert found == {
-            "qcmr_positions": no_era if edition in PAGES_OF_2006 else [],
             "qcmr_obligations": [
                 ("ocr_missing", f"{sha8}:p{scan.o3 - 2}"),
                 ("ocr_missing", f"{sha8}:p{scan.o3 - 1}"),
@@ -1552,7 +1558,7 @@ def test_while_the_cash_and_o2_pages_wait_p1_passes_in_the_26_and_each_wait_name
                 ("ocr_missing", f"{sha8}:p{number}") for number in range(scan.o3, scan.o3_last + 1)
             ],
         }, edition
-        assert gates["qcmr_positions", edition].passed is (edition not in PAGES_OF_2006), edition
+        assert gates["qcmr_positions", edition].passed is (edition not in FY2007), edition
 
 
 def test_a_parse_that_failed_gives_a_gate_that_does_not_pass() -> None:

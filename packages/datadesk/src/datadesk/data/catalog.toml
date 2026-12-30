@@ -33,7 +33,7 @@ vintage = "all_vintages"
 notes = [
   "Every check of the release compares cells within one edition. Comparisons across editions run at WARN and decide nothing.",
   "The reports for September 30 and December 31, 2006, the editions qcmr:2006-09-30:none and qcmr:2006-12-31:none, are withheld, so this release holds no row of them. They print Table P-1 for the General Fund alone, a form that this dataset does not hold. The dataset qcmr_personal_services has the full-time positions of the General Fund that Table O-3 of the same reports prints.",
-  "The reports for March 31 and June 30, 2007, the editions qcmr:2007-03-31:none and qcmr:2007-06-30:none, are withheld, so this release holds no row of them. The City posts both as scans, and their numbers have not been read yet.",
+  "The reports for March 31 and June 30, 2007, the editions qcmr:2007-03-31:none and qcmr:2007-06-30:none, are withheld, so this release holds no row of them. The City posts both as scans, and some of their numbers have not been read yet.",
   "The report of September 30, 2026 does not say which characters some of its fonts draw. Each character of this table in one of those fonts was named by the same shape in the City's reports of March 31 and June 30, 2026.",
 ]
 
@@ -149,7 +149,7 @@ vintage = "all_vintages"
 notes = [
   "Every check of the release compares cells within one edition. Comparisons across editions run at WARN and decide nothing.",
   "FY2008 Q1, the edition qcmr:2007-09-30:none, is withheld, so this release holds no row of it. Its scan prints seven rows of Table O-2 under a gray shade, among them Police and Human Services, and their numbers cannot be read well enough to publish.",
-  "The reports for March 31 and June 30, 2007, the editions qcmr:2007-03-31:none and qcmr:2007-06-30:none, are withheld, so this release holds no row of them. The City posts both as scans, and their numbers have not been read yet.",
+  "The reports for March 31 and June 30, 2007, the editions qcmr:2007-03-31:none and qcmr:2007-06-30:none, are withheld, so this release holds no row of them. The City posts both as scans, and some of their numbers have not been read yet.",
   "Three printed numbers of the report for September 30, 2006, the edition qcmr:2006-09-30:none, are not what the other numbers of the table give, and each is published as printed. Each is named by its check and by the row_key and the column of the number it checks. Its residual is that number less what the other numbers of the sum give, in dollars: departments_add_up of line=total_general_fund in ytd_target, residual -2; ytd_variance of dept=phl_dept_managing_directors_office in ytd_variance, residual -1; ytd_variance of dept=phl_finance_indemnities in ytd_variance, residual -1.",
   "The report of September 30, 2026 does not say which characters some of its fonts draw. Each character of this table in one of those fonts was named by the same shape in the City's reports of March 31 and June 30, 2026.",
 ]
@@ -160,7 +160,7 @@ tables = ["qcmr_personal_services"]
 vintage = "all_vintages"
 notes = [
   "Every check of the release compares cells within one edition. Comparisons across editions run at WARN and decide nothing.",
-  "The reports for March 31 and June 30, 2007, the editions qcmr:2007-03-31:none and qcmr:2007-06-30:none, are withheld, so this release holds no row of them. The City posts both as scans, and their numbers have not been read yet.",
+  "The reports for March 31 and June 30, 2007, the editions qcmr:2007-03-31:none and qcmr:2007-06-30:none, are withheld, so this release holds no row of them. The City posts both as scans, and some of their numbers have not been read yet.",
   "Eight sums of the two reports of 2006 fail, and each number is published as printed. Each is named by its check and by the row_key and the column of the number it checks. Its residual is that number less what the other numbers of the sum give, in dollars. In both reports the two sums of the overtime of Streets fail on one number, the 145,666 that the pages print for General Support. In qcmr:2006-09-30:none: departments_add_up of line=total_general_fund|metric=class_100 in ytd_variance, residual 1; parent_is_sub_blocks of metric=overtime|section=phl_dept_streets in projection_vs_target, residual -148272; projection_vs_target of line=general_support|metric=overtime|section=phl_dept_streets in projection_vs_target, residual 148272; ytd_variance of metric=class_100|section=phl_dept_managing_directors_office in ytd_variance, residual -1. In qcmr:2006-12-31:none: departments_add_up of line=total_general_fund|metric=class_100 in ytd_target, residual -1; departments_add_up of line=total_general_fund|metric=class_100 in ytd_variance, residual -1; parent_is_sub_blocks of metric=overtime|section=phl_dept_streets in projection_vs_target, residual -148202; projection_vs_target of line=general_support|metric=overtime|section=phl_dept_streets in projection_vs_target, residual 148202.",
   "The report of September 30, 2026 does not say which characters some of its fonts draw. Each character of this table in one of those fonts was named by the same shape in the City's reports of March 31 and June 30, 2026.",
 ]
@@ -171,7 +171,7 @@ tables = ["qcmr_cash_revenue", "qcmr_cash_expense", "qcmr_cash_lifecycle", "qcmr
 vintage = "all_vintages"
 notes = [
   "Every check of the release compares cells within one edition. Comparisons across editions run at WARN and decide nothing.",
-  "The reports for March 31 and June 30, 2007, the editions qcmr:2007-03-31:none and qcmr:2007-06-30:none, are withheld, so this release holds no row of them. The City posts both as scans, and their numbers have not been read yet.",
+  "The reports for March 31 and June 30, 2007, the editions qcmr:2007-03-31:none and qcmr:2007-06-30:none, are withheld, so this release holds no row of them. The City posts both as scans, and some of their numbers have not been read yet.",
   "The report of September 30, 2026 does not say which characters some of its fonts draw. Each character of these tables in one of those fonts was named by the same shape in the City's reports of March 31 and June 30, 2026.",
 ]
 

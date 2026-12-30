@@ -6,7 +6,7 @@ from decimal import Decimal
 from pathlib import Path
 
 import pytest
-from tests.test_fy2007_pages import PAGES, checked_fy2007
+from tests.test_fy2007_pages import JUNE, MARCH, PAGES, checked_fy2007
 from tests.test_panel_batch import O2, Q2, made_up
 from tests.test_panel_reads import (
     PANEL,
@@ -296,7 +296,10 @@ def test_page_writes_and_returns_what_the_checkout_holds(
 
 def test_the_page_keeps_the_unread_places_once_a_batch_is_drawn_with_them() -> None:
     fourth, _ = made_up_fourth_batch()
-    assert piece_repo(repo(), fourth) == repo()
+    left = piece_repo(repo(), fourth)
+    archived = {version.edition.id() for version in repo().index.versions}
+    assert archived - {version.edition.id() for version in left.index.versions} == {MARCH, JUNE}
+    assert replace(left, index=repo().index) == repo()
 
 
 @pytest.mark.enable_socket
@@ -317,11 +320,13 @@ def test_the_figures_of_fy2008_q2_are_the_ones_that_other_reports_print() -> Non
 
 @pytest.mark.enable_socket
 def test_the_figures_of_2006_are_the_ones_that_other_reports_print() -> None:
-    every = (
+    printed = (
         *(e for e in fixture_checked() if e.dataset != O3),
         *held_o3_checked(),
         *checked_fy2007(),
     )
+    archived = {version.sha256 for version in piece_repo(repo(), batch(4)).index.versions}
+    every = tuple(edition for edition in printed if edition.version.sha256 in archived)
     own = [edition for edition in checked_fy2007() if edition.version.edition.id() in PAGES]
     names = frozenset(name for edition in own for name in numbers_of(edition))
     reports = other_reports(every, notes(), names)

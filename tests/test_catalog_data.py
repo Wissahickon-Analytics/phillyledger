@@ -38,7 +38,7 @@ REPORTS_OF_2006 = (
 REPORTS_OF_2007 = (
     "The reports for March 31 and June 30, 2007, the editions qcmr:2007-03-31:none and "
     "qcmr:2007-06-30:none, are withheld, so this release holds no row of them. The City posts both "
-    "as scans, and their numbers have not been read yet."
+    "as scans, and some of their numbers have not been read yet."
 )
 FOOTNOTE = (
     'Each FY2024 edition prints the footnote "In FY23 and prior, positions for the Department '

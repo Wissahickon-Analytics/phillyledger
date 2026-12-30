@@ -2346,8 +2346,9 @@ thresholds and the numbered clauses of section 16.6 are as they were.
      holds a cell there. The pull request that reads the cash cells of 2006 then has to compare them.
      Section 8.3.
 
-232. **The records of the two reports of 2007 declare no page**, so every dataset of theirs stops on
-     `table_not_found`, and their word source is an `unused_record`. Piece 5b declares the pages.
+232. **The records of the two reports of 2007 declared no page in piece 5**, so every dataset of
+     theirs stopped on `table_not_found`, and their word source was an `unused_record`. Piece 5b
+     declares the pages (entry 249).
 
 233. **Batch 4 is 862 cells, and the plan estimated 270 to 416.** 611 are the rule's. 236 are sure
      numbers that nine failing sums read. Seven of the nine are off by 1 or 2, and four add up every
@@ -2485,6 +2486,63 @@ The plan is `docs/plans/fy2027-q1.md`, piece 5a of `docs/queue.md`.
 248. **Page 34 is the first commentary page of Table P-1 with a `/Rotate` of 90.** The 16 before it
      have 0. `p1_pages` in `tests/test_word_fixtures.py` names the edition, and the reader and the
      parser needed no change.
+
+### 16. Calls of the two reports of 2007
+
+The plan is `docs/plans/fy2007.md`, piece 5b of `docs/queue.md`.
+
+249. **A page may take a turn of its own.** `TablePages` had one turn for a run of pages, and three
+     tables of the two reports hold pages that lie two ways: Table O-3 of each, and the month-end
+     cash of March 31, 2007. A second record for the same table is refused
+     (`records_two_table_pages`), so a record names each page that differs in `other_turns`. The 590
+     OCR page jobs after the change hold the 554 before it, line for line with their keys, and the
+     36 new pages. Sections 2.2, 3.2 and 4.
+
+250. **The two reports of 2007 join the panel's archive with batch 6.** `_ARCHIVED_FROM` names them,
+     as entry 229 did for the reports of 2006, since their envelopes were archived after batch 5 was
+     decided. Drawn over the archive on December 29, 2026, `scores.md`, `score_cells.tsv`, `ink.tsv`
+     and the lists of batches 1, 2 and 4 keep every line. Without the two entries `scores.md`
+     and `ink.tsv` do too, but 176 of the 600 lines of `score_cells.tsv`, 120 of the 816 of batches 1
+     and 2 and 149 of the 862 of batch 4 change. No numbered clause of the rule changes. Section
+     16.6.
+
+251. **OCR misreads captions of the two reports.** Table O-3's header takes `Targot`, `Budgot`,
+     `Budgl.`, `Catégory` and, for the `O-3` of page 26 of June 30, 2007, two letters of the Arabic
+     script. Its overtime row takes `Overlime`. Four `header_misread` notes mend `FY 08` to `FY 06`
+     on pages 23, 26, 31 and 32 of March 31, 2007. No such note can mend the two
+     pages of Table O-2 of June 30, 2007, where OCR reads `FY 06` as `FY os` and `FY as`, because no
+     other page of the run proves the value. The caption's pattern takes both spellings instead, so
+     `title_findings` holds no prior year of that table. Its fiscal year and period end are still
+     held. On both scanned pages the last digit is filled in, and by eye it may be a 6 or an 8. The
+     year rests on the numbers: of the 98 prior actuals that OCR read in both reports 89 are those
+     of March's table, where OCR reads `FY 06` on page 22
+     (`test_june_2007_prints_the_o2_actuals_of_fy2006_under_a_year_that_ocr_reads_as_letters`). It is
+     a choice of the run. Sections 5.1 and 6.1.
+
+252. **Table P-1 of 2007 prints two rows that no later report prints, and no Board of Ethics**
+     (QPOS-Q40). Civic Center and Tax Reform Commission end on June 30, 2007, and the Board of Ethics
+     starts on July 1, 2007. Each label that OCR got wrong, such as `City Rep. 1 Commerce`,
+     `Board of L & 1 Review` and `Behavioral Health Montal Relardation`, is an edition label or an
+     alias of the files whose words print it, and each drawn page prints the right spelling. On page 44 of June 30,
+     2007 a page number lies over `Register of Wills` and `Revenue`, and OCR read both right. No row
+     of the two reports is `missing_row` or `unknown_row`
+     (`test_the_words_of_the_fixtures_of_2007_bind_every_row`). Section 7.2.
+
+253. **128 `blank_cell` notes rest on the ink of the cell**, 64 on cash page 71 of each report. Drawn
+     at 200 dpi with a pixel dark below 128, none of the 128 cells holds a dark pixel. The least
+     inked number of the page holds 22 in March's report and 95 in June's. The measure leaves out the
+     sum rule that the page draws under two of the rows, which crosses 7 of the cells in March's
+     report and 19 in June's. Each note gives its two counts.
+
+254. **June's cash of 2007 is actual through May** (QCASH-Q63). Page 71 of the report for June 30
+     prints `Actuals through May 31` under its title, so each cash table takes its cutoff from a
+     `2007-05` note. The flows of June are projected, and June opens on May's actual close
+     (`test_june_2007_cash_is_actual_through_may`). Section 6.1.
+
+255. **No gate of 2007 passes with no panel record.** The eight dataset editions stop on numbers
+     alone, `unreadable_cell` and `unpinned_value`, and on the checks that such cells leave with no
+     operand (`test_the_reports_of_2007_release_no_row`). The fixtures bind every row, and no cell is
+     a `blank_cell`. Batch 6 reads them.
 
 ### The proposed corrections, and the null readings that name a number
 

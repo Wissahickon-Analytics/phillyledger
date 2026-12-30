@@ -23,6 +23,7 @@ since = "2023-07-01"
 
 [[row]]
 entity = "phl_dept_board_of_ethics"
+since = "2007-07-01"
 
 [[row]]
 entity = "phl_dept_board_of_pensions"
@@ -70,6 +71,11 @@ periods = [
 
 [[row]]
 entity = "phl_dept_city_treasurer"
+
+# Civic Center and Tax Reform Commission print in FY2007 alone, each cell 0 (QPOS-Q40).
+[[row]]
+entity = "phl_dept_civic_center"
+until = "2007-06-30"
 
 [[row]]
 entity = "phl_dept_civil_service_commission"
@@ -336,6 +342,10 @@ periods = [
   ["", "2017-06-30"],
   ["2025-07-01", ""],
 ]
+
+[[row]]
+entity = "phl_dept_tax_reform_commission"
+until = "2007-06-30"
 
 [[row]]
 entity = "phl_dept_water"

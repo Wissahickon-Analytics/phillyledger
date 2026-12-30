@@ -131,6 +131,19 @@ def test_the_sheets_hold_each_reading_of_the_records_once_by_edition(tmp_path: P
     ]
 
 
+def test_the_sheets_draw_a_page_in_the_turn_of_its_own(tmp_path: Path) -> None:
+    root = scan_checkout(tmp_path / "checkout")
+    path = root / RECORDS_PATH / "qcmr" / "qcmr_2007_12_31.toml"
+    text = path.read_text(encoding="utf-8")
+    path.write_text(text.replace("turn = 90\n", "turn = 90\nother_turns = { 39 = 180 }\n"))
+    reader = DrawingReader()
+    readings_command(store(), reader, root, folder=tmp_path / "sheets")
+    assert {(page, turn) for page, _, turn in reader.calls} >= {
+        (39, Turn.HALF),
+        (40, Turn.QUARTER),
+    }
+
+
 def test_a_reading_crop_is_its_box_and_the_pad_at_200_dpi() -> None:
     page = BytesIO()
     Image.new("RGB", (1700, 2200), "white").save(page, "PNG")

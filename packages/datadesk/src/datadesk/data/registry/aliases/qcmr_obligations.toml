@@ -323,6 +323,15 @@ editions = [
   "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2",
 ]
 
+# The page prints City Rep. / Commerce.
+[[alias]]
+entity = "phl_group_city_representative_commerce"
+label = "City Rep. Commarce"
+tables = ["qcmr_obligations"]
+editions = [
+  "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb",
+]
+
 # The page prints Clerk.
 [[alias]]
 entity = "phl_dept_clerk_of_quarter_sessions"
@@ -374,6 +383,7 @@ entity = "phl_dept_l_and_i_board_of_l_and_i_review"
 label = "Board of L & 1 Review"
 tables = ["qcmr_obligations"]
 editions = [
+  "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20",
   "27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182",
 ]
 
@@ -395,6 +405,15 @@ editions = [
   "73ee1399b74e6cdd9d5f503683f12adb98e2cae54a9c161248a6fc727dbddb45",
 ]
 
+# The page prints Icl.
+[[alias]]
+entity = "phl_dept_managing_director_legal_services"
+label = "Legal Services Ict. Defender Association"
+tables = ["qcmr_obligations"]
+editions = [
+  "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb",
+]
+
 # The pages print Hlth.
 [[alias]]
 entity = "phl_dept_office_of_behavioral_health_and_intellectual_dis"
@@ -402,6 +421,8 @@ label = "Off. of Behavioral Hith./Mental Retard. Svcs."
 tables = ["qcmr_obligations"]
 editions = [
   "da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5",
+  "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb",
+  "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20",
   "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2",
   "92b13848098414bf4baf88d291373aedc6456ec88b5e1da8d516f8b6b6da82ff",
   "19ccf3400f2f2ca5c7da3b2b08afe72dd6a34c2edd4b04bce17c36c7da78f7b8",
