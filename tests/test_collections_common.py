@@ -161,13 +161,13 @@ def test_each_fixture_page_cuts_the_cells_of_its_labeled_file(series: str, end: 
     assert unread == []
 
 
-def test_the_labeled_file_holds_the_rows_of_the_54_fixture_pages_alone() -> None:
+def test_the_labeled_file_holds_the_rows_of_the_56_fixture_pages_alone() -> None:
     held = {
         (f"{series}:{end}:none", str(page))
         for (series, end), pages in fixture_pages().items()
         for page in pages
     }
-    assert len(held) == 54
+    assert len(held) == 56
     assert held - {(row["edition"], row["page"]) for row in labeled()} == {
         ("collections_city:2022-09-30:none", "3")
     }
@@ -318,6 +318,12 @@ def test_a_number_printed_whole_over_its_pieces_stays_whole() -> None:
     whole = word("6,613,630", 100, 0)
     pieces = word("6,613", 100, 1), word(",630", 125, 2), word(",", 105, 3)
     assert kept(whole, *pieces) == kept(*pieces, whole) == ["6,613,630"]
+
+
+def test_a_label_printed_again_with_its_colon_apart_or_missing_stays_once() -> None:
+    # MSCH-Q25
+    whole, tax, colon = word("TAX:", 100, 0), word("TAX", 100, 1), word(":", 115, 2)
+    assert kept(whole, tax) == kept(tax, whole) == kept(whole, tax, colon) == ["TAX:"]
 
 
 def test_a_number_beside_an_equal_one_and_a_number_on_the_next_line_both_stay() -> None:

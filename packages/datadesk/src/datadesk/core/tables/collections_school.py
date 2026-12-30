@@ -24,7 +24,7 @@ from checkedtables.checks.dsl import (
     declare,
 )
 from checkedtables.columns import ColumnSpec, Era, NumberFormat
-from checkedtables.kinds import Density, PercentSign, Presence, ValueKind
+from checkedtables.kinds import Density, PercentSign, Pieces, Presence, ValueKind
 from checkedtables.table import RowKey, RowKind
 from checkedtables.words import Document
 from datadesk.core.context import ParseContext, ParseResult
@@ -38,6 +38,8 @@ from datadesk.core.tables.collections_common import (
 
 TABLE = "collections_school"
 _YEAR = r"20\d\d"
+# MSCH-Q49: the text layer of seven months prints an amount as several words.
+_DOLLARS = NumberFormat(pieces=Pieces.JOIN)
 # MSCH-Q43: a line may print nothing in these columns, as MISCELLANEOUS NON TAX does for December
 # 2015 in the report of December 2016. The sum of TOTAL REVENUE reads all five, so a lost number
 # fails it.
@@ -47,27 +49,28 @@ _SPARSE = ("prior_year_final", "month", "month_prior", "net_accrual", "net_accru
 def _money(name: str, caption: str, presence: Presence = Presence.REQUIRED) -> ColumnSpec:
     """Return a column of whole dollars, where a blank cell needs a note except in `_SPARSE`."""
     density = Density.SPARSE if name in _SPARSE else Density.DENSE
-    return ColumnSpec(name, caption, ValueKind.MONEY, presence=presence, density=density)
+    return ColumnSpec(name, caption, ValueKind.MONEY, _DOLLARS, presence, density=density)
 
 
 _PRIOR_YEAR_FINAL = _money(
     "prior_year_final", r"TO (JUNE, ?)?20\d\d|20\d\d 20\d\d FINAL", Presence.OPTIONAL
 )
-# MSCH-Q47: the reports of FY2027 print ADAPTED for ADOPTED. MSCH-Q49: September and October 2016
-# cut the left of the B, which OCR reads as a semicolon.
-_BUDGET = r"FY20\d\d (ORIGINAL |AD[AO]PTED )?([\d/]+ ?)?[B;]UDGET"
+# MSCH-Q47: the reports of FY2027 print ADAPTED for ADOPTED.
+_BUDGET = r"FY20\d\d (ORIGINAL |AD[AO]PTED )?([\d/]+ ?)?BUDGET"
 _REVISED = "REVISED BUDGET"
+# MSCH-Q49: November 2016 prints INCREA SE.
+_INCREASE = r"INCREA ?SE \(DECREASE\)"
 _MONTHS = (_money("month", _YEAR), _money("month_prior", _YEAR))
 _TAIL = (
-    _money("increase", r"INCREASE \(DECREASE\)"),
-    _money("remaining", r"TO MEET (\(DECREASE\) )?CURRENT ESTIMATE"),
-    # MSCH-Q48: December 2022 prints PCT over TO MEET CURRENT ESTIMATE. MSCH-Q49: February, May and
-    # June 2017 cut the foot of COLL., which OCR reads as COLL and COLI.
+    _money("increase", _INCREASE),
+    # MSCH-Q49: in May 2017 two words of the percent's caption, CURR and ESTIM, reach this lane.
+    _money("remaining", r"TO MEET (\(DECREASE\) |CURR )?CURRENT (ESTIM )?ESTIMATE"),
+    # MSCH-Q48: December 2022 prints PCT over TO MEET CURRENT ESTIMATE.
     ColumnSpec(
         "pct",
-        r"ESTIM COL[LI]|PCT TO MEET CURRENT ESTIMATE",
+        r"ESTIM COLL\.|PCT TO MEET CURRENT ESTIMATE",
         ValueKind.PERCENT,
-        NumberFormat(decimals=None, percent=PercentSign.OPTIONAL),
+        NumberFormat(None, PercentSign.OPTIONAL, Pieces.JOIN),
     ),
 )
 ERAS = (
@@ -80,7 +83,7 @@ ERAS = (
             _money("current_estimate", r"20\d\d CURRENT ESTIMATE", Presence.OPTIONAL),
             _money("revised_budget", _REVISED, Presence.OPTIONAL),
             *_MONTHS,
-            _money("month_increase", r"INCREASE \(DECREASE\)"),
+            _money("month_increase", _INCREASE),
             _money("fytd", _YEAR),
             _money("fytd_prior", _YEAR),
             *_TAIL,

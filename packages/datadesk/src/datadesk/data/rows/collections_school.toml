@@ -110,30 +110,11 @@ key = "cohort=current|tax=use_and_occupancy"
 labels = ["USE AND OCCUPANCY TAX: CURRENT"]
 parent = "line=total|tax=use_and_occupancy"
 since = "2015-12-01"
-# MSCH-Q19: page 1 draws CURR, CU and USE cut at the edges of the column.
-[[row.edition_labels]]
-label = "USE AND OCCUPANCY TAX: CURRI"
-editions = ["d487225c2723c10514e7381745c8b3b9a8f5e6535c5a3536c9b74ad153005a44"]  # 2016-02-29
-[[row.edition_labels]]
-label = "USE AND OCCUPANCY TAX: Ct"
-editions = ["bcf95b1bf19ee1423b915409ecef9f19e290db86c6539b01be006f8b060c40d2"]  # 2016-04-30
-[[row.edition_labels]]
-label = "SE AND OCCUPANCY TAX: CURREN"
-editions = ["0aa2b996142cd782eae22ea7345c52ec513f6e28595d06ce96519e367661f3c4"]  # 2017-02-28
-# The line prints just under the current one in every report. Page 1 of June 2016 cuts both labels
-# after "USE AND OCCUPANCY TAX:", so there the place tells the two apart (MSCH-Q19).
 [[row]]
 key = "cohort=prior|tax=use_and_occupancy"
 labels = ["USE AND OCCUPANCY TAX: PRIOR"]
 parent = "line=total|tax=use_and_occupancy"
-within = "cohort=current|tax=use_and_occupancy"
 since = "2015-12-01"
-[[row.edition_labels]]
-label = "USE AND OCCUPANCY TAX: PP"
-editions = ["bcf95b1bf19ee1423b915409ecef9f19e290db86c6539b01be006f8b060c40d2"]  # 2016-04-30
-[[row.edition_labels]]
-label = "USE AND OCCUPANCY TAX:"
-editions = ["798ed91c8786e780da12b17b29709cc34b963256a9d8376264e782d84e91f9cf"]  # 2016-06-30
 [[row]]
 key = "line=total|tax=use_and_occupancy"
 kind = "subtotal"

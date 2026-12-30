@@ -68,8 +68,6 @@ RESOLVED_HEADER = (
     "read_by",
 )
 MARKS = {"N/A", "NA", "#DIV/0!"}
-# MSCH-Q49: page 1 of February 2017 cuts the U and the last letter of the label.
-CUT_LABELS = {"SE AND OCCUPANCY TAX: CURREN": "USE AND OCCUPANCY TAX: CURRENT"}
 
 
 class Difference(NamedTuple):
@@ -228,8 +226,7 @@ def differences(name: str, built: Table, used: Counter[str]) -> Iterator[Differe
     assert replaced or [row.page for row in new] == [int(row["page"]) for row in old], name
     for mine, theirs in zip(new, old, strict=True):
         ours, other = (
-            normalize_label(label).split()
-            for label in (CUT_LABELS.get(mine.label.text, mine.label.text), theirs["label"])
+            normalize_label(label).split() for label in (mine.label.text, theirs["label"])
         )
         assert ours[0] in other or other[0] in ours, (name, mine.key, theirs["label"])
         values: dict[str, str] = {}
@@ -307,12 +304,15 @@ def test_the_baseline_is_the_pinned_old_release(series: str) -> None:
         (CITY, 16, {"marks": 74, "prior_year_birt_current": 1, "prior_year_birt_prior": 1}),
         (
             SCHOOL,
-            12,
+            14,
             {
+                "april_and_november_2016_printed_twice": 3,
                 "december_2022_replaced": 16,
                 "july_2014_prior_year": 10,
                 "may_2026_revised_budget": 14,
-                "marks": 9,
+                "may_and_june_2017_left_out": 7,
+                "may_and_june_2017_run_together": 7,
+                "marks": 11,
                 "prior_year_dashes": 2,
                 "prior_year_numbers": 4,
             },

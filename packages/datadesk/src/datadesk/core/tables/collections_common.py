@@ -37,13 +37,7 @@ from datadesk.core.measures import (
     Stated,
 )
 from datadesk.core.periods import fiscal_year_of
-from datadesk.core.records import (
-    EditionNote,
-    NoteKind,
-    blank_cells,
-    declared_run,
-    drop_noted_lines,
-)
+from datadesk.core.records import EditionNote, NoteKind, blank_cells, drop_noted_lines
 from datadesk.core.vocab import How, Kind, Quantity, Version, Window
 
 # To November 2015 both statements print each row's label on the line above its amounts (MCITY-Q20,
@@ -107,7 +101,7 @@ def read_statement(
     """
     schema = ctx.schema(table)
     pages: list[PageLines] = []
-    _, used = declared_run(ctx.table_pages, table)
+    used: set[str] = set()
     for page in doc.pages:
         cleaned = split_welds(dedupe_overprint(page))
         lines, dropped = drop_noted_lines(group_lines(cleaned), ctx.notes, page.number)
@@ -149,21 +143,23 @@ def dedupe_overprint(page: Page) -> Page:
     """Drop each word that a page prints a second time over itself (MCITY-Q18).
 
     Three shapes are dropped, each only where one word covers nine tenths of the other's box. Of
-    two words that differ in commas and points alone, as ``134.09%`` over ``13409%``, the longer
-    stays, and of two equal words the first. A piece of a number is dropped, as the ``(`` and the
-    ``,`` over ``(595,089)``. A label painted without its spaces is dropped, as PICAWAGETAX over
-    PICA, WAGE and TAX. One that alone prints a hyphen or another mark stays in place of the words
-    under it, and takes their spaces (`_spaced`).
+    two words that differ in commas, points and colons alone, as ``134.09%`` over ``13409%`` or
+    ``TAX:`` over ``TAX`` (MSCH-Q25), the longer stays, and of two equal words the first. A piece
+    with no letter is dropped, as the ``(`` and the ``,`` over ``(595,089)``. A label painted
+    without its spaces is dropped, as PICAWAGETAX over PICA, WAGE and TAX. One that alone prints a
+    hyphen or another mark stays in place of the words under it, and takes their spaces
+    (`_spaced`).
     """
     kept = {word.ref: word for line in group_lines(page) for word in _printed_once(line.words)}
     return replace(page, words=tuple(kept[word.ref] for word in page.words if word.ref in kept))
 
 
 def split_welds(page: Page) -> Page:
-    """Cut each word that joins a label and the number right of it, as ``TAX434,600,417``.
+    """Cut each word that joins two cells, as ``TAX434,600,417`` or ``6,962,27288.46%``.
 
-    The City's January 2016 prints one on page 2 (MCITY-Q62), and three School pages print others
-    (MSCH-Q40). Each part is a child of the word, as `split_numeric_runs` cuts it.
+    The City's January 2016 joins a label to its number on page 2 (MCITY-Q62), and three School
+    pages do too (MSCH-Q40). May and June 2017 of the School join two numbers (MSCH-Q49). Each part
+    is a child of the word, as `split_numeric_runs` cuts it.
     """
     return replace(
         page, words=tuple(part for word in page.words for part in split_numeric_runs(word))
@@ -191,9 +187,10 @@ def lift_label_words(raws: Sequence[RawRow]) -> tuple[RawRow, ...]:
 
     A label on a line of its own crosses the first columns, as TOTAL PICA AND CITY WAGE TAX does,
     and page 2 of the City's January 2016 prints a label on both sides of its first number
-    (MCITY-Q62). A cell keeps its numbers, dashes and ``N/A``, and gives the label the rest. The
-    label also takes a footnote mark that `cut_line` left stray, as it does the ``*`` of TOTAL TAX
-    REVENUE, alone in a number lane on page 3 of the City's September 2014.
+    (MCITY-Q62). A cell keeps its numbers, dashes and ``N/A``, and a comma or a parenthesis that is
+    a piece of a number (MSCH-Q49), and gives the label the rest. The label also takes a footnote
+    mark that `cut_line` left stray, as it does the ``*`` of TOTAL TAX REVENUE, alone in a number
+    lane on page 3 of the City's September 2014.
     """
     return tuple(_lifted(raw) for raw in raws)
 
@@ -473,23 +470,19 @@ def _is_copy(word: Word, other: Word) -> bool:
     """Return whether a word is the one to drop of two that print the same glyphs in one place."""
 
     def glyphs(of: Word) -> str:
-        return of.text.replace(",", "").replace(".", "")
+        return of.text.replace(",", "").replace(".", "").replace(":", "")
 
     return (
         glyphs(word) == glyphs(other)
         and (-len(other.text), other.ref) < (-len(word.text), word.ref)
         and _covers(other, word)
-        and _covers(word, other)
     )
 
 
 def _is_piece(word: Word, words: Sequence[Word]) -> bool:
-    """Return whether a word is a part of a number that is printed whole over it."""
-    return any(
-        word.text in other.text
-        and word.ref != other.ref
-        and any(glyph.isdigit() for glyph in other.text)
-        and _covers(other, word)
+    """Return whether a word is a part, with no letter, of a word that is printed whole over it."""
+    return not any(glyph.isalpha() for glyph in word.text) and any(
+        word.text in other.text and word.ref != other.ref and _covers(other, word)
         for other in words
     )
 
@@ -531,7 +524,9 @@ def _lifted(raw: RawRow) -> RawRow:
     kept: list[tuple[str, tuple[Word, ...]]] = []
     lifted: list[Word] = []
     for name, words in raw.cells:
-        values = tuple(word for word in words if _is_value(raw.page, word))
+        values = tuple(
+            word for word in words if _is_value(raw.page, word) or not word.text.strip("(),.%")
+        )
         lifted.extend(word for word in words if word not in values)
         kept.append((name, values))
     marks = tuple(word for word in raw.stray if word.text.startswith("*"))

@@ -15,8 +15,7 @@ from datadesk.core.checks.series import compare_editions
 from datadesk.core.context import Failed, Parsed
 from datadesk.core.domain import EditionKey
 from datadesk.core.periods import month_ending
-from datadesk.core.records import TablePages, Turn
-from datadesk.core.tables.collections_school import TABLE, parse
+from datadesk.core.tables.collections_school import TABLE
 from datadesk.core.vocab import Window
 
 PAGES = pages_of(TABLE)
@@ -122,13 +121,6 @@ def test_the_dash_of_august_2026_is_zero_by_its_one_rule() -> None:
         row for row in rows_of(checked(AUGUST_2026)) if (row.row_key, row.column) == (BOTH, "month")
     ]
     assert month.value == 0
-
-
-def test_the_record_that_names_the_page_ocr_reads_is_used() -> None:
-    context = reports.context(TABLE, MAY_2026)
-    record = TablePages("page_1", version(MAY_2026).sha256, TABLE, 1, 1, Turn.NONE, "for OCR")
-    result = parse(reports.document(TABLE, MAY_2026), replace(context, table_pages=(record,)))
-    assert isinstance(result, Parsed) and record.id in result.used
 
 
 def test_the_use_and_occupancy_tax_prints_again_with_the_settlements() -> None:
