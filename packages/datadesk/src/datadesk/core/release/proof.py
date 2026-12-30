@@ -11,21 +11,22 @@ from enum import StrEnum
 from types import MappingProxyType
 from typing import assert_never
 
-from checkedtables.cells import Amount, Reading
+from checkedtables.cells import Amount, Dash, Reading
 from checkedtables.checks.acks import Gate
 from checkedtables.checks.engine import CheckReport, Outcome
-from checkedtables.kinds import SourceKind
+from checkedtables.kinds import DashMeaning, SourceKind
 from checkedtables.table import RowKey, Table, TableId
 
 
 class Proof(StrEnum):
-    """What the checks of its edition prove about one `Amount` cell.
+    """What the checks of its edition prove about one cell that publishes a value.
 
     Attributes
     ----------
     ARITHMETIC
-        A text-layer, reviewed or corrected value, or one that the panel rule graded proven or
-        agreed, that is the total or a part of at least one PASS. The sums tie.
+        A text-layer, reviewed or corrected value, a dash that means zero, or a value that the
+        panel rule graded proven or agreed, that is the total or a part of at least one PASS. The
+        sums tie.
     OCR_ARITHMETIC
         An OCR value with no reviewed reading in at least one PASS. The totals tie, and a tie
         does not prove digits (change 4).
@@ -71,7 +72,9 @@ ProofMap = MappingProxyType[CellAt, CellProof]
 
 
 def proof_of(report: CheckReport, gate: Gate, tables: Sequence[Table]) -> ProofMap:
-    """Give each `Amount` cell of the tables its proof from one edition's report and gate.
+    """Give each cell that publishes a value its proof from one edition's report and gate.
+
+    Such a cell is an `Amount`, or a `Dash` that a rule or its column reads as zero.
 
     An instance reads a cell when the cell is its total or one of its parts. A failure is FAIL
     or MISSING_TOTAL, and it is covered when the gate lists that very result in `covered` and
@@ -80,8 +83,8 @@ def proof_of(report: CheckReport, gate: Gate, tables: Sequence[Table]) -> ProofM
     Returns
     -------
     ProofMap
-        The proof of each `Amount` cell, by table, row key and column. A cell of another kind
-        has none, so the row of a blank cell or of a null reading is UNCHECKED.
+        The proof of each such cell, by table, row key and column. A cell of another kind has
+        none, so the row of a blank cell or of a null reading is UNCHECKED.
 
     Raises
     ------
@@ -121,13 +124,15 @@ def proof_of(report: CheckReport, gate: Gate, tables: Sequence[Table]) -> ProofM
         for row in table.rows:
             for column, cell in zip(table.columns, row.cells, strict=True):
                 at = (table.id, row.key, column.name)
-                if isinstance(cell, Amount):
+                if isinstance(cell, Amount) or (
+                    isinstance(cell, Dash) and cell.meaning is DashMeaning.ZERO
+                ):
                     passed, acked = passes.get(at, set()), acks.get(at, set())
                     proofs[at] = _proven(cell, passed, acked, at in failing)
     return MappingProxyType(proofs)
 
 
-def _proven(cell: Amount, passed: set[str], acked: set[str], failing: bool) -> CellProof:
+def _proven(cell: Amount | Dash, passed: set[str], acked: set[str], failing: bool) -> CellProof:
     """Decide one cell's proof from the checks that passed and the acknowledgments it is in.
 
     Parameters
@@ -135,11 +140,12 @@ def _proven(cell: Amount, passed: set[str], acked: set[str], failing: bool) -> C
     failing : bool
         Whether an open failure reads the cell, which keeps it from ACKNOWLEDGED.
     """
-    if cell.reading in {Reading.UNTESTED, Reading.PANEL_UNCERTAIN}:
+    reading, source = (None, None) if isinstance(cell, Dash) else (cell.reading, cell.source)
+    if reading in {Reading.UNTESTED, Reading.PANEL_UNCERTAIN}:
         proof = Proof.UNCHECKED
     elif acked and not failing:
         proof = Proof.ACKNOWLEDGED
-    elif passed and cell.reading is Reading.DIRECT and cell.source is SourceKind.OCR:
+    elif passed and reading is Reading.DIRECT and source is SourceKind.OCR:
         proof = Proof.OCR_ARITHMETIC
     elif passed:
         proof = Proof.ARITHMETIC

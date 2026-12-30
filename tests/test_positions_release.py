@@ -7,6 +7,7 @@ from decimal import Clamped, Context, Decimal, DefaultContext, localcontext
 from functools import cache
 from io import StringIO
 from json import loads
+from typing import Any
 
 import pyarrow.parquet as pq
 import pytest
@@ -26,7 +27,7 @@ from tests.test_positions_checks import (
 from tests.test_qcmr_positions import BY_EDITION, document, table_of
 from tests.test_registry_data import versions
 
-from checkedtables.cells import Amount, Blank, Cell, Dash, Reading, Unreadable
+from checkedtables.cells import Amount, Blank, Cell, Dash, NotApplicable, Reading, Text, Unreadable
 from checkedtables.checks.report import report_rows
 from checkedtables.columns import Binding, bind_by_position
 from checkedtables.kinds import DashMeaning, SourceKind, UnreadableReason
@@ -823,7 +824,7 @@ def test_an_unpublished_column_gives_no_row_and_a_cell_with_no_row_shape_is_refu
     assert "over_under" not in {row.column for row in rows}
     for name, unshaped in (
         ("Unreadable", lambda cell: Unreadable(cell.text, cell.words, UnreadableReason.SIGN)),
-        ("Dash", lambda cell: Dash(cell.text, cell.words, DashMeaning.NO_VALUE)),
+        ("Text", lambda cell: Text(cell.text, cell.words)),
     ):
         with pytest.raises(ValueError, match=name):
             to_release_rows(
@@ -836,6 +837,41 @@ def test_an_unpublished_column_gives_no_row_and_a_cell_with_no_row_shape_is_refu
                 proof,
                 frozenset(),
             )
+
+
+def test_a_dash_and_a_not_applicable_cell_give_a_row_with_no_value() -> None:
+    (edition,) = [each for each in checked() if each.version.edition.id() == LAST]
+    (document,) = edition.parsed
+    table = table_in(document)
+    scope = scope_of(edition, table)
+    measures = measures_of(table, scope)
+    given = {row.row_key: row for row in rows_of(edition) if row.column == "actual_total"}
+    unproven = {"value": None, "proof": Proof.UNCHECKED, "check_ids": ""}
+    cases: tuple[tuple[Callable[[Amount], Cell], dict[str, Any]], ...] = (
+        (
+            lambda cell: Dash("-", cell.words, DashMeaning.NO_VALUE),
+            {**unproven, "printed": "-", "mark_meaning": "no_value"},
+        ),
+        (
+            lambda cell: NotApplicable("#DIV/0!", cell.words),
+            {**unproven, "printed": "#DIV/0!", "mark_meaning": "not_applicable"},
+        ),
+        (
+            lambda cell: Dash("-", cell.words, DashMeaning.ZERO, "rule"),
+            {"value": Decimal(0), "printed": "-", "mark_meaning": "zero", "review_id": "rule"},
+        ),
+    )
+    for cell_of, shown in cases:
+        marked = changed(table, "actual_total", cell_of)
+        proof = proof_of(edition.report, edition.gate, [marked])
+        cut = cut_in(document)
+        rows = to_release_rows(
+            DATASET, scope, marked, cut, document.doc, measures, proof, frozenset()
+        )
+        found = {row.row_key: row for row in rows if row.column == "actual_total"}
+        assert found == {
+            key: replace(row, is_canonical=False, **shown) for key, row in given.items()
+        }, shown
 
 
 def test_a_heading_row_gives_no_release_row() -> None:

@@ -2146,7 +2146,7 @@ DERIVED_DEFINITION = "A value the publisher computed from other values, as how a
 
 class BoundBy(StrEnum):
     CAPTION = "caption"                # the lane's printed caption matched the column spec
-    POSITION = "position"              # HEADER_ILLEGIBLE note: lane order only
+    POSITION = "position"              # lane order only: a HEADER_ILLEGIBLE note, or a page with no caption
     DECLARED = "declared"              # TablePages record chose the pages
 
 
@@ -2178,11 +2178,11 @@ class ReleaseRow:
     dims: str                      # "fund=phl_fund_general", sorted and joined by "|"; empty when the column carries none
     how: How | None                # derived columns only
     derived_from: str | None       # derived columns: the operand columns joined by ",", "adopted_total,actual_total"
-    value: Decimal | None          # printed x scale, exact in a context the function owns; None unless the cell is an Amount
+    value: Decimal | None          # printed x scale, exact in a context the function owns; 0 for a Dash that means zero; None for any other cell
     printed: str | None            # verbatim cell text; None for a blank cell (step 7, S7-E) and
                                    # for a cell that OCR read no word in, whose review_id names
                                    # its record
-    mark_meaning: str | None       # "zero", "no_value", "not_applicable"
+    mark_meaning: str | None       # "zero" or "no_value" for a Dash, "not_applicable" for an N/A or a spreadsheet error, else None (step 9, S9-C)
     unit: str
     scale: Decimal
     value_year: int                # the period end's fiscal year for quarter (decision 25), fiscal_ytd and fiscal_year; its calendar year for the other windows
@@ -3882,7 +3882,8 @@ def to_release_rows(dataset: str, scope: Scope, table: Table, cut: CutPages, doc
     # (decision 23, BSALES-Q32), so rows.py never imports the catalog. A HEADING row gives no
     # row, since it holds no value (BH-C). Step 7 (S7-E): cut is
     # the one the table was assembled from, and a row's bound_by is its page's in the cut:
-    # POSITION for a page bind_by_position bound, which records no caption, and CAPTION for
+    # POSITION for a page bind_by_position bound, which records no caption, or that prints no
+    # caption and continues the page before it (Uncaptioned.CONTINUE), and CAPTION for
     # any other, a page with no drawn rule included. is_canonical is False until
     # select_canonical. Step 7 (S7-E, shape 9): a Blank cell, which only a BLANK_CELL note
     # lets through the gate, gives a row with value and printed None, reading DIRECT, the box
@@ -3894,12 +3895,14 @@ def to_release_rows(dataset: str, scope: Scope, table: Table, cut: CutPages, doc
     # reading CORRECTED, review_id the record's id and its proof (decision 36). One that an
     # UntestedReading gave has the same with reading UNTESTED and proof UNCHECKED (decision 51).
     # One that a PanelReading gave has the same with the reading of its grade (decision 52).
-    # ValueError for a Dash, a NotApplicable, a Text and an Unreadable that no reading
-    # accepted, whose rows step 9 shapes, for a blank cell in a column its page does not
-    # print, and for a derived column that `dated_as` refuses
+    # Step 9 (S9-C): a Dash and a NotApplicable give a row with value None, the mark as printed,
+    # its mark_meaning, reading DIRECT and proof UNCHECKED. A Dash that means zero gives value 0,
+    # its rule as review_id, and the proof of the sums that read it.
+    # ValueError for a Text and an Unreadable that no reading accepted, for a blank cell in a
+    # column its page does not print, and for a derived column that `dated_as` refuses
 def proof_of(report: CheckReport, gate: Gate, tables: Sequence[Table]) -> ProofMap: ...
-    # the proof of each Amount of the tables (section 8.3), UNCHECKED for an untested one and for
-    # one the panel graded uncertain, whatever reads it (decisions 51 and 52). An instance reads
+    # the proof of each Amount of the tables and each Dash that means zero (section 8.3), UNCHECKED
+    # for an untested value and for one the panel graded uncertain, whatever reads it (decisions 51 and 52). An instance reads
     # its total and its parts; a covered failure is a result of the report that gate.covered holds,
     # an open failure any other FAIL or MISSING_TOTAL. ValueError when the report holds a result of
     # a file no table is of, and when the gate covers a result the report does not hold, so the gate
