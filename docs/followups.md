@@ -1512,10 +1512,10 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     row changes.
   - `test_fy2007_changes_no_other_records_file` pins every records file but those of the four FY2007
     reports, as they were at `5979db7`. It has to go once piece 5b lands, or the next change of
-    another records file fails it.
-  - The notes on the failing sums of 2006 are written by hand in `catalog.toml`, and
-    `test_notes_name_each_sum_of_2006_that_fails` holds them to the checks. A release could write
-    them itself, as it does for a sum that reads an `uncertain` number.
+    another records file fails it. Closed by `fy2007-q34/b-reads`, which removes it.
+  - The notes on the failing sums of the FY2007 reports that read no `uncertain` number are written
+    by hand in `catalog.toml`, and `test_notes_name_each_sum_of_fy2007_that_fails` holds them to the
+    checks. A release could write them itself, as it does for a sum that reads one.
   - Hard rule 4 of `CLAUDE.md` and clause 4 of section 16.6 say that a cash number read with no
     decimal mark gets its point before the last digit. The code leaves two kinds of read alone, a
     single digit and a whole number that commas group, such as 1,234 (section 16.6, below the
@@ -1572,3 +1572,14 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     report has 19 page jobs in place of 18, with page 71 at 0 and at 180. The committed records
     agree, and `test_each_fy2007_page_has_one_ocr_job` holds the four reports of FY2007 to one job a
     page. The loader should refuse the two turns.
+  - In Table O-2 of June 30, 2007 the rule gives Human Relations' adopted budget as 2,156,625. The
+    three reports before it print 2,156,825, OCR reads that on June's page, and both reads of one
+    model allow it. The rule's number wins on one sum whose other numbers are `uncertain` too, since
+    clause 6 of design section 16.6 counts the sums that pass before the other reports.
+    `docs/evidence/fy2007/release.md` lists the five cells where June's number is not that of the
+    other reports. A change of the clause needs the owner's yes.
+  - `select_canonical` marks the newest report and does not look at the grade. In 279 of the 1,910 rows
+    of `docs/evidence/fy2007/superseded.tsv` the mark goes to a number that is `panel_uncertain`, and
+    in 277 of those the older row is not.
+  - QCASH-Q22 and QCASH-Q23 say that the annual wage tax of June 30, 2007 prints 1,185.9. The panel
+    reads 1,165.9, `uncertain`, and so does the planner (`docs/plan-notes.md`, "The FY2007 reports").

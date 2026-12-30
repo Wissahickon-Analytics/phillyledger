@@ -983,8 +983,6 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
     operand: both of `gpt-6.3-astra`, or both of each of the other two models and OCR's text
     (decision 62). `datadesk panel sums` prints the acknowledgments, or the operand that no such reads
     hold.
-  - P1's four `ours_lacks` rules on the cash of FY2007 name the two reports of 2007 alone, and each
-    fails as soon as its gate passes.
 - **The report of September 30, 2026** (December 29, 2026, `fy2027-q1/a-report` and
   `fy2027-q1/b-tables`, `docs/plans/fy2027-q1.md`). The index holds 100 files, so `datadesk check`
   prints 343 gates, of which 332 pass. `docs/evidence/fy2027-q1/release.md` counts the 4,035 rows
@@ -998,8 +996,7 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
     release files and the comparisons with the old release hold, and they stay as they are.
 - **The pages and the forms of the two reports of 2007** (December 29, 2026, `fy2007-q34/a-pages`,
   `docs/plans/fy2007.md`). Their 36 envelopes are archived and paid for, so `datadesk ocr` lists no
-  page. Each of the eight dataset editions parses and none passes, so 332 of the 343 gates still do.
-  What the pull request that reads the cells needs to know:
+  page. What the reading of the cells found:
   - Batch 6 is the first batch whose checkout holds the two reports (`_ARCHIVED_FROM` in
     `core/panel/cells.py`). Drawn as batch 4 was, it holds 2,340 cells of the rule, 877 of March 31
     and 1,463 of June 30, and 167 sure numbers in doubt (entry 260 of
@@ -1019,3 +1016,15 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   `load_records` refuses a `[[word_source]]` with `compare`. The three cells of QCASH-Q22, the annual
   wage tax of June 30, 2007 among them, are cells of the panel's rule (`docs/plan-notes.md`, "The
   FY2007 reports").
+- **The tables of the two reports of 2007** (December 29, 2026, `fy2007-q34/b-reads`,
+  `docs/plans/fy2007.md`). All eight gates pass, so 340 of the 343 do. Those that stop are Table O-2
+  of FY2008 Q1 and Table P-1 of both reports of 2006. The panel has a record for 2,405 cells: 526
+  `proven`, 1,174 `agreed` and 705 `uncertain`, 374 of them in Table O-2 of June 30. 25 `BLOCK` sums
+  fail, each with an acknowledgment that `datadesk panel sums` printed, 23 of them because they read
+  an `uncertain` number. `docs/evidence/panel/batch_6.md` is the page of the piece, and
+  `docs/evidence/fy2007/release.md` lists what a release adds and the rows of 2006 that lose
+  `is_canonical`. What a later session needs to know:
+  - `release_with_2007` of `tests/test_qcmr_release_plan.py` is the plan of today, and
+    `before_the_reports_of_2007` takes the two reports out of a plan that a pinned file is held to.
+  - P1 compares every FY2007 edition with the old release, and no rule kind says that ours lacks a
+    cell (`docs/deviations/step-08.md`, entry 269).

@@ -2607,8 +2607,7 @@ The plan is `docs/plans/fy2007.md`, piece 5b of `docs/queue.md`.
      (`test_the_second_pass_holds_a_rule_cell_that_no_batch_holds_though_no_sum_is_open`), and batch 5
      comes out as it was drawn. Decided again, the 1,432 released panel records keep their value,
      their grade and their other candidates. The reasons of 28 cash records of the two reports of
-     2006 now name the budget check too, and their files still hold the old text. Sections 4.2 and
-     16.6.
+     2006 now name the budget check too. Sections 4.2 and 16.6.
 
 263. **A cell that the rounds leave starts from the value that its six model reads give** (decision
      67). Clause 6 of section 16.6 gains one sentence. Before it, the cells left were decided one at a
@@ -2632,6 +2631,55 @@ The plan is `docs/plans/fy2007.md`, piece 5b of `docs/queue.md`.
      still holds six numbers of its own page, as the prompt says
      (`test_a_digit_that_no_clear_word_holds_leaves_its_place_to_the_first_word_not_taken`). The
      images of every other page keep their words. Section 16.6.
+
+265. **Every table of the two reports of 2007 is released, however many of its numbers are
+     uncertain.** The rule has a record for 2,405 cells: 526 `proven`, 1,174 `agreed` and 705
+     `uncertain`. One cell of Table O-3 of March 31 has no value, since the readers read `.0` or `,0`
+     there and the rule allows no number from either. All eight gates pass. Table O-2 of June 30 is
+     the weakest, with 374 of its 918 numbers `uncertain` and 16 failing sums. The approved
+     rule publishes such a table with its cells marked (`docs/plans/fy2007.md`), so the build released
+     it. `docs/evidence/panel/batch_6.md` lists each uncertain cell with its other candidates. Section
+     16.6.
+
+266. **25 acknowledgments cover the failing sums of the two reports**, as `datadesk panel sums`
+     printed them. 23 are `uncertain_reading` (decision 57). Two are the City's own, in Table O-3. On
+     March 31 the class 100 variance of the whole General Fund is 1 below its target less its actual,
+     and on June 30 the last column of General Support's overtime under Streets prints 145,666, as it
+     does in the three reports before, where its target less its projection is (65,160). `catalog.toml`
+     names the three failing sums of the two reports that read no uncertain number, and the release
+     names the others by itself. Sections 4.2 and 4.5.
+
+267. **Table O-2 of June 30, 2007 differs from the three reports before it in five numbers of which
+     each report should print the same.** Four are adopted amounts and one is the actual of FY2006.
+     The largest is Public Property's adopted 62,585,080, where the three reports print 52,585,088. The
+     rule graded all five `uncertain`, and the release holds what the rule gave.
+     `docs/evidence/fy2007/release.md` lists them with both figures. Clause 6 of section 16.6 counts a
+     sum before the number of another report, and only among values that a read allows.
+
+268. **The Police rows of Table P-1 are published as printed.** In both reports the adopted budget
+     under General has 6,524 civilian and 884 uniformed positions, and June's month-end actual has
+     6,612 and 812. Each pair is the other way round from the reports after them. The totals add up as
+     printed, so no check fails. A note of the dataset gives the numbers. Section 4.5.
+
+269. **P1 compares the cash of the two reports of 2007 with the old release, and no rule says that ours
+     lacks a cell.** The four `ours_lacks` rules named the two reports alone. Their gates pass, so the
+     rules, the kind and its two tests are gone, and a cell that only the old release holds now needs
+     a line. Of the 1,151 cash cells that the old release holds, 1,131 have its number. In ten of the
+     other 20 it takes a text with no point as whole millions, as 338 for 33.8. In nine it has another
+     digit, and it has no number for the last. A new kind, `projection_dated_actual`, holds the 39
+     cells of June 2007 that the old release dates actual, since the page prints `Actuals through May
+     31`. 69 cell lines and eight rules join. Section 8.3.
+
+270. **A plan of an earlier release leaves out the two reports of 2007.** The pinned files of
+     `2026.12.28` and `2026.12.29` stay as they are, so `before_the_reports_of_2007` of
+     `tests/test_qcmr_release_plan.py` takes the two out of the plans that are held to them.
+     `release_with_2007` is the plan of today. Section 8.3.
+
+271. **`test_fy2007_changes_no_other_records_file` is gone.** It pinned every records file but those of
+     the four FY2007 reports, for clause 7 of `docs/plans/fy2007.md`, and `docs/followups.md` said that
+     it had to go with this piece. It passed for the last time at `0c3eefe`. Decision 67 then changes
+     the reasons of four released records of December 31, 2007, and no value, grade, box or other
+     candidate of that file (`docs/evidence/fy2007/release.md`). Section 16.6.
 
 ### The proposed corrections, and the null readings that name a number
 

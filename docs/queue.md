@@ -30,7 +30,7 @@ the report to the archive bucket, its private release and its merge once it pass
 | 4 | Table O-2 of FY2008 Q1, the last gate that decision 48 holds: the six shaded rows that do not bind, the 50 shaded cells that OCR read no word in, eight of them in `Information Mayors Office`, and the 351 cells for the panel | `docs/plans/fy2008-q1-o2.md` | landed with no release, pull request 132. The table stays unpublished (decision 59) |
 | 5 | The FY2007 reports (decision 43): the four files, the forms, and the tables of the two reports of 2006 | `docs/plans/fy2007.md` | landed, release `2026.12.28`, pull requests 133 and 134 |
 | 5a | The report for September 30, 2026 (FY2027 Q1), 8 of whose 29 fonts do not say which characters they draw (QPOS-Q38): the names of their glyphs, its four tables and the rows of Table O-2 that changed | `docs/plans/fy2027-q1.md` | landed, release `2026.12.29`, pull requests 136 and 137 |
-| 5b | The tables of the two reports of 2007, the end of the comparison of two word sources (decision 65), and the 240 counts of FY2013 that decision 64 takes out of Table P-1 | `docs/plans/fy2007.md` | planned, next |
+| 5b | The tables of the two reports of 2007, the end of the comparison of two word sources (decision 65), and the 240 counts of FY2013 that decision 64 takes out of Table P-1 | `docs/plans/fy2007.md` | built, not yet released or landed |
 | 6 | Step 9, monthly City and School collections | `docs/plans/step-09.md`, not written | not started |
 | 7 | Step 10 | `docs/plans/step-10.md`, not written | not started |
 | 8 | Step 11 | `docs/plans/step-11.md`, not written | one of its four tables is released |
