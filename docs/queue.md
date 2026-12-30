@@ -31,7 +31,7 @@ the report to the archive bucket, its private release and its merge once it pass
 | 5 | The FY2007 reports (decision 43): the four files, the forms, and the tables of the two reports of 2006 | `docs/plans/fy2007.md` | landed, release `2026.12.28`, pull requests 133 and 134 |
 | 5a | The report for September 30, 2026 (FY2027 Q1), 8 of whose 29 fonts do not say which characters they draw (QPOS-Q38): the names of their glyphs, its four tables and the rows of Table O-2 that changed | `docs/plans/fy2027-q1.md` | landed, release `2026.12.29`, pull requests 136 and 137 |
 | 5b | The tables of the two reports of 2007, the end of the comparison of two word sources (decision 65), and the 240 counts of FY2013 that decision 64 takes out of Table P-1 | `docs/plans/fy2007.md` | landed, release `2026.12.30`, pull requests 139, 140, 143 and 144 |
-| 6 | Step 9, monthly City and School collections | `docs/plans/step-09.md`, not written | not started |
+| 6 | Step 9, monthly City and School collections | `docs/plans/step-09.md` | landed, release `2026.12.31`, pull requests 145, 146, 147 and 148 |
 | 7 | Step 10 | `docs/plans/step-10.md`, not written | not started |
 | 8 | Step 11 | `docs/plans/step-11.md`, not written | one of its four tables is released |
 | 9 | Step 12 | `docs/plans/step-12.md`, not written | not started |
