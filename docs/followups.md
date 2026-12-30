@@ -1617,3 +1617,54 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - That exception also takes the opposite number when a cell already holds a correction to it, so a
     second correction could add a minus back. Design section 16.4 lets a correction only drop one.
     `reading_for` refuses two corrections of one cell as `duplicate_reading`, so no row is affected.
+- **What the pull requests under the School's collections table leave** (December 30, 2026, S9-B, S9-C
+  and S9-D). S9-E checked each against the merged code of step 9.
+  - `collections_period` refuses a caption whose year is on a line of its own, "MONTH OF DECEMBER"
+    over "2014", as `period_unreadable`. The dossier lists that form, and none of the 292 saved reports
+    prints it.
+  - It also refuses "MONTH OF MAY, 2017" and "October 31,2018" on a page with no fiscal year, though
+    each names its year.
+  - A sentence in capitals above the heading, with no small letter before FISCAL YEAR TO DATE, can name
+    the month. No report prints one.
+  - A comment of `core/fetch.py` says that only the City prints its date on a line of its own. The
+    School's September 2018 does too.
+  - A listing row with no title takes the title of a later row. No saved listing has such a row.
+  - The inventory tests pass when an older file of a month becomes the current one, or when one of the
+    seven reports after the inventory is missing. `assert_each_month_is_indexed_once` looks only at the
+    months of the inventory.
+  - Three comments of the collections test fixtures describe a page and name no quirk id. Two are in
+    the listing rows, and one heads `packages/datadesk/tests/core/fixtures/collections_captions.py`.
+  - `docs/deviations/step-09.md`, "A label keeps each mark that its page prints", says that the test's
+    layout cuts 283 reports. At that commit it cuts 282: 147 of the City and 135 of the School.
+  - Design section 5.3 says that a label painted without spaces keeps its own marks. When its copy joins
+    the two words that a hyphen parts, as ALL NONTAXES under ALLNON-TAXES, the hyphen is lost. No report
+    prints one.
+  - The tests of the stacking window pass when `STACKED_LABELS` ends on December 31, 2015, a month too
+    late. The window in the code is right.
+  - The tests of `core/release/provenance.py` pass when a `Dash` is not checked at all.
+  - `test_positions_release.py` tests the release row of an N/A with `#DIV/0!` and never with N/A.
+  - `cut_pages` reads a later page that prints some captions and no full row of them by position, with
+    no finding. No saved report prints one.
+  - The design lists the fields of `EditionRecords` in another order than the code.
+  - The comparisons with the old release accept any amount where a report was replaced. The three
+    replaced Junes of the City and the School's `file_replaced` lines settle a cell by its place, and
+    the tests count the cells that differ.
+  - No test holds the warning on the percents of the City's August 2021, 47 of which do not agree with
+    their amounts (MCITY-Q65).
+  - `july_month_is_fytd` holds the month to the year to date and leaves out the year before. ASSET SALES
+    of the City's July 2019 prints 973,090 and 70,490 there. Four other rows of the City's Julys differ
+    too, and none of the School's.
+  - `total_alone` puts an N/A that the sum leaves out back among its parts, so a total that would fail is
+    `missing_operand`. No cell is affected.
+  - The registry accepts the beverage tax's first name, Sweetened Beverage Tax, for all of fiscal 2017.
+    Reports print it from July to December 2016 only.
+  - Design section 5.3 says that `caption_year_findings` checks the printed years against the calendar
+    basis before FY2022. That holds for the month alone. A year to date prints its fiscal year in every
+    report. The code is right.
+  - `caption_year_findings` says that it blocks a column under the heading of another. It tells a year
+    to date from any other column, and not the two pairs of a June close from each other. In memory, June
+    2025 of either table passes with (WITH ACCRUALS) taken away, and four columns get two captions. The
+    six June closes of each table print the two headings apart.
+  - `docs/evidence/dossiers/MCITY.md`, lines A12 and A13, holds two counts of the 143 inventoried
+    reports that no longer hold. The percent fails on 78 of 8,138 rows and not 79 of 8,139, and the
+    change in the year to date on 653 of 8,882 cells and not 645 of 8,880.

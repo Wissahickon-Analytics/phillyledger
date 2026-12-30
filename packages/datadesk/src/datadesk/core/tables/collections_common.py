@@ -191,8 +191,8 @@ def lift_label_words(raws: Sequence[RawRow]) -> tuple[RawRow, ...]:
     A label on a line of its own crosses the first columns, as TOTAL PICA AND CITY WAGE TAX does,
     and page 2 of the City's January 2016 prints a label on both sides of its first number
     (MCITY-Q62). A cell keeps its numbers, dashes and ``N/A``, and a comma or a parenthesis that is
-    a piece of a number (MSCH-Q49), and gives the label the rest. The label also takes a footnote
-    mark that `cut_line` left stray, as it does the ``*`` of TOTAL TAX REVENUE, alone in a number
+    a piece of a number (MSCH-Q49), and gives the label the rest. The label also takes a word that
+    starts with ``*`` and that `cut_line` left stray, as TOTAL TAX REVENUE's does, alone in a number
     lane on page 3 of the City's September 2014.
     """
     return tuple(_lifted(raw) for raw in raws)

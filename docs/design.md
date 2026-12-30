@@ -5805,7 +5805,7 @@ What the module shows (step 9, S9-D, from a run over the 143 saved reports):
 - A label may print over the number columns or be one word with its number (MCITY-Q62, MSCH-Q40).
   `split_welds` cuts such a word, and `lift_label_words` gives the label each word of a cell that is
   neither a value word nor a lone comma, point, parenthesis or percent sign (MSCH-Q49), and each
-  footnote mark that `cut_line` left stray.
+  `*` that `cut_line` left stray.
 - `join_displaced_cells` joins a line of amounts alone to the row just above or below it that prints
   a label and a value and prints nothing, or a dash, in each column where the line prints a number
   (MCITY-Q63, MSCH-Q41). The dash gives way: the totals under it add up with the number. A line that
