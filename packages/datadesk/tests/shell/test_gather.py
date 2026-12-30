@@ -61,6 +61,7 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
     assert repo.index == parse_index(text(INDEX_PATH))
     assert repo.registry == load_registry(texts(REGISTRY_PATH))
     assert repo.rows == (
+        load_row_schema("birt_sector", text(f"{ROWS_PATH}/birt_sector.toml")),
         load_row_schema("collections_city", text(f"{ROWS_PATH}/collections_city.toml")),
         load_row_schema("collections_school", text(f"{ROWS_PATH}/collections_school.toml")),
         *(
@@ -70,6 +71,7 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
         load_row_schema("qcmr_obligations", text(OBLIGATIONS_ROWS_FILE)),
         load_row_schema("qcmr_personal_services", text(PERSONAL_SERVICES_ROWS_FILE)),
         load_row_schema("qcmr_positions", text(ROWS_FILE)),
+        load_row_schema("sales_sector", text(f"{ROWS_PATH}/sales_sector.toml")),
     )
     tables = frozenset(
         {
@@ -80,6 +82,8 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
             "bib_history",
             "collections_city",
             "collections_school",
+            "birt_sector",
+            "sales_sector",
         }
     )
     assert repo.records == load_records(texts(RECORDS_PATH), repo.index, tables)
