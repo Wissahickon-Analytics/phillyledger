@@ -51,21 +51,22 @@ from checkedtables.text import normalize_label
 from checkedtables.words import Document
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.context import Failed, Parsed, RepoSnapshot
-from datadesk.core.domain import DocumentVersion, EditionKey, Period
+from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
 from datadesk.core.fetch import confirm_period, pdf_key
 from datadesk.core.glyphs import CodedFont, propose_names
 from datadesk.core.ocr import OcrPage, ocr_pages
 from datadesk.core.parse_plan import ParseJob, ocr_word_key, parse_context, run_parse_job
 from datadesk.core.records import GlyphNames, records_for
-from datadesk.core.tables import collections_city, qcmr_personal_services
+from datadesk.core.tables import collections_city, collections_school, qcmr_personal_services
 from datadesk.core.tables.qcmr_positions import TABLE, parse
 from datadesk.shell import cli
+from datadesk.shell.adapters.cache_dir import DirCache
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.adapters.s3 import s3_store
 from datadesk.shell.gather import RECORDS_PATH, gather_repo
-from datadesk.shell.ports import ObjectStore
+from datadesk.shell.ports import Deps, ObjectStore
 from datadesk.shell.run_glyphs import glyphs_command
-from datadesk.shell.run_parse import decode_ocr, merged_document
+from datadesk.shell.run_parse import decode_ocr, merged_document, run_parse
 from datadesk.shell.settings import MissingSettings, load_settings
 
 HELD_PDFS = "DATADESK_HELD_PDFS"
@@ -609,3 +610,27 @@ def test_each_held_city_report_passes_its_gate() -> None:
         if not edition.gate.passed
     }
     assert blocked == {}, blocked
+
+
+# The 142 are the months to May 2026 (docs/plans/step-09.md, call 2). A later month must parse too.
+@pytest.mark.enable_socket
+def test_each_inventoried_school_edition_parses() -> None:
+    try:
+        store = s3_store(load_settings(os.environ))
+    except MissingSettings as error:
+        pytest.skip(f"the reports are in the archive bucket: {error}")
+    repo = gather_repo(REPO)
+    assert isinstance(repo, RepoSnapshot), repo
+    school = [v for v in repo.index.versions if v.edition.series == collections_school.TABLE]
+    deps = Deps(None, store, PdfPlumberReader(), DirCache(REPO / ".cache/words"), None, None)
+    parsed = run_parse(deps, replace(repo, index=ArchiveIndex(tuple(school))))
+    ends = [each.version.edition.period.end for each in parsed]
+    assert len(set(ends)) == len(ends) == len(school)
+    assert len([end for end in ends if end <= date(2026, 5, 31)]) == 142
+    unread = {
+        each.version.edition.id(): each.result
+        for each in parsed
+        if not isinstance(each.result, Parsed)
+        or any(finding.severity is Severity.BLOCK for finding in each.result.findings)
+    }
+    assert unread == {}
