@@ -2,8 +2,9 @@
 
 Piece 6 of `docs/queue.md`, on the full track, under the standing go and the lighter review rule
 of December 29, 2026. The step's check, as design section 15 words it: "143 City and 142 School
-editions parse. The 74 numeric records are re-keyed and all used. August 2026 needs one
-`DashRule`. Stacked labels join only inside the 2014 window; a test page from 2016 with the same
+editions parse. Of the 74 numeric records 73 are re-keyed as they are, that of June 2021 is
+rewritten for the report the City now publishes (decision 70), and all are used. August 2026
+needs one `DashRule`. Stacked labels join only inside the 2014 window; a test page from 2016 with the same
 shape gives an orphan finding."
 
 The plan was written on `main` at `1d7c0cc`, with release `2026.12.30` live, and revised once on
@@ -111,7 +112,7 @@ throwaway cut that no pull request keeps.
 | --- | --- | --- | --- |
 | C1 | 143 City editions parse | S9-D | `test_each_inventoried_city_edition_parses` in `tests/test_held_reports.py` (reads the bucket, skips in CI, the owner of the pull request records the run), `test_each_city_fixture_parses` in `tests/test_collections_city.py`, and `test_the_city_inventory_holds_143_months_each_indexed_once` in `tests/test_archive_inventory.py` (S9-B) |
 | C2 | 142 School editions parse | S9-E | the same three for the School table, in `tests/test_collections_school.py`, with 142 |
-| C3 | The 74 numeric records are re-keyed and all used | S9-D | `test_each_of_the_96_old_cells_fails_its_sum_and_its_record_is_used` in `tests/test_held_reports.py`: for each row of `city-old-cells.tsv` the checked edition holds one failure of that sum, row, column and residual, one of the 74 acknowledgments covers it, no two cover one failure, and none of the 74 is unused. In CI, `test_july_2024_uses_its_two_records_and_loses_one_when_a_failure_is_gone` in `tests/test_collections_acks.py`, on fixtures of the four pages |
+| C3 | Of the 74 numeric records 73 are re-keyed as they are, that of June 2021 is rewritten for the report the City now publishes (decision 70), and all are used | S9-D | `test_each_of_the_96_old_cells_fails_its_sum_and_its_record_is_used` in `tests/test_held_reports.py`: for each row of `city-old-cells.tsv` the checked edition holds one failure of that sum, row, column and residual, one of the 74 acknowledgments covers it, no two cover one failure, and none of the 74 is unused. In CI, `test_july_2024_uses_its_two_records_and_loses_one_when_a_failure_is_gone` in `tests/test_collections_acks.py`, on fixtures of the four pages |
 | C4 | August 2026 needs one `DashRule` | S9-D | `test_august_2026_passes_with_its_one_dash_rule`, which also finds the rule used and no second one, and `test_august_2026_without_its_dash_rule` in `tests/test_collections_city.py`. The second asserts what the page shows: the gate's block, or each sum the rule feeds as `MISSING_OPERAND` |
 | C5 | Stacked labels join only inside the 2014 window | S9-C | `test_stacked_labels_join_on_the_page_of_november_2015`, `test_no_label_joins_on_the_page_of_december_2015` and `test_no_label_joins_on_a_stacked_page_dated_june_2014` in `tests/test_collections_common.py` |
 | C6 | A test page from 2016 with the same shape gives an orphan finding | S9-C | `test_the_stacked_page_dated_2016_gives_an_orphan_finding_for_each_amount_line` in `tests/test_collections_common.py`: the words of November 2015 under an edition of November 2016, with the displaced-cell join run on them too |
@@ -258,7 +259,9 @@ checks, and would put two tables, the records and the release in one diff.
 1. **A file the City replaced.** The 96 cells were measured on the held copies. Seven held files
    are not the City's current ones, and the record of June 2021 names three cells of one
    (fact 3). A record that the archived file does not fail by its residual is not used. Clause
-   C3 is never reworded, so the run stops (stop 3).
+   C3 is never reworded, so the run stops (stop 3). It stopped on December 30, 2026. The archived
+   June 2021 leaves two of its three cells by other residuals, and the owner's decision 70
+   changed the clause and the two rows of `city-old-cells.tsv`. The other 93 cells keep theirs.
 2. **The probe is not the cut.** The real cut may find a failure the probe missed, or count the
    parts of a line sum otherwise. The pinned table of C3 shows each difference.
 3. **The August dash.** One `DashRule` must cover what 63 old records covered, on a page not yet
