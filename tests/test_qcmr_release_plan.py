@@ -483,7 +483,7 @@ def test_notes_name_each_sum_of_fy2007_that_fails() -> None:
         )
     assert {name: len(sums) for name, sums in failing.items()} == {
         P1: 0,
-        CASH: 1,
+        CASH: 0,
         OBLIGATIONS: 21,
         PERSONAL_SERVICES: 16,
     }
@@ -792,7 +792,7 @@ def told_of(rows: Iterable[ReleaseRow]) -> dict[CellName, tuple[object, ...]]:
     return told
 
 
-RECORDS_OF_THE_PANEL = ((CASH, 715), (OBLIGATIONS, 1_048), (PERSONAL_SERVICES, 1_934), (P1, 140))
+RECORDS_OF_THE_PANEL = ((CASH, 714), (OBLIGATIONS, 1_048), (PERSONAL_SERVICES, 1_934), (P1, 140))
 
 
 def test_each_panel_row_has_the_grade_the_value_and_the_words_of_its_record() -> None:

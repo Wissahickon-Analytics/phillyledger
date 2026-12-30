@@ -197,7 +197,7 @@ def test_the_panel_reads_again_the_signed_cells_that_a_sum_proves() -> None:
         for record in signed
         if record_reads(record, each.cell)
     }
-    assert (len(signed), len(again)) == (269, 65)
+    assert (len(signed), len(again)) == (270, 65)
 
 
 @cache

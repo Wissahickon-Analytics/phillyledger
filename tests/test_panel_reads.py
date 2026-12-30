@@ -44,7 +44,7 @@ from tests.test_registry_data import REPO
 from checkedtables.cells import Amount, Cell, Reading, Unreadable
 from checkedtables.checks.engine import CheckReport, Outcome
 from checkedtables.kinds import Grade, SourceKind
-from checkedtables.records import CellReading, PanelReading, ReviewedReading
+from checkedtables.records import CellReading, CorrectedReading, PanelReading, ReviewedReading
 from checkedtables.refs import Box, Sha256
 from checkedtables.table import RowKey, Severity
 from checkedtables.words import Document, Word
@@ -826,7 +826,12 @@ def test_the_fourth_batch_moves_no_record_of_fy2008_q1() -> None:
     ("number", "documents_of", "counts", "doubted"),
     [
         (4, documents_of_2006, {PanelReading: 611}, 0),
-        (6, documents_of_2007, {PanelReading: 2_405, ReviewedReading: 1}, 66),
+        (
+            6,
+            documents_of_2007,
+            {PanelReading: 2_404, ReviewedReading: 1, CorrectedReading: 1},
+            66,
+        ),
     ],
 )
 def test_a_cell_with_no_record_keeps_the_scans_value(
