@@ -163,6 +163,11 @@ class Density(StrEnum):            # step 8, S8-A
                                    # RowSum, ColumnSum and ChildrenSum leave it out
 
 
+class Uncaptioned(StrEnum):        # step 9, S9-C: a page after a grid page with no caption
+    STOP = "stop"                  # is commentary, and the table stops with a finding
+    CONTINUE = "continue"          # goes on with the columns of the page before it
+
+
 class PercentSign(StrEnum):
     REQUIRED = "required"
     OPTIONAL = "optional"
@@ -437,6 +442,9 @@ class Layout:
     table: str                         # the subject "<doc sha8>:<table>" of cut_pages' findings
     eras: tuple[Era, ...]
     body: BodyRule
+    lanes: Callable[[Sequence[Line]], tuple[Lane, ...]] = lanes_from_values   # step 9 (S9-C)
+    uncaptioned: Uncaptioned = Uncaptioned.STOP       # CONTINUE: a page after a grid page that
+                                       # prints no caption goes on with that page's columns
 
 
 @dataclass(frozen=True, slots=True)
@@ -2331,6 +2339,12 @@ def lanes_from_values(body: Sequence[Line]) -> tuple[Lane, ...]: ...
     # from the right edge of the lane before it to its own rightmost edge, so lanes meet and a
     # caption over the left part of a column lands over its lane. The first lane starts at the
     # leftmost left edge of its cells, so a "$" that opens a cell is in it.
+def lanes_from_extents(body: Sequence[Line]) -> tuple[Lane, ...]: ...
+    # step 9 (S9-C), for the monthly collections, whose dashes and N/As end anywhere in their
+    # column (MCITY-Q60). The cells are lanes_from_values'. Those that hold a digit join into one
+    # span wherever they overlap across the page. Any other cell widens the leftmost span it comes
+    # within one of its glyphs of, and makes no lane, so a column of dashes alone has none
+    # (QCASH-Q35). A lane runs from the right edge of the one before it to that of its span.
 def lanes_from_rules(rules: Sequence[Rule], region: Box) -> tuple[Lane, ...]: ...
     # lanes between consecutive vertical rules that run from the region's top or above to its
     # bottom or below; the region's x0 and x1 are not read. A rule is vertical when under 1 pt
@@ -2415,6 +2429,12 @@ def cut_pages(layout: Layout, pages: Sequence[PageLines], on: date,
     # findings (step 8, S8-A, F029). A last header line that prints the caption of every
     # column of the era is the caption row and gives none, as `July 31 ... June 30` over the
     # balances of the QCMR cash page 2 (step 8, S8-D, follow-up 1 of pull request 105).
+    # Step 9 (S9-C): lanes come from layout.lanes. Under Uncaptioned.CONTINUE a page after a
+    # grid page is no commentary, since the monthly City collections print their captions on
+    # page 1 alone from July 2024 (MCITY-Q61). Such a page binds in order the columns that the
+    # page before it bound, when its lanes are as many and each ends within one glyph of that
+    # page's, else BLOCK continuation_lanes_differ. A page with no body line gives no row and a
+    # WARN page_without_rows, or a BLOCK row_in_header when one of its lines ends in a value.
 
 
 # checkedtables/lex.py

@@ -16,8 +16,8 @@ from packages.checkedtables.tests.grid import (
     values,
 )
 
-from checkedtables.columns import ColumnSpec, Era
-from checkedtables.kinds import ValueKind
+from checkedtables.columns import ColumnSpec, Era, lanes_from_extents
+from checkedtables.kinds import Uncaptioned, ValueKind
 from checkedtables.lines import Line, PageLines, has_values
 from checkedtables.pages import BodyRule
 from checkedtables.pipeline import CutPages, Layout, cut_pages
@@ -191,3 +191,61 @@ def test_bind_by_position_binds_only_a_page_that_the_caller_names() -> None:
     assert [spec.name for spec, _ in by_position.columns] == list(NAMES)
     assert all(lane and lane.caption for _, lane in by_caption.columns)
     assert all(lane and not lane.caption for _, lane in by_position.columns)
+
+
+def test_a_layout_names_how_its_lanes_are_found() -> None:
+    ragged = f"{BODY}\n{at((0, 'Zoo'), (21, '1234'))}"
+    pages = (page(3, f"{header()}\n{ragged}"),)
+    assert stop_of(cut_pages(LAYOUT, pages, ON)).code == "lane_unclaimed"
+    cut = cut_of(cut_pages(replace(LAYOUT, lanes=lanes_from_extents), pages, ON))
+    assert [spec.name for spec, _ in cut.binding.columns] == list(NAMES)
+
+
+ONWARD = replace(LAYOUT, uncaptioned=Uncaptioned.CONTINUE)
+CAPTIONED = page(3, f"{header()}\n{BODY}")
+
+
+def test_a_page_with_rows_and_no_caption_takes_the_columns_of_the_page_before() -> None:
+    last = page(5, values("Zoo", "13", "3", "15", "4", "(2)"))
+    cut = cut_of(cut_pages(ONWARD, (CAPTIONED, page(4, BODY), last), ON))
+    assert cut.findings == ()
+    assert [each.number for each in cut.pages] == [3, 4, 5]
+    assert [name for name, _ in cut.raws[-1].cells] == list(NAMES)
+    assert [[word.text for word in words] for _, words in cut.raws[-1].cells] == [
+        ["13"],
+        ["3"],
+        ["15"],
+        ["4"],
+        ["(2)"],
+    ]
+    assert cut.pages[1].binding.captions == ()
+
+
+def test_an_uncaptioned_page_whose_lanes_are_others_stops_the_table() -> None:
+    fewer = values("TOTAL", "132", "33", "154", "44")
+    moved = values("TOTAL", "132", "33", "154", "44", "22").replace("154", "   154")
+    near = values("TOTAL", "132", "33", "154", "44", "22").replace("154 ", " 154")
+    for body in (fewer, moved):
+        found = stop_of(cut_pages(ONWARD, (CAPTIONED, page(4, body)), ON))
+        assert (found.code, found.page) == ("continuation_lanes_differ", 4)
+    assert cut_of(cut_pages(ONWARD, (CAPTIONED, page(4, near)), ON)).findings == ()
+
+
+def test_a_page_of_a_table_that_continues_with_no_row_is_a_warning() -> None:
+    pages = (CAPTIONED, page(4, header()), page(5, COMMENTARY), page(6, TOTAL))
+    cut = cut_of(cut_pages(ONWARD, pages, ON))
+    assert [each.number for each in cut.pages] == [3, 6]
+    assert [(f.severity, f.code, f.page) for f in cut.findings] == [
+        (Severity.WARN, "page_without_rows", 4),
+        (Severity.WARN, "page_without_rows", 5),
+    ]
+    assert stop_of(cut_pages(ONWARD, (page(4, header()),), ON)).code == "no_grid_page"
+
+
+def test_a_row_that_the_body_rule_does_not_know_on_a_page_with_no_other_is_a_finding() -> None:
+    known = BodyRule(start=lambda line: line.text.startswith("Parks"), stop=None)
+    pages = (CAPTIONED, page(4, f"{TOTAL}\nA note under it"))
+    cut = cut_of(cut_pages(replace(ONWARD, body=known), pages, ON))
+    assert [(f.severity, f.code, f.page) for f in cut.findings] == [
+        (Severity.BLOCK, "row_in_header", 4)
+    ]

@@ -26,6 +26,7 @@ from checkedtables.columns import (
     bind_columns,
     choose_era,
     cut_line,
+    lanes_from_extents,
     lanes_from_rules,
     lanes_from_values,
 )
@@ -112,6 +113,25 @@ def test_a_column_that_drifts_down_a_skewed_page_is_one_lane_no_wider_than_twice
     assert [lane.x1 for lane in lanes_from_values(text_lines(drifting))] == [138.0]
     chained = "\n".join(at((0, "Row"), (start, "12")) for start in (18, 19, 20, 21, 22, 23))
     assert [lane.x1 for lane in lanes_from_values(text_lines(chained))] == [144.0, 150.0]
+
+
+def test_numbers_that_overlap_across_a_column_are_one_lane_whatever_their_right_edges() -> None:
+    rows = (
+        at((0, "Parks"), (20, "1,234,567"), (40, "12.5%")),
+        at((0, "Roads"), (22, "890"), (40, "7%")),
+    )
+    lines = text_lines("\n".join(rows))
+    assert [lane.x1 for lane in lanes_from_values(lines)] == [150.0, 174.0, 252.0, 270.0]
+    assert lanes_from_extents(lines) == (Lane(120.0, 174.0, ""), Lane(174.0, 270.0, ""))
+    assert lanes_from_extents(()) == ()
+
+
+def test_a_placeholder_widens_the_column_it_touches_and_makes_no_lane_alone() -> None:
+    numbers = at((0, "Parks"), (20, "1,234"), (30, "5,678"))
+    for x, right in ((25, 156.0), (26, 162.0), (27, 150.0)):
+        dashed = at((0, "Roads"), (x, "-"), (40, "N/A"))
+        lanes = lanes_from_extents(text_lines(f"{numbers}\n{dashed}"))
+        assert lanes == (Lane(120.0, right, ""), Lane(right, 210.0, "")), x
 
 
 def test_a_mark_beside_a_label_seeds_no_lane() -> None:
