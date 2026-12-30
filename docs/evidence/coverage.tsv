@@ -152,7 +152,7 @@ MCITY-Q07	datadesk.core.fetch.confirm_period	The MONTH OF before FISCAL YEAR TO 
 MCITY-Q08	datadesk.core.watch.plan_watch	A sha already indexed under another period is rejected as a content alias.
 MCITY-Q09	datadesk.core.fetch.plan_fetch	New bytes replace nothing; a new DocumentVersion is added only after confirm_period passes.
 MCITY-Q11	datadesk.core.tables.collections_city.parse	caption_year_findings checks each page's month caption years against the basis in force on the edition date (calendar before FY2022, fiscal after).
-MCITY-Q12	checkedtables.columns.bind_columns	Lane captions are assembled from every header line over the lane, on every page; cut_pages requires every page to bind the same columns.
+MCITY-Q12	checkedtables.columns.bind_columns	Lane captions are assembled from every header line over the lane, on every page; cut_pages requires every page to bind the same columns. collections_common.whole_captions publishes each caption from its first line, and a month under the heading of the year to date is a BLOCK heading_mismatch.
 MCITY-Q13	checkedtables.text.squash	Squashed caption comparison joins a glyph seam in a year.
 MCITY-Q14	checkedtables.columns.bind_columns	Current estimate and prior-year budget and final are optional ColumnSpecs.
 MCITY-Q15	checkedtables.columns.bind_columns	Revised budget is an optional ColumnSpec.

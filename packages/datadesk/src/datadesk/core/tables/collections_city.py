@@ -50,6 +50,7 @@ from datadesk.core.tables.collections_common import (
     opens_known_row,
     orphan_findings,
     split_welds,
+    whole_captions,
 )
 
 TABLE = "collections_city"
@@ -169,6 +170,7 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
     cut = cut_pages(layout, pages, ctx.period.end)
     if isinstance(cut, Finding):
         return Failed((cut,))
+    cut = whole_captions(cut)
     findings = list(cut.findings)
     for page in cut.pages:
         years, excused = caption_year_findings(page.binding, page.header, ctx.period, ctx.notes)

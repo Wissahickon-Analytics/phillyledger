@@ -34,6 +34,7 @@ from datadesk.core.tables.collections_common import (
     money_measures,
     orphan_findings,
     split_welds,
+    whole_captions,
 )
 from datadesk.core.vocab import Quantity, Window
 
@@ -257,7 +258,7 @@ def years(
 ) -> tuple[list[tuple[str, str]], frozenset[str]]:
     findings: list[tuple[str, str]] = []
     used: frozenset[str] = frozenset()
-    for page in done.pages:
+    for page in whole_captions(done).pages:
         if page.binding.captions:
             period = Period(end.replace(day=1), end)
             found, excused = caption_year_findings(page.binding, page.header, period, notes)

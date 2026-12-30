@@ -433,7 +433,9 @@ A column's `caption` regex must match on the first printed line of the caption i
 `Binding.captions` reads the lane's words from the first header line that the regex matches down
 to the last header line. A word that overlaps two lanes is in the one it overlaps most, so the
 `BUDGET` that Table O-2 of FY2014 Q3 prints 1.4 points into the adopted budget's lane stays in the
-caption of the variance on its left (step 8, S8-B).
+caption of the variance on its left (step 8, S8-B). The monthly collections print one heading over
+two columns of years, which no lane's regex can start at, so `whole_captions` reads their captions
+again (section 5.3).
 
 ```python
 # checkedtables/pipeline.py
@@ -3843,6 +3845,9 @@ def attach_stacked_labels(raws: Sequence[RawRow]) -> tuple[RawRow, ...]: ...
 def join_displaced_cells(raws: Sequence[RawRow]) -> tuple[RawRow, ...]: ...    # step 9 (S9-C)
 def orphan_findings(raws: Sequence[RawRow]) -> tuple[Finding, ...]: ...
     # step 9 (S9-C): BLOCK orphan_amounts, "<sha8>:orphan", for each row of amounts with no label
+def whole_captions(cut: CutPages) -> CutPages: ...
+    # step 9 (S9-D): each column's caption from the line that prints NECESSARY to the line of the
+    # years, a heading over two columns of years in both, as "MONTH OF AUGUST 2027"
 def caption_year_findings(binding: Binding, header: Sequence[Line], period: Period,
                           notes: Sequence[EditionNote]) -> tuple[tuple[Finding, ...], frozenset[str]]: ...
 def budget_columns(end: date) -> tuple[str, ...]: ...
@@ -5683,6 +5688,7 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
     cut = cut_pages(layout, pages, ctx.period.end)
     if isinstance(cut, Finding):
         return Failed((cut,))
+    cut = whole_captions(cut)                                                       # MCITY-Q12
     findings = list(cut.findings)
     for page in cut.pages:
         years, excused = caption_year_findings(page.binding, page.header, ctx.period, ctx.notes)
@@ -5754,9 +5760,12 @@ What the module shows (step 9, S9-D, from a run over the 143 saved reports):
 - Every column is `SPARSE`, since many lines print a budget alone or none, and a sum over the
   column finds a lost number. `prior_year_final` and the three budgets print at some totals and on
   none of their lines, so a total there may stand alone (`total_alone`, MCITY-Q32).
-- `month` and `month_prior` share a caption pattern and bind in printed order. Then
-  `caption_year_findings` checks the printed years on every page against the calendar basis
-  before FY2022 and the fiscal basis after (MCITY-Q11, MCITY-Q12).
+- The columns of years share one caption pattern and bind in printed order. `whole_captions` then
+  reads each caption again, from the line that prints NECESSARY to the line of the years, and gives
+  a heading over two columns of years to both (MCITY-Q12). `caption_year_findings` holds every page
+  to it: a year to date prints FISCAL YEAR TO DATE and no other column does, so a page that turns
+  the two headings round is BLOCK `heading_mismatch`. It also checks the printed years against the
+  calendar basis before FY2022 and the fiscal basis after (MCITY-Q11).
 - Stacked labels are joined only inside the 2014 window. Outside it, a heading followed by an
   amount-only line is an orphan finding (change 18), which `orphan_findings` gives.
 - `dedupe_overprint` removes, and never creates, words. It drops three shapes on one line, each only
@@ -7333,7 +7342,7 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `core/tables/qcmr_obligations.py` | O-2 | 120 |
 | `core/tables/qcmr_personal_services.py` | O-3, `block_schema` and the typed reader of notes | 170 |
 | `core/tables/qcmr_positions.py` | P-1 (section 5.1) | 90 |
-| `core/tables/collections_common.py` | `dedupe_overprint`, `split_welds`, `lift_label_words`, `attach_stacked_labels`, `join_displaced_cells`, `orphan_findings`, `caption_year_findings`, `money_measures` | 170 |
+| `core/tables/collections_common.py` | `dedupe_overprint`, `split_welds`, `lift_label_words`, `attach_stacked_labels`, `join_displaced_cells`, `orphan_findings`, `whole_captions`, `caption_year_findings`, `money_measures` | 170 |
 | `core/tables/collections_city.py` | City (section 5.3) | 130 |
 | `core/tables/collections_school.py` | School | 120 |
 | `core/tables/wage_industry.py` | wage by industry, `period_kind` | 130 |

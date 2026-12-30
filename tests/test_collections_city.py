@@ -15,7 +15,7 @@ from checkedtables.checks.dsl import CellsEqual, CheckSet, ChildrenSum, ColumnSu
 from checkedtables.checks.engine import FailureKey, Outcome
 from checkedtables.lines import group_lines
 from checkedtables.table import Finding, RowKind, Severity, Table
-from checkedtables.words import Document
+from checkedtables.words import Document, Word
 from datadesk.core.checks.run import CheckedEdition
 from datadesk.core.checks.series import compare_editions, cross_edition_checks
 from datadesk.core.context import Failed, Parsed, ParsedDocument, RepoSnapshot
@@ -209,6 +209,101 @@ def test_a_wrapped_label_over_an_error_word_is_published_whole_beside_its_amount
     ]
     assert row.label_printed == "LESS: TOTAL PICA WAGE, EARNINGS AND NET PROFITS TAX"
     assert (row.printed, row.value) == ("408,491,218", 408491218)
+
+
+@pytest.mark.parametrize(
+    ("end", "captions"),
+    [
+        (
+            AUGUST_2026,
+            {
+                "prior_year_final": "JULY, 2025 TO JUNE, 2026 - Prelim",
+                "budget": "FY2027 Adopted Budget Estimates",
+                "month": "MONTH OF AUGUST 2027",
+                "month_prior": "MONTH OF AUGUST 2026",
+                "fytd": "FISCAL YEAR TO DATE 2027",
+                "fytd_prior": "FISCAL YEAR TO DATE 2026",
+                "increase": "INCREASE (DECREASE)",
+                "remaining": "NECESSARY TO MEET BUDGET ESTIMATES",
+                "pct": "PCT BUDGET ESTIM COLL",
+            },
+        ),
+        (
+            date(2025, 6, 30),
+            {
+                "budget": "FY2025 Original Budget Estimates",
+                "revised_budget": "FY2025 Revised Budget Estimates",
+                "month": "MONTH OF JUNE 2025",
+                "month_prior": "MONTH OF JUNE 2024",
+                "fytd_pre_accrual": "FISCAL YEAR TO DATE 2025",
+                "fytd_prior_pre_accrual": "FISCAL YEAR TO DATE 2024",
+                "net_accrual": "NET ACCRUALS 2025",
+                "net_accrual_prior": "NET ACCRUALS 2024",
+                "fytd": "FISCAL YEAR TO DATE (WITH ACCRUALS) 2025",
+                "fytd_prior": "FISCAL YEAR TO DATE (WITH ACCRUALS) 2024",
+                "increase": "INCREASE (DECREASE)",
+                "remaining": "NECESSARY TO MEET BUDGET ESTIMATES",
+                "pct": "PCT BUDGET ESTIM COLL",
+            },
+        ),
+    ],
+    ids=["ordinary", "june_close"],
+)
+def test_each_column_is_published_under_the_whole_caption_that_is_printed_over_it(
+    end: date, captions: dict[str, str]
+) -> None:
+    assert {each.name: each.caption for each in table(end).columns if each.printed} == captions
+
+
+@pytest.mark.parametrize(
+    ("end", "headings", "found"),
+    [
+        (
+            AUGUST_2026,
+            ("MONTH OF AUGUST", "FISCAL YEAR TO DATE"),
+            {
+                "month": "heading_mismatch",
+                "month_prior": "heading_mismatch",
+                "fytd": "heading_mismatch",
+                "fytd_prior": "heading_mismatch",
+            },
+        ),
+        (
+            date(2025, 6, 30),
+            ("FISCAL YEAR TO DATE", "FISCAL YEAR TO DATE (WITH ACCRUALS)"),
+            {TABLE: "columns_out_of_order"},
+        ),
+    ],
+    ids=["month_and_year_to_date", "before_and_after_accruals"],
+)
+def test_a_page_that_prints_two_headings_the_other_way_round_is_blocked(
+    end: date, headings: tuple[str, str], found: dict[str, str]
+) -> None:
+    page, *others = (fixture_page(f"{TABLE}_{end:%Y_%m_%d}_p{number}") for number in PAGES[end])
+
+    def printed(heading: str) -> tuple[Word, ...]:
+        runs = (page.words[at : at + len(heading.split())] for at in range(len(page.words)))
+        return next(run for run in runs if " ".join(word.text for word in run) == heading)
+
+    def middle(heading: tuple[Word, ...]) -> float:
+        return (heading[0].box.x0 + heading[-1].box.x1) / 2
+
+    left, right = map(printed, headings)
+    by = middle(right) - middle(left)
+    moves = {word.ref: by for word in left} | {word.ref: -by for word in right}
+
+    def moved(word: Word) -> Word:
+        x = moves.get(word.ref, 0)
+        return replace(word, box=replace(word.box, x0=word.box.x0 + x, x1=word.box.x1 + x))
+
+    turned = replace(page, words=tuple(map(moved, page.words)))
+    job = ParseJob(page.doc_sha256, TABLE, ())
+    doc = Document(page.doc_sha256, (turned, *others))
+    result = run_parse_job(job, doc, parse_context(job, snapshot())).result
+    assert isinstance(result, Parsed | Failed), result
+    blocked = blocking(result.findings)
+    assert {each.subject.split(":")[1]: each.code for each in blocked} == found
+    assert {each.page for each in blocked} == {page.number}
 
 
 def test_a_column_that_the_report_does_not_print_gives_no_release_row() -> None:

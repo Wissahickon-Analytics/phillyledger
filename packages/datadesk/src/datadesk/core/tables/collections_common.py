@@ -16,6 +16,7 @@ from re import compile
 from checkedtables.columns import Binding, Era
 from checkedtables.lex import split_numeric_runs
 from checkedtables.lines import Line, group_lines, has_values
+from checkedtables.pipeline import CutPage, CutPages
 from checkedtables.refs import Sha256
 from checkedtables.rows import RawRow, RowSchema, join_rows
 from checkedtables.table import Finding, Severity
@@ -46,6 +47,12 @@ _YEARS_BACK = (
     ("net_accrual_prior", 1),
     ("fytd", 0),
     ("fytd_prior", 1),
+)
+_PAIRS = (
+    ("month", "month_prior"),
+    ("fytd_pre_accrual", "fytd_prior_pre_accrual"),
+    ("net_accrual", "net_accrual_prior"),
+    ("fytd", "fytd_prior"),
 )
 _TO_DATE = Stated(Kind.ACTUAL, Window.FISCAL_YTD)
 _TO_DATE_PRIOR = Stated(Kind.ACTUAL, Window.FISCAL_YTD, year=-1)
@@ -193,10 +200,34 @@ def orphan_findings(raws: Sequence[RawRow]) -> tuple[Finding, ...]:
     return tuple(found)
 
 
+def whole_captions(cut: CutPages) -> CutPages:
+    """Return the cut with the caption of each column as the page prints it, from its first line.
+
+    The kit starts a caption at the first line that a column's regex matches, so a month and a
+    year to date would both be published as ``2027``. Here a caption starts at the line that
+    prints NECESSARY, the first under the title, and ends at the line of the years. Two columns
+    of years share the heading over them, so August 2026 gives ``MONTH OF AUGUST 2027`` and
+    ``FISCAL YEAR TO DATE 2027``. October 2018 prints a date there and no month heading. Each
+    word goes to the lane that holds its middle, and one left of every lane, as ``JULY,`` is, to
+    the first. A page that prints no caption keeps none.
+    """
+    pages = tuple(
+        replace(page, binding=replace(page.binding, captions=_whole_captions(page)))
+        if page.binding.captions
+        else page
+        for page in cut.pages
+    )
+    return replace(cut, binding=pages[0].binding, pages=pages)
+
+
 def caption_year_findings(
     binding: Binding, header: Sequence[Line], period: Period, notes: Sequence[EditionNote]
 ) -> tuple[tuple[Finding, ...], frozenset[str]]:
-    """Hold the year printed over each month and year to date column to the edition.
+    """Hold the heading and the year printed over each month and year to date to its column.
+
+    The captions are those of `whole_captions`. A year to date prints FISCAL YEAR TO DATE over its
+    years, and no other column does. The two headings share one form of year, so the order of the
+    columns alone would pass a page that prints them the other way round.
 
     The last year of a column's caption counts. A year to date prints its fiscal year. A month
     prints its calendar year before July 2021 and its fiscal year from then on, so September 2021
@@ -220,9 +251,9 @@ def caption_year_findings(
     Returns
     -------
     tuple[tuple[Finding, ...], frozenset[str]]
-        A BLOCK ``heading_mismatch`` for each column that prints another year or none and that no
-        note excuses, with the subject ``"<doc sha8>:<column>"``, and the ids of the notes that
-        excused one.
+        A BLOCK ``heading_mismatch`` for each column under the heading of another, and for each
+        that prints another year or none and that no note excuses, with the subject
+        ``"<doc sha8>:<column>"``, and the ids of the notes that excused one.
     """
     fiscal = fiscal_year_of(period.end)
     month = fiscal if period.end >= _FISCAL_MONTHS_FROM else period.end.year
@@ -232,12 +263,16 @@ def caption_year_findings(
     for column, back in _YEARS_BACK:
         if column not in captions:
             continue
+        page, doc = header[0].page, header[0].words[0].ref.doc_sha256
+        subject = f"{doc[:8]}:{column}"
+        if ("YEAR TO DATE" in captions[column]) != column.startswith("fytd"):
+            message = f"the heading over {column} is that of {captions[column]!r}"
+            findings.append(_block("heading_mismatch", subject, message, page, doc))
         expected = str((month if column.startswith("month") else fiscal) - back)
         years = _PRINTED_YEAR.findall(captions[column])
         printed = years[-1] if years else ""
         if printed.replace(",", "") == expected:
             continue
-        page, doc = header[0].page, header[0].words[0].ref.doc_sha256
         excuses = {
             note.id
             for note in notes
@@ -248,7 +283,7 @@ def caption_year_findings(
         used |= excuses
         if not excuses:
             message = f"the caption over {column} is {captions[column]!r}, not of {expected}"
-            findings.append(_block("heading_mismatch", f"{doc[:8]}:{column}", message, page, doc))
+            findings.append(_block("heading_mismatch", subject, message, page, doc))
     return tuple(findings), frozenset(used)
 
 
@@ -297,6 +332,35 @@ def money_measures(era: Era, scope: Scope) -> MeasureSet:
             for column in era.columns
         )
     )
+
+
+def _whole_captions(page: CutPage) -> tuple[tuple[str, str], ...]:
+    """Return the caption of each bound column of a page that prints captions."""
+    lanes = {spec.name: lane for spec, lane in page.binding.columns if lane is not None}
+
+    def column_under(word: Word) -> str:
+        middle = (word.box.x0 + word.box.x1) / 2
+        after = (name for name, lane in reversed(lanes.items()) if lane.x0 < middle)
+        return next(after, next(iter(lanes)))
+
+    def over(columns: Sequence[str], printed: Sequence[Line]) -> list[str]:
+        words = (word for line in printed for word in line.words)
+        return [word.text for word in words if column_under(word) in columns]
+
+    first = next(at for at, line in enumerate(page.header) if "NECESSARY" in line.text)
+    lines = page.header[first:]
+    dated = (
+        at
+        for at, line in enumerate(lines)
+        if any(map(_PRINTED_YEAR.fullmatch, over(("fytd",), (line,))))
+    )
+    years = max(dated, default=0)
+    captions: list[tuple[str, str]] = []
+    for name in lanes:
+        together = next((pair for pair in _PAIRS if name in pair), (name,))
+        words = (*over(together, lines[:years]), *over((name,), (lines[years],)))
+        captions.append((name, " ".join(words)))
+    return tuple(captions)
 
 
 def _printed_once(words: Sequence[Word]) -> list[Word]:

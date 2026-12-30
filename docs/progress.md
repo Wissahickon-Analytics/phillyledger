@@ -1039,8 +1039,8 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   design section 12 counts: `core/tables/collections_common.py` 204 lines (estimate 170),
   `columns.py` 409 (330, from 383), `pipeline.py` 183 (130, from 141) and `checks/engine.py` 447
   (270, from 431). The shared module runs over with the three helpers that the design did not list.
-- **The City table against its estimate** (December 30, 2026, S9-D). `collections_city.py` holds 274
+- **The City table against its estimate** (December 30, 2026, S9-D). `collections_city.py` holds 276
   lines (estimate 130), most of them the columns, the row keys and the checks, which ruff lays out
-  one argument to a line. `collections_common.py` holds 236 (from 204),
+  one argument to a line. `collections_common.py` holds 298 (from 204),
   `checks/series.py` 153 (200), `core/acks_migrate.py` 149 (140), `shell/loaders/acks.py` 208 (197)
-  and `rows.py` of the kit 247 (290).
+  and `rows.py` of the kit 261 (290).

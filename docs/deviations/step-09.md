@@ -202,3 +202,14 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   gone. Over the 147 reports this changes that one label and no value. The other 11 errors of the
   City stand alone in their cells and stay.
   `test_a_wrapped_label_over_an_error_word_is_published_whole_beside_its_amount`. Design section 3.1.
+- **Each caption is published from its first line, and the headings are checked** (December 30,
+  2026, S9-D). The kit starts a caption at the line its regex matches, so the month and the year to
+  date were both published as `2027`, and a page that turned the two headings round passed.
+  `whole_captions` of `collections_common` reads each caption from the line that prints NECESSARY,
+  and `caption_year_findings` blocks a column under the heading of another. The kit's `group` was
+  the other way. It adds a caption to the measures of one column, no lane's regex can start at a
+  heading over two, and a change there reaches the five released datasets. Over the 147 reports no
+  value, key, period or row label changes. October 2018 prints a date in place of its month heading,
+  and `October 31,2018 FY 2019 2018` is published.
+  `test_a_page_that_prints_two_headings_the_other_way_round_is_blocked`. Design sections 3.2 and
+  5.3.

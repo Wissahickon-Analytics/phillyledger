@@ -7,6 +7,7 @@ from functools import cache
 from hashlib import sha256
 from itertools import chain
 from pathlib import Path
+from re import compile
 
 import pytest
 from packages.datadesk.tests.fixtures.p1 import ALL_RUNS, P1Run
@@ -579,6 +580,27 @@ def test_every_cell_of_the_held_city_reports_matches_the_old_release() -> None:
 
 
 def test_each_held_city_report_passes_its_gate() -> None:
+def test_each_held_city_report_publishes_the_headings_that_are_printed_over_its_years() -> None:
+    year = r"(20\d\d|2,0\d\d)"
+    month = compile(
+        rf"(FOR THE |For the )?M(ONTH|onth) (OF|of) \w+( PRELIMINARY| FINAL| \*\*2)? {year}"
+    )
+    to_date = compile(rf"FISCAL YEAR TO DATE( \(WITH ACCRUALS\))? {year}")
+    unlike = {
+        (name, column.name): column.caption
+        for name, edition in held_city_reports().items()
+        for column in city_table(edition).columns
+        if column.name.startswith(("month", "fytd"))
+        and column.printed
+        and not (month if column.name.startswith("month") else to_date).fullmatch(column.caption)
+    }
+    october = "collections_city:2018-10-31:none"
+    assert unlike == {
+        (october, "month"): "October 31,2018 FY 2019 2018",
+        (october, "month_prior"): "October 31,2018 FY 2019 2017",
+    }
+
+
     blocked = {
         name: render_text(edition.report, edition.gate)
         for name, edition in held_city_reports().items()
