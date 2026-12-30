@@ -87,6 +87,6 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   `test_a_column_that_neither_table_prints_has_no_measure`. Design section 3.2.
 - **The fixtures hold one page of each June close** (December 30, 2026, S9-C). The plan lists each
   close page, the 2016 pages with overprint and page 4 of June 2023. The close pages alone are 19,
-  which the limit of 48 does not hold. June 2023 is one of the seven saved files that are not the
-  City's current ones (fact 3). Four 2016 pages with overprint are left out too, each with a shape
-  that a held page prints. The run over the 285 files cuts them all.
+  which the limit of 48 does not hold. The old repo's June 2023 is not the City's current file (fact
+  3). Four 2016 pages with overprint are left out too, each with a shape that a held page prints. The
+  run over the 285 files cuts them all.

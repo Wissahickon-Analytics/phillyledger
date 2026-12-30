@@ -447,6 +447,11 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   - A line of dashes alone prints on five City pages, from December 2015 to June 2020, and on
     eight School pages, from December 2020 to June 2025. Each dash is in a column that the rows
     beside it fill, so it is no displaced cell, and the run drops the line.
+  - The City's current files of the nine changed months and of the seven later ones were cut the
+    same way. The City's March 2018 ends in four blank pages, each a WARN `page_without_rows`. Four
+    School files stop on a caption that the test's columns lack, and each cuts with no finding once
+    it is added. December 2022 prints PCT over TO MEET CURRENT ESTIMATE, and August, September and
+    October 2026 print FY2027 ADAPTED BUDGET.
   - `core/release/plan.py::_null_notes` writes no manifest note for a dash or an N/A row.
 - **The step 5 follow-ups that belong to a later step, for the plans of steps 6, 7, 8, 9, 10
   and 13** (November 28, 2026, the step 5 cleanup). 31 of the 58 items kept in
