@@ -1,0 +1,97 @@
+month	held_sha256	page	row	column	old_column_index	residual	sum	parts	parts_with_no_value	stand_in
+2016-02	3e2fa4a1f44d86524126a15e85a641b0454dae217c3ca6101aa384e82fc15c6d	3	TOTAL TAX REVENUE	budget	2	5700000	parts_add_to_totals	11	none	none
+2016-02	3e2fa4a1f44d86524126a15e85a641b0454dae217c3ca6101aa384e82fc15c6d	4	TOTAL GENERAL FUND AND PIC	budget	2	5700000	lines_add_to_general_fund_and_pica	39	none	birt_total
+2017-01	bb3254033abc56fc39155832d8e2c73a131e5a57d9dddb7cae900e5c2867bb0c	2	LESS: TOTAL PICA WAGE, EARNINGS AND	fytd_prior	6	30321984	less_pica_restates_pica	3	none	none
+2017-02	1aeae89869e5673985f4ce01dcd9aee7777358edf43064bf8313affcbe7e98e6	4	TOTAL GENERAL FUND AND PICA	month_prior	4	84731476	lines_add_to_general_fund_and_pica	41	5 dash	none
+2017-03	272cb422637689051ed5ecb04adb0cb4822dfc14440177db1e1ccb42ab27079f	4	TOTAL GENERAL FUND AND PICA	fytd_prior	7	726409871	lines_add_to_general_fund_and_pica	41	3 dash	none
+2017-04	67980a3e7845c62bc03242586610547c46fb73c4048df2e6b927ef8fc79e8033	4	TOTAL GENERAL FUND AND PICA	fytd_prior	7	804735921	lines_add_to_general_fund_and_pica	41	3 dash	none
+2017-05	561083571ef718a207193ecbdc748d483c5bef9b8cdd75855aa696c0c392cd6a	4	TOTAL GENERAL FUND AND PICA	fytd_prior	7	888423783	lines_add_to_general_fund_and_pica	41	3 dash	none
+2017-07	c8255921b934f84a7c39735b4d82e6c5f217860b8a95b9c485a52dd902a4b739	4	TOTAL GENERAL FUND AND PICA	fytd_prior	6	76335445	lines_add_to_general_fund_and_pica	42	1 blank,5 dash	none
+2017-08	860e99568f0c4ed9635fd1cd8bcfb09eac1e1c497c3e87e9d6cfdc1905f3d455	4	TOTAL GENERAL FUND AND PICA	fytd_prior	6	167655454	lines_add_to_general_fund_and_pica	42	1 blank,4 dash	none
+2017-09	173722ce1958d08697f9297200d3ff9bf9274d987ea0fd82d57b8e5d00870b33	4	TOTAL GENERAL FUND AND PICA	fytd_prior	6	244082619	lines_add_to_general_fund_and_pica	42	1 blank,4 dash	none
+2017-10	2eb35798789a8a7ea07a8c2bf4bc26e475d522799cc719579e7deb8d01eb66ce	4	TOTAL GENERAL FUND AND PICA	fytd_prior	6	331033855	lines_add_to_general_fund_and_pica	41	4 dash	none
+2017-11	edf60b7c1a193bc15203f2585e00c4ddbe4feff8c33a058fd42939b83ef0bb0d	4	TOTAL GENERAL FUND AND PICA	fytd_prior	6	410427282	lines_add_to_general_fund_and_pica	41	4 dash	none
+2017-12	2be5b838d46a75f43683196eea2680f507a59b5322d93cceacc02bfe6f7d430d	4	TOTAL GENERAL FUND AND PICA	fytd_prior	6	476619743	lines_add_to_general_fund_and_pica	41	4 dash	none
+2018-03	530709d7b94ae431f79da9a0aa89de0ed50082a2922935f39a1bd2b7e70d5fac	2	TOTAL PHILADELPHIA BEVERAGE TAX	increase	8	12184350	parts_add_to_totals	2	none	none
+2018-04	3a6e2f9627314385a811e629ece54f5c91e235cb2ce1a22094a9d5d45dd645a4	4	TOTAL GENERAL FUND AND PICA	fytd_prior	7	838988144	lines_add_to_general_fund_and_pica	42	3 dash	none
+2018-05	6472c1f329f87bbed06447859c1ca20285729f10802062b1611cf907bb8a726d	4	TOTAL GENERAL FUND AND PICA	fytd_prior	7	926115331	lines_add_to_general_fund_and_pica	42	3 dash	none
+2018-06	a3e834e381d06d9e600aa9200c603bda63d0de33e0e86b873478ba223af04a95	4	TOTAL GENERAL FUND AND PICA	fytd_prior	7	992513606	lines_add_to_general_fund_and_pica	42	2 dash	none
+2018-07	afdc6da5dfe38bfdac43afdc3a60d66dbe9fef35658d1c49d69eed01471bebe1	4	TOTAL GENERAL FUND AND PICA	fytd_prior	6	95364995	lines_add_to_general_fund_and_pica	42	4 dash	none
+2018-08	a3628332075e6588635e01d910e3bdff4cacfaae09d7e9dd373a62ba44b2bb8d	4	TOTAL GENERAL FUND AND PICA	fytd_prior	6	174298509	lines_add_to_general_fund_and_pica	42	3 dash	none
+2018-09	a21def1fa027bade9af4f70f32b240bc33cb82beb29f3a019fd09aa194ca00ce	4	TOTAL GENERAL FUND AND PICA	fytd_prior	6	253898139	lines_add_to_general_fund_and_pica	42	3 dash	none
+2018-10	8e583b964f1faae144e4e45fe83a77b1ac728a31f226320bd66cdd4f6bab02e3	4	TOTAL GENERAL FUND AND PICA	fytd_prior	6	346742815	lines_add_to_general_fund_and_pica	42	3 dash	none
+2018-11	cf7eb3c0e62cb50472b90062db1e11a63ea2dd2d8a7e6322d923bf5d9df1b037	4	TOTAL GENERAL FUND AND PICA	fytd_prior	6	429630474	lines_add_to_general_fund_and_pica	42	4 dash	none
+2018-12	391564a9bdd42aba1a84128178421e0861785d9c442eb215ab84af841330d6ec	4	TOTAL GENERAL FUND AND PICA	fytd_prior	6	505369506	lines_add_to_general_fund_and_pica	42	3 dash	none
+2019-01	423dd9aceaf8853e0df45c08b6ad5e537f59e70d9d5962e53eb60b4513f35d1d	4	TOTAL GENERAL FUND AND PICA	fytd_prior	6	621918550	lines_add_to_general_fund_and_pica	42	2 dash	none
+2019-02	244f6c0dfd27348999b58357aaeca791738ad6a7aa84e2c88fa435dea22053b9	4	TOTAL GENERAL FUND AND PICA	fytd_prior	6	697364592	lines_add_to_general_fund_and_pica	42	2 dash	none
+2019-08	09a259975b8b8b0a0311ef303f421f6e90c09be4d438dfb7bf77e04b3b453e41	3	TOTAL GENERAL FUND AND PICA	fytd_prior	6	1493724	lines_add_to_general_fund_and_pica	42	3 dash	none
+2020-02	dffdeabf5fc561f40e1c26eb61129ec2f3275a8d44ea1770eccea7aca99b869d	3	TOTAL GENERAL FUND AND PICA	fytd	5	-1822	lines_add_to_general_fund_and_pica	47	1 dash	none
+2020-02	dffdeabf5fc561f40e1c26eb61129ec2f3275a8d44ea1770eccea7aca99b869d	3	TOTAL GENERAL FUND AND PICA	fytd_prior	6	-4866	lines_add_to_general_fund_and_pica	47	1 dash	none
+2020-02	dffdeabf5fc561f40e1c26eb61129ec2f3275a8d44ea1770eccea7aca99b869d	3	TOTAL GENERAL FUND AND PICA	prior_year_final	1	-2200	lines_add_to_general_fund_and_pica	47	none	none
+2020-03	14920f045d94601e506c5bf13d0741a3bf05a7c27d0b2511fa676ceecd7b2a42	4	TOTAL GENERAL FUND AND PICA	fytd_prior	6	-2675	lines_add_to_general_fund_and_pica	47	1 dash	none
+2020-04	773d809a99cb5bca36a911b4fe00c39073e925b857d8011ed09c0d9b3da4321b	4	TOTAL GENERAL FUND AND PICA	fytd_prior	7	-2675	lines_add_to_general_fund_and_pica	47	1 dash	none
+2020-05	b996fe43c6e09ce56b9bf0e7064eaefd13d956c4d8494d7950d0e9e36effe5ee	4	TOTAL GENERAL FUND AND PICA	fytd_prior	7	-2675	lines_add_to_general_fund_and_pica	47	1 dash	none
+2020-06	2d8579c2d2055ccb779ce671b466dfd6673f6a93f44974b50cc4c4cc7bc5b740	3	TOTAL LOCAL NON-TAX REVENUE	month	3	-133469	parts_add_to_totals	16	1 dash	none
+2020-06	2d8579c2d2055ccb779ce671b466dfd6673f6a93f44974b50cc4c4cc7bc5b740	4	TOTAL REVENUE FROM GOVERNMENTAL	fytd_prior	10	5596852	parts_add_to_totals	4	none	none
+2020-06	2d8579c2d2055ccb779ce671b466dfd6673f6a93f44974b50cc4c4cc7bc5b740	4	TOTAL REVENUE FROM GOVERNMENTAL	net_accrual	7	-13888097	parts_add_to_totals	4	none	none
+2020-07	9e363f2eb2555bc384234ef611330277b71ced6c1f7baacd4a77a2dbfd0f05db	4	TOTAL GENERAL FUND AND PICA	prior_year_final	1	100000007	lines_add_to_general_fund_and_pica	47	none	none
+2020-08	8e098d1034bf14b959ae299e9f14e31e73fc48d1f3d819ebcc3f20b61657f48b	4	TOTAL GENERAL FUND AND PICA	fytd	5	-57	lines_add_to_general_fund_and_pica	47	4 dash	none
+2020-08	8e098d1034bf14b959ae299e9f14e31e73fc48d1f3d819ebcc3f20b61657f48b	4	TOTAL GENERAL FUND AND PICA	month	3	-57	lines_add_to_general_fund_and_pica	47	5 dash	none
+2020-08	8e098d1034bf14b959ae299e9f14e31e73fc48d1f3d819ebcc3f20b61657f48b	4	TOTAL GENERAL FUND AND PICA	prior_year_final	1	100000006	lines_add_to_general_fund_and_pica	47	none	none
+2020-09	4ee5259812dd68de508d3f277a1414e67bb5db66cc7c13ae6f25aa7b883f0f2a	4	TOTAL GENERAL FUND AND PICA	fytd	5	-52	lines_add_to_general_fund_and_pica	47	4 dash	none
+2020-09	4ee5259812dd68de508d3f277a1414e67bb5db66cc7c13ae6f25aa7b883f0f2a	4	TOTAL GENERAL FUND AND PICA	prior_year_final	1	63969133	lines_add_to_general_fund_and_pica	47	none	none
+2020-10	330925655647211f10f256b1797f897fc0be0f8dba2d725c06dca7df810556dd	4	TOTAL GENERAL FUND AND PICA	fytd	5	-51	lines_add_to_general_fund_and_pica	47	3 dash	none
+2020-10	330925655647211f10f256b1797f897fc0be0f8dba2d725c06dca7df810556dd	4	TOTAL GENERAL FUND AND PICA	prior_year_final	1	63969133	lines_add_to_general_fund_and_pica	47	none	none
+2020-11	50e69ff3c90b91ba5d6e049f7463f9b408d46820dc38f3c218b8a8398c44bded	4	TOTAL GENERAL FUND AND PICA	fytd	5	-53	lines_add_to_general_fund_and_pica	47	2 dash	none
+2020-11	50e69ff3c90b91ba5d6e049f7463f9b408d46820dc38f3c218b8a8398c44bded	4	TOTAL GENERAL FUND AND PICA	prior_year_final	1	63969133	lines_add_to_general_fund_and_pica	47	none	none
+2020-12	74d43c529d5b44df92db99f7e45b820a8f4ffec696ee691d2dc6688969be5cc1	4	TOTAL GENERAL FUND AND PICA	fytd	5	-53	lines_add_to_general_fund_and_pica	47	none	none
+2020-12	74d43c529d5b44df92db99f7e45b820a8f4ffec696ee691d2dc6688969be5cc1	4	TOTAL REVENUE FROM GOVERNMENTAL	prior_year_final	1	-63969127	parts_add_to_totals	4	none	none
+2021-01	42c9b97af43dd9f778b8ebe10e17585245b749944ad1a3f74bcbdaa07d63f9b5	4	TOTAL GENERAL FUND AND PICA	fytd	5	-54	lines_add_to_general_fund_and_pica	47	none	none
+2021-02	27cb4b029b178a8db49ee93bf92eeca2caba5f40fc1fe0efd7917e5de8e4e016	4	TOTAL GENERAL FUND AND PICA	fytd	6	-56	lines_add_to_general_fund_and_pica	47	none	none
+2021-03	1da612c10bbd4d8e47796074f6dfb4eee69d835922e3fde2b0ae91ce821119e9	4	TOTAL GENERAL FUND AND PICA	fytd	6	-53	lines_add_to_general_fund_and_pica	47	none	none
+2021-04	c63a84a50d172aae67a551b057108dd09cf3e3f02dabda850e9f17a6e36057a5	4	TOTAL GENERAL FUND AND PICA	fytd	6	-56	lines_add_to_general_fund_and_pica	47	none	none
+2021-05	d59e6e180f985b837bec672e650510ac6cd37a0a2acf156338861be48d7564bf	4	TOTAL GENERAL FUND AND PICA	fytd	6	-50	lines_add_to_general_fund_and_pica	47	none	none
+2021-06	35a2ae3fe88eb29087013509518a16190533e22473f2802d86430d7ca0fc261e	4	TOTAL GENERAL FUND AND PICA	fytd	6	-53	lines_add_to_general_fund_and_pica	47	none	none
+2021-06	35a2ae3fe88eb29087013509518a16190533e22473f2802d86430d7ca0fc261e	4	TOTAL GENERAL FUND AND PICA	fytd_prior	7	63969133	lines_add_to_general_fund_and_pica	47	none	none
+2021-06	35a2ae3fe88eb29087013509518a16190533e22473f2802d86430d7ca0fc261e	4	TOTAL GENERAL FUND AND PICA	month_prior	5	63969128	lines_add_to_general_fund_and_pica	47	1 dash	none
+2021-07	1c17efe570b26a83613cce92fe113c3c351880c023f8b2df35b234b83c39213b	4	TOTAL GENERAL FUND AND PICA	prior_year_final	1	-53	lines_add_to_general_fund_and_pica	47	none	none
+2021-08	2eebb98dabebf78b9d9a167afef0fbfeb27ccd0b7ea72264f876ee0d6c355ae8	4	TOTAL GENERAL FUND AND PICA	fytd_prior	6	-57	lines_add_to_general_fund_and_pica	47	4 dash	none
+2021-08	2eebb98dabebf78b9d9a167afef0fbfeb27ccd0b7ea72264f876ee0d6c355ae8	4	TOTAL GENERAL FUND AND PICA	month_prior	4	-57	lines_add_to_general_fund_and_pica	47	5 dash	none
+2021-08	2eebb98dabebf78b9d9a167afef0fbfeb27ccd0b7ea72264f876ee0d6c355ae8	4	TOTAL GENERAL FUND AND PICA	prior_year_final	1	-53	lines_add_to_general_fund_and_pica	47	none	none
+2021-09	61dcabc3c7b082044b83ae6412025842d993a043cbaae14d3e4394a8f1f8ad50	4	TOTAL GENERAL FUND AND PICA	fytd_prior	6	-53	lines_add_to_general_fund_and_pica	47	4 dash	none
+2021-09	61dcabc3c7b082044b83ae6412025842d993a043cbaae14d3e4394a8f1f8ad50	4	TOTAL GENERAL FUND AND PICA	prior_year_final	1	-53	lines_add_to_general_fund_and_pica	47	none	none
+2021-10	73f880e7995fd24ef7012aa560ada57d8a62efb5d217477739d50b0561cd1d01	4	TOTAL GENERAL FUND AND PICA	fytd_prior	6	-51	lines_add_to_general_fund_and_pica	47	3 dash	none
+2021-10	73f880e7995fd24ef7012aa560ada57d8a62efb5d217477739d50b0561cd1d01	4	TOTAL GENERAL FUND AND PICA	prior_year_final	1	-52	lines_add_to_general_fund_and_pica	47	none	none
+2021-11	1650161617207ec376c4ac4df18b815b7d1866e46cbeb351c67a6ca8080ab64e	4	TOTAL GENERAL FUND AND PICA	fytd_prior	6	-53	lines_add_to_general_fund_and_pica	48	3 dash	none
+2021-11	1650161617207ec376c4ac4df18b815b7d1866e46cbeb351c67a6ca8080ab64e	4	TOTAL GENERAL FUND AND PICA	prior_year_final	1	-52	lines_add_to_general_fund_and_pica	48	1 dash	none
+2021-12	b8e876d2a75faa2a3d6bd4083c3b7465e177b894f7633d332ca2c295503a7f77	4	TOTAL GENERAL FUND AND PICA	prior_year_final	1	-52	lines_add_to_general_fund_and_pica	48	1 dash	none
+2022-01	1e4e7076e2e518054e1fb497bfb1d6b8abf2c20ab0d2e49d9021f19d24f01197	4	TOTAL GENERAL FUND AND PICA	fytd_prior	6	-54	lines_add_to_general_fund_and_pica	48	1 dash	none
+2022-01	1e4e7076e2e518054e1fb497bfb1d6b8abf2c20ab0d2e49d9021f19d24f01197	4	TOTAL GENERAL FUND AND PICA	prior_year_final	1	-52	lines_add_to_general_fund_and_pica	48	1 dash	none
+2022-02	fff336d8fe843e1c1aea4757eb948125b73647c44b166d694f1de40fee183b1a	2	LESS: TOTAL PICA WAGE, EARNINGS AND	fytd_prior	6	-3	less_pica_restates_pica	3	none	none
+2022-02	fff336d8fe843e1c1aea4757eb948125b73647c44b166d694f1de40fee183b1a	4	TOTAL GENERAL FUND AND PICA	prior_year_final	1	-52	lines_add_to_general_fund_and_pica	48	1 dash	none
+2022-03	3d680ce0b951048377f5055dd2d336c9117815dfb8c160b0db6f1b36bfba725e	1	TOTAL CITY WAGE TAX	revised_budget	2	502034000	parts_add_to_totals	2	none	none
+2022-03	3d680ce0b951048377f5055dd2d336c9117815dfb8c160b0db6f1b36bfba725e	1	TOTAL PICA WAGE TAX	revised_budget	2	-502034000	parts_add_to_totals	2	none	none
+2022-03	3d680ce0b951048377f5055dd2d336c9117815dfb8c160b0db6f1b36bfba725e	2	LESS: TOTAL PICA WAGE, EARNINGS AND	fytd_prior	6	-4	less_pica_restates_pica	3	none	none
+2022-03	3d680ce0b951048377f5055dd2d336c9117815dfb8c160b0db6f1b36bfba725e	2	LESS: TOTAL PICA WAGE, EARNINGS AND	revised_budget	2	488027000	less_pica_restates_pica	3	none	none
+2022-03	3d680ce0b951048377f5055dd2d336c9117815dfb8c160b0db6f1b36bfba725e	4	TOTAL GENERAL FUND AND PICA	prior_year_final	1	-53	lines_add_to_general_fund_and_pica	49	1 dash	none
+2022-04	b26a44b71260411fbc6fb01011b8b01d04d08a7e6fc0e7ca3c0a83d7c480bfd3	1	TOTAL CITY WAGE TAX	revised_budget	3	502034000	parts_add_to_totals	2	none	none
+2022-04	b26a44b71260411fbc6fb01011b8b01d04d08a7e6fc0e7ca3c0a83d7c480bfd3	1	TOTAL PICA WAGE TAX	revised_budget	3	-502034000	parts_add_to_totals	2	none	none
+2022-04	b26a44b71260411fbc6fb01011b8b01d04d08a7e6fc0e7ca3c0a83d7c480bfd3	2	LESS: TOTAL PICA WAGE, EARNINGS AND	fytd_prior	7	-4	less_pica_restates_pica	3	none	none
+2022-04	b26a44b71260411fbc6fb01011b8b01d04d08a7e6fc0e7ca3c0a83d7c480bfd3	2	LESS: TOTAL PICA WAGE, EARNINGS AND	revised_budget	3	507034000	less_pica_restates_pica	3	none	none
+2022-04	b26a44b71260411fbc6fb01011b8b01d04d08a7e6fc0e7ca3c0a83d7c480bfd3	4	TOTAL GENERAL FUND AND PICA	prior_year_final	1	-53	lines_add_to_general_fund_and_pica	49	1 dash	none
+2022-05	70a6069d818b33c9efe5db841376833b02b1d6350047dab94105c52d3bbeebef	1	TOTAL CITY WAGE TAX	revised_budget	3	502034000	parts_add_to_totals	2	none	none
+2022-05	70a6069d818b33c9efe5db841376833b02b1d6350047dab94105c52d3bbeebef	1	TOTAL PICA WAGE TAX	revised_budget	3	-502034000	parts_add_to_totals	2	none	none
+2022-05	70a6069d818b33c9efe5db841376833b02b1d6350047dab94105c52d3bbeebef	2	LESS: TOTAL PICA WAGE, EARNINGS AND	fytd_prior	7	-4	less_pica_restates_pica	3	none	none
+2022-05	70a6069d818b33c9efe5db841376833b02b1d6350047dab94105c52d3bbeebef	2	LESS: TOTAL PICA WAGE, EARNINGS AND	revised_budget	3	507034000	less_pica_restates_pica	3	none	none
+2022-05	70a6069d818b33c9efe5db841376833b02b1d6350047dab94105c52d3bbeebef	4	TOTAL GENERAL FUND AND PICA	prior_year_final	1	-53	lines_add_to_general_fund_and_pica	49	1 dash	none
+2022-06	b704bb6d2f37299bb0a8397564c109624d17695e02aedc3ad963ad7b537a4fb7	1	LESS: TOTAL PICA WAGE, EARNINGS AND	revised_budget	3	507034000	less_pica_restates_pica	3	none	none
+2022-06	b704bb6d2f37299bb0a8397564c109624d17695e02aedc3ad963ad7b537a4fb7	1	TOTAL CITY WAGE TAX	revised_budget	3	502034000	parts_add_to_totals	2	none	none
+2022-06	b704bb6d2f37299bb0a8397564c109624d17695e02aedc3ad963ad7b537a4fb7	1	TOTAL PICA WAGE TAX	revised_budget	3	-502034000	parts_add_to_totals	2	none	none
+2022-06	b704bb6d2f37299bb0a8397564c109624d17695e02aedc3ad963ad7b537a4fb7	4	TOTAL GENERAL FUND AND PICA	fytd_prior	11	-52	lines_add_to_general_fund_and_pica	49	2 dash	none
+2022-06	b704bb6d2f37299bb0a8397564c109624d17695e02aedc3ad963ad7b537a4fb7	4	TOTAL GENERAL FUND AND PICA	fytd_prior_pre_accrual	7	-52	lines_add_to_general_fund_and_pica	49	1 blank,1 dash	none
+2024-07	5abb4bc9412423a6fcff4f2017a358b6705690aff4d5d3defe81f687e243a94b	2	TOTAL TAX REVENUE	fytd_prior	6	188954	parts_add_to_totals	11	none	none
+2024-07	5abb4bc9412423a6fcff4f2017a358b6705690aff4d5d3defe81f687e243a94b	2	TOTAL TAX REVENUE	month_prior	4	188954	parts_add_to_totals	11	none	none
+2024-07	5abb4bc9412423a6fcff4f2017a358b6705690aff4d5d3defe81f687e243a94b	4	TOTAL GENERAL FUND AND PICA	fytd_prior	6	188955	lines_add_to_general_fund_and_pica	47	4 dash	none
+2024-07	5abb4bc9412423a6fcff4f2017a358b6705690aff4d5d3defe81f687e243a94b	4	TOTAL GENERAL FUND AND PICA	month_prior	4	188955	lines_add_to_general_fund_and_pica	47	4 dash	none
+2025-03	ae49cc63a40a8576fbfa2ec98e66e989cad35efcb896643cba831ff3c4b4564d	4	TOTAL GENERAL FUND	month_prior	5	2	general_fund_is_gfp_less_pica	2	none	none
+2025-09	0a667e8b9c04037e7bab9a717a9a3ce5480c1cc5f235ed8143730956bc3921f6	3	TOTAL LOCAL NON-TAX REVENUE	prior_year_final	2	-517	parts_add_to_totals	17	none	none
