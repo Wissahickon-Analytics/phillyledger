@@ -94,11 +94,13 @@ def _joined(dollar: str, tokens: Sequence[str], col: ColumnSpec, source: SourceK
     """Join words into the one number they print, in a form `lex_cell` lists, or None."""
     if col.kind not in _JOIN_KINDS or source is not SourceKind.TEXT_LAYER:
         return None
+    if dollar and tokens[0].startswith("("):
+        return None
     if col.fmt.pieces is Pieces.JOIN and _are_pieces(tokens):
         return "".join(tokens)
     if len(tokens) != 2:
         return None
-    wrapped = not dollar and tokens[0].startswith("(") and tokens[1].endswith(")")
+    wrapped = tokens[0].startswith("(") and tokens[1].endswith(")")
     opening, closing = ("(", ")") if wrapped else ("", "")
     head, tail = tokens[0].removeprefix(opening), tokens[1].removesuffix(closing)
     for head_shape, tail_shape in _JOINS:
@@ -232,11 +234,11 @@ def lex_cell(words: Sequence[Word], col: ColumnSpec, source: SourceKind) -> Cell
     cell: one bare digit, then 1 or 2 digits and comma groups ("1 37,332,523"), or a number with
     a point whose integer part is 1 to 3 digits or comma-grouped, with an optional ``$`` and
     minus glyph, then one digit ("67,215,504.0 0"). Parentheses after a ``$`` word do not wrap
-    the whole cell, so "$ (1 23,456)" does not join. Where ``col.fmt.pieces`` is `Pieces.JOIN`,
-    any count of words do when together they are one comma-grouped number and one of them alone
-    is not, as "10, 708, 259" (MSCH-Q49). Two whole numbers, as "12 345", never do. Whether a
-    ``%`` may or must be printed follows ``col.fmt.percent``, and the printed decimals must equal
-    ``col.fmt.decimals`` unless it is None.
+    the whole cell, so "$ (1 23,456)" joins in no column. Where ``col.fmt.pieces`` is
+    `Pieces.JOIN`, any count of words do when together they are one comma-grouped number and one
+    of them alone is not, as "10, 708, 259" (MSCH-Q49). Two whole numbers, as "12 345", never do.
+    Whether a ``%`` may or must be printed follows ``col.fmt.percent``, and the printed decimals
+    must equal ``col.fmt.decimals`` unless it is None.
 
     Parameters
     ----------

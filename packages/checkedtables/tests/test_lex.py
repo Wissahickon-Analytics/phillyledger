@@ -785,6 +785,14 @@ def test_a_percent_in_pieces_is_read_only_where_its_column_declares_them() -> No
     assert reason("64. 63%", PERCENT) == "two_tokens"
 
 
+def test_parentheses_after_a_dollar_word_wrap_no_number_in_pieces() -> None:
+    for text in ("$ (1 23,456)", "$ (1.2 3)", "$ ( 1, 130, 698)"):
+        for col in (PIECED_MONEY, PIECED_PERCENT):
+            assert reason(text, col) == "two_tokens", text
+    # MSCH-Q49
+    assert amount("(202 , 220)", PIECED_MONEY).printed == Decimal("-202220")
+
+
 def test_whole_numbers_a_minus_and_ocr_words_are_no_pieces() -> None:
     texts = ("12 345", "12 3,456", "204,935 3,344", "1 2 37,332,523", "1 2,345%", "- 5,000")
     for text in (*texts, "1,23 4,56", "#ocr\n10, 936, 234"):
