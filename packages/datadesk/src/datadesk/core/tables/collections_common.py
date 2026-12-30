@@ -50,7 +50,6 @@ _TO_DATE_PRIOR = Stated(Kind.ACTUAL, Window.FISCAL_YTD, year=-1)
 _MEANINGS: tuple[tuple[str, Meaning], ...] = (
     ("prior_year_final", Stated(Kind.ACTUAL, Window.FISCAL_YEAR, year=-1)),
     ("budget", Stated(Kind.BUDGET, Window.FISCAL_YEAR, version=Version.ADOPTED)),
-    ("current_estimate", Stated(Kind.PROJECTION, Window.FISCAL_YEAR)),
     ("revised_budget", Stated(Kind.BUDGET, Window.FISCAL_YEAR, version=Version.REVISED)),
     ("month", Stated(Kind.ACTUAL, Window.MONTH)),
     ("month_prior", Stated(Kind.ACTUAL, Window.MONTH, year=-1)),
@@ -132,6 +131,11 @@ def join_displaced_cells(raws: Sequence[RawRow]) -> tuple[RawRow, ...]:
     joins the row just above or just below it on its page when that row prints a label, a value,
     and nothing in each column the line fills. It stays alone when neither fits or both do. A
     heading and a stacked label print no value, so neither takes one.
+
+    A dash gives way to a number of the other line, and its word is dropped. Page 4 of the City's
+    March 2016 prints a dash and ``652,403`` above HOSPITALITY TAX, whose estimate prints on its own
+    line, and page 2 of July 2017 prints ``40905296`` above the dash of PRIOR YEARS. The totals
+    under both add up with the number (MCITY-Q63).
     """
     rows = list(raws)
     for raw in raws:
@@ -145,7 +149,12 @@ def join_displaced_cells(raws: Sequence[RawRow]) -> tuple[RawRow, ...]:
         ]
         if len(fits) == 1:
             upper, lower = sorted((at, *fits))
-            rows[upper : lower + 1] = [join_rows(rows[upper], rows[lower])]
+            rows[upper : lower + 1] = [
+                join_rows(
+                    _without_dashes_over(rows[upper], rows[lower]),
+                    _without_dashes_over(rows[lower], rows[upper]),
+                )
+            ]
     return tuple(rows)
 
 
@@ -225,21 +234,36 @@ def caption_year_findings(
     return tuple(findings), frozenset(used)
 
 
+def budget_columns(end: date) -> tuple[str, ...]:
+    """Return the columns that `remaining` and `pct` read, where the first one printed counts.
+
+    They read the revised budget, else the estimate of the year, else the budget (MCITY-Q26,
+    MSCH-Q32). The estimate is that of March, so one printed from July to December is of the year
+    before, and no row reads it: the City's August 2016 captions it "March 2016" (MCITY-Q14).
+    """
+    estimate = () if end.month >= _FISCAL_MONTHS_FROM.month else ("current_estimate",)
+    return ("revised_budget", *estimate, "budget")
+
+
 def money_measures(era: Era, scope: Scope) -> MeasureSet:
     """Describe the columns of either table's era in one edition.
 
-    The budget is the adopted one and the current estimate a projection of the year. A June close
-    prints the year to date in cash, the accruals of the year, and the two together. `remaining`
-    and `pct` read the revised budget where the edition prints one, else the budget (MSCH-Q32).
-    Each derived column is published under the period of the month or the year to date it reads.
+    The budget is the adopted one and the current estimate a projection of its year, which is the
+    year before in a report of July to December. A June close prints the year to date in cash, the
+    accruals of the year, and the two together. `remaining` and `pct` read the first column of
+    `budget_columns` that the edition prints. Each derived column is published under the period of
+    the month or the year to date it reads.
 
     Raises
     ------
     KeyError
         When the era declares a column that neither table prints.
     """
-    base = "revised_budget" if "revised_budget" in scope.printed else "budget"
+    bases = budget_columns(scope.edition.period.end)
+    base = next((column for column in bases if column in scope.printed), "budget")
+    estimated = 0 if "current_estimate" in bases else -1
     meanings = dict(_MEANINGS) | {
+        "current_estimate": Stated(Kind.PROJECTION, Window.FISCAL_YEAR, year=estimated),
         "remaining": Derived(How.DIFFERENCE, (base, "fytd"), dated_by="fytd"),
         "pct": Derived(How.RATIO, ("fytd", base), dated_by="fytd"),
     }
@@ -334,11 +358,15 @@ def _spaced(label: Word, copy: Sequence[Word]) -> Word | None:
     return replace(label, text=text) if has_marks else None
 
 
+def _is_value(page: int, word: Word) -> bool:
+    return has_values(Line(page, (word,), word.box))
+
+
 def _lifted(raw: RawRow) -> RawRow:
     kept: list[tuple[str, tuple[Word, ...]]] = []
     lifted: list[Word] = []
     for name, words in raw.cells:
-        values = tuple(word for word in words if has_values(Line(raw.page, (word,), word.box)))
+        values = tuple(word for word in words if _is_value(raw.page, word))
         lifted.extend(word for word in words if word not in values)
         kept.append((name, values))
     marks = tuple(word for word in raw.stray if word.text.startswith("*"))
@@ -356,14 +384,30 @@ def _is_amounts_alone(raw: RawRow) -> bool:
 
 
 def _is_blank_where(row: RawRow, line: RawRow) -> bool:
-    """Return whether a labeled row with a value is blank in each column that a line fills."""
+    """Return whether a labeled row with a value prints nothing against a line of amounts."""
     return (
         row.page == line.page
         and bool(row.label_words)
         and row.has_values()
         and not any(
-            own and other for (_, own), (_, other) in zip(row.cells, line.cells, strict=True)
+            own and other and not (_yields(own, other) or _yields(other, own))
+            for (_, own), (_, other) in zip(row.cells, line.cells, strict=True)
         )
+    )
+
+
+def _yields(words: Sequence[Word], other: Sequence[Word]) -> bool:
+    """Return whether a cell prints a dash alone where the other line prints a number."""
+    return [word.text for word in words] == ["-"] and any(
+        glyph.isdigit() for word in other for glyph in word.text
+    )
+
+
+def _without_dashes_over(row: RawRow, other: RawRow) -> RawRow:
+    cells = zip(row.cells, other.cells, strict=True)
+    return replace(
+        row,
+        cells=tuple((name, () if _yields(own, over) else own) for (name, own), (_, over) in cells),
     )
 
 

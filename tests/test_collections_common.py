@@ -22,7 +22,7 @@ from checkedtables.table import Severity, TableId
 from checkedtables.text import parse_label
 from checkedtables.words import Page, Word, WordSource
 from datadesk.core.domain import EditionKey, Period
-from datadesk.core.measures import Basis, Derived, MeasureSet, Scope, Stated
+from datadesk.core.measures import Basis, Derived, Scope, Stated
 from datadesk.core.records import EditionNote, NoteKind
 from datadesk.core.tables.collections_common import (
     attach_stacked_labels,
@@ -417,15 +417,31 @@ def test_a_displaced_line_joins_the_one_neighbor_that_is_blank_where_it_fills() 
     assert rows_of(hospitality, line, hotel) == [*reversed(joined_below)]
 
 
+def test_a_dash_printed_in_the_column_of_a_displaced_number_yields_to_it() -> None:
+    hotel, hospitality = raw("HOTEL", "1", "2", "3"), raw("HOSPITALITY", "4", "", "6", index=20)
+    joined = [("HOTEL", "1 2 3"), ("HOSPITALITY", "4 5 6")]
+    assert rows_of(hotel, raw("", "-", "5", "", index=10), hospitality) == joined
+    current, prior = raw("CURRENT YEAR", "1", "2", "3"), raw("PRIOR YEARS", "-", "5", "6", index=20)
+    joined = [("CURRENT YEAR", "1 2 3"), ("PRIOR YEARS", "4 5 6")]
+    assert rows_of(current, raw("", "4", "", "", index=10), prior) == joined
+
+
 @pytest.mark.parametrize(
     ("above", "below"),
     [
         (raw("HOTEL", "", "", "3"), raw("HOSPITALITY", "", "", "6", index=20)),
         (raw("HOTEL", "1", "", "3"), raw("HOSPITALITY", "", "5", "", index=20)),
+        (raw("HOTEL", "1", "", "3"), raw("HOSPITALITY", "N/A", "", "6", index=20)),
         (raw("HOTEL TAXES", "", "", ""), raw("", "", "", "6", index=20)),
         (raw("HOTEL", "1", "2", "3"), raw("HOSPITALITY", "", "", "6", page=2, index=20)),
     ],
-    ids=["both_are_blank", "neither_is_blank", "a_heading_or_no_label", "on_the_next_page"],
+    ids=[
+        "both_are_blank",
+        "neither_is_blank",
+        "an_n_a_is_no_dash",
+        "a_heading_or_no_label",
+        "on_the_next_page",
+    ],
 )
 def test_a_displaced_line_stays_alone_when_no_one_neighbor_takes_it(
     above: RawRow, below: RawRow
@@ -448,23 +464,36 @@ def test_each_column_of_each_era_has_one_measure_in_dollars_or_percent(series: s
         assert {spec.basis for spec in measures} == {Basis.FLOW}
 
 
-def test_the_remaining_and_the_percent_read_the_revised_budget_where_one_prints() -> None:
-    ordinary, _ = eras(SCHOOL)
-    adopted = money_measures(ordinary, scope(date(2020, 2, 29), "budget", "fytd"))
-    revised = money_measures(ordinary, scope(date(2020, 3, 31), "budget", "revised_budget", "fytd"))
-
-    def operands(measures: MeasureSet) -> dict[str, tuple[str, ...]]:
-        return {
-            spec.column: spec.meaning.of
-            for spec in measures.columns
-            if isinstance(spec.meaning, Derived) and spec.column in ("remaining", "pct")
-        }
-
-    assert operands(adopted) == {"remaining": ("budget", "fytd"), "pct": ("fytd", "budget")}
-    assert operands(revised) == {
-        "remaining": ("revised_budget", "fytd"),
-        "pct": ("fytd", "revised_budget"),
+@pytest.mark.parametrize(
+    ("end", "printed", "base"),
+    [
+        (date(2020, 2, 29), ("budget",), "budget"),
+        (date(2020, 3, 31), ("budget", "revised_budget"), "revised_budget"),
+        (date(2017, 3, 31), ("budget", "current_estimate"), "current_estimate"),
+        (date(2016, 3, 31), ("current_estimate",), "current_estimate"),
+        (date(2016, 8, 31), ("budget", "current_estimate"), "budget"),
+    ],
+)
+def test_the_remaining_and_the_percent_read_the_newest_budget_of_the_year(
+    end: date, printed: tuple[str, ...], base: str
+) -> None:
+    measures = {
+        spec.column: spec.meaning
+        for spec in money_measures(eras(CITY)[0], scope(end, "fytd", *printed)).columns
     }
+    remaining, pct = measures["remaining"], measures["pct"]
+    assert isinstance(remaining, Derived) and isinstance(pct, Derived)
+    assert (remaining.of, pct.of) == ((base, "fytd"), ("fytd", base))
+
+
+def test_an_estimate_printed_before_january_is_that_of_the_year_before() -> None:
+    def year(end: date) -> int:
+        measures = money_measures(eras(CITY)[0], scope(end, "budget", "current_estimate"))
+        (estimate,) = [s.meaning for s in measures.columns if s.column == "current_estimate"]
+        assert isinstance(estimate, Stated)
+        return estimate.year
+
+    assert (year(date(2016, 6, 30)), year(date(2016, 8, 31))) == (0, -1)
 
 
 def test_a_june_close_prints_the_year_to_date_in_cash_then_the_accruals_then_both() -> None:
