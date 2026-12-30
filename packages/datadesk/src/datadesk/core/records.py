@@ -25,6 +25,7 @@ from checkedtables.cells import Blank
 from checkedtables.checks.acks import Acknowledgment
 from checkedtables.kinds import Density, SourceKind
 from checkedtables.labels import Label
+from checkedtables.lex import split_numeric_runs
 from checkedtables.lines import Line, PageLines
 from checkedtables.pages import BodyRule, PageRun, slice_body
 from checkedtables.pipeline import CutPage
@@ -768,6 +769,26 @@ def _label_words(note: EditionNote) -> tuple[tuple[str, Box], ...]:
     return tuple(placed)
 
 
+def words_of(doc: Document, tables: Sequence[Table]) -> dict[WordRef, Word]:
+    """Return each word of a file by its ref, with the parts of each cut word that a table names.
+
+    A cell or a label may name one part of a word that `split_numeric_runs` cut, such as the
+    number of ``TAX434,600,417`` (MCITY-Q62), and the file holds the whole word alone. A ref that
+    names no word of the file has no entry.
+    """
+    whole = {word.ref: word for page in doc.pages for word in page.words}
+    named = (
+        ref
+        for table in tables
+        for row in table.rows
+        for refs in (row.label_words, *(c.words for c in row.cells if not isinstance(c, Blank)))
+        for ref in refs
+    )
+    cut = {replace(ref, child=None) for ref in named if ref.child is not None}
+    parts = (split_numeric_runs(whole[ref]) for ref in cut if ref in whole)
+    return whole | {part.ref: part for each in parts for part in each}
+
+
 def misplaced_labels(
     doc: Document, tables: Sequence[Table], notes: Sequence[EditionNote]
 ) -> tuple[Finding, ...]:
@@ -776,9 +797,9 @@ def misplaced_labels(
     The words that `unread_places` put in `doc` for a LABEL_UNREAD note must be the whole label of
     the row that its `row` names, so a label at a wrong place gives no other row a name.
     """
-    words = {word.ref: (word.text, word.box) for page in doc.pages for word in page.words}
+    words = words_of(doc, tables)
     labels = {
-        (row.key, tuple(words[ref] for ref in row.label_words))
+        (row.key, tuple((words[ref].text, words[ref].box) for ref in row.label_words))
         for table in tables
         for row in table.rows
     }

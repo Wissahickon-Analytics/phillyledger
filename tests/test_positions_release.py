@@ -7,6 +7,7 @@ from decimal import Clamped, Context, Decimal, DefaultContext, localcontext
 from functools import cache
 from io import StringIO
 from json import loads
+from re import fullmatch
 from typing import Any
 
 import pyarrow.parquet as pq
@@ -31,6 +32,7 @@ from checkedtables.cells import Amount, Blank, Cell, Dash, NotApplicable, Readin
 from checkedtables.checks.report import report_rows
 from checkedtables.columns import Binding, bind_by_position
 from checkedtables.kinds import DashMeaning, SourceKind, UnreadableReason
+from checkedtables.lex import split_numeric_runs
 from checkedtables.lines import page_lines
 from checkedtables.pipeline import CutPages
 from checkedtables.records import ReviewedReading
@@ -872,6 +874,51 @@ def test_a_dash_and_a_not_applicable_cell_give_a_row_with_no_value() -> None:
         assert found == {
             key: replace(row, is_canonical=False, **shown) for key, row in given.items()
         }, shown
+
+
+def test_the_row_of_a_cell_in_a_cut_word_has_the_box_of_its_part() -> None:
+    (edition,) = [each for each in checked() if each.version.edition.id() == LAST]
+    (document,) = edition.parsed
+    table = table_in(document)
+    joined = {
+        word.ref: replace(word, text=f"TAX{word.text}")
+        for page in document.doc.pages
+        for word in page.words
+        if fullmatch(r"\d+,\d{3}", word.text)
+    }
+    pages = tuple(
+        replace(page, words=tuple(joined.get(word.ref, word) for word in page.words))
+        for page in document.doc.pages
+    )
+
+    def part(cell: Amount) -> Amount:
+        (ref,) = cell.words
+        return replace(cell, words=(replace(ref, child=1),)) if ref in joined else cell
+
+    parts = changed(table, "actual_total", part)
+    scope = scope_of(edition, table)
+    rows = to_release_rows(
+        DATASET,
+        scope,
+        parts,
+        cut_in(document),
+        replace(document.doc, pages=pages),
+        measures_of(table, scope),
+        proof_of(edition.report, edition.gate, [parts]),
+        frozenset(),
+    )
+    index = [column.name for column in table.columns].index("actual_total")
+    cells = [cell for row in parts.rows if isinstance(cell := row.cells[index], Amount)]
+    of_parts = [
+        split_numeric_runs(joined[whole])[1].box
+        for cell in cells
+        if (whole := replace(cell.words[0], child=None)) in joined
+    ]
+    boxes = [row.box for row in rows if row.column == "actual_total" and "," in (row.printed or "")]
+    assert boxes == [
+        f"{box.x0:.2f},{box.top:.2f},{box.x1:.2f},{box.bottom:.2f}" for box in of_parts
+    ]
+    assert len(boxes) > 1
 
 
 def test_a_heading_row_gives_no_release_row() -> None:

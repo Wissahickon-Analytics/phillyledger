@@ -44,7 +44,7 @@ from datadesk.core.measures import (
     period_of,
 )
 from datadesk.core.periods import fiscal_year_of
-from datadesk.core.records import label_printed, lane_box
+from datadesk.core.records import label_printed, lane_box, words_of
 from datadesk.core.release.proof import CellAt, CellProof, Proof, ProofMap
 from datadesk.core.vocab import How, Kind, Quantity, Version, Window
 
@@ -295,7 +295,7 @@ def to_release_rows(
         When `proof` has no proof of an `Amount` or a dash of zero to publish, or `doc` has no
         word that a cell names.
     """
-    words = {word.ref: word for page in doc.pages for word in page.words}
+    words = words_of(doc, [table])
     bound_by = {page.number: _bound_by(page.binding) for page in cut.pages}
     rows: list[ReleaseRow] = []
     for row in table.rows:

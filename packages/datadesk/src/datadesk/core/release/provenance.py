@@ -15,6 +15,7 @@ from checkedtables.records import CellReading, DashRule, apply_reading, floored
 from checkedtables.refs import WordRef
 from checkedtables.table import Finding, Row, Severity, Table
 from checkedtables.words import Document, Word
+from datadesk.core.records import words_of
 
 
 def verify_cell_provenance(
@@ -64,7 +65,7 @@ def verify_cell_provenance(
         When a column of the table is not in `cut_formats`.
     """
     specs = {spec.name: spec for spec in cut_formats}
-    words = {word.ref: word for page in doc.pages for word in page.words}
+    words = words_of(doc, [table])
     named = {reading.id: reading for reading in readings if reading.table == table.id.name}
     rules = [rule for rule in dash_rules if rule.table == table.id.name]
     found = (
