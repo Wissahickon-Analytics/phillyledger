@@ -333,7 +333,7 @@ def test_a_crop_that_misses_its_cell_is_refused() -> None:
 # P1's lines and rules of the three QCMR tables (shape 18 of docs/plans/step-08.md).
 LINE_KINDS = {
     "null_reading": 2,
-    "corrected": 48,
+    "corrected": 49,
     "old_misread": 94,
     "same_value": 52,
     "withheld": 11,
@@ -343,7 +343,7 @@ LINE_READERS = {
     "agent opus 2026-12-20": 16,
     "agent astra 2026-12-22": 1,
     "agent astra 2026-12-28": 4,
-    "agent astra 2026-12-29": 67,
+    "agent astra 2026-12-29": 68,
     "agent opus 2026-12-29": 2,
 }
 OPUS_EDITIONS = frozenset({"qcmr:2007-09-30:none", "qcmr:2007-12-31:none"})
@@ -584,7 +584,7 @@ def test_the_lines_of_fy2007_hold_the_panel_s_first_read_of_astra() -> None:
     lines = {key: line for key, line in cell_lines().items() if key[1] in FY2007}
     assert Counter(edition for _, edition, _, _ in lines) == {
         "qcmr:2006-12-31:none": 4,
-        "qcmr:2007-03-31:none": 47,
+        "qcmr:2007-03-31:none": 48,
         "qcmr:2007-06-30:none": 22,
     }
     unread = set()

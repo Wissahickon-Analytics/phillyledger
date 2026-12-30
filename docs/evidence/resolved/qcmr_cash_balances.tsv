@@ -1,4 +1,5 @@
 edition	row	column	page	old	new	value	review_id	prints	kind	note	read_by
+qcmr:2007-03-31:none	grid=balances|line=other_funds	m10	72	-11.0	-11.0	11.0	qcmr_2007_03_31_cash_balances_other_funds_m10	-11.0	corrected	the owner read 11.0, which passes funds_add_up of grid=balances|line=total_operating_funds in m10, where Textract's -11.0 fails it (decision 69)	agent astra 2026-12-29
 qcmr:2022-09-30:none	grid=balances|line=budget_stabilization_fund	m12	73	40.1	65.1	65.1		65.1	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
 qcmr:2022-09-30:none	grid=balances|line=capital_improvement	m07	73	281.8	408.9	408.9		408.9	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
 qcmr:2022-09-30:none	grid=balances|line=capital_improvement	m08	73	266.8	393.9	393.9		393.9	old_misread	the old FY2023 Q1 cash is another version of the report (fact 10)	agent haiku 2026-12-20
