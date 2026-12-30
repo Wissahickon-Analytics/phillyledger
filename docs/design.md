@@ -5904,9 +5904,9 @@ What the module shows (step 9, S9-D, from a run over the 143 saved reports):
 - `dedupe_overprint` removes, and never creates, words. It drops three shapes on one line, each only
   where one word covers nine tenths of the other's box (step 9, S9-C). One is a twin with the same
   text without its commas, points and colons, as TAX under "TAX:" (S9-E, MSCH-Q25). Another is a
-  piece with no letter of a word that is printed whole over it. The third is a label painted
-  without spaces, whose letters equal those of the words it covers ("PICAWAGETAX" over "PICA",
-  "WAGE", "TAX"). When such a label prints a mark that those words lack, it takes their spaces and
+  piece of a word that is printed whole over it, as the "p" over "Taxpayer" (step 10, WAGE-Q43).
+  The third is a label painted without spaces, whose letters equal those of the words it covers
+  ("PICAWAGETAX" over "PICA", "WAGE", "TAX"), and no word is a piece of it. When such a label prints a mark that those words lack, it takes their spaces and
   they are dropped, so "ALLOTHERLOCALNON-TAXES" keeps its hyphen. No saved file prints an amount
   inside a label span, so none is looked for (MCITY-Q18).
 - A label may print over the number columns or be one word with its number (MCITY-Q62, MSCH-Q40).

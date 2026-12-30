@@ -33,8 +33,9 @@ def dedupe_overprint(page: Page) -> Page:
     Three shapes are dropped, each only where one word covers nine tenths of the other's box. Of
     two words that differ in commas, points and colons alone, as ``134.09%`` over ``13409%`` or
     ``TAX:`` over ``TAX`` (MSCH-Q25), the longer stays, and of two equal words the first. A piece
-    with no letter is dropped, as the ``(`` and the ``,`` over ``(595,089)``. A label painted
-    without its spaces is dropped, as PICAWAGETAX over PICA, WAGE and TAX. One that alone prints a
+    is dropped, as the ``(`` and the ``,`` over ``(595,089)`` or the ``p`` over ``Taxpayer``
+    (WAGE-Q43). A label painted without its spaces is dropped, as PICAWAGETAX over PICA, WAGE and
+    TAX, and its words are no pieces of it. One that alone prints a
     hyphen or another mark stays in place of the words under it, and takes their spaces
     (`_spaced`).
     """
@@ -45,14 +46,16 @@ def dedupe_overprint(page: Page) -> Page:
 def _printed_once(words: Sequence[Word]) -> list[Word]:
     """Return the words of a line without its second copies, its pieces and its joined labels."""
     once = [word for word in words if not any(_is_copy(word, other) for other in words)]
+    copies = {word.ref: _split_copy(word, once) for word in once}
+    whole = [word for word in once if not copies[word.ref]]
     kept: list[Word] = []
     under: list[Word] = []
     for word in once:
-        copy = _split_copy(word, once)
+        copy = copies[word.ref]
         if copy and (spaced := _spaced(word, copy)):
             kept.append(spaced)
             under.extend(copy)
-        elif not copy and not _is_piece(word, once):
+        elif not copy and not _is_piece(word, whole):
             kept.append(word)
     return [word for word in kept if word not in under]
 
@@ -79,8 +82,8 @@ def _is_copy(word: Word, other: Word) -> bool:
 
 
 def _is_piece(word: Word, words: Sequence[Word]) -> bool:
-    """Return whether a word is a part, with no letter, of a word that is printed whole over it."""
-    return not any(glyph.isalpha() for glyph in word.text) and any(
+    """Return whether a word is a part of a word that is printed whole over it."""
+    return any(
         word.text in other.text and word.ref != other.ref and _covers(other, word)
         for other in words
     )
