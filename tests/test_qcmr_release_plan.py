@@ -15,10 +15,12 @@ from packages.datadesk.tests.core.test_release_plan import (
     planned,
     previous_of,
 )
+from tests.collections_reports import archived
 from tests.test_bib_history_checks import checked as bib_texts
 from tests.test_bib_history_release_plan import PINNED_DATA_FILES as BIB_DATA_FILES
 from tests.test_bib_history_release_plan import release as release_2026_12_15
 from tests.test_bib_history_scans import checked_scans as bib_scans
+from tests.test_collections_common import CITY, SCHOOL
 from tests.test_fy2007_pages import FY2007, JUNE, MARCH, PAGES, checked_fy2007
 from tests.test_fy2013_counts import FY2013, before_decision_64, record_of_fy2013
 from tests.test_fy2013_counts import listed as listed_counts_of_fy2013
@@ -249,7 +251,7 @@ def assert_each_passing_gate_releases_and_the_others_are_left_out(
     assert {line for line in lines if line.startswith("blocked ")} == {
         f"blocked {dataset} {edition}" for dataset, edition in held
     }
-    assert [dataset.id for dataset in manifest.datasets] == list(DATASETS)
+    assert [dataset.id for dataset in manifest.datasets] == sorted({d for d, _ in passed})
     for dataset in manifest.datasets:
         released = sorted(e for (d, e), passes in passed.items() if d == dataset.id and passes)
         assert dataset.editions == tuple(released), dataset.id
@@ -304,9 +306,9 @@ def held_release_to_fy2026() -> ReleasePlanned:
 
 @pytest.mark.enable_socket
 def test_every_edition_of_every_dataset_releases() -> None:
-    checked = held_corpus()
+    checked = (*held_corpus(), *archived(CITY).values(), *archived(SCHOOL).values())
     every = {(each.dataset, each.version.edition.id()) for each in check_all([], repo())}
-    assert len(every) == 343
+    assert len(every) == 343 + 147 + 145
     assert sorted(gates(checked)) == sorted(every)
     assert Counter(d for (d, _), passes in gates(checked).items() if passes) == {
         P1: 79,
@@ -314,8 +316,10 @@ def test_every_edition_of_every_dataset_releases() -> None:
         CASH: 81,
         OBLIGATIONS: 80,
         PERSONAL_SERVICES: 81,
+        CITY: 147,
+        SCHOOL: 145,
     }
-    release = held_release_with_2007()
+    release = planned_as_graded(checked)
     assert_each_passing_gate_releases_and_the_others_are_left_out(checked, release, HELD)
     before = held_release_to_fy2026()
     assert_the_published_datasets_keep_their_files_and_the_new_ones_are_added(before)
