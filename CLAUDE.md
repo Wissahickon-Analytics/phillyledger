@@ -408,4 +408,9 @@ December 5 and December 27, 2026, and the Wayback Machine's copies of the report
 `/Users/nhand/DataProjects/phillyledger-held/qcmr-city`, which `datadesk fetch qcmr --saved` reads.
 The archive run of the Budget in Brief saves the feed's body, the 19 adopted books and
 `responses.tsv` in `/Users/nhand/DataProjects/phillyledger-held/bib-city`, which `datadesk fetch
-bib --saved` reads.
+bib --saved` reads. The archive run of the monthly collections saves the City's 13 listing pages,
+its 147 reports and `responses.tsv` in
+`/Users/nhand/DataProjects/phillyledger-held/collections-city`, which `datadesk fetch
+collections_city --saved` reads. The School District's 13 pages and 145 reports are in
+`/Users/nhand/DataProjects/phillyledger-held/collections-school`, which `datadesk fetch
+collections_school --saved` reads.
