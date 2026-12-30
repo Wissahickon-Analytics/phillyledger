@@ -1,31 +1,39 @@
-from collections.abc import Sequence
 from dataclasses import replace
 from datetime import date
-from decimal import Decimal
-from functools import cache
+from functools import partial
 
 import pytest
-from packages.datadesk.tests.core.editions import checked_of, repo
-from tests.test_collections_common import cleaned, fixture_pages
+from packages.datadesk.tests.core.editions import checked_of
+from tests import collections_reports as reports
+from tests.collections_reports import blocking, pages_of, snapshot
+from tests.test_collections_common import cleaned
 from tests.test_p1_pages import fixture_page
 from tests.test_positions_release import rows_of
 
-from checkedtables.cells import Amount, Blank, Cell, Dash
-from checkedtables.checks.dsl import CellsEqual, CheckSet, ChildrenSum, ColumnSum, FileCellSel
+from checkedtables.cells import Blank, Dash
+from checkedtables.checks.dsl import CheckSet, ChildrenSum, ColumnSum
 from checkedtables.checks.engine import FailureKey, Outcome
 from checkedtables.lines import group_lines
-from checkedtables.table import Finding, RowKind, Severity, Table
+from checkedtables.table import RowKind, Severity
 from checkedtables.words import Document, Word
 from datadesk.core.checks.run import CheckedEdition
-from datadesk.core.checks.series import compare_editions, cross_edition_checks
-from datadesk.core.context import Failed, Parsed, ParsedDocument, RepoSnapshot
-from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, sort_versions
+from datadesk.core.checks.series import compare_editions
+from datadesk.core.context import Failed, Parsed
+from datadesk.core.domain import EditionKey
 from datadesk.core.parse_plan import ParseJob, parse_context, run_parse_job
 from datadesk.core.periods import month_ending
 from datadesk.core.tables.collections_city import TABLE, checks_for
 from datadesk.core.tables.collections_common import opens_known_row
 
-PAGES = {end: pages for (series, end), pages in fixture_pages().items() if series == TABLE}
+PAGES = pages_of(TABLE)
+version = partial(reports.version, TABLE)
+parsed = partial(reports.parsed, TABLE)
+parsed_with = partial(reports.parsed_with, TABLE)
+checked = partial(reports.checked, TABLE)
+table = partial(reports.table, TABLE)
+cell = partial(reports.cell, TABLE)
+amount = partial(reports.amount, TABLE)
+deltas = partial(reports.deltas, TABLE)
 FEBRUARY_2016, JULY_2024 = date(2016, 2, 29), date(2024, 7, 31)
 AUGUST_2026 = date(2026, 8, 31)
 WHOLE = {FEBRUARY_2016: 80, JULY_2024: 92, AUGUST_2026: 94}
@@ -39,59 +47,6 @@ BUDGET_AT_TOTAL_ALONE = {
 HEADING_NOT_HELD = date(2020, 1, 31)
 DEDICATED = "block=dedicated_funds|"
 TAXES = "tax=wage_earnings_net_profits"
-
-
-def version(end: date) -> DocumentVersion:
-    sha = fixture_page(f"{TABLE}_{end:%Y_%m_%d}_p{PAGES[end][0]}").doc_sha256
-    edition = EditionKey(TABLE, month_ending(end))
-    return DocumentVersion(sha, edition, "1", (f"https://city.test/{end}.pdf",), "", None, None)
-
-
-@cache
-def snapshot() -> RepoSnapshot:
-    others = [each for each in repo().index.versions if each.edition.series != TABLE]
-    index = ArchiveIndex(sort_versions((*others, *map(version, PAGES))))
-    return replace(repo(), index=index)
-
-
-def parsed_with(end: date, repo: RepoSnapshot) -> ParsedDocument:
-    pages = tuple(fixture_page(f"{TABLE}_{end:%Y_%m_%d}_p{number}") for number in PAGES[end])
-    doc = Document(version(end).sha256, pages)
-    job = ParseJob(doc.sha256, TABLE, ())
-    return run_parse_job(job, doc, parse_context(job, repo))
-
-
-@cache
-def parsed(end: date) -> ParsedDocument:
-    return parsed_with(end, snapshot())
-
-
-@cache
-def checked(end: date) -> CheckedEdition:
-    (edition,) = checked_of([parsed(end)], snapshot())
-    return edition
-
-
-def table(end: date) -> Table:
-    (only,) = parsed(end).tables
-    return only
-
-
-def cell(end: date, row: str, column: str) -> Cell:
-    of = table(end)
-    at = [each.name for each in of.columns].index(column)
-    (only,) = [each for each in of.rows if str(each.key) == row]
-    return only.cells[at]
-
-
-def amount(end: date, row: str, column: str) -> Decimal:
-    value = cell(end, row, column)
-    assert isinstance(value, Amount), value
-    return value.printed
-
-
-def blocking(findings: Sequence[Finding]) -> list[Finding]:
-    return [finding for finding in findings if finding.severity is Severity.BLOCK]
 
 
 @pytest.mark.parametrize("end", [each for each in PAGES if each != HEADING_NOT_HELD], ids=str)
@@ -314,17 +269,6 @@ def test_a_column_that_the_report_does_not_print_gives_no_release_row() -> None:
     assert {row.column for row in rows} == printed
     lines = [row for row in table(JULY_2024).rows if row.kind is not RowKind.HEADING]
     assert len(rows) == len(lines) * len(printed)
-
-
-def deltas(*tables: tuple[DocumentVersion, Table]) -> dict[str, tuple[FileCellSel, ...]]:
-    checks = cross_edition_checks(TABLE, tables, ()).checks
-    declared = [each for each in checks if each.id == "month_is_the_change_in_the_year_to_date"]
-    cells: dict[str, tuple[FileCellSel, ...]] = {}
-    for each in declared:
-        assert isinstance(each, CellsEqual) and each.severity is Severity.WARN
-        named = tuple(cell for cell in (*each.left, *each.right) if isinstance(cell, FileCellSel))
-        cells[str(named[0].row)] = named
-    return cells
 
 
 def test_a_month_is_the_year_to_date_less_that_of_the_month_before() -> None:

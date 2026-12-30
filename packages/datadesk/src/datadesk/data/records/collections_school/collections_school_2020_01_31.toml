@@ -1,0 +1,17 @@
+[[note]]
+id = "collections_school_2020_01_31_month"
+kind = "header_misprint"
+doc_sha256 = "f79793986792d7da58da0ff23c1b8e98d44756ade44ef50a80847d7af3a1586c"
+table = "collections_school"
+printed = "2019"
+value = "2020"
+reason = "The page prints MONTH OF JANUARY 2020 over 2019 and 2018. The TOTAL REVENUE under 2019, 109,614,398, is what its year to date gained since the report of December 2019, 335,793,478 less 226,179,080."
+
+[[note]]
+id = "collections_school_2020_01_31_month_prior"
+kind = "header_misprint"
+doc_sha256 = "f79793986792d7da58da0ff23c1b8e98d44756ade44ef50a80847d7af3a1586c"
+table = "collections_school"
+printed = "2018"
+value = "2019"
+reason = "The page prints MONTH OF JANUARY 2020 over 2019 and 2018. The TOTAL REVENUE under 2018, 85,366,828, is the month of the report of January 2019."

@@ -1,0 +1,166 @@
+from dataclasses import replace
+from datetime import date
+from functools import partial
+
+import pytest
+from tests import collections_reports as reports
+from tests.collections_reports import blocking, pages_of
+from tests.test_positions_release import rows_of
+
+from checkedtables.checks.engine import Outcome
+from checkedtables.table import Severity
+from datadesk.core.checks.series import compare_editions
+from datadesk.core.context import Failed, Parsed
+from datadesk.core.domain import EditionKey
+from datadesk.core.periods import month_ending
+from datadesk.core.tables.collections_school import TABLE
+from datadesk.core.vocab import Window
+
+PAGES = pages_of(TABLE)
+version = partial(reports.version, TABLE)
+parsed = partial(reports.parsed, TABLE)
+checked = partial(reports.checked, TABLE)
+table = partial(reports.table, TABLE)
+amount = partial(reports.amount, TABLE)
+deltas = partial(reports.deltas, TABLE)
+JULY_2014, NOVEMBER_2015 = date(2014, 7, 31), date(2015, 11, 30)
+JUNE_2019, JUNE_2020, JULY_2020 = date(2019, 6, 30), date(2020, 6, 30), date(2020, 7, 31)
+MARCH_2020, JUNE_2025, MAY_2026 = date(2020, 3, 31), date(2025, 6, 30), date(2026, 5, 31)
+PILOT = "line=payment_in_lieu_of_taxes"
+MISCELLANEOUS = "line=miscellaneous_non_tax"
+BOTH = "line=pilot_and_miscellaneous_non_tax"
+WHOLE = [end for end in PAGES if end != NOVEMBER_2015]
+
+
+def printed_rows(end: date) -> int:
+    if end == JULY_2014:
+        return 22
+    return 15 if end < JUNE_2020 or end == JULY_2020 else 14
+
+
+@pytest.mark.parametrize("end", WHOLE, ids=str)
+def test_each_whole_school_fixture_parses_and_every_sum_of_it_holds(end: date) -> None:
+    result = parsed(end).result
+    assert isinstance(result, Parsed), result
+    assert blocking(result.findings) == []
+    assert len(table(end).rows) == printed_rows(end)
+    edition = checked(end)
+    assert blocking(edition.report.findings) == []
+    assert edition.report.failures() == ()
+
+
+def test_a_page_with_no_total_revenue_gives_the_rows_it_prints() -> None:
+    result = parsed(NOVEMBER_2015).result
+    assert isinstance(result, Failed), result
+    assert {finding.code for finding in blocking(result.findings)} == {
+        "missing_row",
+        "dangling_parent",
+    }
+
+
+def test_june_2020_keys_the_misprinted_label_to_pilot() -> None:
+    june = {str(row.key): row.label.text for row in table(JUNE_2020).rows}
+    assert june[PILOT] == "MISCELLANEOUS NON TAX REVENUES"
+    assert MISCELLANEOUS not in june
+    assert amount(JUNE_2020, PILOT, "fytd") == 4578621
+    assert amount(JUNE_2020, PILOT, "month_prior") == amount(JUNE_2019, PILOT, "month")
+
+
+@pytest.mark.parametrize(
+    ("end", "row", "label", "month"),
+    [
+        (JULY_2014, "cohort=current|tax=liquor_sales", "CURRENT YEAR", 4551213),
+        (
+            date(2016, 1, 31),
+            "cohort=current|tax=liquor_sales",
+            "LIQUOR SALES TAX: CURRENT",
+            3958803,
+        ),
+        (JULY_2020, "cohort=current|tax=liquor_sales", "LIQUOR TAX: CURRENT", 1744615),
+    ],
+)
+def test_a_line_keeps_its_key_under_each_label(end: date, row: str, label: str, month: int) -> None:
+    labels = {str(each.key): each.label.text for each in table(end).rows}
+    assert labels[row] == label
+    assert amount(end, row, "month") == month
+
+
+def test_the_line_of_two_revenues_has_a_key_of_its_own() -> None:
+    july = {str(row.key) for row in table(JULY_2020).rows}
+    assert {PILOT, MISCELLANEOUS} <= july and BOTH not in july
+    later = {str(row.key) for row in table(MAY_2026).rows}
+    assert BOTH in later and later.isdisjoint({PILOT, MISCELLANEOUS})
+
+
+def held(end: date, check: str) -> set[tuple[str, str | None]]:
+    results = [each for each in checked(end).report.results if each.key.check_id == check]
+    assert results and {each.outcome for each in results} == {Outcome.PASS}
+    return {(str(each.key.row), each.key.column) for each in results}
+
+
+@pytest.mark.parametrize("end", [JULY_2014, MARCH_2020, JUNE_2025])
+def test_the_sums_hold_every_dollar_the_page_makes_from_its_lines(end: date) -> None:
+    dollars = {column.name for column in table(end).columns if column.printed} - {"pct"}
+    taxes = ("real_estate", "school_income", "use_and_occupancy", "liquor_sales")
+    totals = {f"line=total|tax={tax}" for tax in taxes}
+    assert held(end, "years_add_to_tax_total") == {(row, c) for row in totals for c in dollars}
+    revenue = held(end, "lines_add_to_total_revenue")
+    assert revenue == {("line=total_revenue", column) for column in dollars - {"remaining"}}
+
+
+def test_the_use_and_occupancy_tax_prints_again_with_the_settlements() -> None:
+    dollars = {column.name for column in table(JULY_2014).columns if column.printed} - {"pct"}
+    row = "line=total_with_settlements|tax=use_and_occupancy"
+    again = held(JULY_2014, "settlements_add_to_use_and_occupancy")
+    assert again == {(row, column) for column in dollars - {"prior_year_final"}}
+
+
+@pytest.mark.parametrize(
+    ("end", "ids"),
+    [
+        (JULY_2014, {"month_increase", "july_month_is_fytd"}),
+        (MAY_2026, {"month_increase"}),
+        (JUNE_2025, {"accruals", "accruals_prior"}),
+    ],
+)
+def test_each_era_and_month_has_the_row_checks_of_the_columns_it_prints(
+    end: date, ids: set[str]
+) -> None:
+    always = {"fytd_increase", "remaining_budget", "percent_collected"}
+    results = [each for each in checked(end).report.results if each.outcome is Outcome.PASS]
+    rows = {each.key.check_id for each in results} - {
+        "years_add_to_tax_total",
+        "lines_add_to_total_revenue",
+        "settlements_add_to_use_and_occupancy",
+    }
+    assert rows == always | ids
+    assert {each.severity for each in results} == {Severity.BLOCK}
+
+
+def test_each_change_has_the_period_of_the_columns_it_compares() -> None:
+    dated = {
+        row.column: (row.window, row.period_start, row.period_end)
+        for row in rows_of(checked(MAY_2026))
+    }
+    to_date = Window.FISCAL_YTD, date(2025, 7, 1), MAY_2026
+    assert dated["month_increase"] == (Window.MONTH, date(2026, 5, 1), MAY_2026)
+    assert {dated[column] for column in ("increase", "remaining", "pct")} == {to_date}
+
+
+def test_the_series_checks_read_the_school_reports_and_only_warn() -> None:
+    (report,) = compare_editions([checked(JUNE_2019), checked(JUNE_2020)], ())
+    agreed = [
+        each.result
+        for each in report.comparisons
+        if each.result.key.column == "month_prior" and each.result.outcome is Outcome.PASS
+    ]
+    assert len(agreed) == 14
+    assert {(each.key.check_id, each.severity) for each in agreed} == {
+        ("same_subject_agrees", Severity.WARN)
+    }
+
+
+def test_the_month_of_a_school_june_close_is_measured_before_accruals() -> None:
+    may = replace(version(MARCH_2020), edition=EditionKey(TABLE, month_ending(date(2020, 5, 31))))
+    declared = deltas((may, table(MARCH_2020)), (version(JUNE_2020), table(JUNE_2020)))
+    assert {cells[0].column for cells in declared.values()} == {"fytd_pre_accrual"}

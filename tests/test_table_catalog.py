@@ -427,6 +427,7 @@ def test_every_table_of_the_catalog_keeps_the_catalog_rules() -> None:
         "qcmr_cash_balances",
         "bib_history",
         "collections_city",
+        "collections_school",
     ]
     for table in TABLES:
         assert catalog_problems(table, fund_ids()) == [], table.name

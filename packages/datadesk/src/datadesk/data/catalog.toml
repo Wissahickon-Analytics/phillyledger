@@ -415,3 +415,11 @@ vintage = "all_vintages"
 notes = [
   "Every check of the release compares cells within one edition. Comparisons across editions run at WARN and decide nothing.",
 ]
+
+[[dataset]]
+id = "collections_school"
+tables = ["collections_school"]
+vintage = "all_vintages"
+notes = [
+  "Every check of the release compares cells within one edition. Comparisons across editions run at WARN and decide nothing.",
+]

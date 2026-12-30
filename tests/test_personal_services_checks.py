@@ -934,6 +934,7 @@ def test_the_scans_of_table_o3_are_parsed_once_their_pages_are_read() -> None:
         "qcmr_cash",
         "bib_obligation_history",
         "collections_city",
+        "collections_school",
     ]
     spec = repo().catalog.dataset(TABLE)
     assert (spec.tables, spec.withheld) == ((TABLE,), ())

@@ -62,6 +62,7 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
     assert repo.registry == load_registry(texts(REGISTRY_PATH))
     assert repo.rows == (
         load_row_schema("collections_city", text(f"{ROWS_PATH}/collections_city.toml")),
+        load_row_schema("collections_school", text(f"{ROWS_PATH}/collections_school.toml")),
         *(
             load_row_schema(f"qcmr_cash_{grid}", text(f"{ROWS_PATH}/qcmr_cash_{grid}.toml"))
             for grid in CASH_TABLES
@@ -78,6 +79,7 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
             *(f"qcmr_cash_{grid}" for grid in CASH_TABLES),
             "bib_history",
             "collections_city",
+            "collections_school",
         }
     )
     assert repo.records == load_records(texts(RECORDS_PATH), repo.index, tables)

@@ -17,6 +17,7 @@ from datadesk.core.measures import MeasureSet, Scope
 from datadesk.core.tables import (
     bib_history,
     collections_city,
+    collections_school,
     qcmr_cash,
     qcmr_obligations,
     qcmr_personal_services,
@@ -161,6 +162,15 @@ TABLES: tuple[TableEntry, ...] = (
         collections_city.checks_for,
         collections_city.ERAS,
         collections_city.measures,
+    ),
+    TableEntry(
+        collections_school.TABLE,
+        "collections_school",
+        "collections_school",
+        collections_school.parse,
+        collections_school.checks_for,
+        collections_school.ERAS,
+        collections_school.measures,
     ),
 )
 

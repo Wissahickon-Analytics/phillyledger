@@ -10,7 +10,7 @@ import pytest
 from tests.test_p1_pages import fixture_page
 
 from checkedtables.cells import Text, Unreadable
-from checkedtables.columns import Era, lanes_from_extents
+from checkedtables.columns import lanes_from_extents
 from checkedtables.kinds import SourceKind, Uncaptioned
 from checkedtables.lex import lex_cell
 from checkedtables.lines import Line, PageLines, group_lines
@@ -24,7 +24,7 @@ from checkedtables.words import Page, Word, WordSource
 from datadesk.core.domain import EditionKey, Period
 from datadesk.core.measures import Basis, Derived, Scope, Stated
 from datadesk.core.records import EditionNote, NoteKind
-from datadesk.core.tables.collections_city import ERAS
+from datadesk.core.tables import collections_city, collections_school
 from datadesk.core.tables.collections_common import (
     STACKED_LABELS,
     attach_stacked_labels,
@@ -41,7 +41,8 @@ from datadesk.core.vocab import Quantity, Window
 
 REPO = Path(__file__).parents[1]
 LABELED = REPO / "docs/evidence/labeled/collections_cells.tsv"
-CITY, SCHOOL = "collections_city", "collections_school"
+CITY, SCHOOL = collections_city.TABLE, collections_school.TABLE
+ERAS = {CITY: collections_city.ERAS, SCHOOL: collections_school.ERAS}
 NOVEMBER_2015, JUNE_2014 = date(2015, 11, 30), date(2014, 6, 30)
 STARTS = compile(
     r"GENERAL FUND|PICA |CITY |BUSINESS INCOME|TAXES, GROSS|TOTAL |LOCAL NON-TAX|VALET|STREETS"
@@ -53,22 +54,11 @@ def starts(line: Line) -> bool:
     return STARTS.match(line.text) is not None
 
 
-def eras(series: str) -> tuple[Era, Era]:
-    ordinary, close = ERAS
-    if series == CITY:
-        return ordinary, close
-    at = [column.name for column in ordinary.columns].index("fytd")
-    (increase,) = [column for column in ordinary.columns if column.name == "increase"]
-    columns = ordinary.columns
-    by_month = replace(increase, name="month_increase")
-    return replace(ordinary, columns=(*columns[:at], by_month, *columns[at:])), close
-
-
 def layout(series: str) -> Layout:
     drop = (r"^-( -)*$", r"^\*", r"^the current and prior allocations")
     return Layout(
         series,
-        eras(series),
+        ERAS[series],
         BodyRule(starts, None, drop),
         lanes=lanes_from_extents,
         uncaptioned=Uncaptioned.CONTINUE,
@@ -407,7 +397,7 @@ def scope(end: date, *printed: str) -> Scope:
 
 @pytest.mark.parametrize("series", [CITY, SCHOOL])
 def test_each_column_of_each_era_has_one_measure_in_dollars_or_percent(series: str) -> None:
-    for era in eras(series):
+    for era in ERAS[series]:
         measures = money_measures(era, scope(date(2024, 6, 30), "budget")).columns
         assert [spec.column for spec in measures] == [column.name for column in era.columns]
         assert {spec.column for spec in measures if spec.unit != "USD"} == {"pct"}
@@ -429,7 +419,7 @@ def test_the_remaining_and_the_percent_read_the_newest_budget_of_the_year(
 ) -> None:
     measures = {
         spec.column: spec.meaning
-        for spec in money_measures(eras(CITY)[0], scope(end, "fytd", *printed)).columns
+        for spec in money_measures(ERAS[CITY][0], scope(end, "fytd", *printed)).columns
     }
     remaining, pct = measures["remaining"], measures["pct"]
     assert isinstance(remaining, Derived) and isinstance(pct, Derived)
@@ -438,7 +428,7 @@ def test_the_remaining_and_the_percent_read_the_newest_budget_of_the_year(
 
 def test_an_estimate_printed_before_january_is_that_of_the_year_before() -> None:
     def year(end: date) -> int:
-        measures = money_measures(eras(CITY)[0], scope(end, "budget", "current_estimate"))
+        measures = money_measures(ERAS[CITY][0], scope(end, "budget", "current_estimate"))
         (estimate,) = [s.meaning for s in measures.columns if s.column == "current_estimate"]
         assert isinstance(estimate, Stated)
         return estimate.year
@@ -447,7 +437,7 @@ def test_an_estimate_printed_before_january_is_that_of_the_year_before() -> None
 
 
 def test_a_june_close_prints_the_year_to_date_in_cash_then_the_accruals_then_both() -> None:
-    _, close = eras(CITY)
+    _, close = ERAS[CITY]
     measures = money_measures(close, scope(date(2024, 6, 30), "budget", "revised_budget"))
     stated = {
         spec.column: (spec.meaning.quantity, spec.meaning.year)
@@ -465,7 +455,7 @@ def test_a_june_close_prints_the_year_to_date_in_cash_then_the_accruals_then_bot
 
 
 def test_a_column_that_neither_table_prints_has_no_measure() -> None:
-    ordinary, _ = eras(CITY)
+    ordinary, _ = ERAS[CITY]
     unnamed = replace(ordinary.columns[0], name="prior_year_budget")
     unknown = replace(ordinary, columns=(*ordinary.columns, unnamed))
     with pytest.raises(KeyError, match="prior_year_budget"):

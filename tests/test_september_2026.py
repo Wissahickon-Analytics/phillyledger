@@ -106,7 +106,11 @@ def test_notes_say_how_september_2026_was_read() -> None:
         **{table: [fonts_of_september_2026("this table")] for table in (O2, O3, P1)},
     }
     others = [each for each in repo().catalog.datasets if each.id not in DATASETS]
-    assert [each.id for each in others] == ["bib_obligation_history", "collections_city"]
+    assert [each.id for each in others] == [
+        "bib_obligation_history",
+        "collections_city",
+        "collections_school",
+    ]
     assert not any("September 30, 2026" in note for each in others for note in each.notes)
 
 
