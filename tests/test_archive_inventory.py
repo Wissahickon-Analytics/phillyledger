@@ -37,7 +37,19 @@ MONTHS = [
     for month in range(1, 13)
     if (2014, 7) <= (year, month) <= (2026, 5)
 ]
-CAPTURES = ["qcmr:2006-09-30:none", "qcmr:2009-06-30:none"]
+CAPTURES = {
+    "qcmr:2006-09-30:none",
+    "qcmr:2009-06-30:none",
+    "wage_industry:2022-12-31:none",
+    "wage_industry:2024-03-31:none",
+}
+TAX_SERIES = {
+    "birt_sector": 6,
+    "rtt": 60,
+    "sales_sector": 7,
+    "wage_industry": 108,
+    "wage_residency": 4,
+}
 P1 = "qcmr_positions"
 O3 = "qcmr_personal_services"
 
@@ -237,6 +249,18 @@ def test_the_school_inventory_holds_142_months_each_indexed_once() -> None:
     assert_each_month_is_indexed_once("collections_school", months)
 
 
+def test_each_tax_series_is_indexed_once_for_each_listed_file() -> None:
+    rows = inventory(REPO / "docs" / "evidence" / "step-10" / "inventory.tsv")
+    assert Counter(row["edition"].split(":")[0] for row in rows) == TAX_SERIES
+    lines = [version for version in indexed() if version.edition.series in TAX_SERIES]
+    assert sorted((v.edition.id(), v.sha256, v.title, " ".join(v.urls)) for v in lines) == sorted(
+        (row["edition"], row["sha256"], row["title"], row["url"]) for row in rows
+    )
+    assert [v.edition.id() for v in lines if v.via is Via.MANUAL] == [
+        "wage_industry:2024-06-30:none"
+    ]
+
+
 def test_each_edition_is_indexed_under_its_inventory_sha() -> None:
     rows = inventory()
     filed = {version.sha256: version.edition for version in indexed()}
@@ -271,7 +295,7 @@ def test_render_index_gives_back_the_committed_index_byte_for_byte() -> None:
     assert render_index(parse_index(committed.decode("utf-8"))).encode("utf-8") == committed
 
 
-def test_each_line_holds_its_inventory_url_and_only_the_two_captures_came_from_the_wayback() -> (
+def test_each_line_holds_its_inventory_url_and_only_the_four_captures_came_from_the_wayback() -> (
     None
 ):
     by_sha = {version.sha256: version for version in indexed()}
@@ -279,7 +303,7 @@ def test_each_line_holds_its_inventory_url_and_only_the_two_captures_came_from_t
     assert [
         row["edition"] for row in rows if row["url"] not in by_sha[Sha256(row["sha256"])].urls
     ] == []
-    assert [v.edition.id() for v in by_sha.values() if v.via is Via.WAYBACK] == CAPTURES
+    assert {v.edition.id() for v in by_sha.values() if v.via is Via.WAYBACK} == CAPTURES
 
 
 def test_each_edition_whose_cover_prints_no_period_has_one_word_source_of_ocr_on_every_page() -> (
