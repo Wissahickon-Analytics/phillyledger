@@ -149,15 +149,19 @@ def test_each_word_fixture_regenerates_byte_identical(tmp_path: Path) -> None:
 
 
 def test_each_word_fixture_is_the_text_render_fixture_writes_of_its_page() -> None:
-    held = {series: held_fixtures(series) for series in ("qcmr", "bib")}
+    collections = "collections_city", "collections_school"
+    held = {series: held_fixtures(series) for series in ("qcmr", "bib", *collections)}
     assert {series: len(names) for series, names in held.items()} == {
         "qcmr": 171 + 106 + 101 + 7 + 102 + 104 + 65 + 72,
         "bib": 146,
+        "collections_city": 35,
+        "collections_school": 13,
     }
     assert sum(map(len, held.values())) == len(list(FIXTURES.glob("*.py")))
-    for name, data in (held["qcmr"] | held["bib"]).items():
-        module = fixture(name.removesuffix(".py"))
-        assert render_fixture(module.PAGE).encode("utf-8") == data, name
+    for names in held.values():
+        for name, data in names.items():
+            module = fixture(name.removesuffix(".py"))
+            assert render_fixture(module.PAGE).encode("utf-8") == data, name
 
 
 def assert_each_page_has_a_fixture_of_its_indexed_sha(pages: list[tuple[str, int, int]]) -> None:
