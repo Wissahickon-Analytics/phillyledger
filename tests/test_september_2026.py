@@ -183,8 +183,8 @@ def test_the_release_holds_no_row_of_a_withheld_cell_of_september_2026() -> None
     assert listed == withheld()
 
 
-def listed(name: str, heading: str) -> list[tuple[str, ...]]:
-    text = (REPO / "docs/evidence/fy2027-q1" / name).read_text(encoding="utf-8")
+def listed(name: str, heading: str, folder: str = "fy2027-q1") -> list[tuple[str, ...]]:
+    text = (REPO / "docs/evidence" / folder / name).read_text(encoding="utf-8")
     _, found, after = text.partition(f"\n## {heading}\n")
     assert found, heading
     section, _, _ = after.partition("\n## ")

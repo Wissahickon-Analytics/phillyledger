@@ -19,7 +19,7 @@ from tests.test_bib_history_checks import checked as bib_texts
 from tests.test_bib_history_release_plan import PINNED_DATA_FILES as BIB_DATA_FILES
 from tests.test_bib_history_release_plan import release as release_2026_12_15
 from tests.test_bib_history_scans import checked_scans as bib_scans
-from tests.test_fy2007_pages import FY2007, PAGES, checked_fy2007
+from tests.test_fy2007_pages import FY2007, JUNE, MARCH, PAGES, checked_fy2007
 from tests.test_fy2013_counts import FY2013, before_decision_64, record_of_fy2013
 from tests.test_fy2013_counts import listed as listed_counts_of_fy2013
 from tests.test_panel_batch import cells_of
@@ -82,7 +82,7 @@ from datadesk.core.checks.run import CheckedEdition, check_all, with_cells
 from datadesk.core.panel.cells import record_reads
 from datadesk.core.panel.reads import CellName
 from datadesk.core.panel.rule import named
-from datadesk.core.release.diff import diff_rows, key_of
+from datadesk.core.release.diff import ReleaseKey, diff_rows, key_of
 from datadesk.core.release.encode import decode_csv, decode_parquet, encode_csv
 from datadesk.core.release.plan import ReleaseBlocked, ReleasePlanned, plan_release
 from datadesk.core.release.proof import Proof
@@ -97,12 +97,7 @@ NEW = (CASH, OBLIGATIONS, PERSONAL_SERVICES)
 DATASETS = tuple(sorted((*PUBLISHED, *NEW)))
 # One of the five gates that decision 48 held still stops, and FY2008_GATES in
 # tests/test_obligations_checks.py pins what stops it.
-OF_FY2007 = {
-    (dataset, edition)
-    for dataset in (P1, *NEW)
-    for edition in FY2007
-    if dataset == P1 or edition not in PAGES
-}
+OF_FY2007 = {(P1, edition) for edition in PAGES}
 HELD = BLOCKED | OF_FY2007
 LATER = ReleaseId("2026.12.03")
 # S8-B acknowledges the City's own sums of Table O-2 in FY2018 Q3 (fact 15).
@@ -191,6 +186,10 @@ def before_decision_67(checked: Iterable[CheckedEdition]) -> tuple[CheckedEditio
     return tuple(found)
 
 
+def before_the_reports_of_2007(checked: Iterable[CheckedEdition]) -> tuple[CheckedEdition, ...]:
+    return tuple(each for each in checked if each.version.edition.id() not in {MARCH, JUNE})
+
+
 def corpus(qcmr: Iterable[CheckedEdition]) -> tuple[CheckedEdition, ...]:
     fy2007 = (each for each in checked_fy2007() if each.dataset != P1)
     books = (*bib_texts().values(), *bib_scans().values())
@@ -210,12 +209,17 @@ def planned_as_graded(checked: Iterable[CheckedEdition]) -> ReleasePlanned:
 
 
 def planned_on_2026_12_15(checked: Iterable[CheckedEdition]) -> ReleasePlanned:
-    return planned_as_graded(before_decision_67(checked))
+    return planned_as_graded(before_decision_67(before_the_reports_of_2007(checked)))
+
+
+@cache
+def release_with_2007() -> ReleasePlanned:
+    return planned_as_graded(corpus(fixture_checked()))
 
 
 @cache
 def regraded_release() -> ReleasePlanned:
-    return planned_as_graded(corpus(fixture_checked()))
+    return planned_as_graded(before_the_reports_of_2007(corpus(fixture_checked())))
 
 
 @cache
@@ -284,6 +288,11 @@ def held_corpus() -> tuple[CheckedEdition, ...]:
 
 
 @cache
+def held_release_with_2007() -> ReleasePlanned:
+    return planned_as_graded(held_corpus())
+
+
+@cache
 def held_release() -> ReleasePlanned:
     return planned_on_2026_12_15(held_corpus())
 
@@ -300,13 +309,13 @@ def test_every_edition_of_every_dataset_releases() -> None:
     assert len(every) == 343
     assert sorted(gates(checked)) == sorted(every)
     assert Counter(d for (d, _), passes in gates(checked).items() if passes) == {
-        P1: 77,
+        P1: 79,
         BIB: 19,
-        CASH: 79,
-        OBLIGATIONS: 78,
-        PERSONAL_SERVICES: 79,
+        CASH: 81,
+        OBLIGATIONS: 80,
+        PERSONAL_SERVICES: 81,
     }
-    release = held_release()
+    release = held_release_with_2007()
     assert_each_passing_gate_releases_and_the_others_are_left_out(checked, release, HELD)
     before = held_release_to_fy2026()
     assert_the_published_datasets_keep_their_files_and_the_new_ones_are_added(before)
@@ -350,7 +359,7 @@ def counted_notes(rows: Iterable[ReleaseRow]) -> list[str]:
 
 @pytest.mark.enable_socket
 def test_the_notes_of_every_dataset_count_its_rows_in_the_new_words() -> None:
-    release = held_release()
+    release = held_release_with_2007()
     datasets = manifest_of(release).datasets
     assert [dataset.id for dataset in datasets] == list(DATASETS)
     for dataset in datasets:
@@ -376,13 +385,14 @@ def test_the_notes_of_every_dataset_count_its_rows_in_the_new_words() -> None:
 def test_every_edition_of_the_fixtures_releases_but_the_held_gates() -> None:
     checked = corpus(fixture_checked())
     assert Counter(d for (d, _), passes in gates(checked).items() if passes) == {
-        P1: 77,
+        P1: 79,
         BIB: 19,
-        CASH: 79,
-        OBLIGATIONS: 78,
-        PERSONAL_SERVICES: 17,
+        CASH: 81,
+        OBLIGATIONS: 80,
+        PERSONAL_SERVICES: 19,
     }
-    assert_each_passing_gate_releases_and_the_others_are_left_out(checked, fixture_release(), HELD)
+    release = release_with_2007()
+    assert_each_passing_gate_releases_and_the_others_are_left_out(checked, release, HELD)
     assert_the_published_datasets_keep_their_files_and_the_new_ones_are_added(
         fixture_release_to_fy2026()
     )
@@ -430,25 +440,26 @@ def test_the_second_batch_adds_the_rows_of_its_page_and_changes_no_other() -> No
         assert tuple(grades[dataset, reading] for reading in PANEL_NOTES) == told[:3], dataset
 
 
-def listed_as_added() -> dict[tuple[str, str], int]:
-    lines = (REPO / "docs/evidence/fy2007/release.md").read_text(encoding="utf-8").splitlines()
-    table = [line.strip("| ").split(" | ") for line in lines if line.startswith("| `")]
-    return {
-        (dataset.strip("`"), edition.strip("`")): int(count.replace(",", ""))
-        for dataset, edition, count in table
-    }
+def listed_of_fy2007(heading: str) -> list[tuple[str, ...]]:
+    return listed("release.md", heading, "fy2007")
 
 
 def test_release_adds_the_listed_editions() -> None:
-    rows = [row for dataset in DATASETS for row in parquet_rows(fixture_release(), dataset)]
+    rows = [row for dataset in DATASETS for row in parquet_rows(release_with_2007(), dataset)]
     added = Counter((row.dataset, row.edition_id) for row in rows if row.edition_id in FY2007)
-    assert added == listed_as_added()
-    assert added.keys() == {(dataset, edition) for dataset in NEW for edition in PAGES}
+    assert added == {
+        (dataset, edition): int(number(count))
+        for heading in ("The rows of the reports of 2006", "The rows of the reports of 2007")
+        for dataset, edition, count in listed_of_fy2007(heading)
+    }
+    assert added.keys() == {(dataset, edition) for dataset in NEW for edition in FY2007} | {
+        (P1, edition) for edition in (MARCH, JUNE)
+    }
 
 
 def test_notes_name_each_held_fy2007_edition() -> None:
     held = "withheld, so this release holds no row of them. "
-    for dataset in manifest_of(fixture_release()).datasets:
+    for dataset in manifest_of(release_with_2007()).datasets:
         reasons = {
             edition: note.partition(held)[2]
             for edition in FY2007
@@ -460,11 +471,11 @@ def test_notes_name_each_held_fy2007_edition() -> None:
         assert all(reasons.values()), dataset.id
 
 
-def test_notes_name_each_sum_of_2006_that_fails() -> None:
-    notes_of = {each.id: each.notes for each in manifest_of(fixture_release()).datasets}
+def test_notes_name_each_sum_of_fy2007_that_fails() -> None:
+    notes_of = {each.id: each.notes for each in manifest_of(release_with_2007()).datasets}
     failing: dict[str, set[str]] = {}
     for own in checked_fy2007():
-        if own.version.edition.id() not in PAGES:
+        if own.dataset == P1 and own.version.edition.id() in PAGES:
             continue
         sums = [each for each in own.report.results if each.outcome is Outcome.FAIL]
         failing.setdefault(own.dataset, set()).update(
@@ -472,22 +483,23 @@ def test_notes_name_each_sum_of_2006_that_fails() -> None:
         )
     assert {name: len(sums) for name, sums in failing.items()} == {
         P1: 0,
-        CASH: 0,
-        OBLIGATIONS: 3,
-        PERSONAL_SERVICES: 8,
+        CASH: 1,
+        OBLIGATIONS: 21,
+        PERSONAL_SERVICES: 16,
     }
     for name, sums in failing.items():
-        told = {
+        told = [
             f"{edition} {each}"
             for note in notes_of[name]
             for edition, tail in zip(
-                findall(r"qcmr:2006-\d\d-\d\d:none", note),
-                split(r"qcmr:2006-\d\d-\d\d:none", note)[1:],
+                findall(r"qcmr:\d{4}-\d\d-\d\d:none", note),
+                split(r"qcmr:\d{4}-\d\d-\d\d:none", note)[1:],
                 strict=True,
             )
-            for each in findall(r"\w+ of \S+ in \w+, residual -?\d+", tail)
-        }
-        assert told == sums, name
+            if edition in FY2007
+            for each in findall(r"\w+ of \S+ in \w+, residual -?\d+(?:\.\d+)?", tail)
+        ]
+        assert sorted(told) == sorted(sums), name
 
 
 Rows = tuple[ReleaseRow, ...]
@@ -550,6 +562,49 @@ def assert_september_2026_moves_the_listed_marks_alone(pairs: Iterable[tuple[Row
         (PERSONAL_SERVICES, JUNE_2026, "actual_fy1"): 183,
         (PERSONAL_SERVICES, JUNE_2026, "actual_fy2"): 183,
     }
+
+
+def listed_as_superseded() -> set[ReleaseKey]:
+    path = REPO / "docs/evidence/fy2007/superseded.tsv"
+    with path.open(encoding="utf-8", newline="") as file:
+        return {ReleaseKey(**line) for line in csv.DictReader(file, delimiter="\t")}
+
+
+def assert_the_reports_of_2007_add_their_rows_and_take_the_listed_marks_alone(
+    before: ReleasePlanned, after: ReleasePlanned
+) -> None:
+    lost = set()
+    for older, newer in without_and_with(before, after):
+        rows = {key_of(row): row for row in newer}
+        for row in older:
+            new = rows.pop(key_of(row))
+            if new != row:
+                assert row.is_canonical, key_of(row)
+                assert new == replace(row, is_canonical=False), key_of(row)
+                lost.add(key_of(row))
+        assert {row.edition_id for row in rows.values()} <= {MARCH, JUNE}
+    assert lost == listed_as_superseded()
+    assert Counter((key.dataset, key.edition_id, key.column) for key in lost) == {
+        (dataset, edition, column): int(number(count))
+        for dataset, edition, column, count in listed_of_fy2007(
+            "The rows of 2006 that lose the mark"
+        )
+    }
+    assert {key.edition_id for key in lost} <= set(PAGES)
+
+
+def test_the_reports_of_2007_change_no_field_of_an_earlier_row_but_the_listed_marks() -> None:
+    assert_the_reports_of_2007_add_their_rows_and_take_the_listed_marks_alone(
+        regraded_release(), release_with_2007()
+    )
+
+
+@pytest.mark.enable_socket
+def test_the_whole_release_loses_the_listed_marks_of_2006_alone() -> None:
+    before = planned_as_graded(before_the_reports_of_2007(held_corpus()))
+    assert_the_reports_of_2007_add_their_rows_and_take_the_listed_marks_alone(
+        before, held_release_with_2007()
+    )
 
 
 def o3_without_and_with() -> Iterator[tuple[Rows, Rows]]:
@@ -675,7 +730,7 @@ def test_the_release_loses_the_240_counts_of_fy2013_and_no_other_row() -> None:
     assert_it_holds_the_pinned_files(before, FILES_2026_12_29)
     ((_, with_june),) = o3_without_and_with()
     assert digest_of_o3_rows(before, with_june) == O3_ROWS_2026_12_29
-    checked = before_decision_67(corpus(fixture_checked()))
+    checked = before_decision_67(before_the_reports_of_2007(corpus(fixture_checked())))
     assert_the_240_counts_leave_and_no_other_row_changes(checked, before)
 
 
@@ -683,7 +738,7 @@ def test_the_release_loses_the_240_counts_of_fy2013_and_no_other_row() -> None:
 def test_the_whole_release_loses_the_240_counts_of_fy2013_and_no_other_row() -> None:
     before = held_release()
     assert_it_holds_the_pinned_files(before, {**FILES_2026_12_29, **O3_FILES_2026_12_29})
-    checked = before_decision_67(held_corpus())
+    checked = before_decision_67(before_the_reports_of_2007(held_corpus()))
     assert_the_240_counts_leave_and_no_other_row_changes(checked, before)
 
 
@@ -737,7 +792,7 @@ def told_of(rows: Iterable[ReleaseRow]) -> dict[CellName, tuple[object, ...]]:
     return told
 
 
-RECORDS_OF_THE_PANEL = ((CASH, 349), (OBLIGATIONS, 260), (PERSONAL_SERVICES, 823))
+RECORDS_OF_THE_PANEL = ((CASH, 715), (OBLIGATIONS, 1_048), (PERSONAL_SERVICES, 1_934), (P1, 140))
 
 
 def test_each_panel_row_has_the_grade_the_value_and_the_words_of_its_record() -> None:
@@ -746,7 +801,8 @@ def test_each_panel_row_has_the_grade_the_value_and_the_words_of_its_record() ->
             record
             for file in repo().records.files
             for record in file.readings
-            if isinstance(record, PanelReading) and DATASET_OF[record.table] == dataset
+            if isinstance(record, PanelReading)
+            and DATASET_OF.get(record.table, record.table) == dataset
         ]
         given = {}
         for record in records:
@@ -759,7 +815,7 @@ def test_each_panel_row_has_the_grade_the_value_and_the_words_of_its_record() ->
                 record.page,
             )
         assert (len(records), len(given)) == (count, count)
-        for rows in rows_files(regraded_release(), dataset):
+        for rows in rows_files(release_with_2007(), dataset):
             assert told_of(rows) == given
 
 
@@ -878,9 +934,9 @@ def test_an_edition_whose_acknowledgment_is_taken_away_is_left_out_and_the_other
     assert acknowledged
     assert (rechecked.gate.covered, set(rechecked.gate.blocking)) == ((), acknowledged)
     checked = corpus(rechecked if each is before else each for each in fixture_checked())
-    release = planned_on_2026_12_15(checked)
+    release = planned_as_graded(checked)
     assert_each_passing_gate_releases_and_the_others_are_left_out(checked, release, HELD | {BROKEN})
-    whole = [row for d in DATASETS for row in parquet_rows(fixture_release(), d)]
+    whole = [row for d in DATASETS for row in parquet_rows(release_with_2007(), d)]
     others = {
         key_of(row): replace(row, is_canonical=False)
         for row in whole
@@ -900,7 +956,7 @@ def test_two_plans_of_the_corpus_give_identical_bytes() -> None:
         ),
     )
     built = inputs(
-        reversed(before_decision_67(corpus(fixture_checked()))),
+        reversed(corpus(fixture_checked())),
         previous,
         LATER,
         tuple(reversed(before_decision_64(repo().catalog.datasets))),
@@ -913,7 +969,7 @@ def test_two_plans_of_the_corpus_give_identical_bytes() -> None:
         "SHA256SUMS",
         *(f"{d}.{end}" for d in DATASETS for end in ("parquet", "csv", "checks.parquet")),
     }
-    for file in fixture_release().plan.files:
-        assert blob(again, file.path) == blob(fixture_release(), file.path), file.path
-    assert dict(again.blobs) == dict(fixture_release().blobs)
-    assert again.plan == fixture_release().plan
+    for file in release_with_2007().plan.files:
+        assert blob(again, file.path) == blob(release_with_2007(), file.path), file.path
+    assert dict(again.blobs) == dict(release_with_2007().blobs)
+    assert again.plan == release_with_2007().plan
