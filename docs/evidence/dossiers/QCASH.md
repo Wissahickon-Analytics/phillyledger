@@ -231,7 +231,8 @@ would need a declared relation, not an alias.
   `source_decimal_scale: 4` although the page prints one decimal; the reason is not written down.
 - Negatives print in parentheses, for example "(20.3)" and "(150)" read as (15.0)
   (`qcmr-cash.yml:130, 975`). Minus signs also occur, for example the page 2 Other Funds leaf
-  "-11.0" (`qcmr-cash.yml:700-704`).
+  "-11.0" (`qcmr-cash.yml:700-704`). In the report for March 31, 2007 (page 72) the mark before that
+  11.0 is a speck, and the owner reads 11.0 (decision 69). The report for June 30, 2007 prints 11.0.
 - Explicit zeros "0.0" are printed, for example TRANS in FY19 Q1 and FY25 Q3
   (`qcmr-cash.yml:674-675, 692-693`). A blank TRANS cell means no transfer was printed and is not
   a zero for checks (`qcmr-cash.yml:522-525`).

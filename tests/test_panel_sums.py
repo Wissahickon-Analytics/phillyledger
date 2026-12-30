@@ -175,7 +175,7 @@ OF_2006 = {
     },
 }
 OF_2007 = {
-    MARCH: {AckKind.UNCERTAIN_READING: 7, AckKind.SOURCE_ARITHMETIC: 1},
+    MARCH: {AckKind.UNCERTAIN_READING: 6, AckKind.SOURCE_ARITHMETIC: 1},
     JUNE: {AckKind.UNCERTAIN_READING: 16, AckKind.SOURCE_ARITHMETIC: 1},
 }
 MISREAD_BY_ASTRA = {
@@ -348,7 +348,7 @@ def gives(texts: Iterable[str], value: str) -> bool:
     ("numbers", "editions", "records_of", "citys_own", "misread_by_astra"),
     [
         pytest.param((4, 5), OF_2006, 611, 9, MISREAD_BY_ASTRA, id="2006"),
-        pytest.param((6, 7), OF_2007, 2_405, 2, {}, id="2007"),
+        pytest.param((6, 7), OF_2007, 2_404, 2, {}, id="2007"),
     ],
 )
 def test_each_sum_of_fy2007_that_is_the_citys_own_has_every_operand_read_as_held(

@@ -921,6 +921,21 @@ def test_a_correction_that_changes_the_sign_of_an_amount_is_refused() -> None:
         assert_finding(found, "reading_refused", "c1", kind="correction")
 
 
+def test_a_correction_may_drop_the_minus_of_an_amount_and_change_nothing_else() -> None:
+    result = corrected("-11.0", "11.0")
+    assert isinstance(result, Amount), result
+    assert (result.printed, result.text, result.reading) == (
+        Decimal("11.0"),
+        "-11.0",
+        Reading.CORRECTED,
+    )
+    assert seen_value(result) == Decimal("-11.0")
+    assert not correction_keeps_digits(result)
+    for reading in ("(11.0)", "11.1", "-11.0"):
+        refused = corrected("-11.0", reading)
+        assert_finding(refused, "reading_refused", "c1", kind="correction")
+
+
 def test_a_correction_that_confirms_the_number_an_earlier_record_gave_is_refused() -> None:
     _, cell_words = cash_row("63")
     cell = corrected("63", "53")

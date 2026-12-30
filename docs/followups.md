@@ -1600,11 +1600,10 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - The docstring of `decide_batch` says that a row past the bound gives `TooMany`. The bound holds for
     one set of linked cells and not for a whole row, as design section 4.2 says.
 - **What the last read of the reports of 2007 leaves** (December 29, 2026, pull request 144).
-  - The cash table of March 31, 2007 holds Other Funds at April 30 as -11.0, `uncertain`
-    (`qcmr_2007_03_31_cash_balances_other_funds_m10`). Page 72 prints a speck and then 11.0. The table
-    writes its negatives in parentheses, and 720.8 + 50.0 - 3.0 + 3.8 + 11.0 is the printed 782.6. OCR
-    and all six model reads gave -11.0, so the rule has no other candidate (hard rule 4). The owner may
-    record 11.0 as his reading. A rule that takes such a dash for an open glyph needs his yes.
+  - The panel rule cannot take a speck before a number for anything but a minus. In the cash table of
+    March 31, 2007 (page 72) OCR and all six model reads gave -11.0 where the page prints a speck and
+    11.0, so the owner corrected it (decision 69). A rule that takes such a dash for an open glyph
+    needs his yes.
   - The null note of `core/release/plan.py` says "a reviewer could not read the cell". For the blank
     cell of Table O-3 of March 31, 2007 the panel rule found no value (decision 68), and no person read
     it. Reword it in the next piece that changes a note.

@@ -315,6 +315,23 @@ def test_june_2007_prints_the_o2_actuals_of_fy2006_under_a_year_that_ocr_reads_a
     }
 
 
+def other_funds_at_april(edition: str) -> Amount:
+    (table,) = read_as_the_run_does(edition, BALANCES).tables
+    at = [column.name for column in table.columns].index("m10")
+    (cell,) = (
+        row.cells[at] for row in table.rows if str(row.key) == "grid=balances|line=other_funds"
+    )
+    assert isinstance(cell, Amount)
+    return cell
+
+
+def test_the_owner_reads_the_speck_of_march_2007_as_no_minus() -> None:  # QCASH-Q53, decision 69
+    cell = other_funds_at_april(MARCH)
+    assert (str(cell.printed), cell.text, cell.reading) == ("11.0", "-11.0", Reading.CORRECTED)
+    others = [other_funds_at_april(edition) for edition in (DECEMBER, JUNE)]
+    assert [(str(each.printed), each.reading) for each in others] == [("11.0", Reading.DIRECT)] * 2
+
+
 def test_every_gate_of_fy2007_passes_but_the_two_of_table_p1_of_2006() -> None:
     gates = {(each.dataset, each.version.edition.id()): each.gate for each in checked_fy2007()}
     assert len(gates) == 16

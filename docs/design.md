@@ -933,8 +933,9 @@ box stop joining to `seen`, the reading is stale and blocks. A reading whose dig
 transliteration of `seen`, less the mark words that end an `Amount`, is refused
 (`transliteration_ok`, MSCH-Q26, VAL-Q28). A `CorrectedReading` has no source, since it reads
 OCR words alone. It reads one number word or one glyph as another number, with the sign the
-word prints (`correction_ok`, section 16.4), and a sum proves it unless it keeps every digit
-OCR saw in a column that declares its decimals (`keeps_digits`, decision 49). An
+word prints or as the word less its minus (`correction_ok`, section 16.4), and a sum proves it
+unless it keeps the sign and every digit OCR saw in a column that declares its decimals
+(`keeps_digits`, decision 49). An
 `UntestedReading` has a correction's fields and claims no proof: it reads one number as another
 (`untested_ok`) where every sum of the cell passes with either (section 16.5, decision 51). It is
 a record of its own, so a correction still claims a proof and the gate still asks for it. A
@@ -2474,13 +2475,15 @@ def prints_confusable(seen: str) -> bool: ...
     # whether `seen` holds one of the nine confusable glyphs, which clause 6 refuses on a
     # text layer that the publisher's software wrote
 def correction_ok(seen: str, reading: str) -> bool: ...
-    # decisions 36, 41 and 49 (section 16.4): true when `reading` reads as one signed number
+    # decisions 36, 41, 49 and 69 (section 16.4): true when `reading` reads as one signed number
     # through the reader of lex_cell; `seen`, less the mark words that end it, is one number
     # word, as clause 2 of section 16.2 tells one, or one glyph alone; for a number word,
-    # `reading` has the sign the word prints; and when the word, less the mark glyphs that end
+    # `reading` has the sign the word prints, or is the word less the minus that leads it and
+    # its marks; and when the word, less the mark glyphs that end
     # it, reads as a number through the same reader, `reading` is another number. "63" ->
     # "43", "t" -> "0", "6B" -> "58", "(5,678)‡" -> "(5,688)", "242,096 *" -> "242,098" and
-    # ".1,816,142" -> "1,816,142" pass; "63" -> "63", "1*" -> "1", "(63)" -> "63", "Bob" ->
+    # ".1,816,142" -> "1,816,142" and "-11.0" -> "11.0" pass; "63" -> "63", "1*" -> "1",
+    # "(63)" -> "63", "-63" -> "53", "Bob" ->
     # "808", ".-63" -> "-63", "12 345" -> "12,345" and "(cid:3)" -> "5" fail
 def keeps_digits(seen: str, reading: str) -> bool: ...
     # decision 49: true when `seen`, less the mark words that end it, is one number word or one
@@ -2491,9 +2494,9 @@ def keeps_digits(seen: str, reading: str) -> bool: ...
     # "4084912181234" do not
 def untested_ok(seen: str, reading: str) -> bool: ...
     # decision 51 (section 16.5): correction_ok holds, and `seen`, less the mark words and the
-    # mark glyphs that end it, reads as a number through the reader of lex_cell. "5.6" -> "5.8"
-    # passes; "3.810.1" -> "3870.1", "t" -> "0" and ".1,816,142" -> "1,816,142" fail, though
-    # each is a correction
+    # mark glyphs that end it, reads as a number through the reader of lex_cell, and the sign
+    # stays. "5.6" -> "5.8" passes; "3.810.1" -> "3870.1", "t" -> "0", ".1,816,142" ->
+    # "1,816,142" and "-11.0" -> "11.0" fail, though each is a correction
 
 
 # checkedtables/records.py
@@ -2544,7 +2547,8 @@ def apply_reading(cell: Cell, words: Sequence[Word], source: SourceKind,
     # (decision 41), else reading_refused. A source that is not OCR, a box that does not hold
     # each of the cell's words, or a cell text that is not `seen` is stale_reading.
     # correction_ok(kept, reading) must hold, else reading_refused, and so is a correction of
-    # an Amount whose number is the number the cell prints or has another sign (decision 49).
+    # an Amount whose number is the number the cell prints, or has another sign and is not that
+    # number less its minus (decisions 49 and 69).
     # Then Amount(the reading's number, the cell's text and words, OCR, CORRECTED, the record's
     # id, the cell's marks); an Unreadable has none.
     # An UntestedReading (decision 51, section 16.5) passes the same tests, with untested_ok in
@@ -2566,8 +2570,9 @@ def floored(
     # Step 8 (S8-G, decision 46, the pinned rule): a cell that pinnable keeps comes back as it is
 def seen_value(amount: Amount) -> Decimal | None: ...
     # the number of a read cell's text, kept as apply_reading keeps it, with the sign of the
-    # number the cell prints, so "(5,678)‡" gives -5,678; None when it reads as no number, which
-    # the text of an untested Amount never does
+    # number the cell prints, so "(5,678)‡" gives -5,678; the text's own sign when the cell
+    # prints the text's number less its minus, so "-11.0" read as 11.0 gives -11.0; None when it
+    # reads as no number, which the text of an untested Amount never does
 def correction_keeps_digits(amount: Amount) -> bool: ...
     # decision 49: keeps_digits of that same text and the number a corrected Amount prints, so
     # "(55.000)" read as -55,000 keeps its digits. ValueError for an Amount that is not
@@ -7931,6 +7936,7 @@ and what he was shown. His answer asks for a write-up of both rules. Sections 16
 | 66 | "Should I change the review rules so that a weak test alone goes on the follow-up list, starting after the 2007 reports?" | "Yes, make the reviews lighter after the 2007 reports". He answered on December 29, 2026, in the session of the run. He had asked: "are we being too careful and sacrificing speed?" The message above the question said: "If the code is right and only a test is weak, it goes on the follow-up list and doesn't start another fix round. Wrong numbers, failed checks and broken hard rules would still stop the work. The risk is that a weak test could miss a later mistake, but I'd still compare every release with the previous one, row by row." Later that day the run stopped on one such finding of pull request 143, and he was asked "Can I apply the lighter review rule to the rest of the 2007 work now, and put this finding on the follow-up list?" He answered "Yes". `docs/plans/README.md` holds the rule, and `CLAUDE.md` the two places that name the stop. That a clause with no test at all still blocks is a choice of the run, and he was told of it. |
 | 67 | "Should I make this change to the panel rule, with your yes also covering the updated accuracy page and the 13 grade changes?" | "Yes". He answered on December 29, 2026, in the session of the run. He was first asked it under a message that gave the change in these words: "a number that's still unsettled starts from the value all six model reads give, when they agree, before any classifier guess is tried." It said: "The sums can still overrule it, and "agreed" still needs the classifier to match." A table set the March 2007 cash table under "Higher limit, same rule" against "With the change": numbers that no model read, 19 and 0; main sums that fail, 12 and 1; proven, agreed and uncertain, 17, 65 and 164, and 28, 95 and 123. It told him that no value changes among the 1,432 released numbers that the panel has read, that 13 numbers of the December 2006 cash tables move from uncertain to agreed, and that the accuracy page gains the sentence and keeps its scores. Under "The catch" it said: "I found this change after seeing the 2007 results. It also leans more on the models, so if all six reads make the same mistake and no sum catches it, the wrong number stays." The other choice it gave was to leave the table unpublished, which under decision 60 keeps the other cash tables of fiscal 2007 out of the public release. He then asked "What's your recommendation and what's the issue". The session recommended the change, gave one number as an example, 4.6 in all six model reads and in the scan's text, for which the rule took the classifier's 4.0, repeated the risk, and asked the same question again. |
 | 68 | "Should I change the staffing cost check to allow that one blank, and update the fingerprint for the four reworded explanations?" | "Sure". He answered on December 29, 2026, in the session of the run, and said nothing else. The message above the question said that an older check "says no staffing cost table may ever have a blank from a number we couldn't read", and that March 2007 has one, "the Zoning Board's gap between projected and target spending", where the page shows "a zero with a speck in front, so the models read `.0` or `,0`." It said that the number is almost certainly 0, since the projection and the target both read 396,718, and: "But your rules don't let me fill it in from the other numbers, so it stays blank." It recommended to "change the check to allow that one blank and no other." The other choice it gave was "to leave out the whole March table, 2,574 numbers, over one zero." On the fingerprint of the December 2007 records it said that the rule change of decision 67 "also reworded the explanations on four of them", and: "No number or grade changed." |
+| 69 | None was put to him as a question. A message of the run said: "March 2007 cash shows "Other Funds" at April 30 as -11.0, marked uncertain. I looked at the page: that minus sign is a stray speck, and the column only adds up with +11.0. But the scan text and all six model reads gave -11.0, so your rules don't let me correct it without you." | "Correct and acknowledge that number". He answered on December 29, 2026, in the session of the run, and said nothing else. He had the message and no image. The session sent him the crop of page 72 after he answered. Worked out after he answered, and not his words: the cell takes a correction with him as its reader. Decision 49 let no correction change a sign, so a correction may now also drop the one minus that leads a number word, when it changes nothing else and a sum proves it. No other cell takes one by this decision. |
 
 ### 16.1 Supplemental reports the City posts
 
@@ -8182,14 +8188,16 @@ proof, before the first corrections under a sum with a tolerance (clause 4).
 2. The two texts. `correction_ok(seen, reading)` holds when `reading` reads as one signed
    number through the reader of `lex_cell`; `seen`, less the mark words that end it, is one
    number word, as clause 2 of section 16.2 tells one, or one glyph alone; for a number word,
-   `reading` has the sign the word prints; and when the word, less the mark glyphs that end it,
+   `reading` has the sign the word prints, or is the word less the minus that leads it and its
+   marks (decision 69); and when the word, less the mark glyphs that end it,
    reads as a number through the same reader, `reading` is another number (decision 49). So a
    correction may change any digit, read as 0 a printed zero that OCR read as a comma, a `t` or
    a `D`, drop a point that OCR read before the first digit (decision 41), and read a comma
    where OCR read a point: "63" to "43", "t" to "0", ".1,816,142" to "1,816,142" and "(4.920)"
-   to "(4,920)" pass. It never confirms what OCR read, never changes the sign a number word
-   prints, and never reads a label word, a font code or two amounts in one cell: "63" to "63",
-   "1*" to "1", "(63)" to "63", "Bob" to "808" and "12 345" to "12,345" fail.
+   to "(4,920)" pass. It may drop a minus that is a speck and change nothing else, so "-11.0" to
+   "11.0" passes and "-63" to "53" fails. It never confirms what OCR read, never changes a sign
+   in another way, and never reads a label word, a font code or two amounts in one cell: "63" to
+   "63", "1*" to "1", "(63)" to "63", "Bob" to "808" and "12 345" to "12,345" fail.
    `keeps_digits(seen, reading)` tells a correction that changes no digit: `seen`, less the mark
    words that end it, is one number word or one confusable glyph alone, `digits_kept` holds, and
    `reading` has the sign the word prints, and no sign for a confusable alone, as "(4.920)" to
@@ -8202,7 +8210,8 @@ proof, before the first corrections under a sum with a tolerance (clause 4).
    cell's words, or a cell text that is not `seen` is `stale_reading`. `correction_ok` of the
    cell's text less each mark that ends an `Amount`, with a space before it or none, and the
    reading must hold, and on an `Amount` the reading's number must differ from the number the
-   cell prints and keep its sign, else `reading_refused`. `assemble` also refuses, as
+   cell prints, and keep its sign unless it is that number less its minus, else
+   `reading_refused`. `assemble` also refuses, as
    `reading_refused`, a correction whose reading prints another count of decimals than its
    column's `fmt.decimals`, when that is not None, so "12.037.221" reads as 12,037,221 alone in
    a column of `decimals=0`. It gives an `Amount` of the reading's number with the cell's text and
@@ -8218,7 +8227,8 @@ proof, before the first corrections under a sum with a tolerance (clause 4).
    OCR read and reads no untested cell (decision 51) and no other corrected cell that needs a
    sum.
    - A `PASS` refutes the value OCR read when it fails with that value in the cell's place,
-     under the check's strict bound. `seen_value` gives the value, with the cell's own sign. A
+     under the check's strict bound. `seen_value` gives the value, with the cell's own sign, or
+     with the minus where the correction dropped one. A
      text that reads as no number leaves no value to try, so a `PASS` refutes it only when its
      bound is zero or when the correction keeps every digit OCR saw.
    - Two corrections that one sum reads could both be wrong and still add. The lines 63 and 10

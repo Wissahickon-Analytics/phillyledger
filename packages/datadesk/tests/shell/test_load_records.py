@@ -659,6 +659,7 @@ def corrected_as(seen: str, reading: str) -> str:
         ("63", "-53"),
         ("63", "(53)"),
         ("(4.920)", "4,920"),
+        ("-63", "53"),
         ("Bob", "808"),
         ("408,491,218 1,234", "4084912181234"),
         ("12 345", "12,345"),
@@ -674,7 +675,7 @@ def test_a_correction_that_confirms_or_changes_the_sign_or_reads_a_label_or_two_
 
 
 def test_a_correction_of_either_kind_loads() -> None:
-    for seen, reading in (("(4.920)", "(4,920)"), ("4", "0"), ("63", "43")):
+    for seen, reading in (("(4.920)", "(4,920)"), ("4", "0"), ("63", "43"), ("-11.0", "11.0")):
         loaded = load_records([(PATH, corrected_as(seen, reading))], EMPTY, TABLES)
         assert isinstance(loaded, RepoRecords), (seen, loaded)
         (only,) = loaded.files[0].readings

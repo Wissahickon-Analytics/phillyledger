@@ -473,6 +473,32 @@ def test_a_correction_of_a_lone_glyph_that_is_no_confusable_needs_a_pass() -> No
 
 
 @pytest.mark.parametrize(
+    ("printed", "tolerance", "proven"),
+    [
+        pytest.param("7.0", EXACT, True, id="the_read_fails"),
+        pytest.param("7.0", PerOperand(Decimal("30")), False, id="the_read_passes_too"),
+    ],
+)
+def test_a_pass_proves_a_dropped_minus_only_when_the_value_ocr_read_fails_it(
+    printed: str, tolerance: Tolerance, proven: bool
+) -> None:
+    rows = (root(n(printed)), row("a", corrected("11.0", "-11.0")), row("b", n("-4.0")))
+    tables = (table(*rows),)
+    adds = ChildrenSum("children", Kinds((RowKind.TOTAL,)), ("total",), tolerance=tolerance)
+    checks = (declare(T.name, EXACT).add(adds),)
+    report = run_checks(tables, checks)
+    assert {r.outcome for r in report.results} == {Outcome.PASS}
+    declared = frozenset({(T, "total")})
+    found = unproven_corrections(tables, checks, report, declared)
+    assert [f.subject for f in found] == ([] if proven else [FIX])
+
+
+def test_a_dropped_minus_needs_a_sum_though_it_keeps_every_digit() -> None:
+    alone = root(n("10"), corrected("11.0", "-11.0"))
+    assert unproven_of(alone, declared=frozenset({(T, "general")})) == [FIX]
+
+
+@pytest.mark.parametrize(
     ("tolerance", "part", "proven"),
     [
         pytest.param(PerOperand(Decimal("10")), "-5683", False, id="the_read_passes_too"),

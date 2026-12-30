@@ -280,8 +280,7 @@ def test_the_cash_scans_pass_with_their_acks() -> None:
     }
     assert revenue == {(BUDGET, row, "budget", ack) for row, ack in UNDER_OVER_SUMS.items()}
     files = {file.stem for file in repo().acks if file.dataset == DATASET} - TEXT_STEMS
-    of_fy2007 = "qcmr_2007_03_31"  # tests/test_panel_sums.py holds it.
-    assert files == {f"qcmr_{end.replace('-', '_')}" for end in SCAN_ACKNOWLEDGED} | {of_fy2007}
+    assert files == {f"qcmr_{end.replace('-', '_')}" for end in SCAN_ACKNOWLEDGED}
 
 
 EDITIONS = (*BY_EDITION, *SCAN_BY_EDITION)

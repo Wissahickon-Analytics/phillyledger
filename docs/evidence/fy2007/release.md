@@ -56,16 +56,18 @@ in a run of December 29, 2026.
 - **The diff lists 240 rows under `key_changed`.** They are the counts of FY2013 that decision 64
   takes out of Table P-1, and `docs/evidence/fy2013-counts/removed.tsv` holds each with its value
   before and none after. The release waits for `--accept-diff` with the sha because of them.
-- **The panel graded 2,405 of the added rows**: 526 `panel_proven`, 1,174 `panel_agreed` and 705
+- **The panel graded 2,404 of the added rows**: 526 `panel_proven`, 1,174 `panel_agreed` and 704
   `panel_uncertain`. One more cell that it read has no value, the class 100 projection less target of
-  the Zoning Board in Table O-3 of March 31, 2007, where the readers read `.0` or `,0`. The other
-  7,144 rows have the reading `direct`, and 213 of those are cash cells that the page prints blank.
+  the Zoning Board in Table O-3 of March 31, 2007, where the readers read `.0` or `,0`. One
+  is `corrected`, Other Funds at April 30 in the cash table of March 31, which the owner reads as 11.0
+  (decision 69). The other 7,144 rows have the reading `direct`, and 213 of those are cash cells that
+  the page prints blank.
   `docs/evidence/panel/batch_6.md` has the grades of each table, with the other candidates of each
   uncertain cell.
-- **27 sums of the two reports fail.** 25 are `BLOCK` checks with an acknowledgment, and two are at
-  `WARN`: the overtime of Streets in Table O-3 of each report is not the sum of its parts. One is in
-  the cash table of March 31, 2 in Table O-2 of March 31, 16 in Table O-2 of June 30, 6 in Table O-3
-  of March 31 and 2 in Table O-3 of June 30. The notes of the datasets name each with its residual.
+- **26 sums of the two reports fail.** 24 are `BLOCK` checks with an acknowledgment, and two are at
+  `WARN`: the overtime of Streets in Table O-3 of each report is not the sum of its parts. 2 are in
+  Table O-2 of March 31, 16 in Table O-2 of June 30, 6 in Table O-3 of March 31 and 2 in Table O-3 of
+  June 30. The notes of the datasets name each with its residual.
 - **340 of the 343 gates pass.** The three that stop are Table P-1 of the two reports of 2006, which
   has no era, and Table O-2 of FY2008 Q1 (decision 59).
 

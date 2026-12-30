@@ -1018,9 +1018,10 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   FY2007 reports").
 - **The tables of the two reports of 2007** (December 29, 2026, `fy2007-q34/b-reads`,
   `docs/plans/fy2007.md`). All eight gates pass, so 340 of the 343 do. Those that stop are Table O-2
-  of FY2008 Q1 and Table P-1 of both reports of 2006. The panel has a record for 2,405 cells: 526
-  `proven`, 1,174 `agreed` and 705 `uncertain`, 374 of them in Table O-2 of June 30. 25 `BLOCK` sums
-  fail, each with an acknowledgment that `datadesk panel sums` printed, 23 of them because they read
+  of FY2008 Q1 and Table P-1 of both reports of 2006. The panel has a record for 2,404 cells: 526
+  `proven`, 1,174 `agreed` and 704 `uncertain`, 374 of them in Table O-2 of June 30. The owner reads
+  one more, 11.0 of Other Funds in the cash table of March 31 (decision 69). 24 `BLOCK` sums
+  fail, each with an acknowledgment that `datadesk panel sums` printed, 22 of them because they read
   an `uncertain` number. `docs/evidence/panel/batch_6.md` is the page of the piece, and
   `docs/evidence/fy2007/release.md` lists what a release adds and the rows of 2006 that lose
   `is_canonical`. What a later session needs to know:

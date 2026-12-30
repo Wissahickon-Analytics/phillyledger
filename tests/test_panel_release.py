@@ -779,6 +779,7 @@ def records_that_differ(held: Iterable[Record], ruled: Iterable[Record]) -> dict
 
 
 KINDS = ("panel", "reading")
+CORRECTED_OF_2007 = "qcmr_2007_03_31_cash_balances_other_funds_m10"  # Decision 69.
 DOCUMENTS_OF = {4: documents_of_2006, 6: documents_of_2007}
 
 
@@ -829,7 +830,9 @@ def rule_s_records(number: int) -> str:
 def test_the_panel_records_are_the_rule_s_and_no_other() -> None:
     ruled = [loads(rule_s_records(number)) for number in batches_decided()]
     panel, blank = ([one for each in ruled for one in each.get(kind, [])] for kind in KINDS)
-    assert records_that_differ(held_records(REPO), panel) == {}
+    (his,) = (each for each in panel if each["id"] == CORRECTED_OF_2007)
+    assert (his["reading"], his["grade"]) == ("-11.0", "uncertain")
+    assert records_that_differ(held_records(REPO), panel) == {CORRECTED_OF_2007: list(his)}
     assert held_records(REPO)
     brought = {str(each["id"]) for each in blank}
     held = [each for each in held_records(REPO, "reading") if each["id"] in brought]
@@ -845,7 +848,10 @@ def assert_the_files_end_with(printed: str, counts: Mapping[str, int]) -> None:
         path = REPO / RECORDS_PATH / "qcmr" / f"{version.edition.stem()}.toml"
         text = path.read_text(encoding="utf-8")
         assert text[text.index("[[panel]]") :] == "\n\n".join(own) + "\n"
-        assert loads(text).keys() - {"reading"} == {"word_source", "table_pages", "note", "panel"}
+        corrected = [each["id"] for each in loads(text).get("correction", [])]
+        assert corrected == ([CORRECTED_OF_2007] if edition == MARCH else [])
+        kinds = {"word_source", "table_pages", "note", "panel"}
+        assert loads(text).keys() - {"reading", "correction"} == kinds
         found[edition] = len(own)
     assert found == counts
     assert sum(found.values()) == len(blocks)
@@ -858,7 +864,7 @@ def test_the_files_of_2006_end_with_the_records_of_the_rule() -> None:
 @pytest.mark.enable_socket
 def test_fy2007_records_are_what_decide_prints() -> None:
     printed = decide_command(held_deps(), repo(), REPO)
-    assert_the_files_end_with(printed, {MARCH: 896, JUNE: 1_510})
+    assert_the_files_end_with(printed, {MARCH: 895, JUNE: 1_510})
 
 
 def assert_the_next_batch_is_the_second_pass(first: int, records: int) -> None:

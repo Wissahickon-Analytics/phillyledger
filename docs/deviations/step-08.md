@@ -2686,6 +2686,19 @@ The plan is `docs/plans/fy2007.md`, piece 5b of `docs/queue.md`.
      records in `tests/test_fy2008_cash_cells.py`, which the four reasons of entry 271 move. Section
      16.6.
 
+273. **The owner reads 11.0 for Other Funds at April 30, 2007 in the cash table of March 31, 2007, so
+     a correction may drop a speck that OCR read as a minus** (decision 69). OCR and all six reads of
+     the panel gave -11.0 on page 72. `correction_ok` let no correction change a sign (decision 49), so
+     it now also passes a reading that is the number word less the minus that leads it. Such a
+     correction does not count as keeping its digits, so it needs a sum that fails with the minus:
+     720.8 + 50.0 - 3.0 + 3.8 + 11.0 = 782.6 is exact, and with -11.0 it is 22.0 off. The record takes
+     the place of the panel's, whose count of entry 265 falls to 2,404 with 704 `uncertain`, and the
+     acknowledgment of that sum goes, so entry 266 has 24, 22 of them `uncertain_reading`. An untested
+     reading still keeps the sign. The old repository kept -11.0 and held the City's total to be
+     wrong. The reports for December 31, 2006 and June 30, 2007 print 11.0. Clause 10 of
+     `docs/plans/fy2007.md` said that the files of 2007 hold no reading by a person, and now names
+     this one. Section 16.4.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at

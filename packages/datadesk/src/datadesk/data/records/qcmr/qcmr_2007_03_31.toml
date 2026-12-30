@@ -814,6 +814,18 @@ value = "m12"
 row = "grid=lifecycle|line=tran"
 reason = "The column of June prints no number on this row. Drawn at 200 dpi on December 29, 2026, the cell holds 0 dark pixels, and the least inked number of page 71 holds 22."
 
+[[correction]]
+id = "qcmr_2007_03_31_cash_balances_other_funds_m10"
+doc_sha256 = "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb"
+table = "qcmr_cash_balances"
+page = 72
+box = [599.58, 220.15, 615.94, 226.04]
+seen = "-11.0"
+reading = "11.0"
+reason = "A speck stands before 11.0, which the scan's words and all six reads of the panel took for a minus. The other negative amounts of its column are in parentheses, as (3.0) is two lines above. Told on December 29, 2026 that the mark is a stray speck and that the column only adds up with 11.0, the owner answered \"Correct and acknowledge that number\" (decision 69). As 11.0, the five funds add to TOTAL OPERATING FUNDS: 720.8 + 50.0 - 3.0 + 3.8 + 11.0 = 782.6. The reports for December 31, 2006 (page 87) and June 30, 2007 (page 72) print 11.0 for the same month."
+read_by = "owner"
+read_on = 2026-12-29
+
 [[panel]]
 id = "qcmr_2007_03_31_cash_balances_grants_revenue_m04"
 doc_sha256 = "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb"
@@ -909,18 +921,6 @@ reading = "14.3"
 grade = "agreed"
 others = []
 reason = "The panel rule reads 14.3 and grades it agreed. The reads are astra 14.3 and 14.3, sol 14.3 and 14.3, opus 14.3 and 14.3, OCR 14.3 and the classifier's votes 1:9|4:9|3:9. With 14.3, funds_add_up of grid=balances|line=total_operating_funds in m03 passes, qcmr:2006-09-30:none prints it, qcmr:2006-12-31:none prints it and qcmr:2007-06-30:none prints it."
-
-[[panel]]
-id = "qcmr_2007_03_31_cash_balances_other_funds_m10"
-doc_sha256 = "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb"
-table = "qcmr_cash_balances"
-page = 72
-box = [599.58, 220.15, 615.94, 226.04]
-seen = "-11.0"
-reading = "-11.0"
-grade = "uncertain"
-others = []
-reason = "The panel rule reads -11.0 and grades it uncertain. The reads are astra -11.0 and -11.0, sol -11.0 and -11.0, opus -11.0 and -11.0, OCR -11.0 and the classifier's votes 1:9|1:9|0:9. With -11.0, funds_add_up of grid=balances|line=total_operating_funds in m10 fails."
 
 [[panel]]
 id = "qcmr_2007_03_31_cash_balances_total_capital_funds_m06"
