@@ -71,6 +71,23 @@ class Uncaptioned(StrEnum):
     CONTINUE = "continue"
 
 
+class Pieces(StrEnum):
+    """What `lex_cell` makes of a number that a text layer prints as several words.
+
+    Attributes
+    ----------
+    REFUSE
+        The cell is unreadable, since ``12, 345`` may be one number or two (VAL-Q21).
+    JOIN
+        The words are one number when they read together as one and one of them reads as none
+        alone, as ``10,`` ``936,`` ``234`` do. For a table whose pages print numbers so and whose
+        sums prove them.
+    """
+
+    REFUSE = "refuse"
+    JOIN = "join"
+
+
 class PercentSign(StrEnum):
     """Whether a percent cell prints its ``%`` sign."""
 

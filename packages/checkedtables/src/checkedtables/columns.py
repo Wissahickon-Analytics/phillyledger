@@ -7,8 +7,8 @@ from itertools import pairwise
 from re import compile
 from statistics import median
 
-from checkedtables.kinds import DashMeaning, Density, PercentSign, Presence, ValueKind
-from checkedtables.lines import _MARK_WORD, Line, _is_raised_digit, _value_words
+from checkedtables.kinds import DashMeaning, Density, PercentSign, Pieces, Presence, ValueKind
+from checkedtables.lines import _MARK_WORD, Line, _are_pieces, _is_raised_digit, _value_words
 from checkedtables.refs import Box
 from checkedtables.rows import RawRow
 from checkedtables.table import Finding, Severity
@@ -16,6 +16,7 @@ from checkedtables.text import normalize_space
 from checkedtables.words import Rule, Word
 
 _VERTICAL = 1.0
+_COLUMN_SHARE = 0.3
 _PAREN_MARK = compile(r"\(\d{1,2}\)")
 
 
@@ -29,10 +30,13 @@ class NumberFormat:
         The printed decimals. None means as printed.
     percent : PercentSign
         Whether a cell prints a ``%`` sign.
+    pieces : Pieces
+        Whether a number that a text layer prints as several words is read.
     """
 
     decimals: int | None = 0
     percent: PercentSign = PercentSign.ABSENT
+    pieces: Pieces = Pieces.REFUSE
 
 
 @dataclass(frozen=True, slots=True)
@@ -274,9 +278,12 @@ def lanes_from_extents(body: Sequence[Line]) -> tuple[Lane, ...]:
     For a page whose placeholders do not end where the numbers of their column do, where
     `lanes_from_values` makes a lane of each such edge. A dash or an ``N/A`` of the monthly
     collections ends anywhere in its column, and up to 5 points right of it (MCITY-Q60). The
-    cells are those of `lanes_from_values`. The cells that hold a digit join into one span
-    wherever they overlap across the page. Any other cell widens the leftmost span it comes
-    within one of its glyphs of, and makes no lane, so a column of dashes alone has none.
+    cells are those of `lanes_from_values`, and the pieces of one number are one cell. A cell
+    that holds a digit joins a span where the two share more than 0.3 of the narrower one's
+    width. The widest numbers of two columns may touch, and share up to 0.257 of it (MSCH-Q49),
+    and a lone ``0`` shares as little as 0.361 with its own column. Any other cell widens the
+    leftmost span it comes within one of its glyphs of, and makes no lane, so a column of dashes
+    alone has none.
 
     Parameters
     ----------
@@ -292,7 +299,7 @@ def lanes_from_extents(body: Sequence[Line]) -> tuple[Lane, ...]:
     """
     numbers: list[Box] = []
     placeholders: list[tuple[Box, float]] = []
-    for run in (run for line in body for run in _seeds(line)):
+    for run in (run for line in body for run in _whole_numbers(_seeds(line))):
         box = Box.around(word.box for word in run)
         if any(glyph.isdigit() for word in run for glyph in word.text):
             numbers.append(box)
@@ -300,7 +307,7 @@ def lanes_from_extents(body: Sequence[Line]) -> tuple[Lane, ...]:
             placeholders.append((box, median(map(_glyph, run))))
     spans: list[Box] = []
     for box in sorted(numbers, key=lambda box: box.x0):
-        if spans and box.x0 <= spans[-1].x1:
+        if spans and _shares_a_column(spans[-1], box):
             spans[-1] = Box.around((spans[-1], box))
         else:
             spans.append(box)
@@ -586,6 +593,27 @@ def _seeds(line: Line) -> list[list[Word]]:
         )
         and not (before is not None and _is_small_mark(before[-1], run, height))
     ]
+
+
+def _whole_numbers(runs: Sequence[list[Word]]) -> list[list[Word]]:
+    """Join the runs of a line that are the pieces of one number, the most that read as one."""
+    whole: list[list[Word]] = []
+    start = 0
+    while start < len(runs):
+        words, after = runs[start], start + 1
+        for end in range(start + 2, len(runs) + 1):
+            joined = [word for run in runs[start:end] for word in run]
+            if _are_pieces([word.text for word in joined]):
+                words, after = joined, end
+        whole.append(words)
+        start = after
+    return whole
+
+
+def _shares_a_column(span: Box, box: Box) -> bool:
+    """Return whether a number that starts right of a span's left edge is of the span's column."""
+    narrower = min(span.x1 - span.x0, box.x1 - box.x0)
+    return min(span.x1, box.x1) - box.x0 > _COLUMN_SHARE * narrower
 
 
 def _is_small_mark(before: Word, run: Sequence[Word], height: float) -> bool:

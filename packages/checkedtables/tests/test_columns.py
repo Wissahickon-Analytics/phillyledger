@@ -126,6 +126,33 @@ def test_numbers_that_overlap_across_a_column_are_one_lane_whatever_their_right_
     assert lanes_from_extents(()) == ()
 
 
+def test_two_columns_whose_widest_numbers_touch_are_two_lanes() -> None:
+    # MSCH-Q49
+    lines = text_lines(
+        "\n".join(
+            (
+                at((0, "Parks"), (20, "1,234,567"), (30, "34,567,890")),
+                at((0, "Total"), (20, "9,234,567"), (30, "34,567,890")),
+            )
+        )
+    )
+    for x0, lanes in ((171.0, [174.0, 240.0]), (150.0, [240.0])):
+        total, wide = lines[1].words[:2], lines[1].words[2]
+        touching = replace(wide, box=replace(wide.box, x0=x0))
+        body = (lines[0], replace(lines[1], words=(*total, touching)))
+        assert [lane.x1 for lane in lanes_from_extents(body)] == lanes, x0
+
+
+def test_the_pieces_of_a_number_are_one_cell_of_its_lane() -> None:
+    # MSCH-Q49
+    rows = (
+        at((0, "Parks"), (20, "35,5"), (25, "00,000"), (40, "1,050,471")),
+        at((0, "Total"), (19, "132,0"), (25, "00,000"), (40, "(1, 130, 698)")),
+    )
+    lanes = lanes_from_extents(text_lines("\n".join(rows)))
+    assert lanes == (Lane(114.0, 186.0, ""), Lane(186.0, 318.0, ""))
+
+
 def test_a_placeholder_widens_the_column_it_touches_and_makes_no_lane_alone() -> None:
     numbers = at((0, "Parks"), (20, "1,234"), (30, "5,678"))
     for x, right in ((25, 156.0), (26, 162.0), (27, 150.0)):
