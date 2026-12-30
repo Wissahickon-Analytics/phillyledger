@@ -98,3 +98,73 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   which the limit of 48 does not hold. The old repo's June 2023 is not the City's current file (fact
   3). Four 2016 pages with overprint are left out too, each with a shape that a held page prints. The
   run over the 285 files cuts them all.
+- **A total may print over no part** (December 30, 2026, S9-D). The page prints many budgets at a
+  tax's total and none on its two lines (MCITY-Q32), and every column of the table is sparse, so
+  each such total would fail by its whole amount. `ChildrenSum.total_alone` names the columns where
+  that total misses its operands instead. The four named are `prior_year_final` and the three
+  budgets. A lost part in any other column still fails.
+  `test_a_total_over_blank_children_alone_fails_unless_its_column_may_print_it_alone` in
+  `test_check_engine.py` of the kit.
+  Design sections 2.1 and 8.2.
+- **The grand total has its own sum, and each LESS row its own check** (December 30, 2026, S9-D).
+  `parts_add_to_totals` cannot hold TOTAL GENERAL FUND AND PICA, which prints over no list, so
+  `lines_add_to_general_fund_and_pica` does, as the plan says. One check has one total, so the two
+  LESS rows take `less_pica_restates_pica` and `general_fund_less_pica_restates_pica`.
+  `city_net_is_gross_less_pica` is new: the page prints the City's three taxes as the gross line
+  less PICA's part (MCITY A4). Design section 5.3.
+- **The sums leave the increase out for a year** (December 30, 2026, S9-D). From July 2023 to June
+  2024 the General Fund's two parking lines print N/A for the increase over a printed year before.
+  On page 2 of July 2023 that year is 8,186,599 and 155,937, and the total above holds their
+  8,342,536. No list of parts makes the increase there, so the two sums leave the column out, and
+  `fytd_increase` still holds each row's. Without this 24 cells that the page prints right would
+  need an acknowledgment.
+  `test_no_sum_reads_the_increase_while_the_parking_lines_print_none`. Design section 5.3.
+- **What is left of the budget may read the estimate** (December 30, 2026, S9-D). The design has the
+  revised budget, else the budget. From January to June the page reads the current estimate where it
+  prints one. The estimate is that of March, so August 2016 prints last year's, "March 2016", and
+  its `remaining` reads the budget on 61 of 61 rows. `budget_columns` gives the order for the month.
+  Design sections 3.2 and 5.3.
+- **A dash gives way to a number printed off its line** (December 30, 2026, S9-D). The plan asks for
+  a record for each of the eight lines of amounts that S9-C left as orphans. Each puts a number
+  against a dash of its row, or a dash against its number, and the totals add up with the number. So
+  `join_displaced_cells` drops the dash and joins the line, and no record is needed but the one
+  `DROP_LINE` note of July 2023 (MCITY-Q29). This changes code of S9-C.
+  `test_a_dash_printed_in_the_column_of_a_displaced_number_yields_to_it` in `tests/test_collections_common.py`.
+  Design section 5.3.
+- **A page may open at a label that its column cuts** (December 30, 2026, S9-D). `starts_known_row`
+  takes whole labels, and page 2 of April 2016 opens with TOTAL WAGE,EARNINGS,AND NET PRO
+  (MCITY-Q21). `opens_known_row` of `collections_common` takes the start of one too.
+  `test_a_page_opens_at_a_label_cut_at_the_width_of_its_column`. Design sections 3.2 and 5.3.
+- **Both parking blocks use one key part** (December 30, 2026, S9-D). The dedicated line is
+  `block=dedicated_funds|tax=parking_lot` and not `tax=parking`, since the page calls both PARKING
+  LOT TAX. Design section 5.3.
+- **A column that a report does not print gives no row** (December 30, 2026, S9-D). `Table.columns`
+  holds each column of the era. `to_release_rows` raised `ValueError` for one that no page of the
+  edition prints, so no City edition could be released. It now passes over it.
+  `test_a_column_that_the_report_does_not_print_gives_no_release_row`. Design section 3.2.
+- **Records that the plan does not list** (December 30, 2026, S9-D). March 2016 has a `DROP_LINE`
+  note for `#REF!` under a wrapped label (page 2, MCITY-Q59). August 2019 has two HEADER_MISPRINT
+  notes for its years. July 2021 has three null readings, for the percents that page 2 prints in the
+  dollar column `remaining` (MCITY-Q64). A reading may not move a decimal point, so those cells are
+  published with no value. Design section 5.3.
+- **An unknown heading closes the block, and a wrapped label takes its last line** (December 30,
+  2026, S9-D, F025 and F026). A label with no value that the schema lacks closes every open block in
+  `match_rows`, so no row under it takes the key of the block above (MSCH-Q18). A row matched as the
+  start of a label takes the next line when that line ends the label and one of the two prints no
+  value (MSCH-Q22). `test_rows.py` of the kit. Design section 3.1.
+- **One series check is new, and A15 needs none** (December 30, 2026, S9-D).
+  `month_is_the_change_in_the_year_to_date` holds A13. `same_subject_agrees` already compares a
+  prior-year column with last year's edition, so it holds A15 (MCITY-Q57 has the counts). Both warn.
+  `render_series` prints one count for each relation. Design sections 3.2, 4.5 and 6.4.
+- **An old label may be the first line of a label that wraps** (December 30, 2026, S9-D).
+  `propose_rekey` matched the whole label. Old records name LESS: TOTAL PICA WAGE, EARNINGS AND,
+  the first of two lines. A pattern that no label of the edition matches whole now names each row
+  whose label starts with it. `test_an_old_label_that_no_row_prints_whole_is_the_start_of_one` in
+  `tests/test_collections_acks.py`. Design section 8.4.
+- **Two pairs of old entities are four rows** (December 30, 2026, S9-D). The old release files
+  LICENSES & INSPECTIONS with LICENSES AND INSPECTION FEES, and COURT RELATED with COURT RELATED
+  COSTS. For FY2019 page 3 of February 2020 prints 69,715,691 and 27,573,534 for the first of each
+  pair, and page 3 of January 2020 prints 72,743,517 and 48,801,405 for the second, so each has a
+  key of its own. A choice of the build.
+  Design section 7.1.
+

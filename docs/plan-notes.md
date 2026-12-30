@@ -391,19 +391,6 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   table** (November 27, 2026, the step 5 plan). Design section 11.2 has the catalog test require
   that every `Quantity` member is used by at least one table. With one table it cannot hold, so
   step 5 leaves it out (`docs/plans/step-05.md`, shape 19).
-- **A City column's caption regex starts at the first line of its caption, a note for the step
-  9 plan** (November 28, 2026, S5-C, finding 1 of `.codex-review/step-05-fix-15096a0d.md`).
-  `Binding.captions` reads a column's lane words from the first header line that its caption
-  regex matches (design section 2.1). On page 1 of the May 2015 City report
-  (`../gov-budget-data/data/phila/collections/monthly-city/2015_05.pdf`), the first lane prints
-  `JULY, 2013`, `TO`, `JUNE, 2014` and `FINAL` on four header lines. Bound over the page's first
-  eight lines at `15096a0`, the regex `FINAL` gives `prior_year_final` the caption `FINAL`, and
-  `JULY.*FINAL` gives `JULY, 2013 TO JUNE, 2014 FINAL`. Section 5.3 now gives `JULY.*FINAL`. On
-  page 1 of the January 2015 report (`2015_01.pdf`), `JULY,` and `JUNE,` print left of the first
-  value lane, so `bind_columns` refuses `JULY.*FINAL` with `lane_unclaimed`, where `FINAL` reads
-  `FINAL` (finding 1 of `.codex-review/step-05-fix-3413bbda.md`). The step 9 plan writes each
-  City column's regex to match on the first printed line of its caption, and checks the
-  captions on its word fixtures.
 - **Split amounts and `$` words, a note for S9-E and the step 10 plan** (November 28, 2026, from
   the interrogation of that day; pull request 55 holds its history. Cut December 30, 2026, S9-C,
   which settled how the lanes of City and School pages are found).
@@ -453,6 +440,21 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     it is added. December 2022 prints PCT over TO MEET CURRENT ESTIMATE, and August, September and
     October 2026 print FY2027 ADAPTED BUDGET.
   - `core/release/plan.py::_null_notes` writes no manifest note for a dash or an N/A row.
+- **What part 1 of S9-D leaves for part 2** (December 30, 2026). Part 1 was built on the saved
+  copies, and no index line of the City's series exists yet.
+  - Tests that read the archive: `test_each_inventoried_city_edition_parses`,
+    `test_each_of_the_96_old_cells_fails_its_sum_and_its_record_is_used`, the count of each line of
+    `docs/evidence/resolved/collections_city.tsv` over the 143 reports, and
+    `test_the_city_inventory_holds_143_months_each_indexed_once`.
+  - Clause C4, the one `DashRule` of August 2026. No copy is saved.
+  - The acknowledgments: the 74 that `datadesk acks migrate` proposes, and one for each of the 130
+    other failures, after `gpt-6.3-astra` checks each page.
+  - The shas of the five records files, and of the `edition_labels` line of June 2025, are those of
+    the saved copies. Compare them with the City's current files. The saved June 2021 and June 2023
+    are not current, and nothing is pinned on them.
+  - `test_two_columns_of_one_table_never_share_a_description` of `tests/test_table_catalog.py` reads
+    the indexed editions, so its list of eras gains `ordinary` and `june_close` of
+    `collections_city` there.
 - **The step 5 follow-ups that belong to a later step, for the plans of steps 6, 7, 8, 9, 10
   and 13** (November 28, 2026, the step 5 cleanup). 31 of the 58 items kept in
   `docs/followups.md`, under "Follow-ups after step 5", name a later step's plan. Each step's

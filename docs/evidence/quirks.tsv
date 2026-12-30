@@ -244,13 +244,15 @@ MCITY-Q53	unsure	Printed FYTD date range contradicting the edition's period
 MCITY-Q54	artifact	Family hard-coded in staleness and source audit
 MCITY-Q55	artifact	Release fails if no City document is eligible (exact-value contract)
 MCITY-Q56	inherent	Current fiscal-year listing page may not exist yet
-MCITY-Q57	unsure	Prior-year columns can disagree with last year's own edition
+MCITY-Q57	inherent	Prior-year columns can disagree with last year's own edition
 MCITY-Q58	unsure	201 default facts lack a stable entity (91,914 trusted versus 91,713 entity observations)
 MCITY-Q59	inherent	A cell prints a spreadsheet error in place of a number
 MCITY-Q60	inherent	A dash or an N/A ends up to 5 points right of the numbers of its column
 MCITY-Q61	inherent	Some pages print rows and no caption, and one prints captions and no row
 MCITY-Q62	inherent	A label prints over the first number columns, or is one word with its number
 MCITY-Q63	inherent	One or two cells of a row print 6 to 9 points off its line
+MCITY-Q64	inherent	Three rows of one report print a percent in the dollar column of what remains
+MCITY-Q65	inherent	One report prints the percents of the month before
 MSCH-Q01	inherent	2015_12 file is the December 2014 report, byte-identical to 2014_12. December 2015 is missing.
 MSCH-Q02	inherent	July and August filenames sometimes carry the fiscal year.
 MSCH-Q03	unsure	Year override trusts the listing page. A page listing a month from the next fiscal year would be misdated (seen on the Water page).

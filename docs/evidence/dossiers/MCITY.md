@@ -81,10 +81,10 @@ Simplest reliable rule: the whole document is the table. Start below the title b
 | A9 | TOTAL GENERAL FUND = GFP minus LESS PICA | all money | 2025-03 (2 dollars) |
 | A10 | TOTAL HOTEL FUND = HOTEL TAXES + INTEREST | all money | holds within 1 dollar at 2025-06 (`collections-monthly.yml:2128-2131`) |
 | A11 | Dedicated Parking: remaining = revised (else budget) minus FYTD | row | declared today, `semantics.yml:2644-2662` |
-| A12 | Increase = FYTD minus FYTD prior; remaining = budget minus FYTD; percent = FYTD / budget | row | not declared for the City today; 2018-03 increase cell wrong |
-| A13 | FYTD this month minus FYTD last month = month | cross-edition | checked as a diagnostic, tolerance 2.0 (`series_checks.py:77-178`); 2020-06 used it to prove a typo |
+| A12 | Increase = FYTD minus FYTD prior; remaining = budget minus FYTD; percent = FYTD / budget | row | not declared for the City in the old repo; 2018-03 increase cell wrong. Over the 143 saved files percent fails on 79 of 8,139 rows, 47 of them of 2021-08 (MCITY-Q65), and remaining on 7 (S9-D) |
+| A13 | FYTD this month minus FYTD last month = month | cross-edition | checked as a diagnostic, tolerance 2.0 (`series_checks.py:77-178`); 2020-06 used it to prove a typo. 645 of 8,880 cells of the 143 saved files differ (S9-D) |
 | A14 | July: month = FYTD for current and prior | within edition | 2024-07 defect repeats in both cells |
-| A15 | FYTD prior year = last year's FYTD for the same month | cross-edition | graded "restated" when large (`series_checks.py:93-100, 179-202`); frequency unknown |
+| A15 | FYTD prior year = last year's FYTD for the same month | cross-edition | graded "restated" when large (`series_checks.py:93-100, 179-202`); MCITY-Q57 has the counts |
 | A16 | Pre-accrual FYTD + net accrual = final FYTD | close editions | 2020-06 transposes values between Other Governmental Units and PICA Transfer |
 
 Rounding: whole dollars. One subtotal can be off by 1 dollar. Long leaf sums can be off by 3 dollars (`collections-monthly-city-2026-08.yml` TOTAL GENERAL FUND AND PICA reason). A tolerance must stay below the real 50 to 57 dollar defects of 2020 to 2022.
@@ -209,13 +209,15 @@ Acknowledged defects do not withhold cells. An acknowledgment marks the total as
 | MCITY-Q54 | Family hard-coded in staleness and source audit | `staleness.py:537-557`; `revenue_collections.py:60-63` | artifact |
 | MCITY-Q55 | Release fails if no City document is eligible (exact-value contract) | `release_packaging.py:700-710`; `config/release_contracts.yml:4-6` | artifact |
 | MCITY-Q56 | Current fiscal-year listing page may not exist yet | `phila_source_sync.py:201` | inherent |
-| MCITY-Q57 | Prior-year columns can disagree with last year's own edition | `series_checks.py:179-202` | unsure: frequency not recorded; a corpus run of A15 would settle it |
+| MCITY-Q57 | Prior-year columns can disagree with last year's own edition | `series_checks.py:179-202` | inherent. Over the 143 saved files 1,266 of 9,174 `fytd_prior` cells differ from the earliest report of that year to date, 802 of them by more than 1,000 dollars, and 840 of 8,790 `month_prior` cells differ (S9-D) |
 | MCITY-Q58 | 201 default facts lack a stable entity (91,914 trusted versus 91,713 entity observations) | `notebooks/monthly_revenue_tracker.ipynb:44, 549` | unsure: could be orphan rows or memo rows; the release files would settle it |
 | MCITY-Q59 | A cell prints a spreadsheet error in place of a number: `#REF!` once (2016-03 page 2), `#VALUE!` twice (2020-01 page 4) and `#DIV/0!` nine times (2020-02 and 2020-03 page 2, 2024-11, 2024-12 and 2025-01 page 4) | the saved City PDFs of the old repo, read by S9-C on December 30, 2026 | inherent |
 | MCITY-Q60 | A dash or an N/A ends anywhere in its column, up to 5 points right of where the numbers end, so right edges alone make a lane of it | the saved City PDFs of the old repo, read by S9-C on December 30, 2026 | inherent |
 | MCITY-Q61 | Pages 2 to 4 of 23 reports print rows and no caption: 2020-08, and each month from 2024-07 to 2026-05 but 2025-06. Page 3 of 2022-09 prints its captions and no row | the saved City PDFs of the old repo, read by S9-C on December 30, 2026 | inherent |
 | MCITY-Q62 | A label prints over the first number columns. On page 2 of 2016-01 its words stand on both sides of the first number, and one word is `TAX434,600,417`. On page 4 of 2017-02, 2017-03 and 2017-04 PROFITS prints in the first number column | the saved City PDFs of the old repo, read by S9-C on December 30, 2026 | inherent |
 | MCITY-Q63 | From 2015-12 to 2020-01, 43 reports print one or two cells of a row 6 to 9 points above or below its line, as `11,065,000 605,713` above HOSPITALITY TAX (2016-01 page 4). Eight other lines of amounts have no row beside them with blank cells to fill: `40905296` under a printed dash (page 2 of 2017-07, 2017-08 and 2017-09) and a dash with a number on page 4 of 2016-03, 2016-04, 2016-05, 2016-06 and 2016-08 | the saved City PDFs of the old repo, read by S9-C on December 30, 2026 | inherent |
+| MCITY-Q64 | Page 2 of 2021-07 prints a percent in the dollar column `remaining` on three rows that have no budget, as `-807681548.00%` on CURRENT YEAR of the BIRT, whose year to date is 8,076,815 | the saved City PDFs of the old repo, read by S9-D on December 30, 2026 | inherent |
+| MCITY-Q65 | Each of the 51 percents of 2021-08 is the one that 2021-07 prints, and 47 of them are not the year to date over the budget | the saved City PDFs of the old repo, read by S9-D on December 30, 2026 | inherent |
 
 ## 10. Old code that serves this family
 

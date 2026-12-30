@@ -161,18 +161,18 @@ MCITY-Q17	checkedtables.checks.dsl.CheckSet	Declared July check: month equals FY
 MCITY-Q18	datadesk.core.tables.collections_common.dedupe_overprint	Removes overlapping same-text and comma-less twins, the pieces of a number printed whole over them, and labels painted without the spaces of the words they cover. A label that alone prints a hyphen stays and takes their spaces. Never creates a word.
 MCITY-Q19	checkedtables.rows.stray_findings	A twin in a neighbouring lane either lexes Unreadable or leaves a numeric stray, both blocking.
 MCITY-Q20	datadesk.core.tables.collections_common.attach_stacked_labels	Runs only inside STACKED_LABELS, 2014-07 to 2015-11. Outside the window an amount-only line under a heading is an orphan finding.
-MCITY-Q21	checkedtables.rows.Truncation	RowSchema.truncation=UNIQUE_PREFIX: a printed prefix of exactly one label matches, after exact and squashed stages fail, with a WARN finding naming the full label.
+MCITY-Q21	checkedtables.rows.Truncation	RowSchema.truncation=UNIQUE_PREFIX: a printed prefix of exactly one label matches, after exact and squashed stages fail, with a WARN finding naming the full label. opens_known_row opens a page at such a label.
 MCITY-Q22	DATA:RowSchema	Renamed labels are alternate labels of one RowDef.
 MCITY-Q23	DATA:RowSchema	Cohort rows and suffix forms are both declared on the cohort RowDef.
 MCITY-Q24	DATA:RowSchema	Compound 2015 headings are edition-period labels of the heading RowDef.
 MCITY-Q25	checkedtables.rows.match_rows	RowDef.within scopes Parking rows to the General Fund or dedicated-fund block.
-MCITY-Q26	checkedtables.checks.dsl.CheckSet	Remaining identity uses revised when the column is bound, else budget.
-MCITY-Q27	datadesk.core.tables.collections_city.checks_for	na_excluded drops the two General Fund Parking and Valet N/A operands from FY2024 on; elsewhere N/A is a missing operand.
+MCITY-Q26	datadesk.core.tables.collections_common.budget_columns	remaining and percent read the revised budget, else the estimate in January to June, else the budget. remaining_parking blocks on the dedicated row alone.
+MCITY-Q27	datadesk.core.tables.collections_city.checks_for	na_excluded drops the two General Fund Parking and Valet N/A operands from July 2023 on; elsewhere N/A is a missing operand. Through June 2024 the two sums leave out the increase, which those lines print as N/A over a printed year before.
 MCITY-Q28	DATA:RowSchema	Edition-bound label "HOTEL TAX" on the TOTAL HOTEL FUND RowDef.
-MCITY-Q29	DATA:EditionNote	DROP_LINE note names the 2023-07 page and exact text; unused notes fail.
+MCITY-Q29	DATA:EditionNote	A DROP_LINE note names the 2023-07 page and the whole text of the line; an unused note fails.
 MCITY-Q30	DATA:RowSchema	GFP, LESS PICA and TGF are separate RowDefs; checks declare their relation.
 MCITY-Q31	checkedtables.checks.dsl.CheckSet	less_pica_restates_pica column check.
-MCITY-Q32	checkedtables.checks.engine.run_checks	Children all N/A gives MISSING_OPERAND, not a failure; the subtotal value stays published.
+MCITY-Q32	checkedtables.checks.dsl.ChildrenSum	In a column of total_alone a total over blank lines misses its operands and does not fail; the total stays published.
 MCITY-Q33	DATA:DashRule	DashRule per table, column, rows and period sets meaning zero.
 MCITY-Q34	checkedtables.lex.lex_cell	N/A lexes to NotApplicable; never a number.
 MCITY-Q39	DATA:Acknowledgment	One acknowledgment per edition, each expected failure pinned; root field groups the runs.
@@ -187,13 +187,15 @@ MCITY-Q50	datadesk.core.tables.collections_city.parse	One table across all pages
 MCITY-Q52	checkedtables.columns.bind_columns	Lanes bind by caption, so a stray column is an unclaimed lane finding.
 MCITY-Q53	datadesk.core.fetch.confirm_period	A printed range that contradicts the period rejects the file unless a PRINTED_PERIOD note names it.
 MCITY-Q56	datadesk.core.watch.plan_watch	A 404 listing page for the current year is "not yet published", not a gap.
-MCITY-Q57	datadesk.core.checks.series.cross_edition_checks	Prior-year columns against last year's edition at WARN.
+MCITY-Q57	datadesk.core.checks.series.cross_edition_checks	same_subject_agrees compares prior-year columns with last year's own edition at WARN.
 MCITY-Q58	datadesk.core.registry.resolve	Collection lines are schema rows; tax links resolve or are listed as unknown.
 MCITY-Q59	checkedtables.lex.lex_cell	#DIV/0!, #VALUE! and #REF! are value words that lex NotApplicable with their text kept (decision 15).
 MCITY-Q60	checkedtables.columns.lanes_from_extents	The numbers of a column join into one span wherever they overlap. A dash or an N/A widens a span and makes none.
 MCITY-Q61	checkedtables.pipeline.cut_pages	Uncaptioned.CONTINUE binds a page with no caption to the columns of the page before it when its lanes are as many and end where that page's do. A page with no row is a WARN.
 MCITY-Q62	datadesk.core.tables.collections_common.lift_label_words	split_welds cuts the joined word, and lift_label_words gives the label each word of a cell that is no value word.
-MCITY-Q63	datadesk.core.tables.collections_common.join_displaced_cells	A line of amounts alone joins the one neighbor row with a label and a value that is blank in each column the line fills. A line that fits neither or both is a BLOCK orphan_amounts.
+MCITY-Q63	datadesk.core.tables.collections_common.join_displaced_cells	A line of amounts alone joins the one neighbor row with a label and a value that prints nothing, or a dash, where the line prints a number. A line that fits neither or both is a BLOCK orphan_amounts.
+MCITY-Q64	DATA:ReviewedReading	Three null readings accept the cells with no value, since a reading may not move a decimal point.
+MCITY-Q65	datadesk.core.tables.collections_city.checks_for	percent_collected fails at WARN and the printed percent is published.
 MSCH-Q01	DATA:SourceCatalog	A [[source.mistitled]] record indexes the file once, as December 2014, and nothing asks for December 2015.
 MSCH-Q02	datadesk.core.listings.parse_listing	Month and year come from the listing title, never from the filename.
 MSCH-Q03	datadesk.core.fetch.confirm_period	The printed title decides the month; the listing cannot misdate a file.
