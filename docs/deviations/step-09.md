@@ -316,3 +316,8 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   the 18 of July 2016 to December 2017 give the beverage tax `line=total|tax=beverage`. No value, kind,
   parent or check changes. `test_a_line_has_one_key_in_every_report_that_prints_it` in
   `tests/test_collections_city.py`. Design section 5.3.
+- **The City's failing sums had one blind read at the release** (December 30, 2026, S10-B). Release
+  `2026.12.31` went out when `gpt-6.3-astra` had read each number of those sums once, and the rule asks
+  for two reads. The root ran the second blind read on the same day, after the release. Over the 58
+  reports and their 125 acknowledgments both reads give each of the 5,993 numbers. Two of them are one
+  printed dash that is published as 0. No value and no acknowledgment changes. Design section 16.6.
