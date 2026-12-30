@@ -1,9 +1,9 @@
 """What the City and the School District tables of monthly collections share.
 
-Both statements print one row for each tax and total over four or fewer pages, with one form of
-columns and the same print faults. Some pages print a line twice over itself, a label over the
-number columns, or a cell off the line of its row. Each helper here takes one fault away before
-the rows are matched. It drops, cuts, moves or spaces a printed word, and changes no glyph.
+Both statements print one row for each tax and total, with one form of columns and the same print
+faults. Some pages print a line twice over itself, a label over the number columns, or a cell off
+the line of its row. `read_statement` reads either table. Each helper it calls takes one fault away
+before the rows are matched. It drops, cuts, moves or spaces a printed word, and changes no glyph.
 """
 
 from collections.abc import Callable, Sequence
@@ -13,15 +13,19 @@ from decimal import Decimal
 from itertools import takewhile
 from re import compile
 
-from checkedtables.columns import Binding, Era
+from checkedtables.assemble import assemble
+from checkedtables.columns import Binding, Era, lanes_from_extents
+from checkedtables.kinds import Uncaptioned
 from checkedtables.lex import split_numeric_runs
-from checkedtables.lines import Line, group_lines, has_values
-from checkedtables.pipeline import CutPage, CutPages
+from checkedtables.lines import Line, PageLines, group_lines, has_values
+from checkedtables.pages import BodyRule
+from checkedtables.pipeline import CutPage, CutPages, Layout, cut_pages
 from checkedtables.refs import Sha256
-from checkedtables.rows import RawRow, RowSchema, join_rows
-from checkedtables.table import Finding, Severity
+from checkedtables.rows import KeyedRow, RawRow, RowSchema, join_rows, match_rows, stray_findings
+from checkedtables.table import Finding, Severity, TableId
 from checkedtables.text import normalize_label, parse_label
-from checkedtables.words import Page, Word
+from checkedtables.words import Document, Page, Word
+from datadesk.core.context import Failed, ParseContext, Parsed, ParseResult
 from datadesk.core.domain import Period
 from datadesk.core.measures import (
     Basis,
@@ -33,9 +37,12 @@ from datadesk.core.measures import (
     Stated,
 )
 from datadesk.core.periods import fiscal_year_of
-from datadesk.core.records import EditionNote, NoteKind
+from datadesk.core.records import EditionNote, NoteKind, blank_cells, drop_noted_lines
 from datadesk.core.vocab import How, Kind, Quantity, Version, Window
 
+# To November 2015 both statements print each row's label on the line above its amounts (MCITY-Q20,
+# MSCH-Q30).
+STACKED_LABELS = Period(date(2014, 7, 1), date(2015, 11, 30))
 _FISCAL_MONTHS_FROM = date(2021, 7, 1)
 _PRINTED_YEAR = compile(r"20\d\d|2,0\d\d")
 _YEARS_BACK = (
@@ -71,6 +78,65 @@ _MEANINGS: tuple[tuple[str, Meaning], ...] = (
     ("fytd_prior", _TO_DATE_PRIOR),
     ("increase", Derived(How.DIFFERENCE, ("fytd", "fytd_prior"), dated_by="fytd")),
 )
+
+
+def read_statement(
+    table: str, eras: tuple[Era, ...], doc: Document, ctx: ParseContext
+) -> ParseResult:
+    """Read one of the two statements from every page of one report.
+
+    The words of each page are cleaned first: an overprint is dropped, and a label welded to its
+    number is cut (MCITY-Q18, MCITY-Q62). A line that a DROP_LINE note names is left out. A page
+    with no caption goes on with the page before it (MCITY-Q61). To November 2015 each label is
+    joined to the amounts under it (MCITY-Q20, MSCH-Q30), and in every report a cell printed off
+    its row's line is joined to its row (MCITY-Q63, MSCH-Q41).
+
+    Returns
+    -------
+    ParseResult
+        `Parsed` with the table, the cut it was assembled from, every finding, sorted, and the
+        ids of the records used. The pages of the cut hold the rows as joined, whose lines
+        `lane_box` reads for a blank cell. `Failed` when the cut stops or the assembly builds no
+        table.
+    """
+    schema = ctx.schema(table)
+    pages: list[PageLines] = []
+    used: set[str] = set()
+    for page in doc.pages:
+        cleaned = split_welds(dedupe_overprint(page))
+        lines, dropped = drop_noted_lines(group_lines(cleaned), ctx.notes, page.number)
+        pages.append(PageLines(page.number, page.source.kind, lines))
+        used |= dropped
+    layout = Layout(
+        table,
+        eras,
+        BodyRule(opens_known_row(schema), None, schema.drop),
+        lanes=lanes_from_extents,
+        uncaptioned=Uncaptioned.CONTINUE,
+    )
+    cut = cut_pages(layout, pages, ctx.period.end)
+    if isinstance(cut, Finding):
+        return Failed((cut,))
+    cut = whole_captions(cut)
+    findings = list(cut.findings)
+    for page in cut.pages:
+        years, excused = caption_year_findings(page.binding, page.header, ctx.period, ctx.notes)
+        findings += years
+        used |= excused
+    raws = lift_label_words(cut.raws)
+    if STACKED_LABELS.holds(ctx.period.end):
+        raws = attach_stacked_labels(raws)
+    raws = join_displaced_cells(raws)
+    matched = match_rows(raws, schema)
+    joined = _with_rows(cut, matched.rows)
+    built = assemble(TableId(table), joined, matched.rows, ctx.cell_records)
+    findings += (*orphan_findings(raws), *stray_findings(raws), *matched.findings, *built.findings)
+    if built.table is None:
+        return Failed(tuple(sorted(findings)))
+    blanks, noted = blank_cells(built.table, ctx.notes)
+    return Parsed(
+        (built.table,), (joined,), tuple(sorted((*findings, *blanks))), built.used | used | noted
+    )
 
 
 def dedupe_overprint(page: Page) -> Page:
@@ -361,6 +427,17 @@ def _whole_captions(page: CutPage) -> tuple[tuple[str, str], ...]:
         words = (*over(together, lines[:years]), *over((name,), (lines[years],)))
         captions.append((name, " ".join(words)))
     return tuple(captions)
+
+
+def _with_rows(cut: CutPages, rows: Sequence[KeyedRow]) -> CutPages:
+    """Return a cut whose pages hold the matched rows, two lines joined in one among them."""
+    return replace(
+        cut,
+        pages=tuple(
+            replace(page, raws=tuple(row.raw for row in rows if row.raw.page == page.number))
+            for page in cut.pages
+        ),
+    )
 
 
 def _printed_once(words: Sequence[Word]) -> list[Word]:

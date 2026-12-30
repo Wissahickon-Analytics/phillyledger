@@ -24,8 +24,9 @@ from checkedtables.words import Page, Word, WordSource
 from datadesk.core.domain import EditionKey, Period
 from datadesk.core.measures import Basis, Derived, Scope, Stated
 from datadesk.core.records import EditionNote, NoteKind
-from datadesk.core.tables.collections_city import ERAS, STACKED_LABELS
+from datadesk.core.tables.collections_city import ERAS
 from datadesk.core.tables.collections_common import (
+    STACKED_LABELS,
     attach_stacked_labels,
     caption_year_findings,
     dedupe_overprint,

@@ -4,12 +4,9 @@ Each report prints one row for each tax and total over four to six pages, for th
 fiscal year to date against the year before and the year's budget (MCITY.md, section 2).
 """
 
-from collections.abc import Sequence
-from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 
-from checkedtables.assemble import assemble
 from checkedtables.checks.dsl import (
     AllRows,
     CheckSet,
@@ -28,34 +25,19 @@ from checkedtables.checks.dsl import (
     RowSum,
     declare,
 )
-from checkedtables.columns import ColumnSpec, Era, NumberFormat, lanes_from_extents
-from checkedtables.kinds import Density, PercentSign, Presence, Uncaptioned, ValueKind
-from checkedtables.lines import PageLines, group_lines
-from checkedtables.pages import BodyRule
-from checkedtables.pipeline import CutPages, Layout, cut_pages
-from checkedtables.rows import KeyedRow, match_rows, stray_findings
-from checkedtables.table import Finding, RowKey, RowKind, Severity, TableId
+from checkedtables.columns import ColumnSpec, Era, NumberFormat
+from checkedtables.kinds import Density, PercentSign, Presence, ValueKind
+from checkedtables.table import RowKey, RowKind, Severity
 from checkedtables.words import Document
-from datadesk.core.context import Failed, ParseContext, Parsed, ParseResult
+from datadesk.core.context import ParseContext, ParseResult
 from datadesk.core.domain import Period
-from datadesk.core.records import blank_cells, drop_noted_lines
 from datadesk.core.tables.collections_common import (
-    attach_stacked_labels,
     budget_columns,
-    caption_year_findings,
-    dedupe_overprint,
-    join_displaced_cells,
-    lift_label_words,
     money_measures,
-    opens_known_row,
-    orphan_findings,
-    split_welds,
-    whole_captions,
+    read_statement,
 )
 
 TABLE = "collections_city"
-# To November 2015 every row prints its label on the line above its amounts (MCITY-Q20).
-STACKED_LABELS = Period(date(2014, 7, 1), date(2015, 11, 30))
 # The General Fund's two parking lines print N/A from July 2023, when the taxes moved to a fund of
 # their own (MCITY-Q27). For a year they still print the amounts of the year before, and N/A for
 # the increase from them.
@@ -136,71 +118,8 @@ measures = money_measures
 
 
 def parse(doc: Document, ctx: ParseContext) -> ParseResult:
-    """Read the statement from every page of one report.
-
-    The words of each page are cleaned first: an overprint is dropped, and a label welded to its
-    number is cut (MCITY-Q18, MCITY-Q62). A line that a DROP_LINE note names is left out. A page
-    with no caption goes on with the page before it (MCITY-Q61). To November 2015 each label is
-    joined to the amounts under it (MCITY-Q20), and in every report a cell printed off its row's
-    line is joined to its row (MCITY-Q63).
-
-    Returns
-    -------
-    ParseResult
-        `Parsed` with the table, the cut it was assembled from, every finding, sorted, and the
-        ids of the records used. The pages of the cut hold the rows as joined, whose lines
-        `lane_box` reads for a blank cell. `Failed` when the cut stops or the assembly builds no
-        table.
-    """
-    schema = ctx.schema(TABLE)
-    pages: list[PageLines] = []
-    used: set[str] = set()
-    for page in doc.pages:
-        cleaned = split_welds(dedupe_overprint(page))
-        lines, dropped = drop_noted_lines(group_lines(cleaned), ctx.notes, page.number)
-        pages.append(PageLines(page.number, page.source.kind, lines))
-        used |= dropped
-    layout = Layout(
-        TABLE,
-        ERAS,
-        BodyRule(opens_known_row(schema), None, schema.drop),
-        lanes=lanes_from_extents,
-        uncaptioned=Uncaptioned.CONTINUE,
-    )
-    cut = cut_pages(layout, pages, ctx.period.end)
-    if isinstance(cut, Finding):
-        return Failed((cut,))
-    cut = whole_captions(cut)
-    findings = list(cut.findings)
-    for page in cut.pages:
-        years, excused = caption_year_findings(page.binding, page.header, ctx.period, ctx.notes)
-        findings += years
-        used |= excused
-    raws = lift_label_words(cut.raws)
-    if STACKED_LABELS.holds(ctx.period.end):
-        raws = attach_stacked_labels(raws)
-    raws = join_displaced_cells(raws)
-    matched = match_rows(raws, schema)
-    joined = _with_rows(cut, matched.rows)
-    built = assemble(TableId(TABLE), joined, matched.rows, ctx.cell_records)
-    findings += (*orphan_findings(raws), *stray_findings(raws), *matched.findings, *built.findings)
-    if built.table is None:
-        return Failed(tuple(sorted(findings)))
-    blanks, noted = blank_cells(built.table, ctx.notes)
-    return Parsed(
-        (built.table,), (joined,), tuple(sorted((*findings, *blanks))), built.used | used | noted
-    )
-
-
-def _with_rows(cut: CutPages, rows: Sequence[KeyedRow]) -> CutPages:
-    """Return a cut whose pages hold the matched rows, two lines joined in one among them."""
-    return replace(
-        cut,
-        pages=tuple(
-            replace(page, raws=tuple(row.raw for row in rows if row.raw.page == page.number))
-            for page in cut.pages
-        ),
-    )
+    """Read the statement from every page of one report, as `read_statement` reads it."""
+    return read_statement(TABLE, ERAS, doc, ctx)
 
 
 _TAXES = ("wage", "earnings", "net_profits")
