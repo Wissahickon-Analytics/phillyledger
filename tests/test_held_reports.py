@@ -561,6 +561,7 @@ def test_each_of_the_96_old_cells_fails_its_sum_and_its_record_is_used() -> None
         ]
         records.add(record)
     assert len(records) == 74
+    assert [*Counter(ack for _, ack in reports["2021-06"].gate.covered).values()] == [8]
     for name, edition in held_city_reports().items():
         assert (edition.gate.unused, edition.gate.double_covered) == ((), ()), name
 
@@ -579,7 +580,6 @@ def test_every_cell_of_the_held_city_reports_matches_the_old_release() -> None:
     assert used == {line["id"]: int(line["cells"]) for line in resolved()}
 
 
-def test_each_held_city_report_passes_its_gate() -> None:
 def test_each_held_city_report_publishes_the_headings_that_are_printed_over_its_years() -> None:
     year = r"(20\d\d|2,0\d\d)"
     month = compile(
@@ -601,6 +601,7 @@ def test_each_held_city_report_publishes_the_headings_that_are_printed_over_its_
     }
 
 
+def test_each_held_city_report_passes_its_gate() -> None:
     blocked = {
         name: render_text(edition.report, edition.gate)
         for name, edition in held_city_reports().items()
