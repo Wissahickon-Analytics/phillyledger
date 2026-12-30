@@ -18,6 +18,7 @@ from tests.test_collections_city import HEADING_NOT_HELD, PAGES, parsed, table
 from tests.test_positions_names import ARCHIVE, MANIFEST_SHA256, OLD_RELEASE, unique
 
 from checkedtables.cells import Amount, Blank, Cell, Dash, NotApplicable, Unreadable
+from checkedtables.kinds import DashMeaning
 from checkedtables.table import RowKind, Table
 from checkedtables.text import normalize_label
 from datadesk.core.context import Parsed
@@ -171,7 +172,7 @@ def shown(cell: Cell) -> tuple[str, Decimal | None]:
         case NotApplicable() | Unreadable(accepted_by=str()):
             return cell.text, None
         case Dash():
-            return "-", None
+            return "-", Decimal(0) if cell.meaning is DashMeaning.ZERO else None
         case Blank():
             return "", None
         case _:
@@ -236,7 +237,7 @@ def settles(line: dict[str, str], difference: Difference) -> bool:
             return difference.old == "" and difference.prints in MARKS
         case "old_lacks_number":
             return difference.old == "" and difference.prints[-1].isdigit()
-        case "percent_for_dollars":
+        case "percent_for_dollars" | "dash_is_zero":
             return difference.old == difference.prints == line["prints"]
         case _:
             return False
