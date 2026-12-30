@@ -6,18 +6,21 @@ number columns, or a cell off the line of its row. Each helper here takes one fa
 the rows are matched. It drops, cuts, moves or spaces a printed word, and changes no glyph.
 """
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import replace
 from datetime import date
 from decimal import Decimal
+from itertools import takewhile
 from re import compile
 
 from checkedtables.columns import Binding, Era
 from checkedtables.lex import split_numeric_runs
 from checkedtables.lines import Line, group_lines, has_values
+from checkedtables.pipeline import CutPage, CutPages
 from checkedtables.refs import Sha256
-from checkedtables.rows import RawRow, join_rows
+from checkedtables.rows import RawRow, RowSchema, join_rows
 from checkedtables.table import Finding, Severity
+from checkedtables.text import normalize_label, parse_label
 from checkedtables.words import Page, Word
 from datadesk.core.domain import Period
 from datadesk.core.measures import (
@@ -45,12 +48,17 @@ _YEARS_BACK = (
     ("fytd", 0),
     ("fytd_prior", 1),
 )
+_PAIRS = (
+    ("month", "month_prior"),
+    ("fytd_pre_accrual", "fytd_prior_pre_accrual"),
+    ("net_accrual", "net_accrual_prior"),
+    ("fytd", "fytd_prior"),
+)
 _TO_DATE = Stated(Kind.ACTUAL, Window.FISCAL_YTD)
 _TO_DATE_PRIOR = Stated(Kind.ACTUAL, Window.FISCAL_YTD, year=-1)
 _MEANINGS: tuple[tuple[str, Meaning], ...] = (
     ("prior_year_final", Stated(Kind.ACTUAL, Window.FISCAL_YEAR, year=-1)),
     ("budget", Stated(Kind.BUDGET, Window.FISCAL_YEAR, version=Version.ADOPTED)),
-    ("current_estimate", Stated(Kind.PROJECTION, Window.FISCAL_YEAR)),
     ("revised_budget", Stated(Kind.BUDGET, Window.FISCAL_YEAR, version=Version.REVISED)),
     ("month", Stated(Kind.ACTUAL, Window.MONTH)),
     ("month_prior", Stated(Kind.ACTUAL, Window.MONTH, year=-1)),
@@ -88,6 +96,22 @@ def split_welds(page: Page) -> Page:
     return replace(
         page, words=tuple(part for word in page.words for part in split_numeric_runs(word))
     )
+
+
+def opens_known_row(schema: RowSchema) -> Callable[[Line], bool]:
+    """Return a test for the first body line of a page: one that prints a row's label.
+
+    The label is the words left of the line's first value, whole or as the start of one, since
+    page 2 of the City's April 2016 opens with TOTAL WAGE,EARNINGS,AND NET PRO (MCITY-Q21).
+    """
+    labels = {normalize_label(text) for row in schema.rows for text in row.labels}
+
+    def opens(line: Line) -> bool:
+        words = tuple(takewhile(lambda word: not _is_value(line.page, word), line.words))
+        printed = parse_label((), words).norm
+        return printed != "" and any(label.startswith(printed) for label in labels)
+
+    return opens
 
 
 def lift_label_words(raws: Sequence[RawRow]) -> tuple[RawRow, ...]:
@@ -132,6 +156,11 @@ def join_displaced_cells(raws: Sequence[RawRow]) -> tuple[RawRow, ...]:
     joins the row just above or just below it on its page when that row prints a label, a value,
     and nothing in each column the line fills. It stays alone when neither fits or both do. A
     heading and a stacked label print no value, so neither takes one.
+
+    A dash gives way to a number of the other line, and its word is dropped. Page 4 of the City's
+    March 2016 prints a dash and ``652,403`` above HOSPITALITY TAX, whose estimate prints on its own
+    line, and page 2 of July 2017 prints ``40905296`` above the dash of PRIOR YEARS. The totals
+    under both add up with the number (MCITY-Q63).
     """
     rows = list(raws)
     for raw in raws:
@@ -145,7 +174,12 @@ def join_displaced_cells(raws: Sequence[RawRow]) -> tuple[RawRow, ...]:
         ]
         if len(fits) == 1:
             upper, lower = sorted((at, *fits))
-            rows[upper : lower + 1] = [join_rows(rows[upper], rows[lower])]
+            rows[upper : lower + 1] = [
+                join_rows(
+                    _without_dashes_over(rows[upper], rows[lower]),
+                    _without_dashes_over(rows[lower], rows[upper]),
+                )
+            ]
     return tuple(rows)
 
 
@@ -166,10 +200,34 @@ def orphan_findings(raws: Sequence[RawRow]) -> tuple[Finding, ...]:
     return tuple(found)
 
 
+def whole_captions(cut: CutPages) -> CutPages:
+    """Return the cut with the caption of each column as the page prints it, from its first line.
+
+    The kit starts a caption at the first line that a column's regex matches, so a month and a
+    year to date would both be published as ``2027``. Here a caption starts at the line that
+    prints NECESSARY, the first under the title, and ends at the line of the years. Two columns
+    of years share the heading over them, so August 2026 gives ``MONTH OF AUGUST 2027`` and
+    ``FISCAL YEAR TO DATE 2027``. October 2018 prints a date there and no month heading. Each
+    word goes to the lane that holds its middle, and one left of every lane, as ``JULY,`` is, to
+    the first. A page that prints no caption keeps none.
+    """
+    pages = tuple(
+        replace(page, binding=replace(page.binding, captions=_whole_captions(page)))
+        if page.binding.captions
+        else page
+        for page in cut.pages
+    )
+    return replace(cut, binding=pages[0].binding, pages=pages)
+
+
 def caption_year_findings(
     binding: Binding, header: Sequence[Line], period: Period, notes: Sequence[EditionNote]
 ) -> tuple[tuple[Finding, ...], frozenset[str]]:
-    """Hold the year printed over each month and year to date column to the edition.
+    """Hold the heading and the year printed over each month and year to date to its column.
+
+    The captions are those of `whole_captions`. A year to date prints FISCAL YEAR TO DATE over its
+    years, and no other column does. The two headings share one form of year, so the order of the
+    columns alone would pass a page that prints them the other way round.
 
     The last year of a column's caption counts. A year to date prints its fiscal year. A month
     prints its calendar year before July 2021 and its fiscal year from then on, so September 2021
@@ -193,9 +251,9 @@ def caption_year_findings(
     Returns
     -------
     tuple[tuple[Finding, ...], frozenset[str]]
-        A BLOCK ``heading_mismatch`` for each column that prints another year or none and that no
-        note excuses, with the subject ``"<doc sha8>:<column>"``, and the ids of the notes that
-        excused one.
+        A BLOCK ``heading_mismatch`` for each column under the heading of another, and for each
+        that prints another year or none and that no note excuses, with the subject
+        ``"<doc sha8>:<column>"``, and the ids of the notes that excused one.
     """
     fiscal = fiscal_year_of(period.end)
     month = fiscal if period.end >= _FISCAL_MONTHS_FROM else period.end.year
@@ -205,12 +263,16 @@ def caption_year_findings(
     for column, back in _YEARS_BACK:
         if column not in captions:
             continue
+        page, doc = header[0].page, header[0].words[0].ref.doc_sha256
+        subject = f"{doc[:8]}:{column}"
+        if ("YEAR TO DATE" in captions[column]) != column.startswith("fytd"):
+            message = f"the heading over {column} is that of {captions[column]!r}"
+            findings.append(_block("heading_mismatch", subject, message, page, doc))
         expected = str((month if column.startswith("month") else fiscal) - back)
         years = _PRINTED_YEAR.findall(captions[column])
         printed = years[-1] if years else ""
         if printed.replace(",", "") == expected:
             continue
-        page, doc = header[0].page, header[0].words[0].ref.doc_sha256
         excuses = {
             note.id
             for note in notes
@@ -221,25 +283,40 @@ def caption_year_findings(
         used |= excuses
         if not excuses:
             message = f"the caption over {column} is {captions[column]!r}, not of {expected}"
-            findings.append(_block("heading_mismatch", f"{doc[:8]}:{column}", message, page, doc))
+            findings.append(_block("heading_mismatch", subject, message, page, doc))
     return tuple(findings), frozenset(used)
+
+
+def budget_columns(end: date) -> tuple[str, ...]:
+    """Return the columns that `remaining` and `pct` read, where the first one printed counts.
+
+    They read the revised budget, else the estimate of the year, else the budget (MCITY-Q26,
+    MSCH-Q32). The estimate is that of March, so one printed from July to December is of the year
+    before, and no row reads it: the City's August 2016 captions it "March 2016" (MCITY-Q14).
+    """
+    estimate = () if end.month >= _FISCAL_MONTHS_FROM.month else ("current_estimate",)
+    return ("revised_budget", *estimate, "budget")
 
 
 def money_measures(era: Era, scope: Scope) -> MeasureSet:
     """Describe the columns of either table's era in one edition.
 
-    The budget is the adopted one and the current estimate a projection of the year. A June close
-    prints the year to date in cash, the accruals of the year, and the two together. `remaining`
-    and `pct` read the revised budget where the edition prints one, else the budget (MSCH-Q32).
-    Each derived column is published under the period of the month or the year to date it reads.
+    The budget is the adopted one and the current estimate a projection of its year, which is the
+    year before in a report of July to December. A June close prints the year to date in cash, the
+    accruals of the year, and the two together. `remaining` and `pct` read the first column of
+    `budget_columns` that the edition prints. Each derived column is published under the period of
+    the month or the year to date it reads.
 
     Raises
     ------
     KeyError
         When the era declares a column that neither table prints.
     """
-    base = "revised_budget" if "revised_budget" in scope.printed else "budget"
+    bases = budget_columns(scope.edition.period.end)
+    base = next((column for column in bases if column in scope.printed), "budget")
+    estimated = 0 if "current_estimate" in bases else -1
     meanings = dict(_MEANINGS) | {
+        "current_estimate": Stated(Kind.PROJECTION, Window.FISCAL_YEAR, year=estimated),
         "remaining": Derived(How.DIFFERENCE, (base, "fytd"), dated_by="fytd"),
         "pct": Derived(How.RATIO, ("fytd", base), dated_by="fytd"),
     }
@@ -255,6 +332,35 @@ def money_measures(era: Era, scope: Scope) -> MeasureSet:
             for column in era.columns
         )
     )
+
+
+def _whole_captions(page: CutPage) -> tuple[tuple[str, str], ...]:
+    """Return the caption of each bound column of a page that prints captions."""
+    lanes = {spec.name: lane for spec, lane in page.binding.columns if lane is not None}
+
+    def column_under(word: Word) -> str:
+        middle = (word.box.x0 + word.box.x1) / 2
+        after = (name for name, lane in reversed(lanes.items()) if lane.x0 < middle)
+        return next(after, next(iter(lanes)))
+
+    def over(columns: Sequence[str], printed: Sequence[Line]) -> list[str]:
+        words = (word for line in printed for word in line.words)
+        return [word.text for word in words if column_under(word) in columns]
+
+    first = next(at for at, line in enumerate(page.header) if "NECESSARY" in line.text)
+    lines = page.header[first:]
+    dated = (
+        at
+        for at, line in enumerate(lines)
+        if any(map(_PRINTED_YEAR.fullmatch, over(("fytd",), (line,))))
+    )
+    years = max(dated, default=0)
+    captions: list[tuple[str, str]] = []
+    for name in lanes:
+        together = next((pair for pair in _PAIRS if name in pair), (name,))
+        words = (*over(together, lines[:years]), *over((name,), (lines[years],)))
+        captions.append((name, " ".join(words)))
+    return tuple(captions)
 
 
 def _printed_once(words: Sequence[Word]) -> list[Word]:
@@ -334,11 +440,15 @@ def _spaced(label: Word, copy: Sequence[Word]) -> Word | None:
     return replace(label, text=text) if has_marks else None
 
 
+def _is_value(page: int, word: Word) -> bool:
+    return has_values(Line(page, (word,), word.box))
+
+
 def _lifted(raw: RawRow) -> RawRow:
     kept: list[tuple[str, tuple[Word, ...]]] = []
     lifted: list[Word] = []
     for name, words in raw.cells:
-        values = tuple(word for word in words if has_values(Line(raw.page, (word,), word.box)))
+        values = tuple(word for word in words if _is_value(raw.page, word))
         lifted.extend(word for word in words if word not in values)
         kept.append((name, values))
     marks = tuple(word for word in raw.stray if word.text.startswith("*"))
@@ -356,14 +466,30 @@ def _is_amounts_alone(raw: RawRow) -> bool:
 
 
 def _is_blank_where(row: RawRow, line: RawRow) -> bool:
-    """Return whether a labeled row with a value is blank in each column that a line fills."""
+    """Return whether a labeled row with a value prints nothing against a line of amounts."""
     return (
         row.page == line.page
         and bool(row.label_words)
         and row.has_values()
         and not any(
-            own and other for (_, own), (_, other) in zip(row.cells, line.cells, strict=True)
+            own and other and not (_yields(own, other) or _yields(other, own))
+            for (_, own), (_, other) in zip(row.cells, line.cells, strict=True)
         )
+    )
+
+
+def _yields(words: Sequence[Word], other: Sequence[Word]) -> bool:
+    """Return whether a cell prints a dash alone where the other line prints a number."""
+    return [word.text for word in words] == ["-"] and any(
+        glyph.isdigit() for word in other for glyph in word.text
+    )
+
+
+def _without_dashes_over(row: RawRow, other: RawRow) -> RawRow:
+    cells = zip(row.cells, other.cells, strict=True)
+    return replace(
+        row,
+        cells=tuple((name, () if _yields(own, over) else own) for (name, own), (_, over) in cells),
     )
 
 

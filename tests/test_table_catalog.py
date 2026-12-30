@@ -426,6 +426,7 @@ def test_every_table_of_the_catalog_keeps_the_catalog_rules() -> None:
         "qcmr_cash_lifecycle",
         "qcmr_cash_balances",
         "bib_history",
+        "collections_city",
     ]
     for table in TABLES:
         assert catalog_problems(table, fund_ids()) == [], table.name
@@ -460,6 +461,8 @@ def test_two_columns_of_one_table_never_share_a_description() -> None:
         ("bib_history", "five"),
         ("bib_history", "six"),
         ("bib_history", "seven"),
+        ("collections_city", "ordinary"),
+        ("collections_city", "june_close"),
     }
 
 

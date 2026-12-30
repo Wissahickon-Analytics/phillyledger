@@ -32,7 +32,7 @@ from checkedtables.refs import Box, Sha256
 from checkedtables.table import Finding
 from checkedtables.words import Page, Word
 from datadesk.core.checks.run import CheckedEdition
-from datadesk.core.checks.series import RELATION, Comparison, SeriesReport
+from datadesk.core.checks.series import Comparison, SeriesReport
 from datadesk.core.parse_plan import ParsePlan
 from datadesk.core.release.diff import RowChange, RowDiff, RowState
 from datadesk.core.release.plan import (
@@ -135,19 +135,21 @@ def render_gates(checked: Sequence[CheckedEdition]) -> str:
 def render_series(reports: Sequence[SeriesReport]) -> str:
     """Return the comparisons across editions, every line at WARN, for a person to read.
 
-    For each dataset and table it gives how many cells were compared and how many differ, then
-    each difference: the later edition, the row, its column and value, the earlier edition's
-    column and value, and the subject's kind and end. A difference decides nothing.
+    For each dataset, table and relation it gives how many cells were compared and how many differ,
+    then each difference: the later edition, the row, its column and value, the earlier edition's
+    column and value, the later month that a year to date adds to it, and the subject's kind and
+    end. A difference decides nothing.
     """
     lines: list[str] = []
     for report in reports:
-        tables: dict[str, list[Comparison]] = {}
+        tables: dict[tuple[str, str], list[Comparison]] = {}
         for each in report.comparisons:
-            tables.setdefault(str(each.result.key.table), []).append(each)
-        for name, comparisons in sorted(tables.items()):
+            key = each.result.key
+            tables.setdefault((str(key.table), key.check_id), []).append(each)
+        for (name, relation), comparisons in sorted(tables.items()):
             differ = [each for each in comparisons if each.result.outcome is Outcome.FAIL]
             lines.append(
-                f"{report.dataset} {name} WARN {RELATION}: {len(comparisons)} cells compared, "
+                f"{report.dataset} {name} WARN {relation}: {len(comparisons)} cells compared, "
                 f"{len(differ)} differ"
             )
             lines.extend(_difference(each) for each in differ)
@@ -156,14 +158,15 @@ def render_series(reports: Sequence[SeriesReport]) -> str:
 
 def _difference(each: Comparison) -> str:
     """Return one difference between two editions as a line under its table's counts."""
-    result, (part,) = each.result, each.result.parts
+    result, (part, *added) = each.result, each.result.parts
     kind = " ".join(
         str(word) for word in (each.subject.kind, each.subject.version) if word != "none"
     )
+    month = "".join(f" and {cell.column} {cell.value}" for cell in added)
     return (
         f"  WARN {each.later.edition.id()} {result.key.row} {result.total.column} "
-        f"{result.total.value} against {each.earlier.edition.id()} {part.column} {part.value} "
-        f"({kind} through {each.subject.end})"
+        f"{result.total.value} against {each.earlier.edition.id()} {part.column} {part.value}"
+        f"{month} ({kind} through {each.subject.end})"
     )
 
 

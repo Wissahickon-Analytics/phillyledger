@@ -517,7 +517,8 @@ def _children_sums(check: ChildrenSum, tables: Sequence[Table]) -> Iterable[_Ins
 
     The parts are the children whose additivity is ADDITIVE or COMPONENT, so a memo or heading
     child adds nothing. A blank child of a sparse column is left out, as a `ColumnSum` leaves it
-    out, since the cash grids print an accrual on some lines alone (fact 12 of the step 8 plan).
+    out, since the cash grids print an accrual on some lines alone (fact 12 of the step 8 plan). In
+    a column of `total_alone` the children stay when all are blank, so the sum misses its operands.
     """
     for table in tables:
         for parent in _select(check.parents, table):
@@ -526,12 +527,15 @@ def _children_sums(check: ChildrenSum, tables: Sequence[Table]) -> Iterable[_Ins
             summed = _parts_of(parent, table)
             for column in (name for name in check.columns if _has_column(table, name)):
                 key = FailureKey(table.doc_sha256, check.id, table.id, parent.key, column)
-                operands = (_operand(table, row, column) for row in summed)
-                parts = tuple(
-                    (p, 1)
+                operands = tuple(_operand(table, row, column) for row in summed)
+                kept = tuple(
+                    p
                     for p in operands
                     if not _excluded(p, check.na_excluded) and not _sparse_blank(p, (table,))
                 )
+                if not kept and column in check.total_alone:
+                    kept = operands
+                parts = tuple((p, 1) for p in kept)
                 yield _Instance(key, _operand(table, parent, column), parts, _column_rule(check))
 
 

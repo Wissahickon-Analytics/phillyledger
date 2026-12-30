@@ -144,8 +144,8 @@ class FirstPresent:
     Attributes
     ----------
     columns : tuple[str, ...]
-        The column names, in order of preference. The last must be a required column, so that
-        one is always printed.
+        The column names, in order of preference. A table that prints none of them has no instance
+        of the check, so every edition should print one.
     """
 
     columns: tuple[str, ...]
@@ -381,6 +381,10 @@ class ChildrenSum:
         The allowance, or None for the default of its `CheckSet`.
     severity : Severity
         Whether a failure blocks the gate.
+    total_alone : tuple[str, ...]
+        The sparse columns where a page prints some totals and none of their parts, as a budget at a
+        tax's total alone (MCITY-Q32). There a total over children that are all blank misses its
+        operands. In any other column it fails.
     """
 
     id: str
@@ -389,6 +393,7 @@ class ChildrenSum:
     na_excluded: tuple[RowKey, ...] = ()
     tolerance: Tolerance | None = None
     severity: Severity = Severity.BLOCK
+    total_alone: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

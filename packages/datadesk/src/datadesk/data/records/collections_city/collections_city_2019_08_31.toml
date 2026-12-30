@@ -1,0 +1,17 @@
+[[note]]
+id = "collections_city_2019_08_31_month"
+kind = "header_misprint"
+doc_sha256 = "09a259975b8b8b0a0311ef303f421f6e90c09be4d438dfb7bf77e04b3b453e41"
+table = "collections_city"
+printed = "2020"
+value = "2019"
+reason = "Each of the four pages prints FOR THE MONTH OF AUGUST over 2020 and 2019, the fiscal years. The reports of July and September 2019 print the calendar years 2019 and 2018 there."
+
+[[note]]
+id = "collections_city_2019_08_31_month_prior"
+kind = "header_misprint"
+doc_sha256 = "09a259975b8b8b0a0311ef303f421f6e90c09be4d438dfb7bf77e04b3b453e41"
+table = "collections_city"
+printed = "2019"
+value = "2018"
+reason = "Each of the four pages prints FOR THE MONTH OF AUGUST over 2020 and 2019, the fiscal years. The reports of July and September 2019 print the calendar years 2019 and 2018 there."

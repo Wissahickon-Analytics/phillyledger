@@ -258,7 +258,7 @@ def test_plan_parse_gives_one_parse_job_for_each_current_version_and_table_of_it
         version(EditionKey("qcmr", Period(date(2025, 4, 1), date(2025, 6, 30))), other),
         version(quarter, first),
         replace(version(quarter, second, supersedes=first), listed_at="9" * 14),
-        version(EditionKey("collections_city", QUARTER), Sha256("4" * 64)),
+        version(EditionKey("qsmr", QUARTER), Sha256("4" * 64)),
     )
     index = ArchiveIndex(sort_versions(versions))
     plan = plan_parse(ParseSnapshot(index, NONE, frozenset(), TOOL, frozenset()))

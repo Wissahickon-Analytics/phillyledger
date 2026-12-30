@@ -391,9 +391,10 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     heading keys under real estate, where MSCH-Q18 says such a heading clears the parent.
     `match_rows` leaves the blocks as they are on an unmatched row (`rows.py`, lines 321 to 324).
     The `unknown_row` finding still blocks. This is for the step 9 plan (F025, pull request 57).
+    Closed by S9-D: such a heading closes every open block.
   - Under `UNIQUE_PREFIX`, `TOTAL U&O TAX COLLECTIONS &` matches a School total by prefix, so its
     `SETTLEMENTS` line never joins it and is a BLOCK `unknown_row`. This is for the step 9 plan
-    (F026, pull request 57).
+    (F026, pull request 57). Closed by S9-D: the line that ends the label joins it.
   - The design gives two outcomes for a low-confidence OCR dash. The assemble note of section 3.1
     says the confidence floor reads no `Dash`, and section 9 blocks every OCR value under the floor.
     An OCR dash at confidence 10.0 under a ZERO rule publishes 0 with no finding. No P-1 word has an
@@ -437,7 +438,8 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     2015 City report under the pattern `FINAL`. No test holds a City caption, so the suite passes
     with the sketch pattern `FINAL` or `JULY.*FINAL`. This is for the step 9 plan, whose note "A
     City column's caption regex starts at the first line of its caption" asks it to check the
-    captions on its word fixtures (F042, pull request 57).
+    captions on its word fixtures (F042, pull request 57). Closed by S9-D: each pattern of the City
+    table starts at the first line of its caption, and the 143 saved reports bind.
   - Section 8.7 of `docs/principles.md` asks for a run of a hand-written loader and a strict
     pydantic loader on the same TOML before the choice between them is made. The step 5 loaders were
     written by hand and that run was not made, since pydantic is not in the uv cache and installing
@@ -996,7 +998,7 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     89). Since decision 36 the test is `test_each_held_report_passes_its_gate`.
   - `datadesk acks migrate` reads the positions file's record shape alone. The old cash and
     collections files give `legacy_bad_value` and `legacy_wrong_type`, and design section 8.4 speaks
-    of 215 records (89-10, pull request 89).
+    of 215 records (89-10, pull request 89). S9-D reads the collections file.
   - A check set that matches no table and holds a `CellsEqual` that ran gives the message "none of
     its checks ran" (89-11, pull request 89).
   - Decision 35's row says "S7-G's crops show the digits as Textract read them". For City Planning

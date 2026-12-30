@@ -1,0 +1,81 @@
+[[acknowledgment]]
+id = "collections-city-2023-06-sums"
+kind = "source_arithmetic"
+reason = "On page 4, TOTAL REVENUE FROM GOVERNMENTAL UNITS prints a revised budget of 986,821,000, and its four lines add to 988,821,000, so it is 2,000,000 under them. TOTAL GENERAL FUND AND PICA prints 6,579,095,000, which counts that total as printed, so it is 2,000,000 under the sum of its lines too. gpt-6.3-astra read these numbers from the page images alone and found each as this record holds it. It judged that the page does not add up."
+reviewed_by = "S9-D"
+reviewed_on = 2026-12-30
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "79a898efdb93fe43b5cd452354dc33baddb2c480474e3066aee3982bbabccbbe"
+  check = "lines_add_to_general_fund_and_pica"
+  table = "collections_city"
+  row = "line=total_general_fund_and_pica"
+  column = "revised_budget"
+  residual = "-2000000"
+  page = 4
+  operands = [
+    ["collections_city", "line=total_general_fund_and_pica", "revised_budget", "6579095000"],
+    ["collections_city", "block=governmental|line=commonwealth", "revised_budget", "256334000"],
+    ["collections_city", "block=governmental|line=other_units_and_parking_authority", "revised_budget", "65065000"],
+    ["collections_city", "block=governmental|line=pica_transfer", "revised_budget", "637568000"],
+    ["collections_city", "block=governmental|line=us_government", "revised_budget", "29854000"],
+    ["collections_city", "block=local_non_tax|line=cable_television", "revised_budget", "17660000"],
+    ["collections_city", "block=local_non_tax|line=commercial_trash_fee", "revised_budget", "20050000"],
+    ["collections_city", "block=local_non_tax|line=court_related", "revised_budget", "22920000"],
+    ["collections_city", "block=local_non_tax|line=emergency_medical_services", "revised_budget", "39300000"],
+    ["collections_city", "block=local_non_tax|line=health", "revised_budget", "48594000"],
+    ["collections_city", "block=local_non_tax|line=interest", "revised_budget", "33380000"],
+    ["collections_city", "block=local_non_tax|line=licenses_and_inspections", "revised_budget", "73840000"],
+    ["collections_city", "block=local_non_tax|line=miscellaneous", "revised_budget", "36288000"],
+    ["collections_city", "block=local_non_tax|line=other_fines", "revised_budget", "10495000"],
+    ["collections_city", "block=local_non_tax|line=payments_in_lieu_of_taxes", "revised_budget", "5107000"],
+    ["collections_city", "block=local_non_tax|line=private_sources", "revised_budget", "3326000"],
+    ["collections_city", "block=local_non_tax|line=records", "revised_budget", "19185000"],
+    ["collections_city", "block=local_non_tax|line=reimbursements", "revised_budget", "34641000"],
+    ["collections_city", "block=local_non_tax|line=sale_of_assets", "revised_budget", "1700000"],
+    ["collections_city", "block=local_non_tax|line=streets", "revised_budget", "10845000"],
+    ["collections_city", "block=local_non_tax|line=traffic_fines", "revised_budget", "2500000"],
+    ["collections_city", "block=other_taxes|cohort=current|tax=beverage", "revised_budget", "72594000"],
+    ["collections_city", "block=other_taxes|line=all_other", "revised_budget", "75000"],
+    ["collections_city", "block=other_taxes|tax=amusement", "revised_budget", "32315000"],
+    ["collections_city", "block=other_taxes|tax=construction_impact", "revised_budget", "3500000"],
+    ["collections_city", "block=other_taxes|tax=outdoor_advertising", "revised_budget", "3650000"],
+    ["collections_city", "block=other_taxes|tax=parking_lot", "revised_budget", "99589000"],
+    ["collections_city", "block=other_taxes|tax=realty_transfer", "revised_budget", "381304000"],
+    ["collections_city", "block=other_taxes|tax=sales", "revised_budget", "290853000"],
+    ["collections_city", "block=other_taxes|tax=tobacco", "revised_budget", "1106000"],
+    ["collections_city", "block=other_taxes|tax=valet_parking", "revised_budget", "2000000"],
+    ["collections_city", "cohort=current|scope=city|tax=earnings", "revised_budget", "12000000"],
+    ["collections_city", "cohort=current|scope=city|tax=net_profits", "revised_budget", "40909000"],
+    ["collections_city", "cohort=current|scope=city|tax=wage", "revised_budget", "1702354000"],
+    ["collections_city", "cohort=current|scope=pica|tax=earnings", "revised_budget", "6606594"],
+    ["collections_city", "cohort=current|scope=pica|tax=net_profits", "revised_budget", "38646000"],
+    ["collections_city", "cohort=current|scope=pica|tax=wage", "revised_budget", "598538659"],
+    ["collections_city", "cohort=current|tax=business_income_receipts", "revised_budget", "667754000"],
+    ["collections_city", "cohort=current|tax=real_estate", "revised_budget", "793928000"],
+    ["collections_city", "cohort=prior|scope=city|tax=earnings", "revised_budget", "3000000"],
+    ["collections_city", "cohort=prior|scope=city|tax=net_profits", "revised_budget", "4700000"],
+    ["collections_city", "cohort=prior|scope=city|tax=wage", "revised_budget", "2400000"],
+    ["collections_city", "cohort=prior|scope=pica|tax=earnings", "revised_budget", "1651648"],
+    ["collections_city", "cohort=prior|scope=pica|tax=net_profits", "revised_budget", "5000000"],
+    ["collections_city", "cohort=prior|scope=pica|tax=wage", "revised_budget", "1101099"],
+    ["collections_city", "cohort=prior|tax=business_income_receipts", "revised_budget", "23000000"],
+    ["collections_city", "cohort=prior|tax=real_estate", "revised_budget", "29284000"],
+    ["collections_city", "line=other_funds", "revised_budget", "394584000"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "79a898efdb93fe43b5cd452354dc33baddb2c480474e3066aee3982bbabccbbe"
+  check = "parts_add_to_totals"
+  table = "collections_city"
+  row = "block=governmental|line=total"
+  column = "revised_budget"
+  residual = "-2000000"
+  page = 4
+  operands = [
+    ["collections_city", "block=governmental|line=total", "revised_budget", "986821000"],
+    ["collections_city", "block=governmental|line=commonwealth", "revised_budget", "256334000"],
+    ["collections_city", "block=governmental|line=other_units_and_parking_authority", "revised_budget", "65065000"],
+    ["collections_city", "block=governmental|line=pica_transfer", "revised_budget", "637568000"],
+    ["collections_city", "block=governmental|line=us_government", "revised_budget", "29854000"],
+  ]

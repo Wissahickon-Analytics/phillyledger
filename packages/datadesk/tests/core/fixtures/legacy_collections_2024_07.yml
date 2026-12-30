@@ -1,0 +1,64 @@
+# One layout, quoted whole from ../gov-budget-data/config/layouts/collections-monthly.yml at commit 22f355da926d5e23b2ab35d3a4a34dd28ee89d30.
+layouts:
+- id: collections_monthly_city_2024_07
+  document_id_pattern: collections_monthly_city_2024_07
+  demote_totals: []
+  promote_subtotals: []
+  acknowledge_totals:
+  - label_pattern: TOTAL TAX REVENUE *
+    expected_residuals:
+    - 188954.0
+    - 188954.0
+    expected_column_indices:
+    - 4
+    - 6
+    table_indices:
+    - 1
+    row_indices:
+    - 62
+    hypotheses:
+    - sum_of_unconsumed_from_0+declared_difference_identity
+    reason: >-
+      Publisher arithmetic discrepancy in the duplicated first-month
+      prior-period measure. The complete printed tax contributors sum to
+      264,614,755 in both columns, while the source prints 264,803,709 on
+      TOTAL TAX REVENUE. The same values are repeated as monthly and FYTD
+      measures because this is the fiscal year's first report; extraction is
+      verbatim in both cells.
+    evidence:
+    - document_id: collections_monthly_city_2024_07
+      source_sha256: 5abb4bc9412423a6fcff4f2017a358b6705690aff4d5d3defe81f687e243a94b
+      pages:
+      - 2
+      note: Rendered page 2 and manually summed every printed tax contributor in both
+        duplicated prior-period columns.
+    table_types:
+    -
+  - label_pattern: TOTAL GENERAL FUND AND PICA
+    expected_residuals:
+    - 188955.0
+    - 188955.0
+    expected_column_indices:
+    - 4
+    - 6
+    table_indices:
+    - 1
+    row_indices:
+    - 93
+    hypotheses:
+    - items_since_related_section+verified_subtotal_coverage+declared_difference_identity
+    reason: >-
+      The source's duplicated 188,954-dollar TOTAL TAX REVENUE discrepancy
+      propagates into both prior-period grand-total measures, with the
+      additional dollar coming from whole-dollar source rounding elsewhere in
+      the printed rollup. The complete visible contributors sum to
+      420,072,167 while the source prints 420,261,122 in both columns.
+    evidence:
+    - document_id: collections_monthly_city_2024_07
+      source_sha256: 5abb4bc9412423a6fcff4f2017a358b6705690aff4d5d3defe81f687e243a94b
+      pages:
+      - 4
+      note: Rendered page 4 and verified both grand-total cells; the upstream tax
+        discrepancy was independently verified on source page 2.
+    table_types:
+    -

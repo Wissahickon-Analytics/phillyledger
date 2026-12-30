@@ -1,0 +1,73 @@
+[[acknowledgment]]
+id = "collections-city-2017-01-less-total-pica-wage-earnings-and"
+kind = "source_arithmetic"
+reason = "Publisher spreadsheet formula inconsistency. The source prints 272,581,590 for the PICA deduction, while the three printed PICA wage, earnings, and net-profits components sum to 242,259,606, a difference of 30,321,984. The printed deduction instead equals the independently printed gross amount 1,034,611,151 minus City net 762,029,561, so the conflicting formulas are in the source and extraction is verbatim."
+reviewed_by = "S9-D"
+reviewed_on = 2026-12-30
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "bb3254033abc56fc39155832d8e2c73a131e5a57d9dddb7cae900e5c2867bb0c"
+  check = "less_pica_restates_pica"
+  table = "collections_city"
+  row = "line=less_pica|tax=wage_earnings_net_profits"
+  column = "fytd_prior"
+  residual = "30321984"
+  page = 2
+  operands = [
+    ["collections_city", "line=less_pica|tax=wage_earnings_net_profits", "fytd_prior", "272581590"],
+    ["collections_city", "line=total|scope=pica|tax=earnings", "fytd_prior", "1735184"],
+    ["collections_city", "line=total|scope=pica|tax=net_profits", "fytd_prior", "2849397"],
+    ["collections_city", "line=total|scope=pica|tax=wage", "fytd_prior", "237675025"],
+  ]
+
+[[acknowledgment]]
+id = "collections-city-2017-01-other-sums"
+kind = "source_arithmetic"
+reason = "Both rows that take PICA's three taxes off, on pages 2 and 4, print 272,581,590 for last year's year to date. The three PICA totals add to 242,259,606, so each row is 30,321,984 over them (the record collections-city-2017-01-less-total-pica-wage-earnings-and names the row of page 2). Each row takes its increase, (12,011,520), from that number, so it is 30,321,984 under the increases of the three totals. gpt-6.3-astra read these numbers from the page images alone and found each as this record holds it. It judged that the page does not add up."
+reviewed_by = "S9-D"
+reviewed_on = 2026-12-30
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "bb3254033abc56fc39155832d8e2c73a131e5a57d9dddb7cae900e5c2867bb0c"
+  check = "general_fund_less_pica_restates_pica"
+  table = "collections_city"
+  row = "line=less_pica"
+  column = "fytd_prior"
+  residual = "30321984"
+  page = 4
+  operands = [
+    ["collections_city", "line=less_pica", "fytd_prior", "272581590"],
+    ["collections_city", "line=total|scope=pica|tax=earnings", "fytd_prior", "1735184"],
+    ["collections_city", "line=total|scope=pica|tax=net_profits", "fytd_prior", "2849397"],
+    ["collections_city", "line=total|scope=pica|tax=wage", "fytd_prior", "237675025"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "bb3254033abc56fc39155832d8e2c73a131e5a57d9dddb7cae900e5c2867bb0c"
+  check = "general_fund_less_pica_restates_pica"
+  table = "collections_city"
+  row = "line=less_pica"
+  column = "increase"
+  residual = "-30321984"
+  page = 4
+  operands = [
+    ["collections_city", "line=less_pica", "increase", "-12011520"],
+    ["collections_city", "line=total|scope=pica|tax=earnings", "increase", "1230114"],
+    ["collections_city", "line=total|scope=pica|tax=net_profits", "increase", "506463"],
+    ["collections_city", "line=total|scope=pica|tax=wage", "increase", "16573887"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "bb3254033abc56fc39155832d8e2c73a131e5a57d9dddb7cae900e5c2867bb0c"
+  check = "less_pica_restates_pica"
+  table = "collections_city"
+  row = "line=less_pica|tax=wage_earnings_net_profits"
+  column = "increase"
+  residual = "-30321984"
+  page = 2
+  operands = [
+    ["collections_city", "line=less_pica|tax=wage_earnings_net_profits", "increase", "-12011520"],
+    ["collections_city", "line=total|scope=pica|tax=earnings", "increase", "1230114"],
+    ["collections_city", "line=total|scope=pica|tax=net_profits", "increase", "506463"],
+    ["collections_city", "line=total|scope=pica|tax=wage", "increase", "16573887"],
+  ]

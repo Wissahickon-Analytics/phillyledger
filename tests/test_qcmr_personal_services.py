@@ -753,12 +753,17 @@ def test_hith_binds_its_heading_in_the_20_scans_whose_words_print_it_and_no_othe
     job = ParseJob(versions()[FY2008_Q1].sha256, TABLE, ())
     ctx = parse_context(job, replace(repo(), rows=sources))
     result = parse(document(BY_EDITION[FY2008_Q1]), ctx)
-    assert isinstance(result, Failed), result
-    assert (
-        "unknown_row",
-        32,
-        f"no row of the schema prints {HITH!r}",
-    ) in {(f.code, f.page, f.message) for f in result.findings}
+    under = (
+        "Full-Time Positions",
+        "Class 100 Total Oblig./Approp.",
+        "Class 100 Overtime Oblig./Approp.",
+    )
+    assert isinstance(result, Parsed), result
+    assert {
+        (f.severity, f.page, f.message) for f in result.findings if f.code == "unknown_row"
+    } == {
+        (Severity.BLOCK, 32, f"no row of the schema prints {label!r}") for label in (HITH, *under)
+    }
 
 
 def misspelled(page: Page, printed: str, damaged: str) -> Page:

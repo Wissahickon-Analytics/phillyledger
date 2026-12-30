@@ -1,0 +1,9 @@
+[[note]]
+id = "collections_city_2023_07_31_lone_amount"
+kind = "drop_line"
+doc_sha256 = "873016bc4589c51bee42df8d38fd58bc16fa8d1741415695b67bd0c82b669183"
+table = "collections_city"
+page = 4
+printed = "(359,304,205)"
+value = ""
+reason = "The amount prints alone with no label, between TOTAL GENERAL FUND and GRANTS REVENUE. It is the month of TOTAL GENERAL FUND, 359,304,205, with its sign turned, and both rows print a month of their own (MCITY-Q29)."

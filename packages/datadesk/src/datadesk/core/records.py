@@ -565,6 +565,25 @@ def declared_run(
             raise ValueError(f"records {ids} each name the pages of {table}")
 
 
+def drop_noted_lines(
+    lines: Sequence[Line], notes: Sequence[EditionNote], page: int
+) -> tuple[tuple[Line, ...], frozenset[str]]:
+    """Return a page's lines without those that a DROP_LINE note names, and the ids of the notes.
+
+    A note names the one line of its page whose whole text is the note's `printed`, such as the
+    lone ``(359,304,205)`` on page 4 of the City's July 2023 (MCITY-Q29). A note whose text is on
+    no line of its page, or on two, drops nothing and stays unused, which blocks.
+    """
+    texts = [line.text for line in lines]
+    dropped = {
+        note.id: note.printed
+        for note in notes
+        if note.kind is NoteKind.DROP_LINE and note.page == page and texts.count(note.printed) == 1
+    }
+    kept = tuple(line for line in lines if line.text not in dropped.values())
+    return kept, frozenset(dropped)
+
+
 def illegible_pages(
     notes: Sequence[EditionNote], sha: Sha256, run: Sequence[PageLines]
 ) -> tuple[frozenset[int], frozenset[str]]:

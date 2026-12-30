@@ -1,0 +1,7 @@
+[[dash_rule]]
+id = "collections_city_2026_08_31_months"
+doc_sha256 = "83ad2f82c7603ab32304bae8c7e39ae5ea3bea569c6f2c38f3da781ce8480cd7"
+table = "collections_city"
+columns = ["month", "month_prior", "fytd", "fytd_prior", "increase"]
+meaning = "zero"
+evidence = "The report prints a dash where no money moved in the month or in the year to date. Pages 1 and 2: PRIOR YEARS of the PICA wage, earnings and net profits taxes print a dash in these five columns, and each total equals its CURRENT YEAR line, as TOTAL PICA WAGE TAX does with 54,426,014, 50,737,474, 124,632,484, 118,410,524 and 6,221,959. Page 3: the increase of SALE OF ASSETS, 8,000, is its year to date less the dash of last year, and that of STREETS, (9,036), is its dash less 9,036."

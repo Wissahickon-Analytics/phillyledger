@@ -51,9 +51,9 @@ month	held_sha256	page	row	column	old_column_index	residual	sum	parts	parts_with
 2021-03	1da612c10bbd4d8e47796074f6dfb4eee69d835922e3fde2b0ae91ce821119e9	4	TOTAL GENERAL FUND AND PICA	fytd	6	-53	lines_add_to_general_fund_and_pica	47	none	none
 2021-04	c63a84a50d172aae67a551b057108dd09cf3e3f02dabda850e9f17a6e36057a5	4	TOTAL GENERAL FUND AND PICA	fytd	6	-56	lines_add_to_general_fund_and_pica	47	none	none
 2021-05	d59e6e180f985b837bec672e650510ac6cd37a0a2acf156338861be48d7564bf	4	TOTAL GENERAL FUND AND PICA	fytd	6	-50	lines_add_to_general_fund_and_pica	47	none	none
-2021-06	35a2ae3fe88eb29087013509518a16190533e22473f2802d86430d7ca0fc261e	4	TOTAL GENERAL FUND AND PICA	fytd	6	-53	lines_add_to_general_fund_and_pica	47	none	none
-2021-06	35a2ae3fe88eb29087013509518a16190533e22473f2802d86430d7ca0fc261e	4	TOTAL GENERAL FUND AND PICA	fytd_prior	7	63969133	lines_add_to_general_fund_and_pica	47	none	none
-2021-06	35a2ae3fe88eb29087013509518a16190533e22473f2802d86430d7ca0fc261e	4	TOTAL GENERAL FUND AND PICA	month_prior	5	63969128	lines_add_to_general_fund_and_pica	47	1 dash	none
+2021-06	1034e11db63bc324d208f448f9bfe9bb4df1043f7e874084bd37d33252dc8d06	4	TOTAL GENERAL FUND AND PICA	fytd	6	-52	lines_add_to_general_fund_and_pica	47	none	none
+2021-06	1034e11db63bc324d208f448f9bfe9bb4df1043f7e874084bd37d33252dc8d06	4	TOTAL GENERAL FUND AND PICA	fytd_prior	7	65350121	lines_add_to_general_fund_and_pica	47	none	none
+2021-06	1034e11db63bc324d208f448f9bfe9bb4df1043f7e874084bd37d33252dc8d06	4	TOTAL GENERAL FUND AND PICA	month_prior	5	63969128	lines_add_to_general_fund_and_pica	47	1 dash	none
 2021-07	1c17efe570b26a83613cce92fe113c3c351880c023f8b2df35b234b83c39213b	4	TOTAL GENERAL FUND AND PICA	prior_year_final	1	-53	lines_add_to_general_fund_and_pica	47	none	none
 2021-08	2eebb98dabebf78b9d9a167afef0fbfeb27ccd0b7ea72264f876ee0d6c355ae8	4	TOTAL GENERAL FUND AND PICA	fytd_prior	6	-57	lines_add_to_general_fund_and_pica	47	4 dash	none
 2021-08	2eebb98dabebf78b9d9a167afef0fbfeb27ccd0b7ea72264f876ee0d6c355ae8	4	TOTAL GENERAL FUND AND PICA	month_prior	4	-57	lines_add_to_general_fund_and_pica	47	5 dash	none

@@ -70,6 +70,7 @@ PURE_IMPORTS: dict[str, tuple[str, ...]] = {
         "itertools.accumulate",
         "itertools.pairwise",
         "itertools.product",
+        "itertools.takewhile",
         "json.dumps",
         "json.loads",
         "phillyledger.manifest.BlockedEdition",

@@ -34,6 +34,7 @@ from datadesk.core.records import (
     WordSourcePlan,
     blank_cells,
     declared_run,
+    drop_noted_lines,
     illegible_pages,
     label_printed,
     misplaced_labels,
@@ -112,6 +113,21 @@ def test_a_header_illegible_note_whose_text_its_page_does_not_print_names_no_pag
     for printed in ("GENERAL FUNDS", "", "Fire"):
         note = replace(ILLEGIBLE, printed=printed)
         assert illegible_pages((note,), SHA, run_of(36)) == (frozenset(), frozenset()), printed
+
+
+def test_a_drop_line_note_drops_the_one_line_of_its_page_that_prints_its_text() -> None:
+    note = replace(ILLEGIBLE, id="d1", kind=NoteKind.DROP_LINE, page=4, printed="(359,304,205)")
+    text = "TOTAL GENERAL FUND 359,304,205\n(359,304,205)\nGRANTS REVENUE 26,521,089"
+    lines = page_lines(page_from_text(text, SHA, 4)).lines
+    assert drop_noted_lines(lines, (note,), 4) == ((lines[0], lines[2]), frozenset({"d1"}))
+    for kept in (
+        replace(note, page=3),
+        replace(note, printed="359,304,205"),
+        replace(note, kind=NoteKind.HEADER_ILLEGIBLE),
+    ):
+        assert drop_noted_lines(lines, (kept,), 4) == (lines, frozenset())
+    twice = page_lines(page_from_text(f"{text}\n(359,304,205)", SHA, 4)).lines
+    assert drop_noted_lines(twice, (note,), 4) == (twice, frozenset())
 
 
 MISREAD = EditionNote(

@@ -98,3 +98,118 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   which the limit of 48 does not hold. The old repo's June 2023 is not the City's current file (fact
   3). Four 2016 pages with overprint are left out too, each with a shape that a held page prints. The
   run over the 285 files cuts them all.
+- **A total may print over no part** (December 30, 2026, S9-D). The page prints many budgets at a
+  tax's total and none on its two lines (MCITY-Q32), and every column of the table is sparse, so
+  each such total would fail by its whole amount. `ChildrenSum.total_alone` names the columns where
+  that total misses its operands instead. The four named are `prior_year_final` and the three
+  budgets. A lost part in any other column still fails.
+  `test_a_total_over_blank_children_alone_fails_unless_its_column_may_print_it_alone` in
+  `test_check_engine.py` of the kit.
+  Design sections 2.1 and 8.2.
+- **The grand total has its own sum, and each LESS row its own check** (December 30, 2026, S9-D).
+  `parts_add_to_totals` cannot hold TOTAL GENERAL FUND AND PICA, which prints over no list, so
+  `lines_add_to_general_fund_and_pica` does, as the plan says. One check has one total, so the two
+  LESS rows take `less_pica_restates_pica` and `general_fund_less_pica_restates_pica`.
+  `city_net_is_gross_less_pica` is new: the page prints the City's three taxes as the gross line
+  less PICA's part (MCITY A4). Design section 5.3.
+- **The sums leave the increase out for a year** (December 30, 2026, S9-D). From July 2023 to June
+  2024 the General Fund's two parking lines print N/A for the increase over a printed year before.
+  On page 2 of July 2023 that year is 8,186,599 and 155,937, and the total above holds their
+  8,342,536. No list of parts makes the increase there, so the two sums leave the column out, and
+  `fytd_increase` still holds each row's. Without this 24 cells that the page prints right would
+  need an acknowledgment.
+  `test_no_sum_reads_the_increase_while_the_parking_lines_print_none`. Design section 5.3.
+- **What is left of the budget may read the estimate** (December 30, 2026, S9-D). The design has the
+  revised budget, else the budget. From January to June the page reads the current estimate where it
+  prints one. The estimate is that of March, so August 2016 prints last year's, "March 2016", and
+  its `remaining` reads the budget on 61 of 61 rows. `budget_columns` gives the order for the month.
+  Design sections 3.2 and 5.3.
+- **A dash gives way to a number printed off its line** (December 30, 2026, S9-D). The plan asks for
+  a record for each of the eight lines of amounts that S9-C left as orphans. Each puts a number
+  against a dash of its row, or a dash against its number, and the totals add up with the number. So
+  `join_displaced_cells` drops the dash and joins the line, and no record is needed but the one
+  `DROP_LINE` note of July 2023 (MCITY-Q29). This changes code of S9-C.
+  `test_a_dash_printed_in_the_column_of_a_displaced_number_yields_to_it` in `tests/test_collections_common.py`.
+  Design section 5.3.
+- **A page may open at a label that its column cuts** (December 30, 2026, S9-D). `starts_known_row`
+  takes whole labels, and page 2 of April 2016 opens with TOTAL WAGE,EARNINGS,AND NET PRO
+  (MCITY-Q21). `opens_known_row` of `collections_common` takes the start of one too.
+  `test_a_page_opens_at_a_label_cut_at_the_width_of_its_column`. Design sections 3.2 and 5.3.
+- **Both parking blocks use one key part** (December 30, 2026, S9-D). The dedicated line is
+  `block=dedicated_funds|tax=parking_lot` and not `tax=parking`, since the page calls both PARKING
+  LOT TAX. Design section 5.3.
+- **A column that a report does not print gives no row** (December 30, 2026, S9-D). `Table.columns`
+  holds each column of the era. `to_release_rows` raised `ValueError` for one that no page of the
+  edition prints, so no City edition could be released. It now passes over it.
+  `test_a_column_that_the_report_does_not_print_gives_no_release_row`. Design section 3.2.
+- **Records that the plan does not list** (December 30, 2026, S9-D). August 2019 has two
+  HEADER_MISPRINT notes for its years. July 2021 has three null readings, for the percents that
+  page 2 prints in the dollar column `remaining` (MCITY-Q64). A reading may not move a decimal
+  point, so those cells are published with no value. Design section 5.3.
+- **An unknown heading closes the block, and a wrapped label takes its last line** (December 30,
+  2026, S9-D, F025 and F026). A label with no value that the schema lacks closes every open block in
+  `match_rows`, so no row under it takes the key of the block above (MSCH-Q18). A row matched as the
+  start of a label takes the next line when that line ends the label and one of the two prints no
+  value (MSCH-Q22). `test_rows.py` of the kit. Table O-3 of FY2008 Q1 shows the first rule when a
+  heading loses its label: its three lines were duplicates of the department above and the parse
+  failed, and now each is a BLOCK `unknown_row`.
+  `test_hith_binds_its_heading_in_the_20_scans_whose_words_print_it_and_no_other` says so. Design
+  section 3.1.
+- **One series check is new, and A15 needs none** (December 30, 2026, S9-D).
+  `month_is_the_change_in_the_year_to_date` holds A13. `same_subject_agrees` already compares a
+  prior-year column with last year's edition, so it holds A15 (MCITY-Q57 has the counts). Both warn.
+  `render_series` prints one count for each relation. Design sections 3.2, 4.5 and 6.4.
+- **An old label may be the first line of a label that wraps** (December 30, 2026, S9-D).
+  `propose_rekey` matched the whole label. Old records name LESS: TOTAL PICA WAGE, EARNINGS AND,
+  the first of two lines. A pattern that no label of the edition matches whole now names each row
+  whose label starts with it. `test_an_old_label_that_no_row_prints_whole_is_the_start_of_one` in
+  `tests/test_collections_acks.py`. Design section 8.4.
+- **Two pairs of old entities are four rows** (December 30, 2026, S9-D). The old release files
+  LICENSES & INSPECTIONS with LICENSES AND INSPECTION FEES, and COURT RELATED with COURT RELATED
+  COSTS. For FY2019 page 3 of February 2020 prints 69,715,691 and 27,573,534 for the first of each
+  pair, and page 3 of January 2020 prints 72,743,517 and 48,801,405 for the second, so each has a
+  key of its own. A choice of the build.
+  Design section 7.1.
+- **The dash rule of August 2026 feeds 24 sums and frees no gate** (December 30, 2026, S9-D). The
+  page prints 31 dashes in the two month columns, the two year-to-date columns and the increase.
+  Without the rule the gate still passes, and 24 blocking sums miss a part: 19 of
+  `parts_add_to_totals` and 5 of `fytd_increase`. With it all 24 pass. Three budgets stay without a
+  sum in either case, because the page prints them at the total alone. Each of the 31 dashes is in a
+  sum that passes. `test_august_2026_without_its_dash_rule` lists the 24. Plan clause C4.
+- **The labeled cells of August 2026 come from poppler** (December 30, 2026, S9-D). The old release
+  ends in May 2026. The 79 rows of its four pages in `docs/evidence/labeled/collections_cells.tsv`
+  are the words of `pdftotext -bbox-layout`, set in columns by a script, so a second reader of the
+  text layer and not pdfplumber gives them.
+- **125 acknowledgments cover the City's failures** (December 30, 2026, S9-D). 58 of the 147 reports
+  print a total or an increase that does not add. 73 old records are re-keyed as they are, and the
+  record of June 2021 covers all eight failures of its report (decision 70). 131 failures had no
+  record. One acknowledgment for each of their 51 reports, `collections-city-<month>-other-sums`,
+  says what the page prints and by how much it misses. A script wrote them, with each residual
+  from the check's own result. `gpt-6.3-astra` had read each number from the page images alone.
+  The kind of March 2018 is `source_typo`, because its beverage total is blank for last year's year
+  to date. The kind of the others is `source_arithmetic`. Design section 8.4.
+- **A held test compares 143 City reports with the old release** (December 30, 2026, S9-D).
+  `test_every_cell_of_the_held_city_reports_matches_the_old_release` in `tests/test_held_reports.py`
+  holds the count of each line of `docs/evidence/resolved/collections_city.tsv`. The old release read
+  the first June reports of 2018, 2021 and 2023, and the City has replaced them, with other values
+  and columns. Their rows are the same, and the new rule `file_replaced` settles the 1,843 cells
+  that differ. March 2018 was replaced too, and no value of it differs. The held tests of the City
+  read the folder that `DATADESK_HELD_CITY_PDFS` names. Plan clause P1.
+- **A spreadsheet error gives way to the number above it** (December 30, 2026, S9-D). Page 2 of
+  March 2016 prints `#REF!` under 408,491,218, on the last line of a label that wraps (MCITY-Q59).
+  A `DROP_LINE` note took the whole line out, so the label was published without NET PROFITS TAX.
+  `match_rows` now drops the error where its line ends the label of the row above, and the note is
+  gone. Over the 147 reports this changes that one label and no value. The other 11 errors of the
+  City stand alone in their cells and stay.
+  `test_a_wrapped_label_over_an_error_word_is_published_whole_beside_its_amount`. Design section 3.1.
+- **Each caption is published from its first line, and the headings are checked** (December 30,
+  2026, S9-D). The kit starts a caption at the line its regex matches, so the month and the year to
+  date were both published as `2027`, and a page that turned the two headings round passed.
+  `whole_captions` of `collections_common` reads each caption from the line that prints NECESSARY,
+  and `caption_year_findings` blocks a column under the heading of another. The kit's `group` was
+  the other way. It adds a caption to the measures of one column, no lane's regex can start at a
+  heading over two, and a change there reaches the five released datasets. Over the 147 reports no
+  value, key, period or row label changes. October 2018 prints a date in place of its month heading,
+  and `October 31,2018 FY 2019 2018` is published.
+  `test_a_page_that_prints_two_headings_the_other_way_round_is_blocked`. Design sections 3.2 and
+  5.3.

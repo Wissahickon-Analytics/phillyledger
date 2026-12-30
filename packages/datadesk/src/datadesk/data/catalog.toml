@@ -407,3 +407,11 @@ rows = [
 columns = ["prior_actual", "prior_increase"]
 editions = ["bib:2027-06-30:adopted"]
 reason = "The FY2027 book prints the FY2025 actual of Sanitation on page 88, a year that the FY2025 book budgets under Streets (2) on page 84."
+
+[[dataset]]
+id = "collections_city"
+tables = ["collections_city"]
+vintage = "all_vintages"
+notes = [
+  "Every check of the release compares cells within one edition. Comparisons across editions run at WARN and decide nothing.",
+]

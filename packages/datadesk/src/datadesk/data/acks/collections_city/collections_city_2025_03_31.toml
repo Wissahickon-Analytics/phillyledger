@@ -1,0 +1,20 @@
+[[acknowledgment]]
+id = "collections-city-2025-03-total-general-fund"
+kind = "source_arithmetic"
+reason = "Publisher arithmetic discrepancy in the prior-year monthly measure. TOTAL GENERAL FUND AND PICA prints 633,923,233 and the PICA deduction prints 59,789,430, implying 574,133,803; the source prints 574,133,805 for TOTAL GENERAL FUND. All three adjacent cells are extracted verbatim."
+reviewed_by = "S9-D"
+reviewed_on = 2026-12-30
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "ae49cc63a40a8576fbfa2ec98e66e989cad35efcb896643cba831ff3c4b4564d"
+  check = "general_fund_is_gfp_less_pica"
+  table = "collections_city"
+  row = "line=total_general_fund"
+  column = "month_prior"
+  residual = "2"
+  page = 4
+  operands = [
+    ["collections_city", "line=total_general_fund", "month_prior", "574133805"],
+    ["collections_city", "line=less_pica", "month_prior", "59789430"],
+    ["collections_city", "line=total_general_fund_and_pica", "month_prior", "633923233"],
+  ]

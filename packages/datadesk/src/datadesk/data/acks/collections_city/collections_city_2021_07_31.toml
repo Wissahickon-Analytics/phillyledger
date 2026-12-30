@@ -1,0 +1,65 @@
+[[acknowledgment]]
+id = "collections-city-2021-07-total-general-fund-and-pica"
+kind = "source_arithmetic"
+reason = "Publisher spreadsheet formula defect. Printed prior-year category evidence sums to 5,491,602,335, while the source parent prints 5,491,602,282, a 53-dollar shortfall."
+reviewed_by = "S9-D"
+reviewed_on = 2026-12-30
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "1c17efe570b26a83613cce92fe113c3c351880c023f8b2df35b234b83c39213b"
+  check = "lines_add_to_general_fund_and_pica"
+  table = "collections_city"
+  row = "line=total_general_fund_and_pica"
+  column = "prior_year_final"
+  residual = "-53"
+  page = 4
+  operands = [
+    ["collections_city", "line=total_general_fund_and_pica", "prior_year_final", "5491602282"],
+    ["collections_city", "block=governmental|line=commonwealth", "prior_year_final", "225329632"],
+    ["collections_city", "block=governmental|line=other_units_and_parking_authority", "prior_year_final", "34177309"],
+    ["collections_city", "block=governmental|line=pica_transfer", "prior_year_final", "504108962"],
+    ["collections_city", "block=governmental|line=us_government", "prior_year_final", "36699506"],
+    ["collections_city", "block=local_non_tax|line=cable_television", "prior_year_final", "16737182"],
+    ["collections_city", "block=local_non_tax|line=commercial_trash_fee", "prior_year_final", "19772679"],
+    ["collections_city", "block=local_non_tax|line=court_related", "prior_year_final", "21278906"],
+    ["collections_city", "block=local_non_tax|line=emergency_medical_services", "prior_year_final", "31765426"],
+    ["collections_city", "block=local_non_tax|line=health", "prior_year_final", "65195881"],
+    ["collections_city", "block=local_non_tax|line=interest", "prior_year_final", "11401223"],
+    ["collections_city", "block=local_non_tax|line=licenses_and_inspections", "prior_year_final", "72546695"],
+    ["collections_city", "block=local_non_tax|line=miscellaneous", "prior_year_final", "37203541"],
+    ["collections_city", "block=local_non_tax|line=other_fines", "prior_year_final", "10535481"],
+    ["collections_city", "block=local_non_tax|line=payments_in_lieu_of_taxes", "prior_year_final", "5068841"],
+    ["collections_city", "block=local_non_tax|line=records", "prior_year_final", "19722233"],
+    ["collections_city", "block=local_non_tax|line=reimbursements", "prior_year_final", "20010746"],
+    ["collections_city", "block=local_non_tax|line=sale_of_assets", "prior_year_final", "855883"],
+    ["collections_city", "block=local_non_tax|line=sheriff", "prior_year_final", "195320"],
+    ["collections_city", "block=local_non_tax|line=streets", "prior_year_final", "10933734"],
+    ["collections_city", "block=local_non_tax|line=traffic_fines", "prior_year_final", "3648603"],
+    ["collections_city", "block=other_taxes|cohort=current|tax=beverage", "prior_year_final", "67414457"],
+    ["collections_city", "block=other_taxes|cohort=prior|tax=beverage", "prior_year_final", "510564"],
+    ["collections_city", "block=other_taxes|line=all_other", "prior_year_final", "43012"],
+    ["collections_city", "block=other_taxes|tax=amusement", "prior_year_final", "1952411"],
+    ["collections_city", "block=other_taxes|tax=outdoor_advertising", "prior_year_final", "2520441"],
+    ["collections_city", "block=other_taxes|tax=parking_lot", "prior_year_final", "49102120"],
+    ["collections_city", "block=other_taxes|tax=realty_transfer", "prior_year_final", "315763463"],
+    ["collections_city", "block=other_taxes|tax=sales", "prior_year_final", "218489807"],
+    ["collections_city", "block=other_taxes|tax=tobacco", "prior_year_final", "555735"],
+    ["collections_city", "block=other_taxes|tax=valet_parking", "prior_year_final", "502705"],
+    ["collections_city", "cohort=current|scope=city|tax=earnings", "prior_year_final", "13138479"],
+    ["collections_city", "cohort=current|scope=city|tax=net_profits", "prior_year_final", "50428394"],
+    ["collections_city", "cohort=current|scope=city|tax=wage", "prior_year_final", "1473461262"],
+    ["collections_city", "cohort=current|scope=pica|tax=earnings", "prior_year_final", "7683166"],
+    ["collections_city", "cohort=current|scope=pica|tax=net_profits", "prior_year_final", "46408004"],
+    ["collections_city", "cohort=current|scope=pica|tax=wage", "prior_year_final", "466680785"],
+    ["collections_city", "cohort=current|tax=business_income_receipts", "prior_year_final", "768426568"],
+    ["collections_city", "cohort=current|tax=real_estate", "prior_year_final", "712815554"],
+    ["collections_city", "cohort=prior|scope=city|tax=earnings", "prior_year_final", "3345046"],
+    ["collections_city", "cohort=prior|scope=city|tax=net_profits", "prior_year_final", "2837866"],
+    ["collections_city", "cohort=prior|scope=city|tax=wage", "prior_year_final", "-7765111"],
+    ["collections_city", "cohort=prior|scope=pica|tax=earnings", "prior_year_final", "1124131"],
+    ["collections_city", "cohort=prior|scope=pica|tax=net_profits", "prior_year_final", "1884467"],
+    ["collections_city", "cohort=prior|scope=pica|tax=wage", "prior_year_final", "206029"],
+    ["collections_city", "cohort=prior|tax=business_income_receipts", "prior_year_final", "54868450"],
+    ["collections_city", "cohort=prior|tax=real_estate", "prior_year_final", "27074747"],
+    ["collections_city", "line=other_funds", "prior_year_final", "64942000"],
+  ]

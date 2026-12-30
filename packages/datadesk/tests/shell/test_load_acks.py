@@ -339,10 +339,66 @@ def test_load_legacy_acks_reads_each_old_record_with_its_edition() -> None:
     )
 
 
+OLD_MONTHS = """
+layouts:
+- id: collections_monthly_city_2020_source_acks
+  document_id_pattern:
+  - collections_monthly_city_2020_02
+  - collections_monthly_city_2020_1?
+  acknowledge_totals:
+  - label_pattern: TOTAL GENERAL FUND AND PICA
+    expected_residuals: [-2200.0]
+    reason: Two months.
+    evidence:
+    - document_id: collections_monthly_city_2020_02
+      pages: [3]
+  - label_pattern: TOTAL TAX REVENUE *
+    expected_residuals: [3]
+    reason: The source prints 3 more.
+    evidence:
+    - document_id: collections_monthly_school_2020_12
+      pages: [2]
+"""
+
+
+def test_load_legacy_acks_reads_a_month_from_the_evidence_of_a_layout_of_many_months() -> None:
+    layout = "collections_monthly_city_2020_source_acks"
+    assert load_legacy_acks(OLD_MONTHS) == (
+        LegacyAck(
+            layout,
+            "collections_city",
+            date(2020, 2, 29),
+            "TOTAL GENERAL FUND AND PICA",
+            (Decimal(-2200),),
+            "Two months.",
+            (3,),
+        ),
+        LegacyAck(
+            layout,
+            "collections_school",
+            date(2020, 12, 31),
+            "TOTAL TAX REVENUE *",
+            (Decimal(3),),
+            "The source prints 3 more.",
+            (2,),
+        ),
+    )
+
+
 @pytest.mark.parametrize(
     ("text", "code"),
     [
         pytest.param("layouts: [\n", "legacy_not_yaml", id="not_yaml"),
+        pytest.param(
+            OLD_MONTHS.replace("document_id: collections_monthly_city_2020_02", "note: February"),
+            "legacy_bad_value",
+            id="no_document_among_many",
+        ),
+        pytest.param(
+            OLD_MONTHS.replace("school_2020_12", "school_2020_13"),
+            "legacy_bad_value",
+            id="no_month",
+        ),
         pytest.param(
             OLD.replace("_fy08_q2\n  component", "\n  component"),
             "legacy_bad_value",

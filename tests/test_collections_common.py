@@ -10,8 +10,8 @@ import pytest
 from tests.test_p1_pages import fixture_page
 
 from checkedtables.cells import Text, Unreadable
-from checkedtables.columns import ColumnSpec, Era, NumberFormat, lanes_from_extents
-from checkedtables.kinds import PercentSign, Presence, SourceKind, Uncaptioned, ValueKind
+from checkedtables.columns import Era, lanes_from_extents
+from checkedtables.kinds import SourceKind, Uncaptioned
 from checkedtables.lex import lex_cell
 from checkedtables.lines import Line, PageLines, group_lines
 from checkedtables.pages import BodyRule
@@ -22,8 +22,9 @@ from checkedtables.table import Severity, TableId
 from checkedtables.text import parse_label
 from checkedtables.words import Page, Word, WordSource
 from datadesk.core.domain import EditionKey, Period
-from datadesk.core.measures import Basis, Derived, MeasureSet, Scope, Stated
+from datadesk.core.measures import Basis, Derived, Scope, Stated
 from datadesk.core.records import EditionNote, NoteKind
+from datadesk.core.tables.collections_city import ERAS, STACKED_LABELS
 from datadesk.core.tables.collections_common import (
     attach_stacked_labels,
     caption_year_findings,
@@ -33,67 +34,18 @@ from datadesk.core.tables.collections_common import (
     money_measures,
     orphan_findings,
     split_welds,
+    whole_captions,
 )
 from datadesk.core.vocab import Quantity, Window
 
 REPO = Path(__file__).parents[1]
 LABELED = REPO / "docs/evidence/labeled/collections_cells.tsv"
 CITY, SCHOOL = "collections_city", "collections_school"
-STACKED_LABELS = Period(date(2014, 7, 1), date(2015, 11, 30))
 NOVEMBER_2015, JUNE_2014 = date(2015, 11, 30), date(2014, 6, 30)
-YEAR = r"20\d\d|2,0\d\d"
-INCREASE = r"INCREASE( \(DECREASE\))?(?!.*20\d\d)"
 STARTS = compile(
     r"GENERAL FUND|PICA |CITY |BUSINESS INCOME|TAXES, GROSS|TOTAL |LOCAL NON-TAX|VALET|STREETS"
     r"|REVENUE FROM|GRANTS|COMMONWEALTH|LESS PICA|REAL ESTATE|LIQUOR"
 )
-
-
-def money(name: str, caption: str, presence: Presence = Presence.REQUIRED) -> ColumnSpec:
-    return ColumnSpec(
-        name, caption, ValueKind.MONEY, NumberFormat(decimals=None), presence=presence
-    )
-
-
-LEAD = (
-    money(
-        "prior_year_final",
-        r"20\d\d (TO )?(JUNE, ?)?20\d\d|TO (JUNE, ?)?20\d\d",
-        Presence.OPTIONAL,
-    ),
-    money(
-        "budget",
-        r"FY ?20\d\d (Original |Adopted )?([\d/]+ )?Budget"
-        r"|FY ?20\d\d ([\d/]+ )?(ORIGINAL |ADOPTED )?([\d/]+ )?(2015|2016)?BUDGET",
-        Presence.OPTIONAL,
-    ),
-    money("current_estimate", r"CURRENT\s+ESTIMATES", Presence.OPTIONAL),
-    money("revised_budget", r"Revised Budget|REVISED BUDGET", Presence.OPTIONAL),
-    money("month", YEAR),
-    money("month_prior", YEAR),
-)
-CLOSE = (
-    money("fytd_pre_accrual", YEAR),
-    money("fytd_prior_pre_accrual", YEAR),
-    money("net_accrual", r"NET ACCRUALS"),
-    money("net_accrual_prior", r"ACCRUALS"),
-)
-TAIL = (
-    money("fytd", YEAR),
-    money("fytd_prior", YEAR),
-    money("increase", INCREASE),
-    money("remaining", r"TO MEET( \(DECREASE\))? (BUDGET|CURRENT) ESTIMATES?"),
-    ColumnSpec(
-        "pct",
-        r"ESTIM COLL\.?",
-        ValueKind.PERCENT,
-        NumberFormat(decimals=None, percent=PercentSign.OPTIONAL),
-    ),
-)
-ORDINARY = {
-    CITY: (*LEAD, *TAIL),
-    SCHOOL: (*LEAD, money("month_increase", INCREASE), *TAIL),
-}
 
 
 def starts(line: Line) -> bool:
@@ -101,17 +53,14 @@ def starts(line: Line) -> bool:
 
 
 def eras(series: str) -> tuple[Era, Era]:
-    ordinary = Era(
-        "ordinary",
-        ("NECESSARY",),
-        ORDINARY[series],
-        (date(2014, 7, 31), None),
-        ("NET ACCRUALS",),
-    )
-    close = Era(
-        "close", ("NECESSARY", "NET ACCRUALS"), (*LEAD, *CLOSE, *TAIL), (date(2020, 6, 30), None)
-    )
-    return ordinary, close
+    ordinary, close = ERAS
+    if series == CITY:
+        return ordinary, close
+    at = [column.name for column in ordinary.columns].index("fytd")
+    (increase,) = [column for column in ordinary.columns if column.name == "increase"]
+    columns = ordinary.columns
+    by_month = replace(increase, name="month_increase")
+    return replace(ordinary, columns=(*columns[:at], by_month, *columns[at:])), close
 
 
 def layout(series: str) -> Layout:
@@ -221,13 +170,13 @@ def test_each_fixture_page_cuts_the_cells_of_its_labeled_file(series: str, end: 
     assert unread == []
 
 
-def test_the_labeled_file_holds_the_rows_of_the_48_fixture_pages_alone() -> None:
+def test_the_labeled_file_holds_the_rows_of_the_52_fixture_pages_alone() -> None:
     held = {
         (f"{series}:{end}:none", str(page))
         for (series, end), pages in fixture_pages().items()
         for page in pages
     }
-    assert len(held) == 48
+    assert len(held) == 52
     assert held - {(row["edition"], row["page"]) for row in labeled()} == {
         ("collections_city:2022-09-30:none", "3")
     }
@@ -309,7 +258,7 @@ def years(
 ) -> tuple[list[tuple[str, str]], frozenset[str]]:
     findings: list[tuple[str, str]] = []
     used: frozenset[str] = frozenset()
-    for page in done.pages:
+    for page in whole_captions(done).pages:
         if page.binding.captions:
             period = Period(end.replace(day=1), end)
             found, excused = caption_year_findings(page.binding, page.header, period, notes)
@@ -417,15 +366,31 @@ def test_a_displaced_line_joins_the_one_neighbor_that_is_blank_where_it_fills() 
     assert rows_of(hospitality, line, hotel) == [*reversed(joined_below)]
 
 
+def test_a_dash_printed_in_the_column_of_a_displaced_number_yields_to_it() -> None:
+    hotel, hospitality = raw("HOTEL", "1", "2", "3"), raw("HOSPITALITY", "4", "", "6", index=20)
+    joined = [("HOTEL", "1 2 3"), ("HOSPITALITY", "4 5 6")]
+    assert rows_of(hotel, raw("", "-", "5", "", index=10), hospitality) == joined
+    current, prior = raw("CURRENT YEAR", "1", "2", "3"), raw("PRIOR YEARS", "-", "5", "6", index=20)
+    joined = [("CURRENT YEAR", "1 2 3"), ("PRIOR YEARS", "4 5 6")]
+    assert rows_of(current, raw("", "4", "", "", index=10), prior) == joined
+
+
 @pytest.mark.parametrize(
     ("above", "below"),
     [
         (raw("HOTEL", "", "", "3"), raw("HOSPITALITY", "", "", "6", index=20)),
         (raw("HOTEL", "1", "", "3"), raw("HOSPITALITY", "", "5", "", index=20)),
+        (raw("HOTEL", "1", "", "3"), raw("HOSPITALITY", "N/A", "", "6", index=20)),
         (raw("HOTEL TAXES", "", "", ""), raw("", "", "", "6", index=20)),
         (raw("HOTEL", "1", "2", "3"), raw("HOSPITALITY", "", "", "6", page=2, index=20)),
     ],
-    ids=["both_are_blank", "neither_is_blank", "a_heading_or_no_label", "on_the_next_page"],
+    ids=[
+        "both_are_blank",
+        "neither_is_blank",
+        "an_n_a_is_no_dash",
+        "a_heading_or_no_label",
+        "on_the_next_page",
+    ],
 )
 def test_a_displaced_line_stays_alone_when_no_one_neighbor_takes_it(
     above: RawRow, below: RawRow
@@ -448,23 +413,36 @@ def test_each_column_of_each_era_has_one_measure_in_dollars_or_percent(series: s
         assert {spec.basis for spec in measures} == {Basis.FLOW}
 
 
-def test_the_remaining_and_the_percent_read_the_revised_budget_where_one_prints() -> None:
-    ordinary, _ = eras(SCHOOL)
-    adopted = money_measures(ordinary, scope(date(2020, 2, 29), "budget", "fytd"))
-    revised = money_measures(ordinary, scope(date(2020, 3, 31), "budget", "revised_budget", "fytd"))
-
-    def operands(measures: MeasureSet) -> dict[str, tuple[str, ...]]:
-        return {
-            spec.column: spec.meaning.of
-            for spec in measures.columns
-            if isinstance(spec.meaning, Derived) and spec.column in ("remaining", "pct")
-        }
-
-    assert operands(adopted) == {"remaining": ("budget", "fytd"), "pct": ("fytd", "budget")}
-    assert operands(revised) == {
-        "remaining": ("revised_budget", "fytd"),
-        "pct": ("fytd", "revised_budget"),
+@pytest.mark.parametrize(
+    ("end", "printed", "base"),
+    [
+        (date(2020, 2, 29), ("budget",), "budget"),
+        (date(2020, 3, 31), ("budget", "revised_budget"), "revised_budget"),
+        (date(2017, 3, 31), ("budget", "current_estimate"), "current_estimate"),
+        (date(2016, 3, 31), ("current_estimate",), "current_estimate"),
+        (date(2016, 8, 31), ("budget", "current_estimate"), "budget"),
+    ],
+)
+def test_the_remaining_and_the_percent_read_the_newest_budget_of_the_year(
+    end: date, printed: tuple[str, ...], base: str
+) -> None:
+    measures = {
+        spec.column: spec.meaning
+        for spec in money_measures(eras(CITY)[0], scope(end, "fytd", *printed)).columns
     }
+    remaining, pct = measures["remaining"], measures["pct"]
+    assert isinstance(remaining, Derived) and isinstance(pct, Derived)
+    assert (remaining.of, pct.of) == ((base, "fytd"), ("fytd", base))
+
+
+def test_an_estimate_printed_before_january_is_that_of_the_year_before() -> None:
+    def year(end: date) -> int:
+        measures = money_measures(eras(CITY)[0], scope(end, "budget", "current_estimate"))
+        (estimate,) = [s.meaning for s in measures.columns if s.column == "current_estimate"]
+        assert isinstance(estimate, Stated)
+        return estimate.year
+
+    assert (year(date(2016, 6, 30)), year(date(2016, 8, 31))) == (0, -1)
 
 
 def test_a_june_close_prints_the_year_to_date_in_cash_then_the_accruals_then_both() -> None:
@@ -487,6 +465,7 @@ def test_a_june_close_prints_the_year_to_date_in_cash_then_the_accruals_then_bot
 
 def test_a_column_that_neither_table_prints_has_no_measure() -> None:
     ordinary, _ = eras(CITY)
-    unknown = replace(ordinary, columns=(*ordinary.columns, money("prior_year_budget", "BUDGET")))
+    unnamed = replace(ordinary.columns[0], name="prior_year_budget")
+    unknown = replace(ordinary, columns=(*ordinary.columns, unnamed))
     with pytest.raises(KeyError, match="prior_year_budget"):
         money_measures(unknown, scope(date(2024, 5, 31), "budget"))

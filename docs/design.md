@@ -433,7 +433,9 @@ A column's `caption` regex must match on the first printed line of the caption i
 `Binding.captions` reads the lane's words from the first header line that the regex matches down
 to the last header line. A word that overlaps two lanes is in the one it overlaps most, so the
 `BUDGET` that Table O-2 of FY2014 Q3 prints 1.4 points into the adopted budget's lane stays in the
-caption of the variance on its left (step 8, S8-B).
+caption of the variance on its left (step 8, S8-B). The monthly collections print one heading over
+two columns of years, which no lane's regex can start at, so `whole_captions` reads their captions
+again (section 5.3).
 
 ```python
 # checkedtables/pipeline.py
@@ -1125,6 +1127,7 @@ class ChildrenSum:
     na_excluded: tuple[RowKey, ...] = ()
     tolerance: Tolerance | None = None
     severity: Severity = Severity.BLOCK
+    total_alone: tuple[str, ...] = ()  # the sparse columns where a total may print over no part
 
 
 @dataclass(frozen=True, slots=True)
@@ -2634,14 +2637,19 @@ def match_rows(raws: Sequence[RawRow], schema: RowSchema) -> RowMatch: ...
     # Walks rows in print order, across pages, with a stack of open blocks. A row whose key a
     # RowDef names as its parent or within opens one when it matches. A matched row pops the
     # blocks above its home (its within, else its parent), so a home that is not open closes
-    # them all; a row that matches nothing leaves them. Candidates: label matches by norm,
+    # them all. A label with no value that matches nothing closes them all too, as a heading the
+    # schema lacks (F025); any other row that matches nothing leaves them. Candidates: label
+    # matches by norm,
     # then squash, then (with Truncation.UNIQUE_PREFIX, for a label that is not empty) a
     # prefix of a norm; the first stage with candidates decides, so an exact match always
     # beats a prefix. `within` must be on the stack. `follows` must be the row just before,
     # matched. A line of footnote marks alone, with no label and no value, has no candidate,
     # so it never takes the empty label of an unlabeled row (step 8, S8-A, F031). Exactly one
     # candidate or a Finding. A label-only row with no candidate joins
-    # the next row of its page when that gives exactly one candidate (a wrapped label).
+    # the next row of its page when that gives exactly one candidate (a wrapped label). A row
+    # matched as the start of a label takes the next line of its page when that line ends the
+    # label and one of the two prints no value (F026). A spreadsheet error under a number of the
+    # row is no value there, and the join drops it (MCITY-Q59).
     # Parent: the RowDef's parent, else the schema root; the root row itself has none.
     # BLOCK unknown_row (no candidate) and ambiguous_row (two or more), named by the printed
     # label; WARN truncated_label for a prefix match, quoting the full label. After the walk:
@@ -3285,7 +3293,9 @@ def load_acks(texts: Sequence[tuple[str, str]], index: ArchiveIndex) -> tuple[Ac
     # each expectation's file to the stem's edition as records_wrong_edition holds a record
 def load_legacy_acks(text: str) -> tuple[LegacyAck, ...] | Refused: ...
     # the acknowledge_totals records of an old layout file, which is YAML; the one reader of
-    # YAML (section 12.5). legacy_not_yaml, or the first problem as pydantic reports it
+    # YAML (section 12.5). legacy_not_yaml, or the first problem as pydantic reports it. A
+    # record's edition is that of its layout's one document, or in a layout of many that of the
+    # document its evidence names, by quarter or by month (step 9, S9-D)
 
 
 # datadesk/core/records.py
@@ -3303,7 +3313,8 @@ def unused_records(records: EditionRecords, used: frozenset[str]) -> tuple[Findi
     # used
 def drop_noted_lines(lines: Sequence[Line], notes: Sequence[EditionNote],
                      page: int) -> tuple[tuple[Line, ...], frozenset[str]]: ...
-    # removes a line whose text equals a DROP_LINE note's printed text on that page
+    # removes the one line whose whole text is a DROP_LINE note's printed text on that page, and
+    # gives the ids of the notes that did; a text on no line, or on two, removes nothing
 def illegible_pages(notes: Sequence[EditionNote], sha: Sha256,
                     run: Sequence[PageLines]) -> tuple[frozenset[int], frozenset[str]]: ...
     # the pages of the HEADER_ILLEGIBLE notes of this sha, and their ids. Step 7 (S7-E): a
@@ -3645,21 +3656,24 @@ def decode_parse_result(data: bytes) -> ParseResult: ...    # dropped (section 1
 # datadesk/core/checks/series.py: built at step 8, with the first cross-table check (decision 24)
 def cross_edition_checks(dataset: str, tables: Sequence[tuple[DocumentVersion, Table]],
                          notes: Sequence[EditionNote]) -> CheckSet: ...
-    # WARN severity. One generic relation, same_subject_agrees: two editions that print the same
-    # (table, instance, row key, Subject) of an actual, an adopted budget or a proposed budget
-    # should print the same value (section 6.4). Each later edition's Amount is a CellsEqual of
+    # WARN severity. Two relations. One is generic, same_subject_agrees: two editions that print
+    # the same (table, instance, row key, Subject) of an actual, an adopted budget or a proposed
+    # budget should print the same value (section 6.4). Each later edition's Amount is a CellsEqual of
     # FileCellSel cells against the earliest edition that prints the subject, within the later
     # table's declared rounding. It covers prior columns against earlier editions, the adopted
     # budget across a year's quarters, and Q4 against the next FY-1 actual. `notes` gives the
     # CUTOFF notes that date the cash months. ValueError for a table of another dataset.
-    # Declared beside it later: FYTD deltas, and the occurrence counts of a list table's labels
-    # between editions
+    # The other, month_is_the_change_in_the_year_to_date (step 9, S9-D), holds a row's year to date
+    # to that of the month before and the month, for a table with a `month` column, in one fiscal
+    # year. A June close is held by fytd_pre_accrual. Declared later: the occurrence counts of a
+    # list table's labels between editions
 @dataclass(frozen=True, slots=True)
 class Comparison:
     subject: Subject
-    earlier: DocumentVersion          # the earliest edition that prints the subject: the part
+    earlier: DocumentVersion          # the earliest edition that prints the subject, or the month
+                                      # before: the first part
     later: DocumentVersion            # the file that keys the result: the total
-    result: Result                    # WARN; residual = later value less earlier value
+    result: Result                    # WARN; residual = later value less the parts
 @dataclass(frozen=True, slots=True)
 class SeriesReport:
     dataset: str
@@ -3824,16 +3838,25 @@ def checks_for(era: str, period: Period) -> CheckSet: ...
 def dedupe_overprint(page: Page) -> Page: ...           # removes words, never creates them (5.3)
 def split_welds(page: Page) -> Page: ...                # step 9 (S9-C), as the next one: the parts
                                                         # split_numeric_runs gives of each word
+def opens_known_row(schema: RowSchema) -> Callable[[Line], bool]: ...    # step 9 (S9-D): a line
+    # whose words left of its first value are a row's label or the start of one (MCITY-Q21)
 def lift_label_words(raws: Sequence[RawRow]) -> tuple[RawRow, ...]: ...    # labels over columns
 def attach_stacked_labels(raws: Sequence[RawRow]) -> tuple[RawRow, ...]: ...
 def join_displaced_cells(raws: Sequence[RawRow]) -> tuple[RawRow, ...]: ...    # step 9 (S9-C)
 def orphan_findings(raws: Sequence[RawRow]) -> tuple[Finding, ...]: ...
     # step 9 (S9-C): BLOCK orphan_amounts, "<sha8>:orphan", for each row of amounts with no label
+def whole_captions(cut: CutPages) -> CutPages: ...
+    # step 9 (S9-D): each column's caption from the line that prints NECESSARY to the line of the
+    # years, a heading over two columns of years in both, as "MONTH OF AUGUST 2027"
 def caption_year_findings(binding: Binding, header: Sequence[Line], period: Period,
                           notes: Sequence[EditionNote]) -> tuple[tuple[Finding, ...], frozenset[str]]: ...
+def budget_columns(end: date) -> tuple[str, ...]: ...
+    # step 9 (S9-D): the columns that remaining and pct read, the first one printed first:
+    # revised_budget, current_estimate in January to June, budget (MCITY-Q14, Q26)
 def money_measures(era: Era, scope: Scope) -> MeasureSet: ...
-    # remaining and percent collected name revised_budget when scope.printed holds it, else budget;
-    # KeyError for a column that neither table prints
+    # remaining and percent collected name the first of budget_columns that scope.printed holds;
+    # current_estimate is of the year before in a report of July to December; KeyError for a
+    # column that neither table prints
 
 
 # datadesk/core/tables/qcmr_cash.py
@@ -3892,7 +3915,8 @@ def to_release_rows(dataset: str, scope: Scope, table: Table, cut: CutPages, doc
     # scope is the one measures was built for, and gives the edition; doc gives the boxes;
     # withheld is DatasetSpec.withheld_in(edition), cells parsed and checked but not written
     # (decision 23, BSALES-Q32), so rows.py never imports the catalog. A HEADING row gives no
-    # row, since it holds no value (BH-C). Step 7 (S7-E): cut is
+    # row, since it holds no value (BH-C), and nor does a column that the edition does not print
+    # (S9-D). Step 7 (S7-E): cut is
     # the one the table was assembled from, and a row's bound_by is its page's in the cut:
     # POSITION for a page bind_by_position bound, which records no caption, or that prints no
     # caption and continues the page before it (Uncaptioned.CONTINUE), and CAPTION for
@@ -3911,7 +3935,8 @@ def to_release_rows(dataset: str, scope: Scope, table: Table, cut: CutPages, doc
     # its mark_meaning, reading DIRECT and proof UNCHECKED. A Dash that means zero gives value 0,
     # its rule as review_id, and the proof of the sums that read it.
     # ValueError for a Text and an Unreadable that no reading accepted, for a blank cell in a
-    # column its page does not print, and for a derived column that `dated_as` refuses
+    # column that its page does not print and another page does, and for a derived column that
+    # `dated_as` refuses
 def proof_of(report: CheckReport, gate: Gate, tables: Sequence[Table]) -> ProofMap: ...
     # the proof of each Amount of the tables and each Dash that means zero (section 8.3), UNCHECKED
     # for an untested value and for one the panel graded uncertain, whatever reads it (decisions
@@ -5005,9 +5030,9 @@ part that does not match raises `IntegrityError`.
 runs `check_command(deps, root)`, prints each edition's dataset, id and `render_text` of its gate,
 and exits 1 when one gate does not pass and 0 when all pass. From step 8 (S8-E) `check_command`
 gives a `CheckRun`, the checked editions and `compare_editions` of them, and the command then prints
-`render_series`: for each dataset and table the cells compared across editions and how many differ,
-and each difference, every line at WARN. A difference changes no exit code. `datadesk release
-<release id>` reads the five variables, prints `render_plan` of what `release_command` gives and
+`render_series`: for each dataset, table and relation the cells compared across editions, how many
+differ, and each difference, every line at WARN. A difference changes no exit code. `datadesk
+release <release id>` reads the five variables, prints `render_plan` of what `release_command` gives and
 puts no object in either store. Both commands may fill the local word cache. With `--publish` a
 planned release runs `run_release`, and `--accept-diff <sha>` passes the sha the owner accepts. A
 run under the standing go passes the sha of the dry run it checked, when that diff changes no key
@@ -5606,162 +5631,141 @@ What the module shows:
 ### 5.3 Monthly City collections
 
 Closed schema with blocks, optional columns, a June close era, caption-year checks, overprint
-and stacked labels, and era-dependent checks.
+and stacked labels, and era-dependent checks. The block below leaves out the imports, the row
+keys, which the names say, and the docstrings.
 
 ```python
 # datadesk/core/tables/collections_city.py
-"""Monthly City revenue collections: one statement over four pages, ten to thirteen columns."""
-
-from __future__ import annotations
-
-from datetime import date
-from decimal import Decimal
-
-from checkedtables.assemble import assemble
-from checkedtables.checks.dsl import (AllRows, CheckSet, ChildrenSum, ColumnSum, Except,
-                                      FirstPresent, Keys, Kinds, Minus, PerOperand, Plus, Ratio,
-                                      RowDifference, RowSum, declare)
-from checkedtables.columns import ColumnSpec, Era, NumberFormat, lanes_from_extents
-from checkedtables.kinds import PercentSign, Presence, Uncaptioned, ValueKind
-from checkedtables.lines import PageLines, group_lines
-from checkedtables.pages import BodyRule
-from checkedtables.pipeline import Layout, cut_pages
-from checkedtables.rows import match_rows, starts_known_row, stray_findings
-from checkedtables.table import Finding, RowKey, RowKind, Severity, TableId
-from checkedtables.words import Document
-
-from datadesk.core.context import Failed, ParseContext, Parsed, ParseResult
-from datadesk.core.domain import Period
-from datadesk.core.measures import MeasureSet, Scope
-from datadesk.core.records import drop_noted_lines
-from datadesk.core.tables.collections_common import (attach_stacked_labels, caption_year_findings,
-                                                     dedupe_overprint, join_displaced_cells,
-                                                     lift_label_words, money_measures,
-                                                     orphan_findings, split_welds)
+"""The City's monthly collections: one statement of the General Fund and the dedicated funds."""
 
 TABLE = "collections_city"
 STACKED_LABELS = Period(date(2014, 7, 1), date(2015, 11, 30))   # MCITY-Q20: this window only
-_USD = NumberFormat(decimals=None)    # VEHICLE RENTAL TAX prints cents (step 9, S9-C)
-
-
-def _usd(name: str, caption: str, presence: Presence = Presence.REQUIRED) -> ColumnSpec:
-    return ColumnSpec(name, caption, ValueKind.MONEY, _USD, presence=presence)
-
-
+PARKING_MOVED = date(2023, 7, 31)                               # MCITY-Q27
+_PARKING_YEAR_BEFORE = Period(date(2023, 7, 1), date(2024, 6, 30))
+_YEAR = r"20\d\d|2,0\d\d"
 _OPT = Presence.OPTIONAL
-_HEAD = (_usd("prior_year_final", r"JULY.*FINAL", _OPT),
-         _usd("prior_year_budget", r"PRIOR.*BUDGET", _OPT),
-         _usd("budget", r"BUDGET\s+ESTIMATE"), _usd("current_estimate", r"CURRENT\s+ESTIMATE", _OPT),
-         _usd("revised_budget", r"REVISED", _OPT),
-         _usd("month", r"MONTH\s+OF"), _usd("month_prior", r"MONTH\s+OF"))
-_TAIL = (_usd("increase", r"INCREASE"), _usd("remaining", r"NECESSARY"),
-         ColumnSpec("pct", r"PERCENT|PCT", ValueKind.PERCENT,
-                    NumberFormat(decimals=None, percent=PercentSign.OPTIONAL)))
-ERAS = (
-    Era("ordinary", signature=(r"NECESSARY",), excludes=(r"NET\s+ACCRUALS",),
-        expected=(date(2014, 7, 1), None),
-        columns=(*_HEAD, _usd("fytd", r"JULY"), _usd("fytd_prior", r"JULY"), *_TAIL)),
-    Era("june_close", signature=(r"NECESSARY", r"NET\s+ACCRUALS"),
-        expected=(date(2015, 6, 1), None),
-        columns=(*_HEAD, _usd("fytd_pre_accrual", r"BEFORE"),
-                 _usd("net_accrual", r"NET\s+ACCRUALS"), _usd("fytd", r"JULY"),
-                 _usd("fytd_prior_pre_accrual", r"BEFORE"),
-                 _usd("net_accrual_prior", r"NET\s+ACCRUALS"), _usd("fytd_prior", r"JULY"),
-                 *_TAIL)),
-)
-_FURNITURE = (r"COMPARATIVE\s+STATEMENT", r"^CITY\s+OF\s+PHILADELPHIA", r"^Page\s+\d+")
-_GF_PARKING = (RowKey.of(block="other_taxes", tax="parking_lot"),
-               RowKey.of(block="other_taxes", tax="valet_parking"))
-_DEDICATED_PARKING = (RowKey.of(block="dedicated_funds", tax="parking"),)
-_PICA_PARTS = tuple(RowKey.of(tax=t, scope="pica", line="total")
-                    for t in ("wage", "earnings", "net_profits"))
-_LESS_PICA = RowKey.of(line="less_pica")
-_GFP = RowKey.of(line="total_general_fund_and_pica")
-_TGF = RowKey.of(line="total_general_fund")
 
 
-def measures(era: Era, scope: Scope) -> MeasureSet:
-    return money_measures(era, scope)
+def _money(name: str, caption: str, presence: Presence = Presence.REQUIRED) -> ColumnSpec:
+    return ColumnSpec(name, caption, ValueKind.MONEY, NumberFormat(decimals=None),
+                      presence=presence, density=Density.SPARSE)
+
+
+_LEAD = (                       # each pattern is matched on the first line of its caption (F042)
+    _money("prior_year_final", r"20\d\d (TO )?(JUNE, ?)?20\d\d|TO (JUNE, ?)?20\d\d", _OPT),
+    _money("budget", r"FY ?20\d\d (Original |Adopted )?([\d/]+ )?Budget"
+                     r"|FY ?20\d\d ([\d/]+ )?(ORIGINAL |ADOPTED )?([\d/]+ )?(2015|2016)?BUDGET",
+           _OPT),
+    _money("current_estimate", r"CURRENT\s+ESTIMATES", _OPT),
+    _money("revised_budget", r"Revised Budget|REVISED BUDGET", _OPT),
+    _money("month", _YEAR), _money("month_prior", _YEAR))
+_CLOSE = (_money("fytd_pre_accrual", _YEAR), _money("fytd_prior_pre_accrual", _YEAR),
+          _money("net_accrual", r"NET ACCRUALS"), _money("net_accrual_prior", r"ACCRUALS"))
+_TAIL = (_money("fytd", _YEAR), _money("fytd_prior", _YEAR),
+         _money("increase", r"INCREASE( \(DECREASE\))?(?!.*20\d\d)"),
+         _money("remaining", r"TO MEET( \(DECREASE\))? (BUDGET|CURRENT) ESTIMATES?"),
+         ColumnSpec("pct", r"ESTIM COLL\.?", ValueKind.PERCENT,
+                    NumberFormat(decimals=None, percent=PercentSign.OPTIONAL),
+                    density=Density.SPARSE))
+ERAS = (Era("ordinary", ("NECESSARY",), (*_LEAD, *_TAIL), (date(2014, 7, 31), None),
+            excludes=("NET ACCRUALS",)),
+        Era("june_close", ("NECESSARY", "NET ACCRUALS"), (*_LEAD, *_CLOSE, *_TAIL),
+            (date(2020, 6, 30), None)))
+measures = money_measures
 
 
 def parse(doc: Document, ctx: ParseContext) -> ParseResult:
     schema = ctx.schema(TABLE)
     pages: list[PageLines] = []
-    used: frozenset[str] = frozenset()
+    used: set[str] = set()
     for page in doc.pages:
-        lines, dropped = drop_noted_lines(group_lines(split_welds(dedupe_overprint(page))),
-                                          ctx.notes, page.number)       # MCITY-Q18, Q29, Q62
+        cleaned = split_welds(dedupe_overprint(page))                          # MCITY-Q18, Q62
+        lines, dropped = drop_noted_lines(group_lines(cleaned), ctx.notes, page.number)
         pages.append(PageLines(page.number, page.source.kind, lines))
         used |= dropped
-    body = BodyRule(start=starts_known_row(schema), stop=None, drop=_FURNITURE)
-    layout = Layout(TABLE, ERAS, body, lanes=lanes_from_extents,          # MCITY-Q60, Q61
-                    uncaptioned=Uncaptioned.CONTINUE)
+    layout = Layout(TABLE, ERAS, BodyRule(opens_known_row(schema), None, schema.drop),
+                    lanes=lanes_from_extents, uncaptioned=Uncaptioned.CONTINUE)    # MCITY-Q60, Q61
     cut = cut_pages(layout, pages, ctx.period.end)
     if isinstance(cut, Finding):
         return Failed((cut,))
-    findings: tuple[Finding, ...] = cut.findings
-    for page in cut.pages:                                    # each page that prints captions
-        if not page.binding.captions:
-            continue
-        more, applied = caption_year_findings(page.binding, page.header, ctx.period, ctx.notes)
-        findings = (*findings, *more)
-        used |= applied
+    cut = whole_captions(cut)                                                       # MCITY-Q12
+    findings = list(cut.findings)
+    for page in cut.pages:
+        years, excused = caption_year_findings(page.binding, page.header, ctx.period, ctx.notes)
+        findings += years
+        used |= excused
     raws = lift_label_words(cut.raws)
     if STACKED_LABELS.holds(ctx.period.end):
         raws = attach_stacked_labels(raws)
     raws = join_displaced_cells(raws)                                              # MCITY-Q63
     matched = match_rows(raws, schema)
-    built = assemble(TableId(TABLE), cut, matched.rows, ctx.cell_records)
-    findings = tuple(sorted((*findings, *matched.findings, *built.findings,
-                             *stray_findings(raws), *orphan_findings(raws))))
+    joined = _with_rows(cut, matched.rows)      # the rows as joined, whose lines lane_box reads
+    built = assemble(TableId(TABLE), joined, matched.rows, ctx.cell_records)
+    findings += (*orphan_findings(raws), *stray_findings(raws), *matched.findings, *built.findings)
     if built.table is None:
-        return Failed(findings)
-    return Parsed((built.table,), (cut,), findings, built.used | used)
+        return Failed(tuple(sorted(findings)))
+    blanks, noted = blank_cells(built.table, ctx.notes)
+    return Parsed((built.table,), (joined,), tuple(sorted((*findings, *blanks))),
+                  built.used | used | noted)
+
+
+_AT_TOTALS_ALONE = ("prior_year_final", "budget", "current_estimate", "revised_budget")
+_PICA = (Plus(Keys(_totals("pica"))),)          # the totals of its wage, earnings and net profits
 
 
 def checks_for(era: str, period: Period) -> CheckSet:
-    money = tuple(c.name for e in ERAS if e.name == era for c in e.columns
-                  if c.kind is ValueKind.MONEY)
-    na_ok = _GF_PARKING if period.end >= date(2023, 7, 31) else ()      # MCITY-Q27, FY2024 on
-    base = FirstPresent(("revised_budget", "budget"))                  # MSCH-Q32 rule
+    (columns,) = (each.columns for each in ERAS if each.name == era)
+    summed = tuple(column.name for column in columns
+                   if column.kind is ValueKind.MONEY and column.name != "remaining")
+    added = tuple(column for column in summed
+                  if column != "increase" or not _PARKING_YEAR_BEFORE.holds(period.end))
+    na_excluded = _GENERAL_FUND_PARKING if period.end >= PARKING_MOVED else ()
+    budget = FirstPresent(budget_columns(period.end))
     checks = (
         declare(TABLE, tolerance=PerOperand(Decimal(1)))
-        .add(ChildrenSum("parts_add_to_totals", parents=Kinds((RowKind.SUBTOTAL, RowKind.TOTAL)),
-                         columns=money, na_excluded=na_ok))
-        .add(ColumnSum("less_pica_restates_pica", total=_LESS_PICA,
-                       terms=(Plus(Keys(_PICA_PARTS)),), columns=money))
-        .add(ColumnSum("general_fund_is_gfp_less_pica", total=_TGF,
-                       terms=(Plus(Keys((_GFP,))), Minus(Keys((_LESS_PICA,)))), columns=money))
-        .add(RowDifference("fytd_increase", minuend="fytd", subtrahend="fytd_prior",
-                           result="increase"))
-        .add(RowDifference("remaining_parking", minuend=base, subtrahend="fytd",
-                           result="remaining", rows=Keys(_DEDICATED_PARKING)))      # MCITY-Q26
-        .add(RowDifference("remaining_budget", minuend=base, subtrahend="fytd",
-                           result="remaining", rows=Except(AllRows(), _DEDICATED_PARKING),
-                           severity=Severity.WARN))                                  # change 16
-        .add(Ratio("percent_collected", numerator="fytd", denominator=base, result="pct",
-                   severity=Severity.WARN))                                          # change 16
+        .add(ChildrenSum("parts_add_to_totals", Kinds((RowKind.SUBTOTAL, RowKind.TOTAL)), added,
+                         na_excluded, total_alone=_AT_TOTALS_ALONE))
+        .add(ColumnSum("less_pica_restates_pica", _LESS_PICA_OF_GROSS, _PICA, summed))
+        .add(ColumnSum("general_fund_less_pica_restates_pica", _LESS_PICA, _PICA, summed))
+        .add(ColumnSum("city_net_is_gross_less_pica", _NET,
+                       (Plus(Keys((_GROSS,))), Minus(Keys((_LESS_PICA_OF_GROSS,)))), summed))
+        .add(ColumnSum("lines_add_to_general_fund_and_pica", _GFP,
+                       (PlusLines(Keys(_GFP_BLOCKS)),), added, na_excluded))
+        .add(ColumnSum("general_fund_is_gfp_less_pica", _TGF,
+                       (Plus(Keys((_GFP,))), Minus(Keys((_LESS_PICA,)))), summed))
+        .add(RowDifference("fytd_increase", "fytd", "fytd_prior", "increase"))
+        .add(RowDifference("remaining_budget", budget, "fytd", "remaining",
+                           Except(AllRows(), _DEDICATED_PARKING), severity=Severity.WARN))
+        .add(Ratio("percent_collected", "fytd", budget, "pct", severity=Severity.WARN))
     )
-    if period.start.month == 7:
-        checks = checks.add(RowSum("july_month_is_fytd", total="fytd", parts=("month",)))
+    if period.end >= PARKING_MOVED:                                                # MCITY-Q26
+        checks = checks.add(RowDifference("remaining_parking", budget, "fytd", "remaining",
+                                          Keys(_DEDICATED_PARKING)))
+    if period.end.month == 7:
+        checks = checks.add(RowSum("july_month_is_fytd", "fytd", ("month",)))
     if era == "june_close":
         checks = (checks
-                  .add(RowSum("accruals", total="fytd", parts=("fytd_pre_accrual", "net_accrual")))
-                  .add(RowSum("accruals_prior", total="fytd_prior",
-                              parts=("fytd_prior_pre_accrual", "net_accrual_prior"))))
+                  .add(RowSum("accruals", "fytd", ("fytd_pre_accrual", "net_accrual")))
+                  .add(RowSum("accruals_prior", "fytd_prior",
+                              ("fytd_prior_pre_accrual", "net_accrual_prior"))))
     return checks
 ```
 
-116 lines. The June close column order follows the dossier's description. MCITY section 3 does not
-list it left to right, so it must be confirmed on one June page before the first release.
-
-What the module shows:
+What the module shows (step 9, S9-D, from a run over the 143 saved reports):
 
 - Eras are chosen by captions. `excludes` keeps the ordinary era from claiming a close page. The
-  optional columns bind only when their caption is printed (MCITY-Q14, Q15).
-- `month` and `month_prior` share a caption pattern and bind in declared order. Then
-  `caption_year_findings` checks the printed years on every page against the calendar basis
-  before FY2022 and the fiscal basis after (MCITY-Q11, MCITY-Q12).
+  optional columns bind only when their caption is printed (MCITY-Q14, Q15). The June closes
+  that print accruals print each pair of years together: the two years to date in cash, the two
+  accruals, then the two years to date with them.
+- Every column is `SPARSE`, since many lines print a budget alone or none, and a sum over the
+  column finds a lost number. `prior_year_final` and the three budgets print at some totals and on
+  none of their lines, so a total there may stand alone (`total_alone`, MCITY-Q32).
+- The columns of years share one caption pattern and bind in printed order. `whole_captions` then
+  reads each caption again, from the line that prints NECESSARY to the line of the years, and gives
+  a heading over two columns of years to both (MCITY-Q12). `caption_year_findings` holds every page
+  to it: a year to date prints FISCAL YEAR TO DATE and no other column does, so a page that turns
+  the two headings round is BLOCK `heading_mismatch`. It also checks the printed years against the
+  calendar basis before FY2022 and the fiscal basis after (MCITY-Q11).
 - Stacked labels are joined only inside the 2014 window. Outside it, a heading followed by an
   amount-only line is an orphan finding (change 18), which `orphan_findings` gives.
 - `dedupe_overprint` removes, and never creates, words. It drops three shapes on one line, each only
@@ -5775,18 +5779,28 @@ What the module shows:
   `split_welds` cuts such a word, and `lift_label_words` gives the label each word of a cell that is
   no value word, and each footnote mark that `cut_line` left stray.
 - `join_displaced_cells` joins a line of amounts alone to the row just above or below it that prints
-  a label and a value and is blank in each column the line fills (MCITY-Q63, MSCH-Q41). A line that
+  a label and a value and prints nothing, or a dash, in each column where the line prints a number
+  (MCITY-Q63, MSCH-Q41). The dash gives way: the totals under it add up with the number. A line that
   fits neither row or both stays alone, so it is an orphan finding. The rule has no distance limit.
-  Over the 285 saved reports each join is of 6 to 9 points, and no line fits two rows.
-- `FirstPresent` picks revised budget when the edition prints it, else budget. A printed but
-  unusable revised cell does not fall back; the check reports `MISSING_OPERAND`.
-- Remaining budget is BLOCK only on the Dedicated Parking row, where it is declared today. On
-  every other row it and percent collected start at WARN (MCITY section 5, A11 and A12).
-- N/A parking cells leave the operands of `parts_add_to_totals` only from FY2024 and only for the
-  two General Fund keys. Everywhere else N/A is a missing operand.
-- The 52 GFP acknowledgments key on `parts_add_to_totals`, row `line=total_general_fund_and_pica`
-  and the column name. A column that moves when the optional estimate prints does not move the
-  key (MCITY-Q51 is gone).
+- `opens_known_row` opens a page at its first line whose label is a row's, or the start of one. Page
+  2 of April 2016 opens with a label cut at the width of its column (MCITY-Q21).
+- TOTAL GENERAL FUND AND PICA prints over no list of its parts, so
+  `lines_add_to_general_fund_and_pica` holds it to every line above that adds into it. `PlusLines`
+  takes the lines of a block, or its subtotal in a column that the lines leave blank.
+- `budget_columns` gives the columns that `remaining` and `pct` read: the revised budget, else the
+  estimate in a report of January to June, else the budget. The estimate is that of March, so one
+  printed from July to December is of the year before, as August 2016 prints "March 2016". The first
+  that the edition prints counts for each row. A printed but unusable revised cell does not fall
+  back; the check reports `MISSING_OPERAND`.
+- Remaining budget is BLOCK only on the Dedicated Parking row. On every other row it and percent
+  collected start at WARN. `remaining` fails on 7 rows of the 143 reports, and `pct` on
+  47 of August 2021 (MCITY-Q65).
+- N/A parking cells leave the operands of the two sums only from July 2023 and only for the two
+  General Fund keys. Everywhere else N/A is a missing operand. Through June 2024 those lines print
+  N/A for the increase over a printed year before, so no list of parts makes the increase of a total
+  above them. The two sums leave the column out there, and `fytd_increase` holds each increase.
+- The 74 old records name 97 failures of these sums, among them the 96 cells of
+  `docs/evidence/step-09/city-old-cells.tsv`.
 
 ### 5.4 Budget in Brief cross-table check
 
@@ -6090,7 +6104,7 @@ Column eras per table, as they will be declared:
 | QCMR O-2 | `nine` ("YEAR TO DATE" and "CURRENT PROJECTION"), `year_end` ("CURRENT PROJECTION", excludes "YEAR TO DATE"; six columns, printed in every Q4 from FY2011, while Q4 of FY2008 to FY2010 prints nine); captions accept "Original" or "Adopted", and the captions choose the form, never the quarter (step 8, fact 14). A column's caption is the words printed over its own values, and the two differences of the projection add the heading `CURRENT PROJECTION (OVER) UNDER`, printed once over both, as their group. `YEAR TO DATE`, `FULL YEAR` and `FISCAL YEAR` print over groups of columns and join no caption | none | QOBL section 2, Codex review |
 | QCMR O-3 | `in_year` ("YEAR TO DATE" and "Departmental Projection"; eleven columns), `year_end` ("Departmental Projection", excludes "YEAR TO DATE"; eight columns, in every Q4 from FY2011); the captions choose the form, never the quarter (step 8, fact 19). Each form has a second era, `in_year_qualified` and `year_end_qualified`, whose signature adds "Original" or "Current" and whose target is `Original Target Budget` or `Current Target Budget`; the first two exclude those words (section 6.2). The three prior years share the caption `FY nn Year End Actual`, `FY nn Unaudited Actual` or `FY nn Actual`, bind left to right, and must print the three years before the edition's; the projection is `Year End Departmental Projection`. A column's caption is the words printed over its own values, and the projection's two differences add the heading `Departmental Projection (Over) Under`, printed once over both, as their group, as O-2's do. `YEAR TO DATE`, `FULL YEAR` and the fiscal year join no caption | none: all 50 text editions print the three prior years, so FY-3 and FY-2 wait for a scan that lacks one (S8-H) | QOBL-Q28, Q30, Q31 |
 | QCMR P-1 | `p1_ten_columns`, from January 1, 2007. The two reports of 2006 print the General Fund alone, in the columns of Table O-3, and match no era | none | QPOS-Q01, Q39 |
-| Collections, City and School | `ordinary`, `june_close` ("NET ACCRUALS") | final, prior budget, current estimate, revised | MCITY-Q14 to Q16, MSCH-Q09 to Q13 |
+| Collections, City and School | `ordinary`, `june_close` ("NET ACCRUALS") | final, budget, current estimate, revised | MCITY-Q14 to Q16, MSCH-Q09 to Q13 |
 | Wage by industry | `nine` | none; the period kind comes from the title | WAGE-Q19, Q23 |
 | Wage residency | `first` (10 and 16 columns), `rolling` (17 and 18), `summary_only` (17, no detail page) | none | WAGE-Q52, Q54 |
 | BIRT | `two_halves` (8 columns) | none | BSALES-Q23 |
@@ -6258,7 +6272,9 @@ where the earliest edition gives all 16, among 5,949 cells compared.
 - `same_subject_agrees` covers the adopted budget across a fiscal year's QCMR quarters, Q4
   against the next year's prior-year actual, sales and RTT prior columns against earlier
   editions, and supplemental prior actual against the previous edition's actual;
-- FYTD deltas for collections stay declared (MCITY A13 to A15), since they relate two subjects;
+- `month_is_the_change_in_the_year_to_date` holds a collections row's year to date to that of the
+  month before and the month (MCITY A13), since it relates two subjects. `same_subject_agrees`
+  holds A15, and each July's own check A14 (step 9, S9-D);
 - a list table's occurrence count per label between editions stays declared.
 
 No edition's report holds a cross-edition result, so none reaches a row's proof, a checks file or
@@ -6280,7 +6296,7 @@ spellings (change 11).
 | QCMR O-2 | closed, by period, root `line=total_general_fund` | `dept`, with `line` for a component under its department, for `unassigned` and for the total | department (names scoped to the table, and table-scoped aliases) |
 | QCMR O-3 | closed, by period, root `line=total_general_fund`, each section a block of a heading and its metric rows (`block_schema`) | `section`, `metric` (positions, class_100, overtime), with `line` for a sub-block under its department's `section` that the registry does not name, and for the total | department (names and aliases scoped to the table) |
 | QCMR cash | closed, by period, with `within` blocks | `grid` (revenue, expense, lifecycle, balances), `line`, `memo` | tax concept (link only) |
-| Collections City | closed, with blocks | `block` (fund scope), `tax` or `line`, `cohort` (current, prior) | tax concept (link only) |
+| Collections City | closed, with blocks | `block` (other taxes, local non-tax, governmental, dedicated funds), `tax` or `line`, `scope` (city, pica, city_and_pica) for the wage, earnings and net profits taxes, `cohort` (current, prior), `line=total` for a tax's total | tax concept (link only) |
 | Collections School | closed, with blocks | `tax`, `cohort` | none; School entities are table-local (MSCH-Q35) |
 | Wage industry and residency | closed | `industry`, `sub_industry`, `line` | none (ENT-Q51) |
 | BIRT | closed | `sector`, `sub_sector`, `line` | none |
@@ -6433,8 +6449,8 @@ Checks that start at WARN, because no corpus run has shown they hold (change 16)
 
 | Check | Table | Why WARN |
 |---|---|---|
-| `remaining_budget` outside Dedicated Parking | collections City | A11 is declared for Dedicated Parking only (MCITY section 5) |
-| `percent_collected` | collections City | A12 was never declared for the City |
+| `remaining_budget` outside Dedicated Parking | collections City | A11 is declared for Dedicated Parking only (MCITY section 5). It fails on 7 rows of the 143 saved reports (step 9, S9-D) |
+| `percent_collected` | collections City | A12 was never declared for the City. It fails on 47 rows of August 2021 (MCITY-Q65) |
 | `percent_collected` | supplemental revenues | never checked by the old code (SUPOP section 6) |
 | `parent_is_sub_blocks` | QCMR O-3 | a parent misses its sub-blocks in 30 of 3,369 sums of the 50 text editions (step 8, fact 21), and in 76 of 3,126 sums of the 25 scans that parse (S8-H) |
 | every cross-edition check | all | restatement is expected |
@@ -6467,11 +6483,13 @@ that passed in every edition. The owner promotes one by changing its severity in
    Under `PlusLines` the children of a row that this rule keeps stand for the row, and where it
    keeps none the row stands for itself (step 9, S9-C). A
    blank cell of a column its table declares sparse is dropped from a `RowSum`, a `ColumnSum`
-   and a `ChildrenSum` (step 8, S8-A and S8-D). `ChildrenSum` sums children whose additivity is
-   `ADDITIVE` or `COMPONENT`; `AdditiveRows` selects `ADDITIVE` only.
-4. `FirstPresent` resolves once per table: the first listed column the table printed. Its last
-   column must be required, so it always resolves. A table that prints none of them gives the
-   check no instance.
+   and a `ChildrenSum` (step 8, S8-A and S8-D). A `ChildrenSum` keeps its children in a column of
+   its `total_alone` when all are blank, so a total printed over no part misses its operands
+   and does not fail by its whole amount (MCITY-Q32; step 9, S9-D). `ChildrenSum` sums children
+   whose additivity is `ADDITIVE` or `COMPONENT`; `AdditiveRows` selects `ADDITIVE` only.
+4. `FirstPresent` resolves once per table: the first listed column the table printed. A table that
+   prints none of them gives the check no instance, so every edition should print one. Each saved
+   City report prints a budget, a revised budget or both, or the estimate (step 9, S9-D).
 5. Outcome, in this order:
    - the total and every part have no value: no instance (an empty Sub-Total, SUPOP-Q23);
    - a required part has no value: `MISSING_OPERAND`, never a failure, never zero;
@@ -6727,7 +6745,10 @@ def propose_rekey(old: LegacyAck, checked: Sequence[CheckedEdition], reviewed_by
                   reviewed_on: date) -> Rekeyed | Unmatched | Unchecked: ...
     # finds the checked edition of the record's dataset and period end (Unchecked when none),
     # then each failure whose residual is an old residual, whose total is on one of the old
-    # pages in the whole report, and whose total's row label matches the old label pattern.
+    # pages in the whole report, and whose total's row label matches the old label pattern. A
+    # pattern that no label matches whole is the first line of a label that wraps, and names each
+    # row whose label starts with it (step 9, S9-D). The id names the quarter, or the month of a
+    # monthly edition.
     # One wrong cell fails each check that reads it, so one residual can name several failures.
     # Rekeyed holds one Acknowledgment that expects each failure, as ExpectedFailure.of writes
     # it, and the old residuals that no failure has; Unmatched is a record none of whose
@@ -7320,7 +7341,7 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `core/tables/qcmr_obligations.py` | O-2 | 120 |
 | `core/tables/qcmr_personal_services.py` | O-3, `block_schema` and the typed reader of notes | 170 |
 | `core/tables/qcmr_positions.py` | P-1 (section 5.1) | 90 |
-| `core/tables/collections_common.py` | `dedupe_overprint`, `split_welds`, `lift_label_words`, `attach_stacked_labels`, `join_displaced_cells`, `orphan_findings`, `caption_year_findings`, `money_measures` | 170 |
+| `core/tables/collections_common.py` | `dedupe_overprint`, `split_welds`, `lift_label_words`, `attach_stacked_labels`, `join_displaced_cells`, `orphan_findings`, `whole_captions`, `caption_year_findings`, `money_measures` | 170 |
 | `core/tables/collections_city.py` | City (section 5.3) | 130 |
 | `core/tables/collections_school.py` | School | 120 |
 | `core/tables/wage_industry.py` | wage by industry, `period_kind` | 130 |
@@ -7897,9 +7918,10 @@ glyphs, none of which is on a table page (section 2.2, QPOS-Q38).
    and the panel's records let Tables O-2 and O-3 of FY2008 Q2 pass (section 16.6). So Table O-2 of
    FY2008 Q1 alone is still held, and decision 59 leaves it unpublished.
 9. **Monthly City and School.**
-   *Check:* 143 City and 142 School editions parse. The 74 numeric records are re-keyed and all
-   used. August 2026 needs one `DashRule`. Stacked labels join only inside the 2014 window; a test
-   page from 2016 with the same shape gives an orphan finding.
+   *Check:* 143 City and 142 School editions parse. Of the 74 numeric records 73 are re-keyed as
+   they are, that of June 2021 is rewritten for the report the City now publishes (decision 70),
+   and all are used. August 2026 needs one `DashRule`. Stacked labels join only inside the 2014
+   window; a test page from 2016 with the same shape gives an orphan finding.
 10. **The five tax families.** Wage by industry, wage by resident status, BIRT, sales, RTT.
     *Check:* BIRT canonical years equal the old split. Sales FY2019 comes from FY2020's prior
     column. RTT property totals equal location totals.
@@ -8059,6 +8081,7 @@ and what he was shown. His answer asks for a write-up of both rules. Sections 16
 | 67 | "Should I make this change to the panel rule, with your yes also covering the updated accuracy page and the 13 grade changes?" | "Yes". He answered on December 29, 2026, in the session of the run. He was first asked it under a message that gave the change in these words: "a number that's still unsettled starts from the value all six model reads give, when they agree, before any classifier guess is tried." It said: "The sums can still overrule it, and "agreed" still needs the classifier to match." A table set the March 2007 cash table under "Higher limit, same rule" against "With the change": numbers that no model read, 19 and 0; main sums that fail, 12 and 1; proven, agreed and uncertain, 17, 65 and 164, and 28, 95 and 123. It told him that no value changes among the 1,432 released numbers that the panel has read, that 13 numbers of the December 2006 cash tables move from uncertain to agreed, and that the accuracy page gains the sentence and keeps its scores. Under "The catch" it said: "I found this change after seeing the 2007 results. It also leans more on the models, so if all six reads make the same mistake and no sum catches it, the wrong number stays." The other choice it gave was to leave the table unpublished, which under decision 60 keeps the other cash tables of fiscal 2007 out of the public release. He then asked "What's your recommendation and what's the issue". The session recommended the change, gave one number as an example, 4.6 in all six model reads and in the scan's text, for which the rule took the classifier's 4.0, repeated the risk, and asked the same question again. |
 | 68 | "Should I change the staffing cost check to allow that one blank, and update the fingerprint for the four reworded explanations?" | "Sure". He answered on December 29, 2026, in the session of the run, and said nothing else. The message above the question said that an older check "says no staffing cost table may ever have a blank from a number we couldn't read", and that March 2007 has one, "the Zoning Board's gap between projected and target spending", where the page shows "a zero with a speck in front, so the models read `.0` or `,0`." It said that the number is almost certainly 0, since the projection and the target both read 396,718, and: "But your rules don't let me fill it in from the other numbers, so it stays blank." It recommended to "change the check to allow that one blank and no other." The other choice it gave was "to leave out the whole March table, 2,574 numbers, over one zero." On the fingerprint of the December 2007 records it said that the rule change of decision 67 "also reworded the explanations on four of them", and: "No number or grade changed." |
 | 69 | None was put to him as a question. A message of the run said: "March 2007 cash shows "Other Funds" at April 30 as -11.0, marked uncertain. I looked at the page: that minus sign is a stray speck, and the column only adds up with +11.0. But the scan text and all six model reads gave -11.0, so your rules don't let me correct it without you." | "Correct and acknowledge that number". He answered on December 29, 2026, in the session of the run, and said nothing else. He had the message and no image. The session sent him the crop of page 72 after he answered. Worked out after he answered, and not his words: the cell takes a correction with him as its reader. Decision 49 let no correction change a sign, so a correction may now also drop the one minus that leads a number word, when it changes nothing else and a sum proves it. No other cell takes one by this decision. |
+| 70 | "Should I use the City's current June 2021 report and make those three changes?" | "Yes". He answered on December 30, 2026, in the session of the run, and said nothing else. The message above the question said: "Step 9's check says every one of the old project's 74 notes about City totals that don't add up must still match its page. **73 can, but June 2021's can't**, because the City replaced that report in December 2021." A table gave the gap of the "Total General Fund and PICA" line in the old version and in the City's current report: last year's June, 63,969,128 in both; last year, year to date, 63,969,133 and 65,350,121; this year, year to date, 53 and 52. It named three changes: the check "would say 73 notes carry over as they are, and June 2021's is rewritten for the current report"; in the list of old amounts "the two changed gaps get their new values"; and the June 2021 note "would cover all eight amounts on that line that don't add up in the current report, each checked against the page." It said that the City's numbers are still published "exactly as printed, with the mismatch noted." The other choice it gave was "to publish the preliminary version, which leaves the check alone but uses numbers the City has since replaced." Not in the message: the current report prints the year to date twice, before and with accruals, and last year's gap before accruals is still 63,969,133. |
 
 ### 16.1 Supplemental reports the City posts
 

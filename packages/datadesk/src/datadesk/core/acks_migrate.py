@@ -21,7 +21,7 @@ from checkedtables.checks.acks import AckKind, Acknowledgment, ExpectedFailure
 from checkedtables.checks.engine import Result
 from checkedtables.text import normalize_label
 from datadesk.core.checks.run import CheckedEdition
-from datadesk.core.periods import fiscal_quarter
+from datadesk.core.periods import fiscal_quarter, month_ending
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,14 +39,16 @@ class LegacyAck:
         "qcmr_positions_fy08_q2".
     label_pattern : str
         A pattern over the printed label of the total's row, where ``*`` stands for any text,
-        such as "District Attorney - Total".
+        such as "District Attorney - Total". A label that prints on two lines may be its first
+        line alone, such as "LESS: TOTAL PICA WAGE, EARNINGS AND".
     residuals : tuple[Decimal, ...]
         The residuals it expects, each the printed total less the sum of its printed parts.
     reason : str
         Why the source prints the residuals, as the old record gives it.
     pages : tuple[int, ...]
         The 1-based pages of the old cut file that it names. The cut file held the table's pages
-        alone, in order, so its page n is the table's nth page in the whole report.
+        alone, in order, so its page n is the table's nth page in the whole report. The table of
+        a collections report fills the report, so there page n is page n.
     """
 
     layout: str
@@ -97,13 +99,15 @@ def propose_rekey(
 
     A failure is named by a residual when it is the record's edition's, its residual equals the
     residual, its total's page is one of the record's pages in the whole report, and the label of
-    its total's row matches the pattern, both read as ``normalize_label`` reads a label. One
+    its total's row matches the pattern, both read as ``normalize_label`` reads a label. A pattern
+    that no row's label matches whole names each row whose label starts with it. One
     wrong cell fails each check that reads it, so a residual can name several failures, and the
     acknowledgment expects each (`docs/plans/step-07.md`, fact 21). Old fingerprints, column
     indices and row indices are not read.
 
-    The acknowledgment's id is the dataset, the fiscal quarter and the label, as
-    "qcmr-positions-fy2008-q1-total-all-funds". Its kind is SOURCE_OMISSION when the old reason
+    The acknowledgment's id is the dataset, the month or the fiscal quarter, and the label, as
+    "qcmr-positions-fy2008-q1-total-all-funds" or "collections-city-2024-07-total-tax-revenue".
+    Its kind is SOURCE_OMISSION when the old reason
     says "omission", and SOURCE_ARITHMETIC otherwise. Its reason is the old reason when each old
     residual names a failure. When one names none, the old reason says what the source prints
     for it and no failure bears that out, so the reason quotes the old reason as the old
@@ -131,8 +135,10 @@ def propose_rekey(
         return Unmatched(old)
     unmatched = tuple(residual for residual, found in named if not found)
     fiscal_year, quarter = fiscal_quarter(old.period_end)
+    monthly = edition.version.edition.period == month_ending(old.period_end)
+    period = f"{old.period_end:%Y-%m}" if monthly else f"fy{fiscal_year}-q{quarter}"
     label = "-".join(normalize_label(old.label_pattern.replace("*", " ")).split())
-    ack_id = f"{old.dataset.replace('_', '-')}-fy{fiscal_year}-q{quarter}-{label}"
+    ack_id = f"{old.dataset.replace('_', '-')}-{period}-{label}"
     omission = "omission" in old.reason.casefold()
     kind = AckKind.SOURCE_OMISSION if omission else AckKind.SOURCE_ARITHMETIC
     reason = old.reason
@@ -223,12 +229,14 @@ def _named(old: LegacyAck, edition: CheckedEdition, residual: Decimal) -> tuple[
     pattern = compile(
         ".*".join(escape(normalize_label(part)) for part in old.label_pattern.split("*"))
     )
+    whole = any(pattern.fullmatch(label) for label in labels.values())
+    matches = pattern.fullmatch if whole else pattern.match
     return tuple(
         failure
         for failure in edition.report.failures()
         if failure.residual == residual
         and failure.total.page in pages
-        and pattern.fullmatch(labels.get((failure.total.table, failure.total.row), ""))
+        and matches(labels.get((failure.total.table, failure.total.row), ""))
     )
 
 
