@@ -151,7 +151,11 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   2026, S9-D, F025 and F026). A label with no value that the schema lacks closes every open block in
   `match_rows`, so no row under it takes the key of the block above (MSCH-Q18). A row matched as the
   start of a label takes the next line when that line ends the label and one of the two prints no
-  value (MSCH-Q22). `test_rows.py` of the kit. Design section 3.1.
+  value (MSCH-Q22). `test_rows.py` of the kit. Table O-3 of FY2008 Q1 shows the first rule when a
+  heading loses its label: its three lines were duplicates of the department above and the parse
+  failed, and now each is a BLOCK `unknown_row`.
+  `test_hith_binds_its_heading_in_the_20_scans_whose_words_print_it_and_no_other` says so. Design
+  section 3.1.
 - **One series check is new, and A15 needs none** (December 30, 2026, S9-D).
   `month_is_the_change_in_the_year_to_date` holds A13. `same_subject_agrees` already compares a
   prior-year column with last year's edition, so it holds A15 (MCITY-Q57 has the counts). Both warn.
