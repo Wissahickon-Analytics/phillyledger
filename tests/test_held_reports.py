@@ -13,6 +13,7 @@ import pytest
 from packages.datadesk.tests.fixtures.p1 import ALL_RUNS, P1Run
 from packages.datadesk.tests.shell.fakes import DictCache, DictStore
 from packages.datadesk.tests.shell.test_glyphs_command import ENVIRON
+from tests.test_collections_common import CITY
 from tests.test_collections_names import differences, old_rows, resolve, resolved
 from tests.test_fy2007_pages import FY2007
 from tests.test_personal_services_checks import (
@@ -571,13 +572,13 @@ def test_every_cell_of_the_held_city_reports_matches_the_old_release() -> None:
     compared = {
         name: city_table(edition)
         for name, edition in held_city_reports().items()
-        if name in old_rows()
+        if name in old_rows(CITY)
     }
     assert len(compared) == 143
     for name, table in compared.items():
         for difference in differences(name, table, used):
             resolve(difference, used)
-    assert used == {line["id"]: int(line["cells"]) for line in resolved()}
+    assert used == {line["id"]: int(line["cells"]) for line in resolved(CITY)}
 
 
 def test_each_held_city_report_publishes_the_headings_that_are_printed_over_its_years() -> None:
