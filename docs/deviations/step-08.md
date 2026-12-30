@@ -2681,6 +2681,14 @@ The plan is `docs/plans/fy2007.md`, piece 5b of `docs/queue.md`.
      the reasons of four released records of December 31, 2007, and no value, grade, box or other
      candidate of that file (`docs/evidence/fy2007/release.md`). Section 16.6.
 
+272. **One null reading of Table O-3 stands, by name** (decision 68). Clause C2 of
+     `docs/plans/fy2008-q1-o3-cells.md` said that no records file holds one. The cell of March 31, 2007
+     of entry 265 has one, on page 35, and hard rule 4 keeps it blank.
+     `test_no_reading_of_table_o3_is_null_but_the_one_of_march_2007` names its id, so any other null
+     reading of the table still fails. The same decision covers the new sha of the December 31, 2007
+     records in `tests/test_fy2008_cash_cells.py`, which the four reasons of entry 271 move. Section
+     16.6.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at

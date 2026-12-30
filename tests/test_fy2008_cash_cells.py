@@ -103,7 +103,7 @@ ACKNOWLEDGED = {"A112", "A115", "A154"}
 PLACES = "cb878532ae8b1c36876467e50edf90d025cbad569ba771bf411536bd61ff7dae"
 REST = {
     Q1: "f0f3380d1f4301a10b407bc19353bada2031c10f8689086edcada2eeb0cf7f0a",
-    Q2: "c33e046c805f377b9763782a6cd3d2f3a446591257f242ec38c4fcd5506b1de6",
+    Q2: "25ec23bfa25d7ade29d77757be797eacee5a5be876772ed0f87ddb5743206ce8",
 }
 MILLIONS = Decimal(1_000_000)
 TOTAL_DISBURSEMENTS = RowKey.of(grid="expense", line="total_disbursements")
