@@ -38,15 +38,14 @@ from datadesk.core.tables.collections_common import (
 
 TABLE = "collections_school"
 _YEAR = r"20\d\d"
-
-
-# A line prints nothing in some of these columns, as MISCELLANEOUS NON TAX does for December 2015 in
-# the report of December 2016. A sum finds a lost number there, since each of the five is summed.
+# MSCH-Q43: a line may print nothing in these columns, as MISCELLANEOUS NON TAX does for December
+# 2015 in the report of December 2016. The sum of TOTAL REVENUE reads all five, so a lost number
+# fails it.
 _SPARSE = ("prior_year_final", "month", "month_prior", "net_accrual", "net_accrual_prior")
 
 
 def _money(name: str, caption: str, presence: Presence = Presence.REQUIRED) -> ColumnSpec:
-    """Return a column of whole dollars, where a blank cell needs a note but in `_SPARSE`."""
+    """Return a column of whole dollars, where a blank cell needs a note except in `_SPARSE`."""
     density = Density.SPARSE if name in _SPARSE else Density.DENSE
     return ColumnSpec(name, caption, ValueKind.MONEY, presence=presence, density=density)
 

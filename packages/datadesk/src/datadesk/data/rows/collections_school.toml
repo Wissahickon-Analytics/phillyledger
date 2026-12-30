@@ -2,9 +2,9 @@
 # section 2). To November 2015 a tax is a heading over CURRENT YEAR and PRIOR YEARS. From December
 # 2015 no heading prints and each line names its tax, so a line has a row for each span.
 table = "collections_school"
-# Pages of 2016 to 2018 cut labels at the column's width (MSCH-Q19, MSCH-Q21).
+# Pages of 2016 and 2017 cut labels at the column's width (MSCH-Q19, MSCH-Q21).
 truncation = "unique_prefix"
-# A line of dashes alone, the footnotes, and the end of a footnote of December 2022.
+# A line of dashes alone, the footnotes, and the second line of a footnote of January 2023.
 drop = ['^-( -)*$', '^\*', '^the current and prior allocations']
 
 [[row]]
