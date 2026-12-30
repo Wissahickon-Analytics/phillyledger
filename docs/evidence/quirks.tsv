@@ -264,7 +264,7 @@ MSCH-Q08	inherent	Two increase/decrease columns, Month and FYTD.
 MSCH-Q09	inherent	Revised estimate and prior-year final are each optional; 8 to 11 columns.
 MSCH-Q10	inherent	A revised budget column prints in the later months of a year from 2020 on. In 2026-05 it prints alone.
 MSCH-Q11	inherent	From 2021-07 on month captions carry the fiscal year.
-MSCH-Q12	inherent	A current estimate prints in five reports of 2018 and 2019 alone, in two of them the estimate of the year before.
+MSCH-Q12	inherent	A current estimate prints in eight reports of 2017 to 2019, in two of them the estimate of the year before.
 MSCH-Q13	inherent	June close adds four accrual columns (13 total).
 MSCH-Q14	artifact	Remaining and percent identities are missing for 46 editions because the era profiles shadow the catch-all.
 MSCH-Q15	artifact	No exact Decimal or dash contract for School.

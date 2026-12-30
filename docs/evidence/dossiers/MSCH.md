@@ -82,7 +82,7 @@ Eras are declared only in `config/semantics.yml`, as three first-match profiles.
 | Revised budget | 2020_03 to 2021_06 | "FY{fy} Revised Budget Estimate" column. Caption check "Revised Budget". | `semantics.yml:2354-2419` |
 | Fiscal labels | 2021_07 to 2023_12 | Month captions verified against the fiscal year. Prior-year final required. At least 9 columns. | `semantics.yml:2246-2254, 2299-2300, 2316-2322` |
 | Default again | 2024_01 on | Catch-all rules apply again | `semantics.yml:2420-2466` |
-| June close | 2020, 2024 and 2025, and no other June of the saved files (S9-E) | 13-column accrual grid | `semantics.yml:2255-2274` |
+| June close | Each June from 2020 to 2025 (S9-E) | 13-column accrual grid | `semantics.yml:2255-2274` |
 | One-edition relabel | 2020_06 | PILOT printed as MISCELLANEOUS NON TAX REVENUES, misc row absent | `entities.yml:4578-4587` |
 
 Counts: 68 editions use the default profile before 2020_03, 16 use the revised profile, 30 use the fiscal profile, and 29 or more use the default after 2024_01. The 2024 boundary is a guess by the old author: nothing in the checkout says whether 2024 editions print calendar-year or fiscal-year month captions.
@@ -173,10 +173,10 @@ Elsewhere: "REAL ESTATE TAX" is also a City entity (`phl_real_estate_tax`, `enti
 | MSCH-Q07 | One table. It prints on two pages to 2015-11 and on one page since (S9-E). | `collections-monthly.yml:57, 75, 81` | inherent |
 | MSCH-Q08 | Two increase/decrease columns, Month and FYTD. | `semantics.yml:2275-2298` | inherent |
 | MSCH-Q09 | Revised estimate and prior-year final are each optional; 8 to 11 columns. | `semantics.yml:2377-2379, 2447-2449`; `semantics.py:1453-1500` | inherent |
-| MSCH-Q10 | A revised budget column prints in the later months of a year from 2020 on: from March in 2020 and 2024, from December in FY2021, from January in 2022 and 2023, and from May in 2025 and 2026. It prints to the end of the year. In 2026-05 it prints alone, with no original budget (S9-E). | `semantics.yml:2354-2419` | inherent |
+| MSCH-Q10 | A revised budget column prints in the later months of a year from 2020 on: from March in 2020 and 2024, from December in FY2021 and FY2023, from January in 2022, and from May in 2025 and 2026. It prints to the end of the year. In 2026-05 it prints alone, with no original budget (S9-E). | `semantics.yml:2354-2419` | inherent |
 | MSCH-Q11 | From 2021-07 on the month captions carry the fiscal year, so 2023-08 prints 2024 and 2023, and they do not go back in 2024 (S9-E). | `semantics.yml:2246-2254, 2316-2322` | inherent |
-| MSCH-Q12 | A current estimate prints in five reports alone: 2018-06, 2018-09, 2018-10, 2019-05 and 2019-06. In 2018-09 and 2018-10 it is the estimate of the year before, and `remaining` reads the budget (S9-E). The old code takes it for a form of 2024 on. | `semantics.yml:2451-2456` | inherent |
-| MSCH-Q13 | The June close adds four accrual columns (13 total), in 2020, 2024 and 2025 (S9-E). | `semantics.yml:2255-2274` | inherent |
+| MSCH-Q12 | A current estimate prints in eight reports: 2017-05, 2017-06, 2018-05, 2018-06, 2018-09, 2018-10, 2019-05 and 2019-06. In 2018-09 and 2018-10 it is the estimate of the year before, and `remaining` reads the budget (S9-E). The old code takes it for a form of 2024 on. | `semantics.yml:2451-2456` | inherent |
+| MSCH-Q13 | The June close adds four accrual columns (13 total), in each June from 2020 to 2025 (S9-E). | `semantics.yml:2255-2274` | inherent |
 | MSCH-Q14 | Remaining and percent identities are missing for 46 editions because the era profiles shadow the catch-all. | `semantics.yml:2246-2441`; `semantics.py:1657-1675`; `semantic_accounting.py:190` | artifact (first match, no inheritance) |
 | MSCH-Q15 | No exact Decimal or dash contract for School. | `tests/test_semantics.py:1944-1948` | artifact (contract rolled out family by family) |
 | MSCH-Q16 | Tax heading rows carry the parent for bare CURRENT YEAR and PRIOR YEARS rows. "FISCAL YEAR TO DATE" furniture must not reset it. | `tests/test_resolution.py:2601-2656, 3020-3113` | inherent |
