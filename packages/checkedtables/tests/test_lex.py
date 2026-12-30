@@ -923,7 +923,13 @@ def test_not_applicable_cells_are_never_numbers() -> None:
     for word in row:
         cell = lex_cell((word,), MONEY, SourceKind.TEXT_LAYER)
         assert cell == NotApplicable(word.text, (word.ref,))
-    assert reason("n/a") == "not_a_number"
+
+
+def test_a_lower_case_n_a_is_not_applicable() -> None:
+    # Fact 13 of docs/plans/step-10.md: 271 percent cells of the realty transfer reports.
+    assert lexed("n/a", PERCENT) == NotApplicable("n/a", (WordRef(SHA, 1, 0),))
+    (line,) = group_lines(page_from_text("Unclassified 184 $ 5,205 n/a n/a", SHA, 1))
+    assert has_values(line)
 
 
 def test_a_fund_that_prints_n_a_is_not_applicable() -> None:

@@ -21,7 +21,7 @@ _VALUE_GLYPHS = r"\d,.$%()\-\u2212\u2013\u2014"
 _MARK_WORD = compile(f"[{_MARKS}]+")
 _FOOTNOTE = compile(f"[0-9][{_MARKS}]*")
 _SPREADSHEET_ERRORS = ("#DIV/0!", "#VALUE!", "#REF!")
-_NOT_APPLICABLE = ("N/A", "NA", *_SPREADSHEET_ERRORS)
+_NOT_APPLICABLE = ("N/A", "NA", "n/a", *_SPREADSHEET_ERRORS)
 _VALUE_WORD = compile(
     rf"{'|'.join(_NOT_APPLICABLE)}|-|--|\u2013|\u2014|"
     rf"[{_VALUE_GLYPHS}]*\d[{_VALUE_GLYPHS}]*[{_MARKS}]*"
@@ -277,7 +277,7 @@ def has_values(line: Line) -> bool:
     """Return whether a line ends in a value word.
 
     The last word that is not a mark word decides. A mark word holds only ``*``, ``†``, ``‡``,
-    ``§``, ``#``, a backtick and superscript digits. A value word is ``N/A``, ``NA``, a
+    ``§``, ``#``, a backtick and superscript digits. A value word is ``N/A``, ``NA``, ``n/a``, a
     spreadsheet error (``#DIV/0!``, ``#VALUE!`` or ``#REF!``, MCITY-Q59), a dash placeholder
     (``-``, ``--``, an en dash or an em dash), or a digit with nothing else but ``,``, ``.``,
     ``$``, ``%``, parentheses, minus glyphs and trailing marks.

@@ -2310,13 +2310,13 @@ def group_lines(page: Page) -> tuple[Line, ...]: ...
     # shared under a tenth, the next 0.13.
 def page_lines(page: Page) -> PageLines: ...             # group_lines, and the page's rules
 def has_values(line: Line) -> bool: ...                  # a value word, as lanes_from_values defines it
-    # Decision 15 (section 16) adds value words at the step decision 18 names: n/a and na in
-    # lower case, U+2010 alone or as a minus sign.
+    # Decision 15 (section 16) adds value words at the step decision 18 names: na in lower
+    # case, U+2010 alone or as a minus sign.
     # The last word that is not a mark word decides. A mark word holds only *, †, ‡, §, #,
-    # a backtick and superscript digits. A value word is N/A, NA, a spreadsheet error (#DIV/0!,
-    # #VALUE! or #REF!, step 9, S9-C), a dash placeholder (-, --, an en dash, an em dash), or a
-    # digit with nothing else but , . $ % ( ), minus glyphs and trailing marks. "Class 100
-    # Total" has no values; "2.8" then a backtick word has.
+    # a backtick and superscript digits. A value word is N/A, NA, n/a (step 10, S10-D), a
+    # spreadsheet error (#DIV/0!, #VALUE! or #REF!, step 9, S9-C), a dash placeholder (-, --, an
+    # en dash, an em dash), or a digit with nothing else but , . $ % ( ), minus glyphs and
+    # trailing marks. "Class 100 Total" has no values; "2.8" then a backtick word has.
 def lines_text(lines: Sequence[Line]) -> str: ...
     # each line's text, joined with a newline
 
@@ -2490,8 +2490,8 @@ def lex_cell(words: Sequence[Word], col: ColumnSpec, source: SourceKind) -> Cell
     # As built:
     # In order: no words -> Blank; a word that holds "(cid:", a font code that extraction could
     # not decode, -> Unreadable font_code in every column (VAL-Q05); YEAR, CODE and TEXT
-    # columns -> Text; one word "N/A", "NA", "#DIV/0!", "#VALUE!" or "#REF!" -> NotApplicable,
-    # its text kept (decision 15; step 9, S9-C); one word "-", "--", en or em
+    # columns -> Text; one word "N/A", "NA", "n/a", "#DIV/0!", "#VALUE!" or "#REF!" ->
+    # NotApplicable, its text kept (decision 15; step 9, S9-C; step 10, S10-D); one word "-", "--", en or em
     # dash, alone or after one "$" word ("$ -", RTT-Q39) -> Dash(col.dash), so one word that
     # holds a space, such as "$ -", is neither.
     # Marks then leave the end of the cell into Amount.marks: *, †, ‡, §, #, a backtick,

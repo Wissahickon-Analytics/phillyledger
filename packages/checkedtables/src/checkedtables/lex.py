@@ -211,11 +211,11 @@ def lex_cell(words: Sequence[Word], col: ColumnSpec, source: SourceKind) -> Cell
 
     The rules apply in order. No words give `Blank`. A word that holds ``(cid:``, a font code
     that extraction could not decode, makes the cell `Unreadable` with "font_code" in every
-    column (VAL-Q05). A year, code or text column gives `Text`. One word "N/A", "NA", "#DIV/0!",
-    "#VALUE!" or "#REF!" gives `NotApplicable` with its text kept (decision 15), and one word
-    "-", "--", an en dash or an em dash, alone or after one ``$`` word, gives a `Dash` with the
-    column's meaning, so one word that holds a space, such as "$ -", is neither. A number may end
-    in marks, which the `Amount` keeps apart from its value:
+    column (VAL-Q05). A year, code or text column gives `Text`. One word "N/A", "NA", "n/a",
+    "#DIV/0!", "#VALUE!" or "#REF!" gives `NotApplicable` with its text kept (decision 15), and
+    one word "-", "--", an en dash or an em dash, alone or after one ``$`` word, gives a `Dash`
+    with the column's meaning, so one word that holds a space, such as "$ -", is neither. A number
+    may end in marks, which the `Amount` keeps apart from its value:
     the glyphs ``*``, ``†``, ``‡``, ``§``, ``#``, a backtick and superscript digits, and a last
     word of one digit, alone or with those glyphs after it as in "1*", under 0.7 of the size of
     the number word just before it whose bottom is above that word's bottom. That word is one
