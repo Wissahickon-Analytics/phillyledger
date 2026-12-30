@@ -5660,7 +5660,7 @@ def read_statement(table: str, eras: tuple[Era, ...], doc: Document,
                    ctx: ParseContext) -> ParseResult:
     schema = ctx.schema(table)
     pages: list[PageLines] = []
-    _, used = declared_run(ctx.table_pages, table)    # the pages that OCR reads (S9-E)
+    used: set[str] = set()
     for page in doc.pages:
         cleaned = split_welds(dedupe_overprint(page))                          # MCITY-Q18, Q62
         lines, dropped = drop_noted_lines(group_lines(cleaned), ctx.notes, page.number)
