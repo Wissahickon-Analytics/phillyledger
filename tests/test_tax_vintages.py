@@ -1,17 +1,24 @@
+from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import replace
 from datetime import date
 from decimal import Decimal
+from functools import cache
 
 import pytest
+from packages.datadesk.tests.core.editions import repo
+from tests.collections_reports import archived
+from tests.tax_reports import BIRT, SALES
 
 from checkedtables.cells import Reading
 from checkedtables.kinds import SourceKind
 from checkedtables.refs import Sha256
 from checkedtables.table import RowKind, TableId
 from datadesk.core.measures import Basis
+from datadesk.core.release.plan import edition_rows
 from datadesk.core.release.proof import Proof
 from datadesk.core.release.rows import DERIVED, BoundBy, EntityStatus, ReleaseRow
+from datadesk.core.tables.catalog import series_of
 from datadesk.core.vintage import VintagePolicy, select_canonical
 from datadesk.core.vocab import How, Quantity, Version, Window
 
@@ -169,3 +176,82 @@ def test_an_edition_that_prints_one_subject_twice_is_refused(policy: VintagePoli
     ]
     with pytest.raises(ValueError, match="prints one subject twice"):
         marked(policy, rows, STAMPS)
+
+
+DATED_BY = {
+    "share": "local_tax",
+    "pct_current": "local_tax",
+    "pct_prior1": "local_tax_prior1",
+    "pct_prior2": "local_tax_prior2",
+    "annualized": "local_tax",
+    "change": "local_tax",
+}
+
+
+@cache
+def planned(series: str) -> tuple[ReleaseRow, ...]:
+    """Return the rows of every indexed edition of a series, marked as a release marks them."""
+    spec = repo().catalog.dataset(series)
+    editions = archived(series).values()
+    rows = [row for each in editions for row in edition_rows(each, spec, ())]
+    listed_at = {each.version.edition.id(): each.version.listed_at for each in editions}
+    return select_canonical(spec.vintage, rows, {}, listed_at, series_of)
+
+
+def stated(series: str) -> list[ReleaseRow]:
+    return [row for row in planned(series) if row.is_canonical and row.how is None]
+
+
+@pytest.mark.enable_socket
+def test_birt_canonical_years_equal_the_old_split() -> None:
+    split = {2017: range(2004, 2008), 2018: (2008,), 2019: range(2009, 2018)}
+    split[2023] = range(2018, 2024)
+    rows = stated(BIRT)
+    assert len(rows) == 2_800
+    assert Counter((row.edition_id, row.value_year) for row in rows) == {
+        (f"{BIRT}:{end}-12-31:none", year): 35 * 4 for end, years in split.items() for year in years
+    }
+    cells = {(row.row_key, row.quantity, row.dims, row.value_year) for row in rows}
+    assert len(cells) == len(rows)
+
+
+@pytest.mark.enable_socket
+def test_sales_fy2019_is_canonical_from_the_prior_column_of_fy2020() -> None:
+    held: dict[int, list[ReleaseRow]] = {
+        year: [row for row in stated(SALES) if row.value_year == year] for year in range(2017, 2020)
+    }
+    fy2020 = f"{SALES}:2020-06-30:none"
+    lines = [row.row_key for row in held[2019]]
+    assert (len(lines), len(set(lines))) == (31, 31)
+    assert "line=famis" in lines
+    assert {(row.edition_id, row.column, row.caption_printed) for row in held[2019]} == {
+        (fy2020, "local_tax_prior1", "FY 19 Tax")
+    }
+    for year in (2017, 2018):
+        own = f"{SALES}:{year}-06-30:none"
+        assert Counter((row.edition_id, row.column) for row in held[year]) == {
+            (own, "entities"): 29,
+            (own, "local_tax"): 29,
+        }
+
+
+@pytest.mark.enable_socket
+def test_every_derived_row_is_canonical_and_dated_by_its_operand() -> None:
+    rows = planned(SALES)
+    years = {
+        (row.edition_id, row.table_instance, row.row_key, row.column): row.value_year
+        for row in rows
+    }
+    derived = [row for row in rows if row.how is not None]
+    assert Counter(row.column for row in derived) == {
+        "share": 408,
+        "pct_current": 89,
+        "pct_prior1": 89,
+        "pct_prior2": 89,
+        "annualized": 89,
+        "change": 89,
+    }
+    for row in derived:
+        assert row.is_canonical
+        dated_by = row.edition_id, row.table_instance, row.row_key, DATED_BY[row.column]
+        assert row.value_year == years[dated_by], row

@@ -1,0 +1,946 @@
+edition	year	entity_id	label	accounts	net_income	gross_receipts	total	accounts_prior	net_income_prior	gross_receipts_prior	total_prior
+birt_sector:2017-12-31:none	2017	phl_birt_sector_construction	Construction	3,152	20,471,087	11,003,232	31,474,319	3,353	17,278,800	10,881,863	28,160,663
+birt_sector:2017-12-31:none	2017	phl_birt_sector_manufacturing	Manufacturing, subtotal	1,268	9,500,883	5,498,396	14,999,279	1,414	12,702,270	5,848,645	18,550,915
+birt_sector:2017-12-31:none	2017	phl_birt_subsector_food_and_beverage_products	Food and Beverage Products	242	1,725,987	1,101,634	2,827,621	259	3,483,228	1,332,863	4,816,091
+birt_sector:2017-12-31:none	2017	phl_birt_subsector_chemicals_pharmaceuticals_and_petroleum	Chemicals, Pharmaceuticals & Petroleum	114	1,941,732	1,426,914	3,368,646	138	1,080,008	1,201,264	2,281,272
+birt_sector:2017-12-31:none	2017	phl_birt_subsector_other_manufacturing	Other Manufacturing	912	5,833,164	2,969,848	8,803,012	1,017	8,139,034	3,314,518	11,453,552
+birt_sector:2017-12-31:none	2017	phl_birt_sector_wholesale_trade	Wholesale Trade	1,635	9,233,347	10,186,874	19,420,221	1,842	11,686,495	12,261,105	23,947,600
+birt_sector:2017-12-31:none	2017	phl_birt_sector_retail_trade	Retail Trade	4,315	18,449,571	16,591,602	35,041,173	4,545	22,066,302	17,190,392	39,256,694
+birt_sector:2017-12-31:none	2017	phl_birt_sector_transportation_and_storage	Transportation and Storage	380	2,346,234	1,187,677	3,533,911	437	3,129,956	1,865,904	4,995,860
+birt_sector:2017-12-31:none	2017	phl_birt_sector_information	Information, subtotal	415	14,009,818	3,611,980	17,621,798	447	12,619,256	3,541,960	16,161,216
+birt_sector:2017-12-31:none	2017	phl_birt_subsector_publishing	Publishing	85	409,437	327,375	736,812	98	572,655	413,286	985,941
+birt_sector:2017-12-31:none	2017	phl_birt_subsector_broadcasting	Broadcasting (TV and Radio)	19	919,487	371,135	1,290,622	20	1,106,784	350,821	1,457,605
+birt_sector:2017-12-31:none	2017	phl_birt_subsector_telecommunications	Telecommunications	87	11,511,581	2,237,825	13,749,406	103	9,431,899	1,986,123	11,418,022
+birt_sector:2017-12-31:none	2017	phl_birt_subsector_other_information	Other Information	224	1,169,313	675,645	1,844,958	226	1,507,918	791,730	2,299,648
+birt_sector:2017-12-31:none	2017	phl_birt_sector_banking_and_related_activities	Banking and Related Activities	131	1,795,541	1,132,772	2,928,313	163	2,084,610	1,358,791	3,443,401
+birt_sector:2017-12-31:none	2017	phl_birt_sector_financial_investment_services	Financial Investment Services	182	5,234,919	5,007,096	10,242,015	216	4,884,159	6,359,653	11,243,812
+birt_sector:2017-12-31:none	2017	phl_birt_sector_insurance	Insurance	309	8,578,109	6,256,255	14,834,364	344	12,765,526	6,333,617	19,099,143
+birt_sector:2017-12-31:none	2017	phl_birt_sector_real_estate	Real Estate (including REITS)	6,917	47,548,855	7,421,562	54,970,417	6,880	48,710,676	7,149,883	55,860,559
+birt_sector:2017-12-31:none	2017	phl_birt_sector_professional_services	Professional Services, subtotal	3,763	90,132,526	13,237,004	103,369,530	4,038	100,740,788	14,215,229	114,956,017
+birt_sector:2017-12-31:none	2017	phl_birt_subsector_legal_services	Legal Services	1,184	57,317,084	4,895,848	62,212,932	1,241	64,011,527	4,979,944	68,991,471
+birt_sector:2017-12-31:none	2017	phl_birt_subsector_accounting_tax_and_payroll_services	Accounting, Tax and Payroll Services	220	15,415,034	1,751,157	17,166,191	226	15,062,330	1,683,349	16,745,679
+birt_sector:2017-12-31:none	2017	phl_birt_subsector_architect_and_engineering	Architect and Engineering	466	3,232,804	1,292,396	4,525,200	485	2,964,181	1,386,239	4,350,420
+birt_sector:2017-12-31:none	2017	phl_birt_subsector_computer_services	Computer Services	321	2,500,896	1,444,717	3,945,613	367	4,532,280	1,783,030	6,315,310
+birt_sector:2017-12-31:none	2017	phl_birt_subsector_management_and_technical_consulting	Management and Technical Consulting	771	6,640,051	2,341,476	8,981,527	845	7,847,334	2,628,732	10,476,066
+birt_sector:2017-12-31:none	2017	phl_birt_subsector_advertising	Advertising	146	2,279,597	531,586	2,811,183	161	3,688,014	644,902	4,332,916
+birt_sector:2017-12-31:none	2017	phl_birt_subsector_other_professional_services	Other Services	655	2,747,060	979,824	3,726,884	713	2,635,122	1,109,033	3,744,155
+birt_sector:2017-12-31:none	2017	phl_birt_sector_business_support_services	Business Support Services **1	1,168	5,239,286	2,921,823	8,161,109	1,248	5,187,698	3,019,938	8,207,636
+birt_sector:2017-12-31:none	2017	phl_birt_sector_educational_services	Educational Services	197	772,893	282,060	1,054,953	214	933,668	396,243	1,329,911
+birt_sector:2017-12-31:none	2017	phl_birt_sector_health_and_social_services	Health and Social Services	2,166	16,032,686	6,516,699	22,549,385	2,354	14,626,517	6,739,952	21,366,469
+birt_sector:2017-12-31:none	2017	phl_birt_sector_sports	Sports	15	1,600,960	539,012	2,139,972	16	1,610,030	696,767	2,306,797
+birt_sector:2017-12-31:none	2017	phl_birt_sector_hotels_and_other_accommodations	Hotels and Other Accommodations	96	3,072,338	1,321,532	4,393,870	102	6,030,939	1,423,383	7,454,322
+birt_sector:2017-12-31:none	2017	phl_birt_sector_restaurants_bars_and_other_food_services	Restaurants, Bars, and Other Food Services	2,485	8,086,617	3,848,365	11,934,982	2,640	8,181,487	4,217,005	12,398,492
+birt_sector:2017-12-31:none	2017	phl_birt_sector_other_repair_and_personal_services	Other Services **2	1,786	4,010,470	1,494,094	5,504,564	1,868	5,003,729	1,571,205	6,574,934
+birt_sector:2017-12-31:none	2017	phl_birt_sector_all_other_sectors	All Other Sectors	759	6,132,364	4,063,250	10,195,614	802	8,276,049	3,761,595	12,037,644
+birt_sector:2017-12-31:none	2017	phl_birt_sector_unclassified	Unclassified	3,348	5,339,352	1,926,685	7,266,037	2,007	5,266,396	2,080,754	7,347,150
+birt_sector:2017-12-31:none	2017	phl_birt_sector_total	Total	32,956	277,587,856	104,047,970	381,635,826	34,930	303,785,351	110,913,884	414,699,235
+birt_sector:2017-12-31:none	2015	phl_birt_sector_construction	Construction	3,707	15,889,130	10,556,514	26,445,644	4,305	12,146,737	9,473,224	21,619,961
+birt_sector:2017-12-31:none	2015	phl_birt_sector_manufacturing	Manufacturing, subtotal	1,569	12,722,975	6,176,901	18,899,876	1,816	22,941,325	6,246,375	29,187,700
+birt_sector:2017-12-31:none	2015	phl_birt_subsector_food_and_beverage_products	Food and Beverage Products	285	4,228,829	1,429,726	5,658,555	305	1,589,493	1,372,317	2,961,810
+birt_sector:2017-12-31:none	2015	phl_birt_subsector_chemicals_pharmaceuticals_and_petroleum	Chemicals, Pharmaceuticals & Petroleum	159	2,508,052	1,247,142	3,755,194	190	12,481,971	1,780,108	14,262,079
+birt_sector:2017-12-31:none	2015	phl_birt_subsector_other_manufacturing	Other Manufacturing	1,125	5,986,094	3,500,033	9,486,127	1,321	8,869,861	3,093,950	11,963,811
+birt_sector:2017-12-31:none	2015	phl_birt_sector_wholesale_trade	Wholesale Trade	2,006	13,297,265	12,465,461	25,762,726	2,237	13,778,614	12,566,363	26,344,977
+birt_sector:2017-12-31:none	2015	phl_birt_sector_retail_trade	Retail Trade	5,117	24,617,992	16,073,176	40,691,168	5,771	23,415,149	15,754,627	39,169,776
+birt_sector:2017-12-31:none	2015	phl_birt_sector_transportation_and_storage	Transportation and Storage	487	2,719,712	1,966,407	4,686,119	585	4,363,932	2,622,982	6,986,914
+birt_sector:2017-12-31:none	2015	phl_birt_sector_information	Information, subtotal	501	11,885,224	3,652,384	15,537,608	600	16,204,176	3,561,661	19,765,837
+birt_sector:2017-12-31:none	2015	phl_birt_subsector_publishing	Publishing	110	744,743	390,347	1,135,090	133	2,480,383	356,735	2,837,118
+birt_sector:2017-12-31:none	2015	phl_birt_subsector_broadcasting	Broadcasting (TV and Radio)	28	336,085	361,945	698,030	35	925,940	417,725	1,343,665
+birt_sector:2017-12-31:none	2015	phl_birt_subsector_telecommunications	Telecommunications	103	9,690,505	2,056,458	11,746,963	126	11,629,551	2,073,492	13,703,043
+birt_sector:2017-12-31:none	2015	phl_birt_subsector_other_information	Other Information	260	1,113,891	843,634	1,957,525	306	1,168,302	713,709	1,882,011
+birt_sector:2017-12-31:none	2015	phl_birt_sector_banking_and_related_activities	Banking and Related Activities	178	1,356,834	1,194,188	2,551,022	221	2,303,475	1,518,813	3,822,288
+birt_sector:2017-12-31:none	2015	phl_birt_sector_financial_investment_services	Financial Investment Services	257	10,359,546	11,938,614	22,298,160	300	10,402,943	8,568,909	18,971,852
+birt_sector:2017-12-31:none	2015	phl_birt_sector_insurance	Insurance	383	10,625,221	5,787,206	16,412,427	425	7,878,300	6,516,408	14,394,708
+birt_sector:2017-12-31:none	2015	phl_birt_sector_real_estate	Real Estate (including REITS)	8,189	49,617,917	7,145,532	56,763,449	10,624	50,913,802	7,010,301	57,924,103
+birt_sector:2017-12-31:none	2015	phl_birt_sector_professional_services	Professional Services, subtotal	4,590	95,229,172	14,445,655	109,674,827	5,534	99,569,328	12,503,259	112,072,587
+birt_sector:2017-12-31:none	2015	phl_birt_subsector_legal_services	Legal Services	1,406	58,807,680	4,796,906	63,604,586	1,663	61,107,129	4,917,442	66,024,571
+birt_sector:2017-12-31:none	2015	phl_birt_subsector_accounting_tax_and_payroll_services	Accounting, Tax and Payroll Services	274	15,036,896	1,588,670	16,625,566	337	14,307,360	1,387,131	15,694,491
+birt_sector:2017-12-31:none	2015	phl_birt_subsector_architect_and_engineering	Architect and Engineering	532	3,010,954	1,341,244	4,352,198	612	3,780,495	1,258,245	5,038,740
+birt_sector:2017-12-31:none	2015	phl_birt_subsector_computer_services	Computer Services	416	3,740,563	2,537,480	6,278,043	488	2,667,476	1,263,766	3,931,242
+birt_sector:2017-12-31:none	2015	phl_birt_subsector_management_and_technical_consulting	Management and Technical Consulting	993	9,720,523	2,614,260	12,334,783	1,221	10,511,794	2,183,941	12,695,735
+birt_sector:2017-12-31:none	2015	phl_birt_subsector_advertising	Advertising	177	1,754,749	451,358	2,206,107	212	1,708,381	452,913	2,161,294
+birt_sector:2017-12-31:none	2015	phl_birt_subsector_other_professional_services	Other Services	792	3,157,807	1,115,737	4,273,544	1,001	5,486,693	1,039,821	6,526,514
+birt_sector:2017-12-31:none	2015	phl_birt_sector_business_support_services	Business Support Services **1	1,451	5,102,342	3,215,122	8,317,464	1,749	4,827,221	3,159,458	7,986,679
+birt_sector:2017-12-31:none	2015	phl_birt_sector_educational_services	Educational Services	242	920,048	451,485	1,371,533	307	982,371	489,798	1,472,169
+birt_sector:2017-12-31:none	2015	phl_birt_sector_health_and_social_services	Health and Social Services	2,645	15,419,421	6,559,944	21,979,365	3,175	13,716,086	6,467,950	20,184,036
+birt_sector:2017-12-31:none	2015	phl_birt_sector_sports	Sports	15	886,906	657,279	1,544,185	17	2,213,508	701,202	2,914,710
+birt_sector:2017-12-31:none	2015	phl_birt_sector_hotels_and_other_accommodations	Hotels and Other Accommodations	109	3,445,457	1,176,506	4,621,963	110	2,028,266	1,169,511	3,197,777
+birt_sector:2017-12-31:none	2015	phl_birt_sector_restaurants_bars_and_other_food_services	Restaurants, Bars, and Other Food Services	2,969	6,987,901	3,883,780	10,871,681	3,438	6,406,109	3,796,208	10,202,317
+birt_sector:2017-12-31:none	2015	phl_birt_sector_other_repair_and_personal_services	Other Services **2	2,247	4,792,623	1,538,294	6,330,917	2,731	4,511,518	1,564,330	6,075,848
+birt_sector:2017-12-31:none	2015	phl_birt_sector_all_other_sectors	All Other Sectors	936	7,979,031	3,503,595	11,482,626	1,075	7,841,415	3,347,102	11,188,517
+birt_sector:2017-12-31:none	2015	phl_birt_sector_unclassified	Unclassified	2,571	4,142,782	1,444,034	5,586,816	3,406	3,310,466	1,050,089	4,360,555
+birt_sector:2017-12-31:none	2015	phl_birt_sector_total	Total	40,169	297,997,499	113,832,077	411,829,576	48,426	309,754,741	108,088,570	417,843,311
+birt_sector:2017-12-31:none	2013	phl_birt_sector_construction	Construction	6,533	11,129,956	8,966,684	20,096,640	6,771	13,010,722	8,011,505	21,022,227
+birt_sector:2017-12-31:none	2013	phl_birt_sector_manufacturing	Manufacturing, subtotal	2,245	16,966,097	5,305,310	22,271,407	2,387	15,086,434	5,333,003	20,419,437
+birt_sector:2017-12-31:none	2013	phl_birt_subsector_food_and_beverage_products	Food and Beverage Products	329	1,565,727	1,287,795	2,853,522	343	1,927,759	1,307,217	3,234,976
+birt_sector:2017-12-31:none	2013	phl_birt_subsector_chemicals_pharmaceuticals_and_petroleum	Chemicals, Pharmaceuticals & Petroleum	212	6,755,265	780,367	7,535,632	219	6,557,734	985,726	7,543,460
+birt_sector:2017-12-31:none	2013	phl_birt_subsector_other_manufacturing	Other Manufacturing	1,704	8,645,105	3,237,148	11,882,253	1,825	6,600,941	3,040,060	9,641,001
+birt_sector:2017-12-31:none	2013	phl_birt_sector_wholesale_trade	Wholesale Trade	2,688	12,466,782	11,423,622	23,890,404	2,892	17,923,671	11,290,562	29,214,233
+birt_sector:2017-12-31:none	2013	phl_birt_sector_retail_trade	Retail Trade	7,922	22,348,640	16,184,827	38,533,467	8,231	20,226,071	15,588,027	35,814,098
+birt_sector:2017-12-31:none	2013	phl_birt_sector_transportation_and_storage	Transportation and Storage	922	3,304,991	1,300,341	4,605,332	933	2,296,093	1,166,679	3,462,772
+birt_sector:2017-12-31:none	2013	phl_birt_sector_information	Information, subtotal	945	16,455,752	3,859,649	20,315,401	977	15,638,918	3,654,230	19,293,148
+birt_sector:2017-12-31:none	2013	phl_birt_subsector_publishing	Publishing	200	2,920,213	342,643	3,262,856	212	3,106,174	459,768	3,565,942
+birt_sector:2017-12-31:none	2013	phl_birt_subsector_broadcasting	Broadcasting (TV and Radio)	44	1,946,088	484,869	2,430,957	47	2,958,151	442,600	3,400,751
+birt_sector:2017-12-31:none	2013	phl_birt_subsector_telecommunications	Telecommunications	154	10,244,978	2,334,887	12,579,865	161	8,680,967	2,139,394	10,820,361
+birt_sector:2017-12-31:none	2013	phl_birt_subsector_other_information	Other Information	547	1,344,473	697,250	2,041,723	557	893,626	612,468	1,506,094
+birt_sector:2017-12-31:none	2013	phl_birt_sector_banking_and_related_activities	Banking and Related Activities	267	1,552,200	1,053,420	2,605,620	304	1,496,136	1,188,657	2,684,793
+birt_sector:2017-12-31:none	2013	phl_birt_sector_financial_investment_services	Financial Investment Services	386	13,582,368	5,637,017	19,219,385	399	9,270,551	6,573,198	15,843,749
+birt_sector:2017-12-31:none	2013	phl_birt_sector_insurance	Insurance	614	7,319,538	3,906,363	11,225,901	608	7,514,127	4,346,341	11,860,468
+birt_sector:2017-12-31:none	2013	phl_birt_sector_real_estate	Real Estate (including REITS)	32,702	46,583,022	7,502,124	54,085,146	33,166	46,120,624	7,498,605	53,619,229
+birt_sector:2017-12-31:none	2013	phl_birt_sector_professional_services	Professional Services, subtotal	9,798	91,932,545	11,749,722	103,682,266	10,045	97,936,662	11,844,848	109,781,510
+birt_sector:2017-12-31:none	2013	phl_birt_subsector_legal_services	Legal Services	2,658	60,026,840	4,693,339	64,720,179	2,734	62,847,057	4,793,336	67,640,393
+birt_sector:2017-12-31:none	2013	phl_birt_subsector_accounting_tax_and_payroll_services	Accounting, Tax and Payroll Services	750	12,443,503	1,250,705	13,694,208	810	14,664,850	1,221,327	15,886,177
+birt_sector:2017-12-31:none	2013	phl_birt_subsector_architect_and_engineering	Architect and Engineering	948	2,700,255	1,166,521	3,866,776	976	2,764,615	1,142,722	3,907,337
+birt_sector:2017-12-31:none	2013	phl_birt_subsector_computer_services	Computer Services	735	2,529,615	1,260,970	3,790,585	760	3,088,019	1,177,344	4,265,363
+birt_sector:2017-12-31:none	2013	phl_birt_subsector_management_and_technical_consulting	Management and Technical Consulting	2,339	8,931,818	2,098,118	11,029,935	2,443	9,806,500	2,321,128	12,127,628
+birt_sector:2017-12-31:none	2013	phl_birt_subsector_advertising	Advertising	317	1,654,241	439,617	2,093,858	339	1,380,751	471,986	1,852,737
+birt_sector:2017-12-31:none	2013	phl_birt_subsector_other_professional_services	Other Services	2,051	3,646,273	840,452	4,486,725	1,983	3,384,870	717,005	4,101,875
+birt_sector:2017-12-31:none	2013	phl_birt_sector_business_support_services	Business Support Services **1	3,120	5,161,353	3,022,444	8,183,797	3,247	5,432,892	3,018,362	8,451,254
+birt_sector:2017-12-31:none	2013	phl_birt_sector_educational_services	Educational Services	828	1,335,704	516,219	1,851,923	859	1,511,474	524,715	2,036,189
+birt_sector:2017-12-31:none	2013	phl_birt_sector_health_and_social_services	Health and Social Services	4,981	16,925,407	6,784,366	23,709,773	5,278	17,085,596	6,606,486	23,692,082
+birt_sector:2017-12-31:none	2013	phl_birt_sector_sports	Sports	31	1,849,289	733,194	2,582,483	35	2,781,077	729,128	3,510,205
+birt_sector:2017-12-31:none	2013	phl_birt_sector_hotels_and_other_accommodations	Hotels and Other Accommodations	129	1,406,601	1,110,310	2,516,911	136	2,001,651	1,129,489	3,131,140
+birt_sector:2017-12-31:none	2013	phl_birt_sector_restaurants_bars_and_other_food_services	Restaurants, Bars, and Other Food Services	4,337	7,036,463	3,815,545	10,852,008	4,444	6,969,783	3,791,230	10,761,013
+birt_sector:2017-12-31:none	2013	phl_birt_sector_other_repair_and_personal_services	Other Services **2	5,028	6,509,119	1,814,359	8,323,478	5,285	6,509,453	1,562,924	8,072,377
+birt_sector:2017-12-31:none	2013	phl_birt_sector_all_other_sectors	All Other Sectors	2,759	5,839,640	3,239,266	9,078,906	2,833	4,839,103	3,097,184	7,936,287
+birt_sector:2017-12-31:none	2013	phl_birt_sector_unclassified	Unclassified	12,810	6,583,101	1,200,635	7,783,736	13,182	6,034,801	1,064,996	7,099,797
+birt_sector:2017-12-31:none	2013	phl_birt_sector_total	Total	99,045	296,288,567	99,125,417	395,413,984	102,012	299,685,839	98,020,169	397,706,008
+birt_sector:2017-12-31:none	2011	phl_birt_sector_construction	Construction	6,858	11,498,737	7,740,956	19,239,693	6,711	16,174,708	8,175,724	24,350,432
+birt_sector:2017-12-31:none	2011	phl_birt_sector_manufacturing	Manufacturing, subtotal	2,494	12,184,276	5,823,927	18,008,203	2,424	13,178,367	5,677,485	18,855,852
+birt_sector:2017-12-31:none	2011	phl_birt_subsector_food_and_beverage_products	Food and Beverage Products	358	1,317,959	1,276,123	2,594,082	361	1,352,286	1,269,040	2,621,326
+birt_sector:2017-12-31:none	2011	phl_birt_subsector_chemicals_pharmaceuticals_and_petroleum	Chemicals, Pharmaceuticals & Petroleum	226	5,466,523	1,733,441	7,199,964	207	6,764,923	1,577,631	8,342,554
+birt_sector:2017-12-31:none	2011	phl_birt_subsector_other_manufacturing	Other Manufacturing	1,910	5,399,794	2,814,363	8,214,157	1,856	5,061,158	2,830,814	7,891,972
+birt_sector:2017-12-31:none	2011	phl_birt_sector_wholesale_trade	Wholesale Trade	2,954	11,916,748	10,763,503	22,680,251	2,886	10,369,463	9,764,090	20,133,553
+birt_sector:2017-12-31:none	2011	phl_birt_sector_retail_trade	Retail Trade	8,428	17,263,829	15,727,251	32,991,080	8,254	15,398,745	14,226,832	29,625,577
+birt_sector:2017-12-31:none	2011	phl_birt_sector_transportation_and_storage	Transportation and Storage	961	2,986,425	997,268	3,983,693	951	3,440,709	856,351	4,297,060
+birt_sector:2017-12-31:none	2011	phl_birt_sector_information	Information, subtotal	1,000	10,361,918	3,539,069	13,900,987	966	11,032,957	3,392,914	14,425,871
+birt_sector:2017-12-31:none	2011	phl_birt_subsector_publishing	Publishing	222	3,097,096	397,198	3,494,294	214	3,351,253	373,070	3,724,323
+birt_sector:2017-12-31:none	2011	phl_birt_subsector_broadcasting	Broadcasting (TV and Radio)	47	2,433,655	442,705	2,876,360	43	1,674,430	338,461	2,012,891
+birt_sector:2017-12-31:none	2011	phl_birt_subsector_telecommunications	Telecommunications	191	4,023,132	2,014,756	6,037,888	198	5,027,042	2,152,514	7,179,556
+birt_sector:2017-12-31:none	2011	phl_birt_subsector_other_information	Other Information	540	808,035	684,410	1,492,445	511	980,232	528,869	1,509,101
+birt_sector:2017-12-31:none	2011	phl_birt_sector_banking_and_related_activities	Banking and Related Activities	315	1,799,582	868,289	2,667,871	318	1,302,890	690,265	1,993,155
+birt_sector:2017-12-31:none	2011	phl_birt_sector_financial_investment_services	Financial Investment Services	433	9,075,764	5,879,150	14,954,914	451	15,744,222	5,652,520	21,396,742
+birt_sector:2017-12-31:none	2011	phl_birt_sector_insurance	Insurance	616	7,789,072	5,404,479	13,193,551	603	4,791,865	5,811,974	10,603,839
+birt_sector:2017-12-31:none	2011	phl_birt_sector_real_estate	Real Estate (including REITS)	32,851	34,832,442	6,823,761	41,656,203	31,107	40,224,338	6,650,912	46,875,250
+birt_sector:2017-12-31:none	2011	phl_birt_sector_professional_services	Professional Services, subtotal	10,074	93,229,619	11,281,304	104,510,923	9,719	84,683,309	10,458,968	95,142,277
+birt_sector:2017-12-31:none	2011	phl_birt_subsector_legal_services	Legal Services	2,788	59,556,776	4,704,168	64,260,944	2,810	57,874,782	4,693,582	62,568,364
+birt_sector:2017-12-31:none	2011	phl_birt_subsector_accounting_tax_and_payroll_services	Accounting, Tax and Payroll Services	843	12,293,016	1,104,709	13,397,725	851	11,267,048	1,001,696	12,268,744
+birt_sector:2017-12-31:none	2011	phl_birt_subsector_architect_and_engineering	Architect and Engineering	985	4,874,945	1,236,482	6,111,427	928	2,546,191	1,115,788	3,661,979
+birt_sector:2017-12-31:none	2011	phl_birt_subsector_computer_services	Computer Services	772	2,764,418	1,124,189	3,888,607	759	1,760,856	1,022,483	2,783,339
+birt_sector:2017-12-31:none	2011	phl_birt_subsector_management_and_technical_consulting	Management and Technical Consulting	2,452	9,661,453	1,991,073	11,652,526	2,356	6,567,403	1,545,521	8,112,924
+birt_sector:2017-12-31:none	2011	phl_birt_subsector_advertising	Advertising	346	1,275,182	437,849	1,713,031	359	1,281,454	439,044	1,720,498
+birt_sector:2017-12-31:none	2011	phl_birt_subsector_other_professional_services	Other Services	1,888	2,803,829	682,834	3,486,663	1,656	3,385,575	640,854	4,026,429
+birt_sector:2017-12-31:none	2011	phl_birt_sector_business_support_services	Business Support Services **1	3,384	5,198,671	3,046,763	8,245,434	3,286	5,227,589	2,910,759	8,138,348
+birt_sector:2017-12-31:none	2011	phl_birt_sector_educational_services	Educational Services	881	1,678,122	521,569	2,199,691	831	1,915,367	542,388	2,457,755
+birt_sector:2017-12-31:none	2011	phl_birt_sector_health_and_social_services	Health and Social Services	5,418	16,814,058	6,436,918	23,250,976	5,368	16,686,136	5,956,079	22,642,215
+birt_sector:2017-12-31:none	2011	phl_birt_sector_sports	Sports	44	3,713,470	910,890	4,624,360	44	377,891	934,382	1,312,273
+birt_sector:2017-12-31:none	2011	phl_birt_sector_hotels_and_other_accommodations	Hotels and Other Accommodations	141	1,086,464	1,050,336	2,136,800	151	1,000,483	983,748	1,984,231
+birt_sector:2017-12-31:none	2011	phl_birt_sector_restaurants_bars_and_other_food_services	Restaurants, Bars, and Other Food Services	4,568	6,316,090	3,654,267	9,970,357	4,490	5,891,989	3,311,381	9,203,370
+birt_sector:2017-12-31:none	2011	phl_birt_sector_other_repair_and_personal_services	Other Services **2	5,453	5,840,928	1,600,092	7,441,020	5,387	5,708,344	1,515,114	7,223,458
+birt_sector:2017-12-31:none	2011	phl_birt_sector_all_other_sectors	All Other Sectors	2,820	6,351,190	2,906,663	9,257,853	2,662	3,999,502	1,905,256	5,904,758
+birt_sector:2017-12-31:none	2011	phl_birt_sector_unclassified	Unclassified	13,132	5,562,989	987,514	6,550,503	13,087	6,051,744	1,442,623	7,494,367
+birt_sector:2017-12-31:none	2011	phl_birt_sector_total	Total	102,825	265,500,394	95,963,969	361,464,363	99,696	263,200,618	90,859,765	354,060,383
+birt_sector:2017-12-31:none	2009	phl_birt_sector_construction	Construction	6,525	18,242,001	8,687,249	26,929,250	6,737	15,803,978	9,812,453	25,616,431
+birt_sector:2017-12-31:none	2009	phl_birt_sector_manufacturing	Manufacturing, subtotal	2,332	11,419,046	5,938,092	17,357,138	2,420	22,842,541	6,896,254	29,738,795
+birt_sector:2017-12-31:none	2009	phl_birt_subsector_food_and_beverage_products	Food and Beverage Products	352	1,286,220	1,326,838	2,613,058	360	1,013,290	1,460,735	2,474,025
+birt_sector:2017-12-31:none	2009	phl_birt_subsector_chemicals_pharmaceuticals_and_petroleum	Chemicals, Pharmaceuticals & Petroleum	194	4,283,049	1,617,780	5,900,829	199	14,850,765	2,474,214	17,324,979
+birt_sector:2017-12-31:none	2009	phl_birt_subsector_other_manufacturing	Other Manufacturing	1,786	5,849,777	2,993,474	8,843,251	1,861	6,978,486	2,961,305	9,939,791
+birt_sector:2017-12-31:none	2009	phl_birt_sector_wholesale_trade	Wholesale Trade	2,660	9,401,869	8,824,701	18,226,570	2,710	12,228,075	9,826,067	22,054,142
+birt_sector:2017-12-31:none	2009	phl_birt_sector_retail_trade	Retail Trade	8,085	13,441,266	14,575,470	28,016,736	8,255	14,406,098	14,852,667	29,258,765
+birt_sector:2017-12-31:none	2009	phl_birt_sector_transportation_and_storage	Transportation and Storage	923	1,781,595	809,970	2,591,565	973	1,813,655	901,297	2,714,952
+birt_sector:2017-12-31:none	2009	phl_birt_sector_information	Information, subtotal	894	11,690,205	3,568,891	15,259,096	906	11,974,586	4,436,659	16,411,245
+birt_sector:2017-12-31:none	2009	phl_birt_subsector_publishing	Publishing	212	3,446,425	401,648	3,848,073	218	2,637,307	497,633	3,134,940
+birt_sector:2017-12-31:none	2009	phl_birt_subsector_broadcasting	Broadcasting (TV and Radio)	42	2,055,941	288,775	2,344,716	46	1,511,507	307,477	1,818,984
+birt_sector:2017-12-31:none	2009	phl_birt_subsector_telecommunications	Telecommunications	173	5,276,090	2,406,120	7,682,210	179	6,867,106	3,133,230	10,000,336
+birt_sector:2017-12-31:none	2009	phl_birt_subsector_other_information	Other Information	467	911,749	472,348	1,384,097	463	958,666	498,319	1,456,985
+birt_sector:2017-12-31:none	2009	phl_birt_sector_banking_and_related_activities	Banking and Related Activities	333	1,578,552	451,612	2,030,164	388	2,223,716	875,492	3,099,208
+birt_sector:2017-12-31:none	2009	phl_birt_sector_financial_investment_services	Financial Investment Services	429	11,217,723	4,221,910	15,439,633	460	10,101,963	5,587,224	15,689,187
+birt_sector:2017-12-31:none	2009	phl_birt_sector_insurance	Insurance	628	4,200,533	4,515,381	8,715,914	643	3,257,716	4,656,684	7,914,400
+birt_sector:2017-12-31:none	2009	phl_birt_sector_real_estate	Real Estate (including REITS)	30,185	31,810,449	6,312,817	38,123,266	30,224	39,875,822	7,005,532	46,881,354
+birt_sector:2017-12-31:none	2009	phl_birt_sector_professional_services	Professional Services, subtotal	9,348	83,232,315	10,553,084	93,785,399	9,350	94,023,663	11,138,597	105,162,260
+birt_sector:2017-12-31:none	2009	phl_birt_subsector_legal_services	Legal Services	2,788	56,307,083	4,777,344	61,084,427	2,825	65,606,617	5,022,300	70,628,917
+birt_sector:2017-12-31:none	2009	phl_birt_subsector_accounting_tax_and_payroll_services	Accounting, Tax and Payroll Services	851	11,558,507	1,003,802	12,562,309	864	11,317,828	976,361	12,294,189
+birt_sector:2017-12-31:none	2009	phl_birt_subsector_architect_and_engineering	Architect and Engineering	880	3,364,619	1,225,672	4,590,291	903	3,617,130	1,349,925	4,967,055
+birt_sector:2017-12-31:none	2009	phl_birt_subsector_computer_services	Computer Services	738	1,500,867	872,574	2,373,441	746	1,635,091	940,242	2,575,333
+birt_sector:2017-12-31:none	2009	phl_birt_subsector_management_and_technical_consulting	Management and Technical Consulting	2,202	6,235,918	1,647,821	7,883,739	2,180	7,192,182	1,700,842	8,893,024
+birt_sector:2017-12-31:none	2009	phl_birt_subsector_advertising	Advertising	368	1,091,255	486,498	1,577,753	354	1,638,709	519,878	2,158,587
+birt_sector:2017-12-31:none	2009	phl_birt_subsector_other_professional_services	Other Services	1,521	3,174,066	539,373	3,713,439	1,478	3,016,106	629,049	3,645,155
+birt_sector:2017-12-31:none	2009	phl_birt_sector_business_support_services	Business Support Services **1	3,144	4,551,135	2,655,855	7,206,990	3,224	4,779,093	2,620,897	7,399,990
+birt_sector:2017-12-31:none	2009	phl_birt_sector_educational_services	Educational Services	787	1,873,919	571,973	2,445,892	778	1,549,431	538,299	2,087,730
+birt_sector:2017-12-31:none	2009	phl_birt_sector_health_and_social_services	Health and Social Services	5,349	16,422,526	5,842,798	22,265,324	5,537	17,277,489	5,843,128	23,120,617
+birt_sector:2017-12-31:none	2009	phl_birt_sector_sports	Sports	39	2,392,196	893,776	3,285,972	32	1,496,700	817,217	2,313,917
+birt_sector:2017-12-31:none	2009	phl_birt_sector_hotels_and_other_accommodations	Hotels and Other Accommodations	144	1,153,252	1,070,464	2,223,716	158	1,168,676	1,262,518	2,431,194
+birt_sector:2017-12-31:none	2009	phl_birt_sector_restaurants_bars_and_other_food_services	Restaurants, Bars, and Other Food Services	4,398	6,209,114	3,242,862	9,451,976	4,532	6,282,626	3,328,488	9,611,114
+birt_sector:2017-12-31:none	2009	phl_birt_sector_other_repair_and_personal_services	Other Services **2	5,291	5,221,814	1,457,080	6,678,894	5,467	6,127,855	1,499,343	7,627,198
+birt_sector:2017-12-31:none	2009	phl_birt_sector_all_other_sectors	All Other Sectors	2,471	4,918,022	2,213,346	7,131,368	2,440	4,455,396	2,352,075	6,807,471
+birt_sector:2017-12-31:none	2009	phl_birt_sector_unclassified	Unclassified	12,342	5,105,556	958,123	6,063,679	12,117	5,012,857	858,627	5,871,484
+birt_sector:2017-12-31:none	2009	phl_birt_sector_total	Total	96,307	245,863,088	87,365,454	333,228,542	97,351	276,701,936	95,109,518	371,811,454
+birt_sector:2017-12-31:none	2007	phl_birt_sector_construction	Construction	6,509	15,288,028	9,414,070	24,702,098	6,459	12,261,059	9,696,991	21,958,050
+birt_sector:2017-12-31:none	2007	phl_birt_sector_manufacturing	Manufacturing, subtotal	2,257	28,104,406	6,664,423	34,768,829	2,230	23,608,000	6,387,272	29,995,272
+birt_sector:2017-12-31:none	2007	phl_birt_subsector_food_and_beverage_products	Food and Beverage Products	332	1,524,538	1,617,117	3,141,655	321	1,866,197	1,506,321	3,372,518
+birt_sector:2017-12-31:none	2007	phl_birt_subsector_chemicals_pharmaceuticals_and_petroleum	Chemicals, Pharmaceuticals & Petroleum	185	20,612,292	2,137,873	22,750,165	175	16,008,321	1,872,090	17,880,411
+birt_sector:2017-12-31:none	2007	phl_birt_subsector_other_manufacturing	Other Manufacturing	1,740	5,967,576	2,909,433	8,877,009	1,734	5,733,482	3,008,861	8,742,343
+birt_sector:2017-12-31:none	2007	phl_birt_sector_wholesale_trade	Wholesale Trade	2,581	9,299,106	10,153,352	19,452,458	2,568	9,048,088	10,476,642	19,524,730
+birt_sector:2017-12-31:none	2007	phl_birt_sector_retail_trade	Retail Trade	8,079	14,668,574	14,924,517	29,593,091	8,196	15,022,678	14,648,441	29,671,119
+birt_sector:2017-12-31:none	2007	phl_birt_sector_transportation_and_storage	Transportation and Storage	922	2,095,516	1,111,638	3,207,154	881	1,702,742	1,189,739	2,892,481
+birt_sector:2017-12-31:none	2007	phl_birt_sector_information	Information, subtotal	824	10,946,170	3,556,627	14,502,797	775	9,847,209	3,481,793	13,329,002
+birt_sector:2017-12-31:none	2007	phl_birt_subsector_publishing	Publishing	209	3,439,390	492,118	3,931,508	213	4,408,273	625,183	5,033,456
+birt_sector:2017-12-31:none	2007	phl_birt_subsector_broadcasting	Broadcasting (TV and Radio)	44	1,975,078	261,796	2,236,874	39	1,906,572	307,168	2,213,740
+birt_sector:2017-12-31:none	2007	phl_birt_subsector_telecommunications	Telecommunications	164	4,531,441	2,393,743	6,925,184	156	3,010,111	2,246,898	5,257,009
+birt_sector:2017-12-31:none	2007	phl_birt_subsector_other_information	Other Information	407	1,000,261	408,970	1,409,231	367	522,253	302,544	824,797
+birt_sector:2017-12-31:none	2007	phl_birt_sector_banking_and_related_activities	Banking and Related Activities	417	1,555,754	1,184,385	2,740,139	432	1,583,206	1,293,988	2,877,194
+birt_sector:2017-12-31:none	2007	phl_birt_sector_financial_investment_services	Financial Investment Services	488	15,027,937	5,028,188	20,056,125	476	16,007,157	5,013,131	21,020,288
+birt_sector:2017-12-31:none	2007	phl_birt_sector_insurance	Insurance	625	3,455,818	4,912,372	8,368,190	619	10,325,375	6,795,439	17,120,814
+birt_sector:2017-12-31:none	2007	phl_birt_sector_real_estate	Real Estate (including REITS)	28,863	52,003,517	8,341,016	60,344,533	28,245	74,187,425	8,419,110	82,606,535
+birt_sector:2017-12-31:none	2007	phl_birt_sector_professional_services	Professional Services, subtotal	8,918	83,367,384	11,101,216	94,468,600	8,519	76,706,263	10,850,046	87,556,309
+birt_sector:2017-12-31:none	2007	phl_birt_subsector_legal_services	Legal Services	2,834	56,912,846	5,086,502	61,999,348	2,809	51,672,437	5,112,219	56,784,656
+birt_sector:2017-12-31:none	2007	phl_birt_subsector_accounting_tax_and_payroll_services	Accounting, Tax and Payroll Services	830	11,601,629	1,004,055	12,605,684	822	10,551,203	1,059,057	11,610,260
+birt_sector:2017-12-31:none	2007	phl_birt_subsector_architect_and_engineering	Architect and Engineering	856	3,263,400	1,263,951	4,527,351	817	2,884,459	1,170,489	4,054,948
+birt_sector:2017-12-31:none	2007	phl_birt_subsector_computer_services	Computer Services	700	1,393,866	926,629	2,320,495	639	1,376,315	711,151	2,087,466
+birt_sector:2017-12-31:none	2007	phl_birt_subsector_management_and_technical_consulting	Management and Technical Consulting	2,027	6,377,264	1,749,798	8,127,062	1,876	6,365,603	1,740,898	8,106,501
+birt_sector:2017-12-31:none	2007	phl_birt_subsector_advertising	Advertising	355	1,698,215	548,473	2,246,688	353	1,859,287	569,078	2,428,365
+birt_sector:2017-12-31:none	2007	phl_birt_subsector_other_professional_services	Other Services	1,316	2,120,164	521,808	2,641,972	1,203	1,996,959	487,154	2,484,113
+birt_sector:2017-12-31:none	2007	phl_birt_sector_business_support_services	Business Support Services **1	3,054	4,581,775	2,785,676	7,367,451	3,018	4,365,471	3,021,556	7,387,027
+birt_sector:2017-12-31:none	2007	phl_birt_sector_educational_services	Educational Services	692	2,077,067	521,054	2,598,121	625	1,959,918	559,508	2,519,426
+birt_sector:2017-12-31:none	2007	phl_birt_sector_health_and_social_services	Health and Social Services	5,392	15,792,548	5,646,491	21,439,039	5,192	14,309,042	5,814,313	20,123,355
+birt_sector:2017-12-31:none	2007	phl_birt_sector_sports	Sports	24	1,091,098	651,487	1,742,585	21	991,436	643,703	1,635,139
+birt_sector:2017-12-31:none	2007	phl_birt_sector_hotels_and_other_accommodations	Hotels and Other Accommodations	164	1,495,879	1,411,789	2,907,668	177	1,984,737	1,624,825	3,609,562
+birt_sector:2017-12-31:none	2007	phl_birt_sector_restaurants_bars_and_other_food_services	Restaurants, Bars, and Other Food Services	4,451	6,185,705	3,114,443	9,300,148	4,521	6,369,373	3,471,160	9,840,533
+birt_sector:2017-12-31:none	2007	phl_birt_sector_other_repair_and_personal_services	Other Services **2	5,343	6,178,005	1,639,507	7,817,512	5,364	5,393,062	1,787,209	7,180,271
+birt_sector:2017-12-31:none	2007	phl_birt_sector_all_other_sectors	All Other Sectors	2,264	7,118,337	2,237,197	9,355,534	2,112	4,891,527	2,268,719	7,160,246
+birt_sector:2017-12-31:none	2007	phl_birt_sector_unclassified	Unclassified	11,121	5,760,142	1,085,360	6,845,502	10,616	6,731,118	1,130,033	7,861,151
+birt_sector:2017-12-31:none	2007	phl_birt_sector_total	Total	92,988	286,092,766	95,484,808	381,577,574	91,046	297,294,886	98,573,618	395,868,504
+birt_sector:2017-12-31:none	2005	phl_birt_sector_construction	Construction	6,069	9,942,203	9,891,569	19,833,772	6,002	8,590,717	9,192,929	17,783,646
+birt_sector:2017-12-31:none	2005	phl_birt_sector_manufacturing	Manufacturing, subtotal	2,171	25,586,958	6,637,391	32,224,349	2,213	13,638,208	6,357,514	19,995,722
+birt_sector:2017-12-31:none	2005	phl_birt_subsector_food_and_beverage_products	Food and Beverage Products	309	2,611,972	1,702,787	4,314,759	298	1,947,502	1,702,856	3,650,358
+birt_sector:2017-12-31:none	2005	phl_birt_subsector_chemicals_pharmaceuticals_and_petroleum	Chemicals, Pharmaceuticals & Petroleum	166	17,858,927	1,963,296	19,822,223	165	6,480,196	1,832,347	8,312,543
+birt_sector:2017-12-31:none	2005	phl_birt_subsector_other_manufacturing	Other Manufacturing	1,696	5,116,059	2,971,308	8,087,367	1,750	5,210,510	2,822,311	8,032,821
+birt_sector:2017-12-31:none	2005	phl_birt_sector_wholesale_trade	Wholesale Trade	2,522	8,179,950	10,697,893	18,877,843	2,501	6,755,858	11,604,480	18,360,338
+birt_sector:2017-12-31:none	2005	phl_birt_sector_retail_trade	Retail Trade	8,090	15,168,912	16,531,274	31,700,186	8,318	14,043,398	17,338,588	31,381,986
+birt_sector:2017-12-31:none	2005	phl_birt_sector_transportation_and_storage	Transportation and Storage	778	1,703,771	1,132,574	2,836,345	790	1,246,558	1,138,826	2,385,384
+birt_sector:2017-12-31:none	2005	phl_birt_sector_information	Information, subtotal	740	8,857,830	3,961,900	12,819,730	743	6,583,627	4,339,493	10,923,120
+birt_sector:2017-12-31:none	2005	phl_birt_subsector_publishing	Publishing	221	3,409,716	749,595	4,159,311	235	2,908,830	870,556	3,779,386
+birt_sector:2017-12-31:none	2005	phl_birt_subsector_broadcasting	Broadcasting (TV and Radio)	44	1,732,303	749,228	2,481,531	44	1,618,271	809,534	2,427,805
+birt_sector:2017-12-31:none	2005	phl_birt_subsector_telecommunications	Telecommunications	149	3,361,777	2,167,501	5,529,278	154	1,575,120	2,336,978	3,912,098
+birt_sector:2017-12-31:none	2005	phl_birt_subsector_other_information	Other Information	326	354,034	295,576	649,610	310	481,406	322,425	803,831
+birt_sector:2017-12-31:none	2005	phl_birt_sector_banking_and_related_activities	Banking and Related Activities	407	2,421,170	1,905,342	4,326,512	414	3,611,514	2,089,083	5,700,597
+birt_sector:2017-12-31:none	2005	phl_birt_sector_financial_investment_services	Financial Investment Services	452	11,806,098	7,584,095	19,390,193	440	6,384,234	5,351,668	11,735,902
+birt_sector:2017-12-31:none	2005	phl_birt_sector_insurance	Insurance	616	10,552,812	7,577,911	18,130,723	607	9,875,002	7,785,892	17,660,894
+birt_sector:2017-12-31:none	2005	phl_birt_sector_real_estate	Real Estate (including REITS)	26,589	48,435,093	7,934,408	56,369,501	26,047	41,058,406	7,987,225	49,045,631
+birt_sector:2017-12-31:none	2005	phl_birt_sector_professional_services	Professional Services, subtotal	8,157	80,630,154	12,174,440	92,804,594	8,100	74,099,020	12,628,036	86,727,056
+birt_sector:2017-12-31:none	2005	phl_birt_subsector_legal_services	Legal Services	2,737	55,460,434	6,048,016	61,508,450	2,768	53,602,926	6,448,777	60,051,703
+birt_sector:2017-12-31:none	2005	phl_birt_subsector_accounting_tax_and_payroll_services	Accounting, Tax and Payroll Services	834	10,412,976	1,130,864	11,543,840	861	8,222,073	1,111,298	9,333,371
+birt_sector:2017-12-31:none	2005	phl_birt_subsector_architect_and_engineering	Architect and Engineering	800	2,553,989	1,262,695	3,816,684	777	2,179,139	1,282,754	3,461,893
+birt_sector:2017-12-31:none	2005	phl_birt_subsector_computer_services	Computer Services	597	2,594,375	736,953	3,331,328	630	3,192,817	731,093	3,923,910
+birt_sector:2017-12-31:none	2005	phl_birt_subsector_management_and_technical_consulting	Management and Technical Consulting	1,732	6,508,442	1,868,463	8,376,905	1,658	3,852,790	1,831,674	5,684,464
+birt_sector:2017-12-31:none	2005	phl_birt_subsector_advertising	Advertising	339	1,342,249	672,178	2,014,427	338	1,629,236	778,578	2,407,814
+birt_sector:2017-12-31:none	2005	phl_birt_subsector_other_professional_services	Other Services	1,118	1,757,689	455,271	2,212,960	1,068	1,420,039	443,862	1,863,901
+birt_sector:2017-12-31:none	2005	phl_birt_sector_business_support_services	Business Support Services **1	2,918	4,452,977	3,108,087	7,561,064	3,017	4,456,043	3,139,896	7,595,939
+birt_sector:2017-12-31:none	2005	phl_birt_sector_educational_services	Educational Services	579	1,362,473	575,620	1,938,093	574	1,367,730	567,281	1,935,011
+birt_sector:2017-12-31:none	2005	phl_birt_sector_health_and_social_services	Health and Social Services	5,153	12,832,522	6,192,614	19,025,136	5,315	12,233,248	6,714,924	18,948,172
+birt_sector:2017-12-31:none	2005	phl_birt_sector_sports	Sports	20	1,406,578	492,344	1,898,922	21	721,044	833,419	1,554,463
+birt_sector:2017-12-31:none	2005	phl_birt_sector_hotels_and_other_accommodations	Hotels and Other Accommodations	175	1,573,548	1,525,603	3,099,151	189	1,056,256	1,707,457	2,763,713
+birt_sector:2017-12-31:none	2005	phl_birt_sector_restaurants_bars_and_other_food_services	Restaurants, Bars, and Other Food Services	4,408	4,859,942	3,672,928	8,532,870	4,493	5,142,052	3,992,581	9,134,633
+birt_sector:2017-12-31:none	2005	phl_birt_sector_other_repair_and_personal_services	Other Services **2	5,388	5,487,125	1,899,908	7,387,033	5,402	4,890,048	2,030,073	6,920,121
+birt_sector:2017-12-31:none	2005	phl_birt_sector_all_other_sectors	All Other Sectors	1,992	2,805,030	2,137,214	4,942,244	1,979	2,719,580	2,190,915	4,910,495
+birt_sector:2017-12-31:none	2005	phl_birt_sector_unclassified	Unclassified	9,923	6,507,450	1,304,671	7,812,121	10,135	5,525,802	1,082,535	6,608,337
+birt_sector:2017-12-31:none	2005	phl_birt_sector_total	Total	87,147	264,572,596	106,937,787	371,510,383	87,300	223,998,345	108,072,816	332,071,161
+birt_sector:2018-12-31:none	2018	phl_birt_sector_construction	Construction	3,335	25,080,346	11,817,460	36,897,806	3,430	21,247,285	11,378,572	32,625,857
+birt_sector:2018-12-31:none	2018	phl_birt_sector_manufacturing	Manufacturing, subtotal	1,324	8,262,576	5,590,373	13,852,949	1,439	10,179,235	6,595,812	16,775,047
+birt_sector:2018-12-31:none	2018	phl_birt_subsector_food_and_beverage_products	Food and Beverage Products	250	1,887,896	1,140,365	3,028,261	272	1,787,246	1,199,489	2,986,735
+birt_sector:2018-12-31:none	2018	phl_birt_subsector_chemicals_pharmaceuticals_and_petroleum	Chemicals, Pharmaceuticals & Petroleum	114	1,800,940	1,062,163	2,863,103	138	2,111,998	1,553,941	3,665,939
+birt_sector:2018-12-31:none	2018	phl_birt_subsector_other_manufacturing	Other Manufacturing	960	4,573,740	3,387,845	7,961,585	1,029	6,279,991	3,842,382	10,122,373
+birt_sector:2018-12-31:none	2018	phl_birt_sector_wholesale_trade	Wholesale Trade	1,723	15,196,056	14,061,213	29,257,269	1,818	12,585,794	13,360,135	25,945,929
+birt_sector:2018-12-31:none	2018	phl_birt_sector_retail_trade	Retail Trade	4,314	22,739,470	18,104,759	40,844,229	4,608	19,929,827	18,549,773	38,479,600
+birt_sector:2018-12-31:none	2018	phl_birt_sector_transportation_and_storage	Transportation and Storage	429	2,749,497	1,647,535	4,397,032	427	2,908,038	1,458,128	4,366,166
+birt_sector:2018-12-31:none	2018	phl_birt_sector_information	Information, subtotal	442	11,467,111	3,667,722	15,134,833	474	14,170,471	3,718,840	17,889,311
+birt_sector:2018-12-31:none	2018	phl_birt_subsector_publishing	Publishing	94	1,447,911	462,598	1,910,509	102	448,666	393,555	842,221
+birt_sector:2018-12-31:none	2018	phl_birt_subsector_broadcasting	Broadcasting (TV and Radio)	15	689,445	252,656	942,101	20	920,738	376,120	1,296,858
+birt_sector:2018-12-31:none	2018	phl_birt_subsector_telecommunications	Telecommunications	89	7,284,782	1,928,392	9,213,174	97	11,557,666	2,264,492	13,822,158
+birt_sector:2018-12-31:none	2018	phl_birt_subsector_other_information	Other Information	244	2,044,973	1,024,076	3,069,049	255	1,243,401	684,673	1,928,074
+birt_sector:2018-12-31:none	2018	phl_birt_sector_banking_and_related_activities	Banking and Related Activities	171	1,837,622	1,811,095	3,648,717	172	1,950,185	1,570,517	3,520,702
+birt_sector:2018-12-31:none	2018	phl_birt_sector_financial_investment_services	Financial Investment Services	199	5,388,984	7,378,752	12,767,736	220	7,001,900	7,544,050	14,545,950
+birt_sector:2018-12-31:none	2018	phl_birt_sector_insurance	Insurance	340	16,268,207	7,644,460	23,912,667	357	9,244,454	6,723,961	15,968,415
+birt_sector:2018-12-31:none	2018	phl_birt_sector_real_estate	Real Estate (including REITS)	7,416	57,645,185	8,134,688	65,779,873	7,365	50,040,932	7,586,385	57,627,317
+birt_sector:2018-12-31:none	2018	phl_birt_sector_professional_services	Professional Services, subtotal	3,815	97,408,834	13,549,251	110,958,085	4,070	92,099,094	13,958,658	106,057,752
+birt_sector:2018-12-31:none	2018	phl_birt_subsector_legal_services	Legal Services	1,171	58,027,432	4,953,809	62,981,241	1,242	57,396,634	5,092,279	62,488,913
+birt_sector:2018-12-31:none	2018	phl_birt_subsector_accounting_tax_and_payroll_services	Accounting, Tax and Payroll Services	210	18,369,956	1,925,220	20,295,176	230	16,313,935	1,810,074	18,124,009
+birt_sector:2018-12-31:none	2018	phl_birt_subsector_architect_and_engineering	Architect and Engineering	488	4,006,071	1,409,802	5,415,873	495	3,664,943	1,388,507	5,053,450
+birt_sector:2018-12-31:none	2018	phl_birt_subsector_computer_services	Computer Services	310	3,774,065	1,324,022	5,098,087	358	2,652,773	1,679,099	4,331,872
+birt_sector:2018-12-31:none	2018	phl_birt_subsector_management_and_technical_consulting	Management and Technical Consulting	772	8,902,294	2,182,122	11,084,416	840	6,869,972	2,186,713	9,056,685
+birt_sector:2018-12-31:none	2018	phl_birt_subsector_advertising	Advertising	154	1,372,054	481,550	1,853,604	162	2,328,786	552,571	2,881,357
+birt_sector:2018-12-31:none	2018	phl_birt_subsector_other_professional_services	Other Services	710	2,956,962	1,272,726	4,229,688	743	2,872,051	1,249,415	4,121,466
+birt_sector:2018-12-31:none	2018	phl_birt_sector_business_support_services	Business Support Services **1	1,236	6,358,018	3,470,444	9,828,462	1,292	5,988,196	3,490,756	9,478,952
+birt_sector:2018-12-31:none	2018	phl_birt_sector_educational_services	Educational Services	223	1,083,347	373,320	1,456,667	228	837,793	366,787	1,204,580
+birt_sector:2018-12-31:none	2018	phl_birt_sector_health_and_social_services	Health and Social Services	2,257	17,956,210	5,865,202	23,821,412	2,350	16,777,138	6,997,562	23,774,700
+birt_sector:2018-12-31:none	2018	phl_birt_sector_sports	Sports	18	1,289,559	858,790	2,148,349	16	1,600,960	704,676	2,305,636
+birt_sector:2018-12-31:none	2018	phl_birt_sector_hotels_and_other_accommodations	Hotels and Other Accommodations	104	4,056,259	1,675,974	5,732,233	101	3,077,770	1,413,957	4,491,727
+birt_sector:2018-12-31:none	2018	phl_birt_sector_restaurants_bars_and_other_food_services	Restaurants, Bars, and Other Food Services	2,577	10,886,499	4,431,630	15,318,129	2,671	8,483,248	4,234,071	12,717,319
+birt_sector:2018-12-31:none	2018	phl_birt_sector_other_repair_and_personal_services	Other Services **2	1,840	4,902,692	1,602,034	6,504,726	1,923	4,355,680	1,641,939	5,997,619
+birt_sector:2018-12-31:none	2018	phl_birt_sector_all_other_sectors	All Other Sectors	863	11,561,173	3,742,704	15,303,877	849	6,556,053	3,689,092	10,245,145
+birt_sector:2018-12-31:none	2018	phl_birt_sector_unclassified	Unclassified	2,056	6,502,763	2,109,853	8,612,616	1,976	5,687,414	1,899,993	7,587,407
+birt_sector:2018-12-31:none	2018	phl_birt_sector_total	Total	34,682	328,640,408	117,537,259	446,177,667	35,786	294,721,467	116,883,664	411,605,131
+birt_sector:2018-12-31:none	2016	phl_birt_sector_construction	Construction	3,474	17,629,842	10,975,208	28,605,050	3,754	15,908,370	10,562,679	26,471,049
+birt_sector:2018-12-31:none	2016	phl_birt_sector_manufacturing	Manufacturing, subtotal	1,466	13,022,041	5,960,827	18,982,868	1,601	12,970,651	6,363,189	19,333,840
+birt_sector:2018-12-31:none	2016	phl_birt_subsector_food_and_beverage_products	Food and Beverage Products	268	3,489,109	1,342,686	4,831,795	291	4,229,621	1,449,163	5,678,784
+birt_sector:2018-12-31:none	2016	phl_birt_subsector_chemicals_pharmaceuticals_and_petroleum	Chemicals, Pharmaceuticals & Petroleum	141	1,308,843	1,178,764	2,487,607	164	2,774,669	1,377,859	4,152,528
+birt_sector:2018-12-31:none	2016	phl_birt_subsector_other_manufacturing	Other Manufacturing	1,057	8,224,089	3,439,377	11,663,466	1,146	5,966,361	3,536,167	9,502,528
+birt_sector:2018-12-31:none	2016	phl_birt_sector_wholesale_trade	Wholesale Trade	1,902	12,935,252	12,978,212	25,913,464	2,030	13,571,584	13,019,818	26,591,402
+birt_sector:2018-12-31:none	2016	phl_birt_sector_retail_trade	Retail Trade	4,668	23,326,544	17,093,743	40,420,287	5,169	26,235,275	16,608,050	42,843,325
+birt_sector:2018-12-31:none	2016	phl_birt_sector_transportation_and_storage	Transportation and Storage	449	3,179,421	1,927,763	5,107,184	498	2,986,768	2,534,800	5,521,568
+birt_sector:2018-12-31:none	2016	phl_birt_sector_information	Information, subtotal	466	12,621,762	3,568,566	16,190,328	513	11,981,184	3,678,929	15,660,113
+birt_sector:2018-12-31:none	2016	phl_birt_subsector_publishing	Publishing	102	532,968	413,151	946,119	112	728,595	391,361	1,119,956
+birt_sector:2018-12-31:none	2016	phl_birt_subsector_broadcasting	Broadcasting (TV and Radio)	20	1,106,784	350,821	1,457,605	28	336,085	361,945	698,030
+birt_sector:2018-12-31:none	2016	phl_birt_subsector_telecommunications	Telecommunications	109	9,441,005	1,988,020	11,429,025	108	9,693,693	2,059,784	11,753,477
+birt_sector:2018-12-31:none	2016	phl_birt_subsector_other_information	Other Information	235	1,541,005	816,574	2,357,579	265	1,222,811	865,839	2,088,650
+birt_sector:2018-12-31:none	2016	phl_birt_sector_banking_and_related_activities	Banking and Related Activities	172	1,481,713	1,383,776	2,865,489	186	1,509,827	1,212,996	2,722,823
+birt_sector:2018-12-31:none	2016	phl_birt_sector_financial_investment_services	Financial Investment Services	222	4,963,114	8,327,160	13,290,274	252	7,978,334	11,906,835	19,885,169
+birt_sector:2018-12-31:none	2016	phl_birt_sector_insurance	Insurance	363	12,904,091	6,401,430	19,305,521	391	10,916,948	5,797,902	16,714,850
+birt_sector:2018-12-31:none	2016	phl_birt_sector_real_estate	Real Estate (including REITS)	7,060	51,360,195	7,278,571	58,681,179	8,275	50,018,238	7,169,900	57,188,138
+birt_sector:2018-12-31:none	2016	phl_birt_sector_professional_services	Professional Services, subtotal	4,138	100,971,576	14,089,677	115,061,253	4,643	95,014,002	13,525,499	108,539,501
+birt_sector:2018-12-31:none	2016	phl_birt_subsector_legal_services	Legal Services	1,256	63,926,265	4,956,269	68,882,534	1,414	58,734,278	4,785,253	63,519,531
+birt_sector:2018-12-31:none	2016	phl_birt_subsector_accounting_tax_and_payroll_services	Accounting, Tax and Payroll Services	235	15,113,719	1,703,212	16,816,931	279	15,059,537	1,590,334	16,649,871
+birt_sector:2018-12-31:none	2016	phl_birt_subsector_architect_and_engineering	Architect and Engineering	493	3,267,931	1,424,985	4,692,916	539	3,011,824	1,344,215	4,356,039
+birt_sector:2018-12-31:none	2016	phl_birt_subsector_computer_services	Computer Services	373	4,384,542	1,847,845	6,232,387	417	3,691,980	1,702,922	5,394,902
+birt_sector:2018-12-31:none	2016	phl_birt_subsector_management_and_technical_consulting	Management and Technical Consulting	874	7,698,514	2,358,335	10,056,849	999	9,415,344	2,468,976	11,884,320
+birt_sector:2018-12-31:none	2016	phl_birt_subsector_advertising	Advertising	165	3,730,973	647,329	4,378,302	183	1,837,213	462,146	2,299,359
+birt_sector:2018-12-31:none	2016	phl_birt_subsector_other_professional_services	Other Services	742	2,849,632	1,151,702	4,001,334	812	3,263,826	1,171,653	4,435,479
+birt_sector:2018-12-31:none	2016	phl_birt_sector_business_support_services	Business Support Services **1	1,314	5,316,999	3,155,836	8,472,835	1,476	5,119,099	3,223,985	8,343,084
+birt_sector:2018-12-31:none	2016	phl_birt_sector_educational_services	Educational Services	222	938,722	427,054	1,365,776	248	1,089,211	469,831	1,559,042
+birt_sector:2018-12-31:none	2016	phl_birt_sector_health_and_social_services	Health and Social Services	2,437	14,731,962	6,814,099	21,546,061	2,692	15,634,792	6,604,329	22,239,121
+birt_sector:2018-12-31:none	2016	phl_birt_sector_sports	Sports	17	1,610,030	843,043	2,453,073	16	886,906	767,093	1,653,999
+birt_sector:2018-12-31:none	2016	phl_birt_sector_hotels_and_other_accommodations	Hotels and Other Accommodations	103	6,042,034	1,424,657	7,466,691	110	3,457,613	1,176,875	4,634,488
+birt_sector:2018-12-31:none	2016	phl_birt_sector_restaurants_bars_and_other_food_services	Restaurants, Bars, and Other Food Services	2,718	8,358,526	4,102,792	12,461,318	2,988	7,012,097	3,919,945	10,932,042
+birt_sector:2018-12-31:none	2016	phl_birt_sector_other_repair_and_personal_services	Other Services **2	1,924	5,033,212	1,589,767	6,622,979	2,281	4,785,518	1,543,321	6,328,839
+birt_sector:2018-12-31:none	2016	phl_birt_sector_all_other_sectors	All Other Sectors	829	8,264,150	3,649,868	11,914,018	958	7,938,256	3,398,912	11,337,168
+birt_sector:2018-12-31:none	2016	phl_birt_sector_unclassified	Unclassified	1,977	4,401,235	1,788,050	6,189,285	2,486	3,955,980	1,483,992	5,439,972
+birt_sector:2018-12-31:none	2016	phl_birt_sector_total	Total	35,921	309,092,421	113,780,099	422,914,933	40,567	298,970,653	114,968,880	413,939,533
+birt_sector:2018-12-31:none	2014	phl_birt_sector_construction	Construction	4,346	12,204,387	9,518,615	21,723,002	7,117	11,674,249	9,180,700	20,854,949
+birt_sector:2018-12-31:none	2014	phl_birt_sector_manufacturing	Manufacturing, subtotal	1,858	23,030,419	6,338,984	29,369,403	2,483	16,745,850	5,196,499	21,942,349
+birt_sector:2018-12-31:none	2014	phl_birt_subsector_food_and_beverage_products	Food and Beverage Products	312	1,588,704	1,381,187	2,969,891	355	1,513,642	1,229,699	2,743,341
+birt_sector:2018-12-31:none	2014	phl_birt_subsector_chemicals_pharmaceuticals_and_petroleum	Chemicals, Pharmaceuticals & Petroleum	195	12,626,723	1,805,744	14,432,467	226	6,476,058	606,325	7,082,383
+birt_sector:2018-12-31:none	2014	phl_birt_subsector_other_manufacturing	Other Manufacturing	1,351	8,814,992	3,152,053	11,967,045	1,902	8,756,150	3,360,475	12,116,625
+birt_sector:2018-12-31:none	2014	phl_birt_sector_wholesale_trade	Wholesale Trade	2,266	13,922,540	13,306,004	27,228,544	2,895	12,446,628	11,828,760	24,275,388
+birt_sector:2018-12-31:none	2014	phl_birt_sector_retail_trade	Retail Trade	5,818	22,389,683	15,791,532	38,181,215	8,564	22,563,600	16,337,405	38,901,005
+birt_sector:2018-12-31:none	2014	phl_birt_sector_transportation_and_storage	Transportation and Storage	590	4,508,321	2,571,820	7,080,141	1,012	3,433,337	1,226,336	4,659,673
+birt_sector:2018-12-31:none	2014	phl_birt_sector_information	Information, subtotal	611	16,285,305	3,569,090	19,854,395	1,050	17,208,025	3,712,223	20,920,248
+birt_sector:2018-12-31:none	2014	phl_birt_subsector_publishing	Publishing	134	2,556,563	357,190	2,913,753	215	3,072,521	350,846	3,423,367
+birt_sector:2018-12-31:none	2014	phl_birt_subsector_broadcasting	Broadcasting (TV and Radio)	35	925,940	417,725	1,343,665	47	2,448,599	508,519	2,957,118
+birt_sector:2018-12-31:none	2014	phl_birt_subsector_telecommunications	Telecommunications	130	11,631,336	2,074,937	13,706,273	176	10,283,950	2,156,597	12,440,547
+birt_sector:2018-12-31:none	2014	phl_birt_subsector_other_information	Other Information	312	1,171,466	719,238	1,890,704	612	1,402,955	696,261	2,099,216
+birt_sector:2018-12-31:none	2014	phl_birt_sector_banking_and_related_activities	Banking and Related Activities	225	2,316,774	1,510,701	3,827,475	296	1,591,151	1,057,330	2,648,481
+birt_sector:2018-12-31:none	2014	phl_birt_sector_financial_investment_services	Financial Investment Services	297	10,402,926	6,712,684	17,115,610	414	9,174,895	7,611,685	16,786,580
+birt_sector:2018-12-31:none	2014	phl_birt_sector_insurance	Insurance	428	7,874,489	5,304,951	13,179,440	646	7,490,882	4,521,384	12,012,266
+birt_sector:2018-12-31:none	2014	phl_birt_sector_real_estate	Real Estate (including REITS)	10,698	50,783,868	6,991,662	57,775,530	36,191	47,222,328	7,805,016	55,027,343
+birt_sector:2018-12-31:none	2014	phl_birt_sector_professional_services	Professional Services, subtotal	5,582	99,622,946	12,545,632	112,168,578	10,556	90,855,881	11,929,624	102,785,504
+birt_sector:2018-12-31:none	2014	phl_birt_subsector_legal_services	Legal Services	1,672	61,115,553	4,930,412	66,045,965	2,805	58,528,211	4,596,409	63,124,620
+birt_sector:2018-12-31:none	2014	phl_birt_subsector_accounting_tax_and_payroll_services	Accounting, Tax and Payroll Services	340	14,311,872	1,387,966	15,699,838	803	12,499,819	1,267,734	13,767,553
+birt_sector:2018-12-31:none	2014	phl_birt_subsector_architect_and_engineering	Architect and Engineering	614	3,780,083	1,259,305	5,039,388	1,027	2,550,030	1,151,969	3,701,999
+birt_sector:2018-12-31:none	2014	phl_birt_subsector_computer_services	Computer Services	492	2,661,000	1,270,475	3,931,475	792	2,647,791	1,261,137	3,908,928
+birt_sector:2018-12-31:none	2014	phl_birt_subsector_management_and_technical_consulting	Management and Technical Consulting	1,229	10,527,879	2,181,546	12,709,425	2,522	9,025,497	2,225,079	11,250,575
+birt_sector:2018-12-31:none	2014	phl_birt_subsector_advertising	Advertising	213	1,669,272	449,710	2,118,982	338	1,676,933	465,252	2,142,185
+birt_sector:2018-12-31:none	2014	phl_birt_subsector_other_professional_services	Other Services	1,022	5,557,287	1,066,218	6,623,505	2,269	3,927,600	962,044	4,889,644
+birt_sector:2018-12-31:none	2014	phl_birt_sector_business_support_services	Business Support Services **1	1,770	4,840,404	3,169,407	8,009,811	3,402	5,352,166	3,195,494	8,547,660
+birt_sector:2018-12-31:none	2014	phl_birt_sector_educational_services	Educational Services	312	983,349	492,815	1,476,164	904	1,355,410	529,814	1,885,224
+birt_sector:2018-12-31:none	2014	phl_birt_sector_health_and_social_services	Health and Social Services	3,202	13,773,423	6,571,936	20,345,359	5,420	20,643,168	6,737,438	27,380,606
+birt_sector:2018-12-31:none	2014	phl_birt_sector_sports	Sports	19	2,213,508	797,993	3,011,501	34	1,848,973	832,883	2,681,856
+birt_sector:2018-12-31:none	2014	phl_birt_sector_hotels_and_other_accommodations	Hotels and Other Accommodations	110	2,041,081	1,169,386	3,210,467	141	1,466,606	1,127,446	2,594,052
+birt_sector:2018-12-31:none	2014	phl_birt_sector_restaurants_bars_and_other_food_services	Restaurants, Bars, and Other Food Services	3,451	6,442,929	3,801,724	10,244,653	4,570	7,210,032	3,943,694	11,153,726
+birt_sector:2018-12-31:none	2014	phl_birt_sector_other_repair_and_personal_services	Other Services **2	2,758	4,503,663	1,572,132	6,075,795	5,485	6,774,190	1,729,347	8,503,537
+birt_sector:2018-12-31:none	2014	phl_birt_sector_all_other_sectors	All Other Sectors	1,092	7,814,648	3,262,683	11,077,331	3,104	6,274,180	3,204,796	9,478,976
+birt_sector:2018-12-31:none	2014	phl_birt_sector_unclassified	Unclassified	3,314	3,290,085	1,128,831	4,418,916	13,846	7,167,615	1,320,099	8,487,714
+birt_sector:2018-12-31:none	2014	phl_birt_sector_total	Total	48,747	309,244,748	106,128,582	415,373,330	108,130	298,499,165	103,027,973	401,527,138
+birt_sector:2018-12-31:none	2012	phl_birt_sector_construction	Construction	7,051	13,210,120	8,075,195	21,285,315	7,013	11,611,108	7,769,584	19,380,692
+birt_sector:2018-12-31:none	2012	phl_birt_sector_manufacturing	Manufacturing, subtotal	2,528	14,636,201	5,379,453	20,015,654	2,589	11,880,974	5,789,602	17,670,576
+birt_sector:2018-12-31:none	2012	phl_birt_subsector_food_and_beverage_products	Food and Beverage Products	356	2,003,342	1,290,385	3,293,727	364	1,288,648	1,270,491	2,559,139
+birt_sector:2018-12-31:none	2012	phl_birt_subsector_chemicals_pharmaceuticals_and_petroleum	Chemicals, Pharmaceuticals & Petroleum	232	5,881,733	1,010,471	6,892,204	234	5,034,025	1,734,655	6,768,680
+birt_sector:2018-12-31:none	2012	phl_birt_subsector_other_manufacturing	Other Manufacturing	1,940	6,751,126	3,078,597	9,829,723	1,991	5,558,301	2,784,456	8,342,757
+birt_sector:2018-12-31:none	2012	phl_birt_sector_wholesale_trade	Wholesale Trade	3,000	18,008,673	11,433,256	29,441,929	3,009	11,633,246	10,728,713	22,361,959
+birt_sector:2018-12-31:none	2012	phl_birt_sector_retail_trade	Retail Trade	8,489	19,920,579	15,392,846	35,313,425	8,519	17,434,586	15,798,360	33,232,946
+birt_sector:2018-12-31:none	2012	phl_birt_sector_transportation_and_storage	Transportation and Storage	983	2,370,433	1,224,485	3,594,918	985	3,008,571	1,036,036	4,044,607
+birt_sector:2018-12-31:none	2012	phl_birt_sector_information	Information, subtotal	1,052	15,483,715	3,717,522	19,201,237	1,036	10,098,330	3,567,184	13,665,514
+birt_sector:2018-12-31:none	2012	phl_birt_subsector_publishing	Publishing	222	2,896,288	501,882	3,398,170	227	1,791,571	442,594	2,234,165
+birt_sector:2018-12-31:none	2012	phl_birt_subsector_broadcasting	Broadcasting (TV and Radio)	47	2,958,151	442,096	3,400,247	47	2,436,535	442,705	2,879,240
+birt_sector:2018-12-31:none	2012	phl_birt_subsector_telecommunications	Telecommunications	179	8,704,874	2,161,492	10,866,366	194	5,067,839	2,015,091	7,082,930
+birt_sector:2018-12-31:none	2012	phl_birt_subsector_other_information	Other Information	604	924,402	612,052	1,536,454	568	802,385	666,794	1,469,179
+birt_sector:2018-12-31:none	2012	phl_birt_sector_banking_and_related_activities	Banking and Related Activities	309	1,544,008	1,146,556	2,690,564	317	1,811,544	932,587	2,744,131
+birt_sector:2018-12-31:none	2012	phl_birt_sector_financial_investment_services	Financial Investment Services	409	8,273,919	7,012,976	15,286,895	440	8,952,072	6,282,293	15,234,365
+birt_sector:2018-12-31:none	2012	phl_birt_sector_insurance	Insurance	634	8,721,552	4,709,945	13,431,497	628	7,942,111	5,705,816	13,647,927
+birt_sector:2018-12-31:none	2012	phl_birt_sector_real_estate	Real Estate (including REITS)	34,964	46,508,944	7,628,385	54,137,329	33,832	35,075,767	6,874,517	41,950,284
+birt_sector:2018-12-31:none	2012	phl_birt_sector_professional_services	Professional Services, subtotal	10,413	98,226,219	11,973,300	110,199,519	10,254	93,613,973	11,344,070	104,958,043
+birt_sector:2018-12-31:none	2012	phl_birt_subsector_legal_services	Legal Services	2,801	62,965,347	4,819,162	67,784,509	2,816	59,590,487	4,714,129	64,304,616
+birt_sector:2018-12-31:none	2012	phl_birt_subsector_accounting_tax_and_payroll_services	Accounting, Tax and Payroll Services	825	14,645,095	1,219,814	15,864,909	852	12,289,257	1,104,120	13,393,377
+birt_sector:2018-12-31:none	2012	phl_birt_subsector_architect_and_engineering	Architect and Engineering	1,013	2,804,041	1,145,887	3,949,928	1,003	4,868,415	1,239,112	6,107,527
+birt_sector:2018-12-31:none	2012	phl_birt_subsector_computer_services	Computer Services	792	3,159,176	1,120,771	4,279,947	795	3,007,873	1,128,297	4,136,170
+birt_sector:2018-12-31:none	2012	phl_birt_subsector_management_and_technical_consulting	Management and Technical Consulting	2,528	9,698,450	2,412,624	12,111,074	2,485	9,620,010	1,993,343	11,613,353
+birt_sector:2018-12-31:none	2012	phl_birt_subsector_advertising	Advertising	352	1,416,374	488,112	1,904,486	351	1,294,382	445,320	1,739,702
+birt_sector:2018-12-31:none	2012	phl_birt_subsector_other_professional_services	Other Services	2,102	3,537,736	766,930	4,304,666	1,952	2,943,549	719,749	3,663,298
+birt_sector:2018-12-31:none	2012	phl_birt_sector_business_support_services	Business Support Services **1	3,401	5,517,230	3,007,276	8,524,506	3,466	5,406,427	3,067,492	8,473,919
+birt_sector:2018-12-31:none	2012	phl_birt_sector_educational_services	Educational Services	894	1,527,757	536,892	2,064,649	903	1,679,071	540,064	2,219,135
+birt_sector:2018-12-31:none	2012	phl_birt_sector_health_and_social_services	Health and Social Services	5,495	17,353,978	6,613,083	23,967,061	5,508	16,791,020	6,314,979	23,105,999
+birt_sector:2018-12-31:none	2012	phl_birt_sector_sports	Sports	34	2,780,796	860,711	3,641,507	44	3,712,450	915,861	4,628,311
+birt_sector:2018-12-31:none	2012	phl_birt_sector_hotels_and_other_accommodations	Hotels and Other Accommodations	141	2,028,734	1,143,790	3,172,524	148	1,094,502	1,055,093	2,149,595
+birt_sector:2018-12-31:none	2012	phl_birt_sector_restaurants_bars_and_other_food_services	Restaurants, Bars, and Other Food Services	4,533	7,117,375	3,830,351	10,947,726	4,577	6,359,232	3,674,229	10,033,461
+birt_sector:2018-12-31:none	2012	phl_birt_sector_other_repair_and_personal_services	Other Services **2	5,502	6,633,042	1,625,316	8,258,358	5,560	5,892,104	1,632,082	7,524,186
+birt_sector:2018-12-31:none	2012	phl_birt_sector_all_other_sectors	All Other Sectors	3,031	4,882,693	2,985,594	7,868,287	2,938	6,191,398	2,892,200	9,083,598
+birt_sector:2018-12-31:none	2012	phl_birt_sector_unclassified	Unclassified	13,517	6,455,554	1,156,016	7,611,570	13,070	5,776,238	904,642	6,680,880
+birt_sector:2018-12-31:none	2012	phl_birt_sector_total	Total	106,380	301,201,522	99,452,948	400,654,470	104,836	265,964,724	96,825,404	362,790,128
+birt_sector:2018-12-31:none	2010	phl_birt_sector_construction	Construction	7,010	16,078,745	8,255,682	24,334,427	6,904	18,344,135	8,761,107	27,105,242
+birt_sector:2018-12-31:none	2010	phl_birt_sector_manufacturing	Manufacturing, subtotal	2,610	12,899,445	5,760,379	18,659,824	2,605	11,444,183	6,040,759	17,484,942
+birt_sector:2018-12-31:none	2010	phl_birt_subsector_food_and_beverage_products	Food and Beverage Products	383	1,342,672	1,285,366	2,628,038	381	1,245,689	1,394,940	2,640,629
+birt_sector:2018-12-31:none	2010	phl_birt_subsector_chemicals_pharmaceuticals_and_petroleum	Chemicals, Pharmaceuticals & Petroleum	224	6,491,765	1,585,049	8,076,814	228	4,495,824	1,669,397	6,165,221
+birt_sector:2018-12-31:none	2010	phl_birt_subsector_other_manufacturing	Other Manufacturing	2,003	5,065,008	2,889,964	7,954,972	1,996	5,702,670	2,976,422	8,679,092
+birt_sector:2018-12-31:none	2010	phl_birt_sector_wholesale_trade	Wholesale Trade	3,032	10,169,665	9,978,066	20,147,731	3,040	8,810,151	9,220,504	18,030,655
+birt_sector:2018-12-31:none	2010	phl_birt_sector_retail_trade	Retail Trade	8,427	14,975,667	13,588,028	28,563,695	8,410	14,056,362	14,196,163	28,252,525
+birt_sector:2018-12-31:none	2010	phl_birt_sector_transportation_and_storage	Transportation and Storage	994	3,502,793	875,380	4,378,173	988	1,841,661	843,229	2,684,890
+birt_sector:2018-12-31:none	2010	phl_birt_sector_information	Information, subtotal	1,035	9,856,211	3,352,862	13,209,073	986	11,261,609	3,157,470	14,419,079
+birt_sector:2018-12-31:none	2010	phl_birt_subsector_publishing	Publishing	225	2,154,383	404,227	2,558,610	227	3,354,747	449,128	3,803,875
+birt_sector:2018-12-31:none	2010	phl_birt_subsector_broadcasting	Broadcasting (TV and Radio)	44	1,674,429	338,477	2,012,906	43	1,709,676	263,154	1,972,830
+birt_sector:2018-12-31:none	2010	phl_birt_subsector_telecommunications	Telecommunications	210	4,929,911	2,074,262	7,004,173	195	5,265,983	1,969,567	7,235,550
+birt_sector:2018-12-31:none	2010	phl_birt_subsector_other_information	Other Information	556	1,097,488	535,896	1,633,384	521	931,203	475,621	1,406,824
+birt_sector:2018-12-31:none	2010	phl_birt_sector_banking_and_related_activities	Banking and Related Activities	330	1,290,423	676,230	1,966,653	350	1,516,295	440,412	1,956,707
+birt_sector:2018-12-31:none	2010	phl_birt_sector_financial_investment_services	Financial Investment Services	459	15,614,193	5,157,871	20,772,064	439	11,270,218	3,811,275	15,081,493
+birt_sector:2018-12-31:none	2010	phl_birt_sector_insurance	Insurance	629	4,815,282	5,866,472	10,681,754	646	3,684,001	4,433,356	8,117,357
+birt_sector:2018-12-31:none	2010	phl_birt_sector_real_estate	Real Estate (including REITS)	32,691	40,576,746	6,785,104	47,361,850	31,769	32,057,952	6,394,385	38,452,337
+birt_sector:2018-12-31:none	2010	phl_birt_sector_professional_services	Professional Services, subtotal	10,085	85,295,372	10,689,640	95,985,012	9,833	83,308,207	10,750,324	94,058,531
+birt_sector:2018-12-31:none	2010	phl_birt_subsector_legal_services	Legal Services	2,855	58,066,759	4,698,236	62,764,995	2,851	56,077,074	4,788,787	60,865,861
+birt_sector:2018-12-31:none	2010	phl_birt_subsector_accounting_tax_and_payroll_services	Accounting, Tax and Payroll Services	869	11,258,001	1,001,924	12,259,925	872	11,577,639	1,005,303	12,582,942
+birt_sector:2018-12-31:none	2010	phl_birt_subsector_architect_and_engineering	Architect and Engineering	961	2,553,551	1,123,271	3,676,822	925	3,320,861	1,211,946	4,532,807
+birt_sector:2018-12-31:none	2010	phl_birt_subsector_computer_services	Computer Services	798	1,798,465	993,226	2,791,691	797	1,706,544	911,436	2,617,980
+birt_sector:2018-12-31:none	2010	phl_birt_subsector_management_and_technical_consulting	Management and Technical Consulting	2,427	6,656,077	1,667,431	8,323,508	2,300	6,140,134	1,680,257	7,820,391
+birt_sector:2018-12-31:none	2010	phl_birt_subsector_advertising	Advertising	363	1,287,375	478,151	1,765,526	367	1,125,852	495,111	1,620,963
+birt_sector:2018-12-31:none	2010	phl_birt_subsector_other_professional_services	Other Services	1,812	3,675,144	727,401	4,402,545	1,721	3,360,103	657,484	4,017,587
+birt_sector:2018-12-31:none	2010	phl_birt_sector_business_support_services	Business Support Services **1	3,423	5,350,693	2,913,980	8,264,673	3,365	4,699,576	2,719,788	7,419,364
+birt_sector:2018-12-31:none	2010	phl_birt_sector_educational_services	Educational Services	874	2,044,802	571,751	2,616,553	851	1,898,544	583,171	2,481,715
+birt_sector:2018-12-31:none	2010	phl_birt_sector_health_and_social_services	Health and Social Services	5,563	16,891,720	6,014,356	22,906,076	5,531	16,646,071	5,917,852	22,563,923
+birt_sector:2018-12-31:none	2010	phl_birt_sector_sports	Sports	43	375,091	936,904	1,311,995	38	2,389,071	891,371	3,280,442
+birt_sector:2018-12-31:none	2010	phl_birt_sector_hotels_and_other_accommodations	Hotels and Other Accommodations	157	977,550	1,015,833	1,993,383	152	1,130,119	1,024,787	2,154,906
+birt_sector:2018-12-31:none	2010	phl_birt_sector_restaurants_bars_and_other_food_services	Restaurants, Bars, and Other Food Services	4,538	5,849,596	3,379,509	9,229,105	4,464	6,154,967	3,318,570	9,473,537
+birt_sector:2018-12-31:none	2010	phl_birt_sector_other_repair_and_personal_services	Other Services **2	5,582	5,770,662	1,511,276	7,281,938	5,532	5,251,388	1,449,341	6,700,729
+birt_sector:2018-12-31:none	2010	phl_birt_sector_all_other_sectors	All Other Sectors	2,843	4,088,523	1,976,645	6,065,168	2,720	4,878,411	2,184,525	7,062,936
+birt_sector:2018-12-31:none	2010	phl_birt_sector_unclassified	Unclassified	13,085	5,779,885	836,903	6,616,788	12,855	5,720,389	790,259	6,510,648
+birt_sector:2018-12-31:none	2010	phl_birt_sector_total	Total	103,410	262,203,064	90,142,871	352,345,935	101,478	246,363,310	86,928,648	333,291,958
+birt_sector:2018-12-31:none	2008	phl_birt_sector_construction	Construction	6,976	15,796,303	9,852,914	25,649,217				
+birt_sector:2018-12-31:none	2008	phl_birt_sector_manufacturing	Manufacturing, subtotal	2,646	22,825,353	6,915,037	29,740,390				
+birt_sector:2018-12-31:none	2008	phl_birt_subsector_food_and_beverage_products	Food and Beverage Products	381	950,704	1,461,150	2,411,854				
+birt_sector:2018-12-31:none	2008	phl_birt_subsector_chemicals_pharmaceuticals_and_petroleum	Chemicals, Pharmaceuticals & Petroleum	225	14,886,761	2,499,566	17,386,327				
+birt_sector:2018-12-31:none	2008	phl_birt_subsector_other_manufacturing	Other Manufacturing	2,040	6,987,888	2,954,321	9,942,209				
+birt_sector:2018-12-31:none	2008	phl_birt_sector_wholesale_trade	Wholesale Trade	3,019	11,663,625	9,607,936	21,271,561				
+birt_sector:2018-12-31:none	2008	phl_birt_sector_retail_trade	Retail Trade	8,412	14,587,447	14,598,894	29,186,341				
+birt_sector:2018-12-31:none	2008	phl_birt_sector_transportation_and_storage	Transportation and Storage	1,013	1,849,312	935,704	2,785,016				
+birt_sector:2018-12-31:none	2008	phl_birt_sector_information	Information, subtotal	986	11,318,122	4,475,446	15,793,568				
+birt_sector:2018-12-31:none	2008	phl_birt_subsector_publishing	Publishing	226	2,601,280	562,862	3,164,142				
+birt_sector:2018-12-31:none	2008	phl_birt_subsector_broadcasting	Broadcasting (TV and Radio)	50	940,101	276,891	1,216,992				
+birt_sector:2018-12-31:none	2008	phl_birt_subsector_telecommunications	Telecommunications	201	6,782,047	3,130,418	9,912,465				
+birt_sector:2018-12-31:none	2008	phl_birt_subsector_other_information	Other Information	509	994,694	505,275	1,499,969				
+birt_sector:2018-12-31:none	2008	phl_birt_sector_banking_and_related_activities	Banking and Related Activities	399	2,048,138	1,224,724	3,272,862				
+birt_sector:2018-12-31:none	2008	phl_birt_sector_financial_investment_services	Financial Investment Services	467	10,120,384	5,599,116	15,719,500				
+birt_sector:2018-12-31:none	2008	phl_birt_sector_insurance	Insurance	657	3,273,606	4,650,170	7,923,776				
+birt_sector:2018-12-31:none	2008	phl_birt_sector_real_estate	Real Estate (including REITS)	31,154	39,988,226	7,055,403	47,043,629				
+birt_sector:2018-12-31:none	2008	phl_birt_sector_professional_services	Professional Services, subtotal	9,698	94,190,482	11,321,185	105,511,667				
+birt_sector:2018-12-31:none	2008	phl_birt_subsector_legal_services	Legal Services	2,840	65,558,203	5,027,689	70,585,892				
+birt_sector:2018-12-31:none	2008	phl_birt_subsector_accounting_tax_and_payroll_services	Accounting, Tax and Payroll Services	875	11,303,431	976,264	12,279,695				
+birt_sector:2018-12-31:none	2008	phl_birt_subsector_architect_and_engineering	Architect and Engineering	935	3,606,794	1,349,304	4,956,098				
+birt_sector:2018-12-31:none	2008	phl_birt_subsector_computer_services	Computer Services	790	1,952,596	959,103	2,911,699				
+birt_sector:2018-12-31:none	2008	phl_birt_subsector_management_and_technical_consulting	Management and Technical Consulting	2,256	7,190,706	1,734,674	8,925,380				
+birt_sector:2018-12-31:none	2008	phl_birt_subsector_advertising	Advertising	359	1,655,593	554,430	2,210,023				
+birt_sector:2018-12-31:none	2008	phl_birt_subsector_other_professional_services	Other Services	1,643	2,923,159	719,721	3,642,880				
+birt_sector:2018-12-31:none	2008	phl_birt_sector_business_support_services	Business Support Services **1	3,408	4,856,162	2,684,935	7,541,097				
+birt_sector:2018-12-31:none	2008	phl_birt_sector_educational_services	Educational Services	821	1,573,501	549,768	2,123,269				
+birt_sector:2018-12-31:none	2008	phl_birt_sector_health_and_social_services	Health and Social Services	5,596	17,189,696	5,707,393	22,897,089				
+birt_sector:2018-12-31:none	2008	phl_birt_sector_sports	Sports	32	1,493,978	815,752	2,309,730				
+birt_sector:2018-12-31:none	2008	phl_birt_sector_hotels_and_other_accommodations	Hotels and Other Accommodations	159	1,153,955	1,228,960	2,382,915				
+birt_sector:2018-12-31:none	2008	phl_birt_sector_restaurants_bars_and_other_food_services	Restaurants, Bars, and Other Food Services	4,504	6,133,273	3,356,068	9,489,341				
+birt_sector:2018-12-31:none	2008	phl_birt_sector_other_repair_and_personal_services	Other Services **2	5,573	6,007,240	1,507,552	7,514,792				
+birt_sector:2018-12-31:none	2008	phl_birt_sector_all_other_sectors	All Other Sectors	2,623	4,641,654	2,326,075	6,967,729				
+birt_sector:2018-12-31:none	2008	phl_birt_sector_unclassified	Unclassified	12,434	5,748,103	775,470	6,523,573				
+birt_sector:2018-12-31:none	2008	phl_birt_sector_total	Total	100,577	276,458,560	95,188,502	371,647,062				
+birt_sector:2019-12-31:none	2019	phl_birt_sector_construction	Construction	3,319	26,456,641	12,596,862	39,053,503	3,572	25,651,837	12,335,227	37,987,064
+birt_sector:2019-12-31:none	2019	phl_birt_sector_manufacturing	Manufacturing, subtotal	1,333	8,591,202	5,991,996	14,583,198	1,415	8,553,106	5,813,379	14,366,485
+birt_sector:2019-12-31:none	2019	phl_birt_subsector_food_and_beverage_products	Food and Beverage Products	242	1,358,692	1,147,498	2,506,190	264	2,074,158	1,168,295	3,242,453
+birt_sector:2019-12-31:none	2019	phl_birt_subsector_chemicals_pharmaceuticals_and_petroleum	Chemicals, Pharmaceuticals & Petroleum	124	1,419,762	940,755	2,360,517	126	1,779,846	1,100,797	2,880,643
+birt_sector:2019-12-31:none	2019	phl_birt_subsector_other_manufacturing	Other Manufacturing	967	5,812,748	3,903,743	9,716,491	1,025	4,699,102	3,544,287	8,243,389
+birt_sector:2019-12-31:none	2019	phl_birt_sector_wholesale_trade	Wholesale Trade	1,665	15,798,123	13,227,651	29,025,774	1,821	15,979,979	14,378,234	30,358,213
+birt_sector:2019-12-31:none	2019	phl_birt_sector_retail_trade	Retail Trade	4,416	21,386,548	16,739,883	38,126,431	4,565	23,639,107	18,732,947	42,372,054
+birt_sector:2019-12-31:none	2019	phl_birt_sector_transportation_and_storage	Transportation and Storage	428	3,096,104	1,864,100	4,960,204	454	2,819,325	1,696,001	4,515,326
+birt_sector:2019-12-31:none	2019	phl_birt_sector_information	Information, subtotal	502	14,045,077	3,651,835	17,696,912	494	11,446,186	3,820,564	15,266,750
+birt_sector:2019-12-31:none	2019	phl_birt_subsector_publishing	Publishing	100	2,246,034	476,336	2,722,370	108	1,547,491	514,746	2,062,237
+birt_sector:2019-12-31:none	2019	phl_birt_subsector_broadcasting	Broadcasting (TV and Radio)	23	1,802,095	344,933	2,147,028	17	726,679	294,974	1,021,653
+birt_sector:2019-12-31:none	2019	phl_birt_subsector_telecommunications	Telecommunications	86	7,299,661	1,605,049	8,904,710	98	7,288,197	1,987,784	9,275,981
+birt_sector:2019-12-31:none	2019	phl_birt_subsector_other_information	Other Information	293	2,697,287	1,225,517	3,922,804	271	1,883,819	1,023,060	2,906,879
+birt_sector:2019-12-31:none	2019	phl_birt_sector_banking_and_related_activities	Banking and Related Activities	172	3,398,871	1,969,929	5,368,800	177	1,839,559	1,825,015	3,664,574
+birt_sector:2019-12-31:none	2019	phl_birt_sector_financial_investment_services	Financial Investment Services	206	7,100,783	6,698,683	13,799,466	201	5,384,957	7,430,325	12,815,282
+birt_sector:2019-12-31:none	2019	phl_birt_sector_insurance	Insurance	323	7,803,137	8,269,413	16,072,550	358	16,377,528	7,771,720	24,149,248
+birt_sector:2019-12-31:none	2019	phl_birt_sector_real_estate	Real Estate (including REITS)	7,699	62,757,822	8,700,421	71,458,243	7,751	58,186,850	8,332,500	66,519,350
+birt_sector:2019-12-31:none	2019	phl_birt_sector_professional_services	Professional Services, subtotal	3,936	108,283,259	14,903,084	123,186,343	4,049	101,002,385	14,326,716	115,329,101
+birt_sector:2019-12-31:none	2019	phl_birt_subsector_legal_services	Legal Services	1,170	64,175,352	5,369,363	69,544,715	1,209	60,326,428	5,117,813	65,444,241
+birt_sector:2019-12-31:none	2019	phl_birt_subsector_accounting_tax_and_payroll_services	Accounting, Tax and Payroll Services	209	18,400,940	2,085,930	20,486,870	218	18,394,881	1,928,675	20,323,556
+birt_sector:2019-12-31:none	2019	phl_birt_subsector_architect_and_engineering	Architect and Engineering	489	5,134,753	1,719,720	6,854,473	509	4,543,065	1,655,589	6,198,654
+birt_sector:2019-12-31:none	2019	phl_birt_subsector_computer_services	Computer Services	316	4,805,140	1,506,472	6,311,612	338	3,792,758	1,534,339	5,327,097
+birt_sector:2019-12-31:none	2019	phl_birt_subsector_management_and_technical_consulting	Management and Technical Consulting	803	9,978,205	2,231,670	12,209,875	833	9,352,658	2,241,264	11,593,922
+birt_sector:2019-12-31:none	2019	phl_birt_subsector_advertising	Advertising	162	1,956,834	559,922	2,516,756	163	1,345,906	480,789	1,826,695
+birt_sector:2019-12-31:none	2019	phl_birt_subsector_other_professional_services	Other Services	787	3,832,035	1,430,007	5,262,042	779	3,246,689	1,368,247	4,614,936
+birt_sector:2019-12-31:none	2019	phl_birt_sector_business_support_services	Business Support Services **1	1,261	6,381,488	3,394,716	9,776,204	1,312	6,102,087	3,367,676	9,469,763
+birt_sector:2019-12-31:none	2019	phl_birt_sector_educational_services	Educational Services	234	1,228,087	346,794	1,574,881	247	1,519,641	433,973	1,953,614
+birt_sector:2019-12-31:none	2019	phl_birt_sector_health_and_social_services	Health and Social Services	2,222	17,431,888	6,114,327	23,546,215	2,397	18,102,198	6,021,163	24,123,361
+birt_sector:2019-12-31:none	2019	phl_birt_sector_sports	Sports	17	1,927,596	861,145	2,788,741	19	1,289,559	861,431	2,150,990
+birt_sector:2019-12-31:none	2019	phl_birt_sector_hotels_and_other_accommodations	Hotels and Other Accommodations	105	3,470,965	1,639,091	5,110,056	112	4,068,854	1,709,588	5,778,442
+birt_sector:2019-12-31:none	2019	phl_birt_sector_restaurants_bars_and_other_food_services	Restaurants, Bars, and Other Food Services	2,614	9,481,365	4,057,980	13,539,345	2,732	11,597,555	4,542,482	16,140,037
+birt_sector:2019-12-31:none	2019	phl_birt_sector_other_repair_and_personal_services	Other Services **2	1,818	5,489,621	1,615,077	7,104,698	1,952	4,959,655	1,652,127	6,611,782
+birt_sector:2019-12-31:none	2019	phl_birt_sector_all_other_sectors	All Other Sectors	928	19,739,453	4,004,293	23,743,746	923	11,673,584	3,903,326	15,576,910
+birt_sector:2019-12-31:none	2019	phl_birt_sector_unclassified	Unclassified	2,324	6,373,545	2,535,075	8,908,620	2,084	7,079,122	2,028,510	9,107,632
+birt_sector:2019-12-31:none	2019	phl_birt_sector_total	Total	35,522	350,241,575	119,182,355	469,423,930	36,635	337,273,074	120,982,904	458,255,978
+birt_sector:2019-12-31:none	2017	phl_birt_sector_construction	Construction	3,520	21,421,528	11,502,612	32,924,140	3,514	17,861,050	11,062,789	28,923,839
+birt_sector:2019-12-31:none	2017	phl_birt_sector_manufacturing	Manufacturing, subtotal	1,482	10,076,509	6,699,451	16,775,960	1,488	11,502,849	5,940,774	17,443,623
+birt_sector:2019-12-31:none	2017	phl_birt_subsector_food_and_beverage_products	Food and Beverage Products	277	1,790,983	1,206,389	2,997,372	268	2,290,150	1,289,828	3,579,978
+birt_sector:2019-12-31:none	2017	phl_birt_subsector_chemicals_pharmaceuticals_and_petroleum	Chemicals, Pharmaceuticals & Petroleum	144	2,102,089	1,568,891	3,670,980	145	1,045,786	1,206,896	2,252,682
+birt_sector:2019-12-31:none	2017	phl_birt_subsector_other_manufacturing	Other Manufacturing	1,061	6,183,437	3,924,171	10,107,608	1,075	8,166,913	3,444,050	11,610,963
+birt_sector:2019-12-31:none	2017	phl_birt_sector_wholesale_trade	Wholesale Trade	1,865	13,948,793	13,509,709	27,458,502	1,928	13,456,416	13,116,090	26,572,506
+birt_sector:2019-12-31:none	2017	phl_birt_sector_retail_trade	Retail Trade	4,705	20,027,076	18,206,561	38,233,637	4,701	23,875,823	17,129,830	41,005,653
+birt_sector:2019-12-31:none	2017	phl_birt_sector_transportation_and_storage	Transportation and Storage	440	3,012,880	1,477,847	4,490,727	453	3,268,918	1,950,165	5,219,083
+birt_sector:2019-12-31:none	2017	phl_birt_sector_information	Information, subtotal	504	14,690,433	3,829,823	18,520,256	484	12,546,476	3,599,000	16,145,476
+birt_sector:2019-12-31:none	2017	phl_birt_subsector_publishing	Publishing	109	521,934	412,333	934,267	105	533,986	428,862	962,848
+birt_sector:2019-12-31:none	2017	phl_birt_subsector_broadcasting	Broadcasting (TV and Radio)	21	1,345,934	386,463	1,732,397	21	1,105,030	368,895	1,473,925
+birt_sector:2019-12-31:none	2017	phl_birt_subsector_telecommunications	Telecommunications	100	11,560,894	2,265,918	13,826,812	111	9,446,155	1,989,409	11,435,564
+birt_sector:2019-12-31:none	2017	phl_birt_subsector_other_information	Other Information	274	1,261,671	765,109	2,026,780	247	1,461,305	811,834	2,273,139
+birt_sector:2019-12-31:none	2017	phl_birt_sector_banking_and_related_activities	Banking and Related Activities	175	1,952,179	1,573,404	3,525,583	171	1,481,902	1,373,161	2,855,063
+birt_sector:2019-12-31:none	2017	phl_birt_sector_financial_investment_services	Financial Investment Services	219	6,402,172	6,946,555	13,348,727	221	5,036,157	7,906,930	12,943,087
+birt_sector:2019-12-31:none	2017	phl_birt_sector_insurance	Insurance	372	9,248,288	6,736,514	15,984,802	366	12,947,327	6,410,136	19,357,463
+birt_sector:2019-12-31:none	2017	phl_birt_sector_real_estate	Real Estate (including REITS)	7,511	49,919,519	7,626,121	57,545,640	7,104	50,667,051	7,290,348	57,999,812
+birt_sector:2019-12-31:none	2017	phl_birt_sector_professional_services	Professional Services, subtotal	4,163	92,801,458	14,301,348	107,102,806	4,189	101,035,406	14,287,970	115,323,376
+birt_sector:2019-12-31:none	2017	phl_birt_subsector_legal_services	Legal Services	1,253	57,478,314	5,110,897	62,589,211	1,263	63,969,124	4,958,987	68,928,111
+birt_sector:2019-12-31:none	2017	phl_birt_subsector_accounting_tax_and_payroll_services	Accounting, Tax and Payroll Services	234	16,318,154	1,811,382	18,129,536	236	15,116,002	1,704,207	16,820,209
+birt_sector:2019-12-31:none	2017	phl_birt_subsector_architect_and_engineering	Architect and Engineering	506	4,089,702	1,625,721	5,715,423	499	3,278,681	1,535,091	4,813,772
+birt_sector:2019-12-31:none	2017	phl_birt_subsector_computer_services	Computer Services	370	2,662,552	1,710,321	4,372,873	379	4,370,264	1,872,000	6,242,264
+birt_sector:2019-12-31:none	2017	phl_birt_subsector_management_and_technical_consulting	Management and Technical Consulting	863	6,921,569	2,198,401	9,119,970	883	7,705,275	2,395,331	10,100,606
+birt_sector:2019-12-31:none	2017	phl_birt_subsector_advertising	Advertising	169	2,338,383	558,650	2,897,033	170	3,734,648	648,738	4,383,386
+birt_sector:2019-12-31:none	2017	phl_birt_subsector_other_professional_services	Other Services	768	2,992,784	1,285,976	4,278,760	759	2,861,412	1,173,616	4,035,028
+birt_sector:2019-12-31:none	2017	phl_birt_sector_business_support_services	Business Support Services **1	1,328	5,679,858	3,291,162	8,971,020	1,329	5,330,516	3,057,422	8,387,938
+birt_sector:2019-12-31:none	2017	phl_birt_sector_educational_services	Educational Services	238	868,502	389,742	1,258,244	225	949,453	429,412	1,378,865
+birt_sector:2019-12-31:none	2017	phl_birt_sector_health_and_social_services	Health and Social Services	2,401	16,841,924	7,035,058	23,876,982	2,458	14,875,437	6,827,218	21,702,655
+birt_sector:2019-12-31:none	2017	phl_birt_sector_sports	Sports	17	1,600,960	704,715	2,305,675	18	1,613,674	845,324	2,458,998
+birt_sector:2019-12-31:none	2017	phl_birt_sector_hotels_and_other_accommodations	Hotels and Other Accommodations	105	3,105,895	1,414,973	4,520,868	106	6,055,446	1,426,618	7,482,064
+birt_sector:2019-12-31:none	2017	phl_birt_sector_restaurants_bars_and_other_food_services	Restaurants, Bars, and Other Food Services	2,738	8,627,485	4,280,375	12,907,860	2,727	8,481,827	4,107,000	12,588,827
+birt_sector:2019-12-31:none	2017	phl_birt_sector_other_repair_and_personal_services	Other Services **2	1,963	4,361,908	1,662,321	6,024,229	1,950	5,003,802	1,607,048	6,610,850
+birt_sector:2019-12-31:none	2017	phl_birt_sector_all_other_sectors	All Other Sectors	883	6,729,217	3,713,339	10,442,556	846	8,323,790	3,682,510	12,006,300
+birt_sector:2019-12-31:none	2017	phl_birt_sector_unclassified	Unclassified	1,947	5,571,013	1,705,042	7,276,055	1,916	4,327,009	1,567,238	5,894,247
+birt_sector:2019-12-31:none	2017	phl_birt_sector_total	Total	36,576	296,887,597	116,606,672	413,494,269	36,194	308,640,329	113,616,983	422,299,725
+birt_sector:2019-12-31:none	2015	phl_birt_sector_construction	Construction	3,768	16,173,625	10,665,909	26,839,534	4,361	12,252,096	9,549,499	21,801,595
+birt_sector:2019-12-31:none	2015	phl_birt_sector_manufacturing	Manufacturing, subtotal	1,620	12,635,418	6,312,304	18,947,722	1,879	22,926,639	6,289,602	29,216,241
+birt_sector:2019-12-31:none	2015	phl_birt_subsector_food_and_beverage_products	Food and Beverage Products	291	4,128,137	1,413,727	5,541,864	313	1,588,704	1,381,926	2,970,630
+birt_sector:2019-12-31:none	2015	phl_birt_subsector_chemicals_pharmaceuticals_and_petroleum	Chemicals, Pharmaceuticals & Petroleum	167	2,667,982	1,372,439	4,040,421	198	12,621,812	1,769,815	14,391,627
+birt_sector:2019-12-31:none	2015	phl_birt_subsector_other_manufacturing	Other Manufacturing	1,162	5,839,299	3,526,138	9,365,437	1,368	8,716,123	3,137,861	11,853,984
+birt_sector:2019-12-31:none	2015	phl_birt_sector_wholesale_trade	Wholesale Trade	2,054	13,883,011	13,077,003	26,960,014	2,291	14,008,807	13,315,473	27,324,280
+birt_sector:2019-12-31:none	2015	phl_birt_sector_retail_trade	Retail Trade	5,182	26,379,934	16,545,227	42,925,161	5,832	22,436,916	15,853,596	38,290,512
+birt_sector:2019-12-31:none	2015	phl_birt_sector_transportation_and_storage	Transportation and Storage	502	2,987,615	2,552,976	5,540,591	596	4,513,610	2,550,816	7,064,426
+birt_sector:2019-12-31:none	2015	phl_birt_sector_information	Information, subtotal	527	12,105,075	3,709,409	15,814,484	619	16,387,159	3,607,808	19,994,967
+birt_sector:2019-12-31:none	2015	phl_birt_subsector_publishing	Publishing	115	735,604	400,003	1,135,607	135	2,573,046	372,952	2,945,998
+birt_sector:2019-12-31:none	2015	phl_birt_subsector_broadcasting	Broadcasting (TV and Radio)	29	446,754	377,031	823,785	36	984,658	439,351	1,424,009
+birt_sector:2019-12-31:none	2015	phl_birt_subsector_telecommunications	Telecommunications	109	9,695,709	2,059,853	11,755,562	130	11,631,336	2,074,937	13,706,273
+birt_sector:2019-12-31:none	2015	phl_birt_subsector_other_information	Other Information	274	1,227,008	872,522	2,099,530	318	1,198,119	720,568	1,918,687
+birt_sector:2019-12-31:none	2015	phl_birt_sector_banking_and_related_activities	Banking and Related Activities	187	1,480,840	1,213,526	2,694,366	226	2,317,056	1,511,269	3,828,325
+birt_sector:2019-12-31:none	2015	phl_birt_sector_financial_investment_services	Financial Investment Services	250	8,028,821	12,005,241	20,034,062	297	10,402,926	6,915,351	17,318,277
+birt_sector:2019-12-31:none	2015	phl_birt_sector_insurance	Insurance	392	10,942,818	5,803,594	16,746,412	430	7,890,929	5,307,374	13,198,303
+birt_sector:2019-12-31:none	2015	phl_birt_sector_real_estate	Real Estate (including REITS)	8,305	50,052,848	7,172,866	57,225,714	10,731	50,772,643	6,993,245	57,765,888
+birt_sector:2019-12-31:none	2015	phl_birt_sector_professional_services	Professional Services, subtotal	4,682	95,149,175	13,614,496	108,763,671	5,621	99,688,381	12,629,052	112,317,433
+birt_sector:2019-12-31:none	2015	phl_birt_subsector_legal_services	Legal Services	1,419	58,753,713	4,787,140	63,540,853	1,676	61,141,552	4,933,432	66,074,984
+birt_sector:2019-12-31:none	2015	phl_birt_subsector_accounting_tax_and_payroll_services	Accounting, Tax and Payroll Services	281	15,066,188	1,591,374	16,657,562	342	14,315,878	1,388,895	15,704,773
+birt_sector:2019-12-31:none	2015	phl_birt_subsector_architect_and_engineering	Architect and Engineering	543	3,053,061	1,399,066	4,452,127	616	3,781,850	1,312,352	5,094,202
+birt_sector:2019-12-31:none	2015	phl_birt_subsector_computer_services	Computer Services	422	3,730,353	1,720,923	5,451,276	497	2,667,063	1,287,148	3,954,211
+birt_sector:2019-12-31:none	2015	phl_birt_subsector_management_and_technical_consulting	Management and Technical Consulting	1,007	9,420,178	2,472,796	11,892,974	1,236	10,532,051	2,184,085	12,716,136
+birt_sector:2019-12-31:none	2015	phl_birt_subsector_advertising	Advertising	186	1,846,088	463,067	2,309,155	214	1,669,890	449,758	2,119,648
+birt_sector:2019-12-31:none	2015	phl_birt_subsector_other_professional_services	Other Services	824	3,279,594	1,180,130	4,459,724	1,040	5,580,097	1,073,382	6,653,479
+birt_sector:2019-12-31:none	2015	phl_birt_sector_business_support_services	Business Support Services **1	1,484	5,094,584	3,178,415	8,272,999	1,782	4,844,014	3,123,280	7,967,294
+birt_sector:2019-12-31:none	2015	phl_birt_sector_educational_services	Educational Services	248	923,786	454,822	1,378,608	313	990,633	494,891	1,485,524
+birt_sector:2019-12-31:none	2015	phl_birt_sector_health_and_social_services	Health and Social Services	2,707	15,656,475	6,609,441	22,265,916	3,215	13,785,076	6,575,807	20,360,883
+birt_sector:2019-12-31:none	2015	phl_birt_sector_sports	Sports	16	886,906	767,093	1,653,999	19	2,213,508	797,993	3,011,501
+birt_sector:2019-12-31:none	2015	phl_birt_sector_hotels_and_other_accommodations	Hotels and Other Accommodations	112	3,458,558	1,177,745	4,636,303	111	2,041,081	1,169,960	3,211,041
+birt_sector:2019-12-31:none	2015	phl_birt_sector_restaurants_bars_and_other_food_services	Restaurants, Bars, and Other Food Services	2,990	7,033,290	3,922,392	10,955,682	3,457	6,479,278	3,804,349	10,283,627
+birt_sector:2019-12-31:none	2015	phl_birt_sector_other_repair_and_personal_services	Other Services **2	2,288	4,740,227	1,556,276	6,296,503	2,768	4,478,703	1,577,833	6,056,536
+birt_sector:2019-12-31:none	2015	phl_birt_sector_all_other_sectors	All Other Sectors	975	7,670,746	3,257,751	10,928,497	1,107	7,907,346	3,273,599	11,180,945
+birt_sector:2019-12-31:none	2015	phl_birt_sector_unclassified	Unclassified	2,432	3,753,907	1,375,744	5,129,651	3,243	3,158,485	1,085,499	4,243,984
+birt_sector:2019-12-31:none	2015	phl_birt_sector_total	Total	40,721	299,037,659	114,972,230	414,009,889	48,898	309,495,286	106,426,296	415,921,582
+birt_sector:2019-12-31:none	2013	phl_birt_sector_construction	Construction	7,139	11,707,538	9,208,754	20,916,292	7,072	13,238,847	8,109,791	21,348,638
+birt_sector:2019-12-31:none	2013	phl_birt_sector_manufacturing	Manufacturing, subtotal	2,508	16,661,465	5,155,814	21,817,279	2,540	14,635,749	5,347,135	19,982,884
+birt_sector:2019-12-31:none	2013	phl_birt_subsector_food_and_beverage_products	Food and Beverage Products	361	1,515,638	1,230,584	2,746,222	358	2,005,344	1,290,534	3,295,878
+birt_sector:2019-12-31:none	2013	phl_birt_subsector_chemicals_pharmaceuticals_and_petroleum	Chemicals, Pharmaceuticals & Petroleum	231	6,465,358	574,910	7,040,268	234	5,878,721	985,374	6,864,095
+birt_sector:2019-12-31:none	2013	phl_birt_subsector_other_manufacturing	Other Manufacturing	1,916	8,680,469	3,350,320	12,030,789	1,948	6,751,684	3,071,227	9,822,911
+birt_sector:2019-12-31:none	2013	phl_birt_sector_wholesale_trade	Wholesale Trade	2,915	12,548,201	11,717,334	24,265,535	3,014	18,194,087	11,440,150	29,634,237
+birt_sector:2019-12-31:none	2013	phl_birt_sector_retail_trade	Retail Trade	8,583	22,561,636	16,304,435	38,866,071	8,502	19,926,575	15,396,052	35,322,627
+birt_sector:2019-12-31:none	2013	phl_birt_sector_transportation_and_storage	Transportation and Storage	1,020	3,572,539	1,232,081	4,804,620	990	2,373,193	1,228,591	3,601,784
+birt_sector:2019-12-31:none	2013	phl_birt_sector_information	Information, subtotal	1,060	17,312,732	3,730,033	21,042,765	1,054	15,570,347	3,735,985	19,306,332
+birt_sector:2019-12-31:none	2013	phl_birt_subsector_publishing	Publishing	216	3,072,572	350,857	3,423,429	222	2,896,288	501,882	3,398,170
+birt_sector:2019-12-31:none	2013	phl_birt_subsector_broadcasting	Broadcasting (TV and Radio)	48	2,544,755	530,096	3,074,851	48	3,033,839	464,151	3,497,990
+birt_sector:2019-12-31:none	2013	phl_birt_subsector_telecommunications	Telecommunications	176	10,283,950	2,156,597	12,440,547	179	8,704,874	2,161,492	10,866,366
+birt_sector:2019-12-31:none	2013	phl_birt_subsector_other_information	Other Information	620	1,411,455	692,483	2,103,938	605	935,346	608,460	1,543,806
+birt_sector:2019-12-31:none	2013	phl_birt_sector_banking_and_related_activities	Banking and Related Activities	297	1,591,417	1,057,925	2,649,342	309	1,543,864	1,155,555	2,699,419
+birt_sector:2019-12-31:none	2013	phl_birt_sector_financial_investment_services	Financial Investment Services	414	9,175,965	7,611,685	16,787,650	409	8,273,919	7,012,976	15,286,895
+birt_sector:2019-12-31:none	2013	phl_birt_sector_insurance	Insurance	645	7,490,934	4,520,981	12,011,915	634	8,721,642	4,709,890	13,431,532
+birt_sector:2019-12-31:none	2013	phl_birt_sector_real_estate	Real Estate (including REITS)	36,296	47,222,295	7,810,457	55,032,751	35,054	46,519,572	7,644,426	54,163,998
+birt_sector:2019-12-31:none	2013	phl_birt_sector_professional_services	Professional Services, subtotal	10,599	90,912,257	12,034,668	102,946,924	10,443	98,266,797	12,048,255	110,315,052
+birt_sector:2019-12-31:none	2013	phl_birt_subsector_legal_services	Legal Services	2,810	58,541,500	4,596,958	63,138,458	2,806	62,986,101	4,819,767	67,805,868
+birt_sector:2019-12-31:none	2013	phl_birt_subsector_accounting_tax_and_payroll_services	Accounting, Tax and Payroll Services	807	12,505,969	1,268,489	13,774,458	828	14,653,584	1,220,546	15,874,130
+birt_sector:2019-12-31:none	2013	phl_birt_subsector_architect_and_engineering	Architect and Engineering	1,029	2,543,963	1,232,210	3,776,173	1,016	2,804,551	1,202,724	4,007,275
+birt_sector:2019-12-31:none	2013	phl_birt_subsector_computer_services	Computer Services	796	2,653,822	1,264,207	3,918,029	792	3,159,176	1,120,771	4,279,947
+birt_sector:2019-12-31:none	2013	phl_birt_subsector_management_and_technical_consulting	Management and Technical Consulting	2,530	9,050,820	2,226,192	11,277,011	2,532	9,702,341	2,413,535	12,115,876
+birt_sector:2019-12-31:none	2013	phl_birt_subsector_advertising	Advertising	338	1,676,933	465,252	2,142,185	352	1,416,374	488,112	1,904,486
+birt_sector:2019-12-31:none	2013	phl_birt_subsector_other_professional_services	Other Services	2,289	3,939,250	981,360	4,920,610	2,117	3,544,670	782,800	4,327,470
+birt_sector:2019-12-31:none	2013	phl_birt_sector_business_support_services	Business Support Services **1	3,419	5,360,098	3,116,545	8,476,643	3,408	5,520,489	2,951,163	8,471,652
+birt_sector:2019-12-31:none	2013	phl_birt_sector_educational_services	Educational Services	910	1,365,546	530,746	1,896,292	900	1,541,103	537,816	2,078,919
+birt_sector:2019-12-31:none	2013	phl_birt_sector_health_and_social_services	Health and Social Services	5,427	20,653,594	6,739,766	27,393,360	5,501	17,359,407	6,612,512	23,971,919
+birt_sector:2019-12-31:none	2013	phl_birt_sector_sports	Sports	34	1,848,973	832,883	2,681,856	34	2,780,796	860,711	3,641,507
+birt_sector:2019-12-31:none	2013	phl_birt_sector_hotels_and_other_accommodations	Hotels and Other Accommodations	142	1,466,606	1,128,091	2,594,697	142	2,028,734	1,144,435	3,173,169
+birt_sector:2019-12-31:none	2013	phl_birt_sector_restaurants_bars_and_other_food_services	Restaurants, Bars, and Other Food Services	4,570	7,241,375	3,944,089	11,185,464	4,532	7,117,811	3,829,287	10,947,098
+birt_sector:2019-12-31:none	2013	phl_birt_sector_other_repair_and_personal_services	Other Services **2	5,505	6,783,184	1,735,195	8,518,379	5,518	6,637,613	1,631,913	8,269,526
+birt_sector:2019-12-31:none	2013	phl_birt_sector_all_other_sectors	All Other Sectors	3,147	6,363,439	3,226,831	9,590,270	3,066	4,892,293	2,999,766	7,892,059
+birt_sector:2019-12-31:none	2013	phl_birt_sector_unclassified	Unclassified	13,710	7,028,637	1,226,013	8,254,650	13,356	6,326,755	1,082,470	7,409,225
+birt_sector:2019-12-31:none	2013	phl_birt_sector_total	Total	108,340	298,868,430	102,864,326	401,732,756	106,478	301,469,594	99,478,879	400,948,472
+birt_sector:2019-12-31:none	2011	phl_birt_sector_construction	Construction	7,031	11,626,876	7,783,224	19,410,100	7,027	16,084,387	8,259,201	24,343,588
+birt_sector:2019-12-31:none	2011	phl_birt_sector_manufacturing	Manufacturing, subtotal	2,599	11,883,235	5,787,439	17,670,674	2,620	12,902,585	5,759,567	18,662,152
+birt_sector:2019-12-31:none	2011	phl_birt_subsector_food_and_beverage_products	Food and Beverage Products	366	1,290,622	1,270,675	2,561,297	385	1,344,977	1,285,577	2,630,554
+birt_sector:2019-12-31:none	2011	phl_birt_subsector_chemicals_pharmaceuticals_and_petroleum	Chemicals, Pharmaceuticals & Petroleum	234	5,034,025	1,734,655	6,768,680	224	6,491,765	1,585,049	8,076,814
+birt_sector:2019-12-31:none	2011	phl_birt_subsector_other_manufacturing	Other Manufacturing	1,999	5,558,588	2,782,109	8,340,697	2,011	5,065,843	2,888,941	7,954,784
+birt_sector:2019-12-31:none	2011	phl_birt_sector_wholesale_trade	Wholesale Trade	3,017	11,633,248	10,732,789	22,366,037	3,040	10,170,459	9,983,888	20,154,347
+birt_sector:2019-12-31:none	2011	phl_birt_sector_retail_trade	Retail Trade	8,527	17,426,123	15,799,925	33,226,048	8,434	14,973,485	13,588,434	28,561,919
+birt_sector:2019-12-31:none	2011	phl_birt_sector_transportation_and_storage	Transportation and Storage	989	3,011,386	1,037,503	4,048,889	998	3,505,192	875,420	4,380,612
+birt_sector:2019-12-31:none	2011	phl_birt_sector_information	Information, subtotal	1,038	10,102,153	3,565,752	13,667,905	1,037	9,864,075	3,353,131	13,217,206
+birt_sector:2019-12-31:none	2011	phl_birt_subsector_publishing	Publishing	227	1,791,571	442,594	2,234,165	225	2,154,383	404,227	2,558,610
+birt_sector:2019-12-31:none	2011	phl_birt_subsector_broadcasting	Broadcasting (TV and Radio)	47	2,436,535	442,705	2,879,240	44	1,674,429	338,477	2,012,906
+birt_sector:2019-12-31:none	2011	phl_birt_subsector_telecommunications	Telecommunications	194	5,067,839	2,015,091	7,082,930	211	4,929,911	2,074,265	7,004,176
+birt_sector:2019-12-31:none	2011	phl_birt_subsector_other_information	Other Information	570	806,208	665,362	1,471,570	557	1,105,352	536,162	1,641,514
+birt_sector:2019-12-31:none	2011	phl_birt_sector_banking_and_related_activities	Banking and Related Activities	317	1,811,544	932,587	2,744,131	330	1,290,423	583,208	1,873,631
+birt_sector:2019-12-31:none	2011	phl_birt_sector_financial_investment_services	Financial Investment Services	440	8,952,072	6,282,293	15,234,365	459	15,614,193	5,157,871	20,772,064
+birt_sector:2019-12-31:none	2011	phl_birt_sector_insurance	Insurance	628	7,942,049	5,705,809	13,647,858	629	4,814,485	5,866,391	10,680,876
+birt_sector:2019-12-31:none	2011	phl_birt_sector_real_estate	Real Estate (including REITS)	33,904	35,056,875	6,888,123	41,944,998	32,746	40,572,784	6,789,927	47,362,711
+birt_sector:2019-12-31:none	2011	phl_birt_sector_professional_services	Professional Services, subtotal	10,284	93,633,513	11,402,521	105,036,034	10,112	85,308,102	10,752,135	96,060,237
+birt_sector:2019-12-31:none	2011	phl_birt_subsector_legal_services	Legal Services	2,821	59,614,873	4,714,899	64,329,772	2,858	58,076,041	4,698,624	62,774,665
+birt_sector:2019-12-31:none	2011	phl_birt_subsector_accounting_tax_and_payroll_services	Accounting, Tax and Payroll Services	854	12,289,257	1,104,132	13,393,389	871	11,258,001	1,001,936	12,259,937
+birt_sector:2019-12-31:none	2011	phl_birt_subsector_architect_and_engineering	Architect and Engineering	1,005	4,868,596	1,286,557	6,155,153	964	2,553,979	1,177,693	3,731,672
+birt_sector:2019-12-31:none	2011	phl_birt_subsector_computer_services	Computer Services	795	2,983,577	1,129,030	4,112,607	797	1,792,502	992,960	2,785,462
+birt_sector:2019-12-31:none	2011	phl_birt_subsector_management_and_technical_consulting	Management and Technical Consulting	2,493	9,627,028	1,994,557	11,621,585	2,435	6,658,462	1,668,353	8,326,815
+birt_sector:2019-12-31:none	2011	phl_birt_subsector_advertising	Advertising	351	1,294,382	445,320	1,739,702	364	1,287,375	478,152	1,765,527
+birt_sector:2019-12-31:none	2011	phl_birt_subsector_other_professional_services	Other Services	1,965	2,955,800	728,026	3,683,826	1,823	3,681,742	734,417	4,416,159
+birt_sector:2019-12-31:none	2011	phl_birt_sector_business_support_services	Business Support Services **1	3,467	5,409,521	3,006,162	8,415,683	3,425	5,353,048	2,859,678	8,212,726
+birt_sector:2019-12-31:none	2011	phl_birt_sector_educational_services	Educational Services	909	1,690,627	541,218	2,231,845	879	2,052,799	573,296	2,626,095
+birt_sector:2019-12-31:none	2011	phl_birt_sector_health_and_social_services	Health and Social Services	5,511	16,790,321	6,314,144	23,104,465	5,567	16,890,319	6,013,565	22,903,884
+birt_sector:2019-12-31:none	2011	phl_birt_sector_sports	Sports	44	3,712,450	915,861	4,628,311	43	375,091	936,904	1,311,995
+birt_sector:2019-12-31:none	2011	phl_birt_sector_hotels_and_other_accommodations	Hotels and Other Accommodations	149	1,094,502	1,055,738	2,150,240	158	977,550	1,016,478	1,994,028
+birt_sector:2019-12-31:none	2011	phl_birt_sector_restaurants_bars_and_other_food_services	Restaurants, Bars, and Other Food Services	4,572	6,358,354	3,672,891	10,031,245	4,534	5,847,154	3,378,148	9,225,302
+birt_sector:2019-12-31:none	2011	phl_birt_sector_other_repair_and_personal_services	Other Services **2	5,573	5,888,644	1,633,283	7,521,927	5,591	5,765,628	1,511,961	7,277,589
+birt_sector:2019-12-31:none	2011	phl_birt_sector_all_other_sectors	All Other Sectors	2,965	6,200,135	2,898,776	9,098,911	2,861	4,094,498	1,983,383	6,077,881
+birt_sector:2019-12-31:none	2011	phl_birt_sector_unclassified	Unclassified	12,925	5,773,103	875,249	6,648,352	12,945	5,756,706	813,691	6,570,397
+birt_sector:2019-12-31:none	2011	phl_birt_sector_total	Total	104,889	265,996,731	96,831,287	362,828,018	103,435	262,212,963	90,056,277	352,269,240
+birt_sector:2019-12-31:none	2009	phl_birt_sector_construction	Construction	6,913	18,349,016	8,762,866	27,111,882				
+birt_sector:2019-12-31:none	2009	phl_birt_sector_manufacturing	Manufacturing, subtotal	2,614	11,447,280	6,038,569	17,485,849				
+birt_sector:2019-12-31:none	2009	phl_birt_subsector_food_and_beverage_products	Food and Beverage Products	383	1,247,371	1,395,128	2,642,499				
+birt_sector:2019-12-31:none	2009	phl_birt_subsector_chemicals_pharmaceuticals_and_petroleum	Chemicals, Pharmaceuticals & Petroleum	228	4,495,824	1,669,397	6,165,221				
+birt_sector:2019-12-31:none	2009	phl_birt_subsector_other_manufacturing	Other Manufacturing	2,003	5,704,085	2,974,044	8,678,129				
+birt_sector:2019-12-31:none	2009	phl_birt_sector_wholesale_trade	Wholesale Trade	3,047	8,810,153	9,224,315	18,034,468				
+birt_sector:2019-12-31:none	2009	phl_birt_sector_retail_trade	Retail Trade	8,415	14,048,203	14,196,662	28,244,865				
+birt_sector:2019-12-31:none	2009	phl_birt_sector_transportation_and_storage	Transportation and Storage	992	1,843,450	842,773	2,686,223				
+birt_sector:2019-12-31:none	2009	phl_birt_sector_information	Information, subtotal	987	11,269,753	3,157,749	14,427,502				
+birt_sector:2019-12-31:none	2009	phl_birt_subsector_publishing	Publishing	227	3,354,747	449,128	3,803,875				
+birt_sector:2019-12-31:none	2009	phl_birt_subsector_broadcasting	Broadcasting (TV and Radio)	43	1,709,676	263,154	1,972,830				
+birt_sector:2019-12-31:none	2009	phl_birt_subsector_telecommunications	Telecommunications	196	5,265,983	1,969,568	7,235,551				
+birt_sector:2019-12-31:none	2009	phl_birt_subsector_other_information	Other Information	521	939,347	475,899	1,415,246				
+birt_sector:2019-12-31:none	2009	phl_birt_sector_banking_and_related_activities	Banking and Related Activities	350	1,516,295	440,412	1,956,707				
+birt_sector:2019-12-31:none	2009	phl_birt_sector_financial_investment_services	Financial Investment Services	439	11,270,218	3,811,275	15,081,493				
+birt_sector:2019-12-31:none	2009	phl_birt_sector_insurance	Insurance	646	3,684,251	4,433,311	8,117,562				
+birt_sector:2019-12-31:none	2009	phl_birt_sector_real_estate	Real Estate (including REITS)	31,817	32,050,666	6,397,085	38,447,751				
+birt_sector:2019-12-31:none	2009	phl_birt_sector_professional_services	Professional Services, subtotal	9,851	83,314,215	10,739,723	94,053,938				
+birt_sector:2019-12-31:none	2009	phl_birt_subsector_legal_services	Legal Services	2,854	56,081,595	4,789,196	60,870,791				
+birt_sector:2019-12-31:none	2009	phl_birt_subsector_accounting_tax_and_payroll_services	Accounting, Tax and Payroll Services	874	11,577,639	1,005,318	12,582,957				
+birt_sector:2019-12-31:none	2009	phl_birt_subsector_architect_and_engineering	Architect and Engineering	927	3,321,302	1,197,354	4,518,656				
+birt_sector:2019-12-31:none	2009	phl_birt_subsector_computer_services	Computer Services	796	1,703,393	911,133	2,614,526				
+birt_sector:2019-12-31:none	2009	phl_birt_subsector_management_and_technical_consulting	Management and Technical Consulting	2,304	6,143,917	1,680,512	7,824,429				
+birt_sector:2019-12-31:none	2009	phl_birt_subsector_advertising	Advertising	367	1,125,852	495,111	1,620,963				
+birt_sector:2019-12-31:none	2009	phl_birt_subsector_other_professional_services	Other Services	1,729	3,360,517	661,099	4,021,616				
+birt_sector:2019-12-31:none	2009	phl_birt_sector_business_support_services	Business Support Services **1	3,367	4,701,757	2,719,181	7,420,938				
+birt_sector:2019-12-31:none	2009	phl_birt_sector_educational_services	Educational Services	856	1,906,550	584,739	2,491,289				
+birt_sector:2019-12-31:none	2009	phl_birt_sector_health_and_social_services	Health and Social Services	5,538	16,650,668	5,916,963	22,567,631				
+birt_sector:2019-12-31:none	2009	phl_birt_sector_sports	Sports	38	2,389,071	891,371	3,280,442				
+birt_sector:2019-12-31:none	2009	phl_birt_sector_hotels_and_other_accommodations	Hotels and Other Accommodations	153	1,130,119	1,025,432	2,155,551				
+birt_sector:2019-12-31:none	2009	phl_birt_sector_restaurants_bars_and_other_food_services	Restaurants, Bars, and Other Food Services	4,458	6,152,581	3,317,157	9,469,738				
+birt_sector:2019-12-31:none	2009	phl_birt_sector_other_repair_and_personal_services	Other Services **2	5,538	5,247,106	1,449,670	6,696,776				
+birt_sector:2019-12-31:none	2009	phl_birt_sector_all_other_sectors	All Other Sectors	2,739	4,882,078	2,190,608	7,072,686				
+birt_sector:2019-12-31:none	2009	phl_birt_sector_unclassified	Unclassified	12,731	5,701,417	774,800	6,476,217				
+birt_sector:2019-12-31:none	2009	phl_birt_sector_total	Total	101,489	246,364,847	86,914,661	333,279,508				
+birt_sector:2021-12-31:none	2021	phl_birt_sector_construction	Construction	3,045	22,595,298	11,543,206	34,138,504	3,346	25,779,275	13,030,155	38,809,430
+birt_sector:2021-12-31:none	2021	phl_birt_sector_manufacturing	Manufacturing, subtotal	1,132	11,805,743	6,443,660	18,249,403	1,338	8,884,944	5,386,842	14,271,786
+birt_sector:2021-12-31:none	2021	phl_birt_subsector_food_and_beverage_products	Food and Beverage Products	208	1,590,438	749,544	2,339,982	232	1,523,353	1,020,447	2,543,800
+birt_sector:2021-12-31:none	2021	phl_birt_subsector_chemicals_pharmaceuticals_and_petroleum	Chemicals, Pharmaceuticals & Petroleum	91	1,814,194	1,554,636	3,368,830	131	1,653,164	657,983	2,311,147
+birt_sector:2021-12-31:none	2021	phl_birt_subsector_other_manufacturing	Other Manufacturing	833	8,401,111	4,139,480	12,540,591	975	5,708,427	3,708,412	9,416,839
+birt_sector:2021-12-31:none	2021	phl_birt_sector_wholesale_trade	Wholesale Trade	1,376	27,889,150	9,786,083	37,675,233	1,659	14,089,812	13,197,783	27,287,595
+birt_sector:2021-12-31:none	2021	phl_birt_sector_retail_trade	Retail Trade	3,782	31,370,097	17,177,193	48,547,290	4,166	23,631,945	18,058,470	41,690,415
+birt_sector:2021-12-31:none	2021	phl_birt_sector_transportation_and_storage	Transportation and Storage	412	4,451,166	1,339,954	5,791,120	433	3,045,666	1,588,664	4,634,330
+birt_sector:2021-12-31:none	2021	phl_birt_sector_information	Information, subtotal	428	7,772,540	4,040,210	11,812,750	517	12,160,921	8,000,450	20,161,371
+birt_sector:2021-12-31:none	2021	phl_birt_subsector_publishing	Publishing	84	1,216,799	381,901	1,598,700	102	1,138,827	446,031	1,584,858
+birt_sector:2021-12-31:none	2021	phl_birt_subsector_broadcasting	Broadcasting (TV and Radio)	17	2,280,266	568,483	2,848,749	22	2,374,446	454,026	2,828,472
+birt_sector:2021-12-31:none	2021	phl_birt_subsector_telecommunications	Telecommunications	94	2,529,204	2,047,200	4,576,404	108	6,021,703	5,905,043	11,926,746
+birt_sector:2021-12-31:none	2021	phl_birt_subsector_other_information	Other Information	233	1,746,271	1,042,626	2,788,897	285	2,625,945	1,195,350	3,821,295
+birt_sector:2021-12-31:none	2021	phl_birt_sector_banking_and_related_activities	Banking and Related Activities	118	3,625,254	565,750	4,191,004	155	6,218,112	1,082,385	7,300,497
+birt_sector:2021-12-31:none	2021	phl_birt_sector_financial_investment_services	Financial Investment Services	166	11,216,046	1,246,126	12,462,172	211	10,080,272	5,623,539	15,703,811
+birt_sector:2021-12-31:none	2021	phl_birt_sector_insurance	Insurance	251	8,484,458	7,486,767	15,971,225	310	20,616,539	8,548,445	29,164,984
+birt_sector:2021-12-31:none	2021	phl_birt_sector_real_estate	Real Estate (including REITS)	7,526	80,681,009	9,194,216	89,875,225	7,872	55,982,704	8,912,936	64,895,640
+birt_sector:2021-12-31:none	2021	phl_birt_sector_professional_services	Professional Services, subtotal	3,242	100,895,540	12,139,882	113,035,422	3,669	97,075,520	14,477,390	111,552,910
+birt_sector:2021-12-31:none	2021	phl_birt_subsector_legal_services	Legal Services	916	57,433,602	4,534,516	61,968,118	1,022	49,771,274	4,383,276	54,154,550
+birt_sector:2021-12-31:none	2021	phl_birt_subsector_accounting_tax_and_payroll_services	Accounting, Tax and Payroll Services	187	14,312,196	1,289,162	15,601,358	201	18,862,263	1,901,484	20,763,747
+birt_sector:2021-12-31:none	2021	phl_birt_subsector_architect_and_engineering	Architect and Engineering	430	4,789,177	1,583,991	6,373,168	470	4,195,978	1,396,031	5,592,009
+birt_sector:2021-12-31:none	2021	phl_birt_subsector_computer_services	Computer Services	265	4,848,273	1,166,192	6,014,465	331	7,637,756	1,933,324	9,571,080
+birt_sector:2021-12-31:none	2021	phl_birt_subsector_management_and_technical_consulting	Management and Technical Consulting	674	11,239,177	1,951,671	13,190,848	774	10,520,236	2,963,610	13,483,846
+birt_sector:2021-12-31:none	2021	phl_birt_subsector_advertising	Advertising	133	1,318,024	365,340	1,683,364	146	1,668,195	454,748	2,122,943
+birt_sector:2021-12-31:none	2021	phl_birt_subsector_other_professional_services	Other Services	637	6,955,091	1,249,010	8,204,101	725	4,419,818	1,444,917	5,864,735
+birt_sector:2021-12-31:none	2021	phl_birt_sector_business_support_services	Business Support Services **1	1,045	6,056,461	2,819,518	8,875,979	1,216	6,335,824	2,616,263	8,952,087
+birt_sector:2021-12-31:none	2021	phl_birt_sector_educational_services	Educational Services	176	1,694,943	376,918	2,071,861	216	1,146,618	344,619	1,491,237
+birt_sector:2021-12-31:none	2021	phl_birt_sector_health_and_social_services	Health and Social Services	1,840	16,029,834	6,073,758	22,103,592	2,140	20,228,885	6,617,660	26,846,545
+birt_sector:2021-12-31:none	2021	phl_birt_sector_sports	Sports	12	49,230	660,504	709,734	12	2,315,600	500,281	2,815,881
+birt_sector:2021-12-31:none	2021	phl_birt_sector_hotels_and_other_accommodations	Hotels and Other Accommodations	90	414,317	811,027	1,225,344	98	884,061	491,101	1,375,162
+birt_sector:2021-12-31:none	2021	phl_birt_sector_restaurants_bars_and_other_food_services	Restaurants, Bars, and Other Food Services	2,148	8,442,007	3,531,330	11,973,337	2,300	5,758,454	3,101,004	8,859,458
+birt_sector:2021-12-31:none	2021	phl_birt_sector_other_repair_and_personal_services	Other Services **2	1,556	4,827,088	1,536,807	6,363,895	1,594	3,589,705	1,383,524	4,973,229
+birt_sector:2021-12-31:none	2021	phl_birt_sector_all_other_sectors	All Other Sectors	716	8,789,436	2,911,518	11,700,954	831	6,551,234	2,707,066	9,258,300
+birt_sector:2021-12-31:none	2021	phl_birt_sector_unclassified	Unclassified	2,744	6,611,260	1,984,586	8,595,846	1,699	3,237,395	1,192,543	4,429,937
+birt_sector:2021-12-31:none	2021	phl_birt_sector_total	Total	31,805	363,700,877	101,669,013	465,369,890	33,782	327,613,486	116,861,120	444,474,605
+birt_sector:2021-12-31:none	2019	phl_birt_sector_construction	Construction	3,685	28,141,757	13,464,914	41,606,671	3,708	25,952,861	12,381,177	38,334,038
+birt_sector:2021-12-31:none	2019	phl_birt_sector_manufacturing	Manufacturing, subtotal	1,521	8,395,622	6,300,727	14,696,349	1,560	8,585,551	5,995,953	14,581,503
+birt_sector:2021-12-31:none	2019	phl_birt_subsector_food_and_beverage_products	Food and Beverage Products	250	1,386,108	1,143,591	2,529,699	273	1,540,662	1,105,756	2,646,418
+birt_sector:2021-12-31:none	2019	phl_birt_subsector_chemicals_pharmaceuticals_and_petroleum	Chemicals, Pharmaceuticals & Petroleum	140	1,462,172	957,369	2,419,541	132	1,863,228	1,120,670	2,983,898
+birt_sector:2021-12-31:none	2019	phl_birt_subsector_other_manufacturing	Other Manufacturing	1,131	5,547,342	4,199,767	9,747,109	1,155	5,181,661	3,769,527	8,951,187
+birt_sector:2021-12-31:none	2019	phl_birt_sector_wholesale_trade	Wholesale Trade	1,800	16,393,489	15,029,883	31,423,372	1,881	15,875,908	14,521,605	30,397,513
+birt_sector:2021-12-31:none	2019	phl_birt_sector_retail_trade	Retail Trade	4,736	24,297,425	18,390,957	42,688,382	4,704	23,513,908	17,766,303	41,280,211
+birt_sector:2021-12-31:none	2019	phl_birt_sector_transportation_and_storage	Transportation and Storage	464	2,965,064	1,870,245	4,835,309	466	3,201,132	1,715,941	4,917,073
+birt_sector:2021-12-31:none	2019	phl_birt_sector_information	Information, subtotal	552	14,947,949	4,284,330	19,232,279	514	12,770,571	3,547,133	16,317,704
+birt_sector:2021-12-31:none	2019	phl_birt_subsector_publishing	Publishing	108	2,313,731	510,563	2,824,294	111	1,875,699	524,454	2,400,153
+birt_sector:2021-12-31:none	2019	phl_birt_subsector_broadcasting	Broadcasting (TV and Radio)	23	1,802,095	344,933	2,147,028	17	726,679	294,974	1,021,653
+birt_sector:2021-12-31:none	2019	phl_birt_subsector_telecommunications	Telecommunications	125	8,172,277	2,083,742	10,256,019	124	7,863,129	1,720,141	9,583,270
+birt_sector:2021-12-31:none	2019	phl_birt_subsector_other_information	Other Information	296	2,659,846	1,345,092	4,004,938	262	2,305,064	1,007,564	3,312,628
+birt_sector:2021-12-31:none	2019	phl_birt_sector_banking_and_related_activities	Banking and Related Activities	190	3,444,018	2,408,168	5,852,186	178	1,827,775	1,789,213	3,616,988
+birt_sector:2021-12-31:none	2019	phl_birt_sector_financial_investment_services	Financial Investment Services	237	8,375,391	8,166,383	16,541,774	240	8,140,137	10,842,709	18,982,846
+birt_sector:2021-12-31:none	2019	phl_birt_sector_insurance	Insurance	351	13,048,262	9,935,555	22,983,817	375	17,057,086	7,901,097	24,958,183
+birt_sector:2021-12-31:none	2019	phl_birt_sector_real_estate	Real Estate (including REITS)	8,336	66,006,532	9,103,232	75,109,764	8,120	59,351,742	8,711,755	68,063,497
+birt_sector:2021-12-31:none	2019	phl_birt_sector_professional_services	Professional Services, subtotal	4,206	114,144,234	15,786,057	129,930,291	4,185	102,379,743	14,517,343	116,897,086
+birt_sector:2021-12-31:none	2019	phl_birt_subsector_legal_services	Legal Services	1,217	68,853,309	5,631,893	74,485,202	1,234	60,769,624	5,141,977	65,911,601
+birt_sector:2021-12-31:none	2019	phl_birt_subsector_accounting_tax_and_payroll_services	Accounting, Tax and Payroll Services	222	18,396,582	2,092,992	20,489,574	225	18,413,409	1,932,895	20,346,304
+birt_sector:2021-12-31:none	2019	phl_birt_subsector_architect_and_engineering	Architect and Engineering	523	5,137,096	1,708,900	6,845,996	524	4,508,984	1,593,271	6,102,255
+birt_sector:2021-12-31:none	2019	phl_birt_subsector_computer_services	Computer Services	368	5,477,703	1,861,568	7,339,271	358	4,180,898	1,590,324	5,771,222
+birt_sector:2021-12-31:none	2019	phl_birt_subsector_management_and_technical_consulting	Management and Technical Consulting	859	10,221,458	2,340,692	12,562,150	865	9,715,498	2,310,048	12,025,546
+birt_sector:2021-12-31:none	2019	phl_birt_subsector_advertising	Advertising	167	1,961,552	523,921	2,485,473	166	1,326,284	484,733	1,811,017
+birt_sector:2021-12-31:none	2019	phl_birt_subsector_other_professional_services	Other Services	850	4,096,534	1,626,091	5,722,625	813	3,465,046	1,464,095	4,929,141
+birt_sector:2021-12-31:none	2019	phl_birt_sector_business_support_services	Business Support Services **1	1,415	6,915,461	3,844,897	10,760,358	1,407	6,666,324	3,509,260	10,175,584
+birt_sector:2021-12-31:none	2019	phl_birt_sector_educational_services	Educational Services	260	1,345,866	402,606	1,748,472	255	969,397	389,085	1,358,482
+birt_sector:2021-12-31:none	2019	phl_birt_sector_health_and_social_services	Health and Social Services	2,398	18,265,001	6,579,291	24,844,292	2,471	18,323,722	6,286,459	24,610,181
+birt_sector:2021-12-31:none	2019	phl_birt_sector_sports	Sports	19	1,927,596	862,150	2,789,746	19	1,289,559	861,431	2,150,990
+birt_sector:2021-12-31:none	2019	phl_birt_sector_hotels_and_other_accommodations	Hotels and Other Accommodations	110	3,510,107	1,642,962	5,153,069	116	4,074,864	1,711,710	5,786,574
+birt_sector:2021-12-31:none	2019	phl_birt_sector_restaurants_bars_and_other_food_services	Restaurants, Bars, and Other Food Services	2,821	11,544,035	4,840,961	16,384,996	2,809	11,794,327	4,636,416	16,430,743
+birt_sector:2021-12-31:none	2019	phl_birt_sector_other_repair_and_personal_services	Other Services **2	1,959	5,470,507	1,752,387	7,222,894	2,014	4,909,116	1,703,864	6,612,980
+birt_sector:2021-12-31:none	2019	phl_birt_sector_all_other_sectors	All Other Sectors	995	19,401,763	4,015,568	23,417,331	945	11,428,360	3,722,073	15,150,433
+birt_sector:2021-12-31:none	2019	phl_birt_sector_unclassified	Unclassified	1,840	3,327,265	2,184,678	5,511,944	1,604	3,032,553	2,036,346	5,068,899
+birt_sector:2021-12-31:none	2019	phl_birt_sector_total	Total	37,895	371,867,344	130,865,951	502,733,295	37,571	341,144,636	124,546,872	465,691,508
+birt_sector:2022-12-31:none	2022	phl_birt_sector_construction	Construction	3,253	23,482,143	13,955,759	37,437,902	3,482	25,305,630	12,709,508	38,015,138
+birt_sector:2022-12-31:none	2022	phl_birt_sector_manufacturing	Manufacturing, subtotal	1,358	14,841,744	6,743,134	21,584,878	1,372	13,783,590	8,240,256	22,023,846
+birt_sector:2022-12-31:none	2022	phl_birt_subsector_food_and_beverage_products	Food and Beverage Products	250	1,597,514	1,182,027	2,779,541	240	1,726,905	1,155,522	2,882,427
+birt_sector:2022-12-31:none	2022	phl_birt_subsector_chemicals_pharmaceuticals_and_petroleum	Chemicals, Pharmaceuticals & Petroleum	129	3,320,253	1,033,692	4,353,945	129	2,021,459	1,856,110	3,877,569
+birt_sector:2022-12-31:none	2022	phl_birt_subsector_other_manufacturing	Other Manufacturing	979	9,923,977	4,527,415	14,451,392	1,003	10,035,226	5,228,624	15,263,850
+birt_sector:2022-12-31:none	2022	phl_birt_sector_wholesale_trade	Wholesale Trade	1,579	24,382,295	14,056,303	38,438,598	1,630	30,748,467	13,450,766	44,199,233
+birt_sector:2022-12-31:none	2022	phl_birt_sector_retail_trade	Retail Trade	4,287	31,585,788	21,018,077	52,603,865	4,403	40,543,784	21,098,014	61,641,798
+birt_sector:2022-12-31:none	2022	phl_birt_sector_transportation_and_storage	Transportation and Storage	456	6,101,196	2,988,554	9,089,750	499	5,040,008	1,809,909	6,849,917
+birt_sector:2022-12-31:none	2022	phl_birt_sector_information	Information, subtotal	555	15,396,300	4,312,556	19,708,856	536	12,292,601	4,184,055	16,476,656
+birt_sector:2022-12-31:none	2022	phl_birt_subsector_publishing	Publishing	120	3,191,807	613,403	3,805,210	112	1,487,207	509,508	1,996,715
+birt_sector:2022-12-31:none	2022	phl_birt_subsector_broadcasting	Broadcasting (TV and Radio)	21	1,722,026	358,082	2,080,108	20	2,563,853	491,489	3,055,342
+birt_sector:2022-12-31:none	2022	phl_birt_subsector_telecommunications	Telecommunications	106	4,629,509	1,658,470	6,287,979	109	4,807,485	1,581,781	6,389,266
+birt_sector:2022-12-31:none	2022	phl_birt_subsector_other_information	Other Information	308	5,852,958	1,682,601	7,535,559	295	3,434,056	1,601,277	5,035,333
+birt_sector:2022-12-31:none	2022	phl_birt_sector_banking_and_related_activities	Banking and Related Activities	115	3,474,299	615,346	4,089,645	172	6,641,722	2,174,104	8,815,826
+birt_sector:2022-12-31:none	2022	phl_birt_sector_financial_investment_services	Financial Investment Services	224	13,391,675	1,656,120	15,047,795	223	12,893,453	6,779,714	19,673,167
+birt_sector:2022-12-31:none	2022	phl_birt_sector_insurance	Insurance	250	6,048,717	2,495,783	8,544,500	310	15,571,935	13,867,997	29,439,932
+birt_sector:2022-12-31:none	2022	phl_birt_sector_real_estate	Real Estate (including REITS)	8,318	85,348,253	10,966,504	96,314,757	8,507	90,910,608	10,388,219	101,298,827
+birt_sector:2022-12-31:none	2022	phl_birt_sector_professional_services	Professional Services, subtotal	3,745	105,377,676	15,217,596	120,595,272	3,737	114,968,288	15,203,307	130,171,595
+birt_sector:2022-12-31:none	2022	phl_birt_subsector_legal_services	Legal Services	992	57,007,117	5,112,532	62,119,649	1,029	60,693,063	4,863,662	65,556,725
+birt_sector:2022-12-31:none	2022	phl_birt_subsector_accounting_tax_and_payroll_services	Accounting, Tax and Payroll Services	206	10,680,668	1,470,362	12,151,030	213	17,207,181	1,570,849	18,778,030
+birt_sector:2022-12-31:none	2022	phl_birt_subsector_architect_and_engineering	Architect and Engineering	493	6,446,519	1,706,625	8,153,144	485	4,948,371	1,668,132	6,616,503
+birt_sector:2022-12-31:none	2022	phl_birt_subsector_computer_services	Computer Services	353	6,452,056	1,971,670	8,423,726	329	9,669,543	2,167,883	11,837,426
+birt_sector:2022-12-31:none	2022	phl_birt_subsector_management_and_technical_consulting	Management and Technical Consulting	799	13,426,789	2,793,128	16,219,917	784	11,901,187	2,865,135	14,766,322
+birt_sector:2022-12-31:none	2022	phl_birt_subsector_advertising	Advertising	144	1,396,474	331,370	1,727,844	152	1,417,370	387,719	1,805,089
+birt_sector:2022-12-31:none	2022	phl_birt_subsector_other_professional_services	Other Services	758	9,968,053	1,831,909	11,799,962	745	9,131,573	1,679,927	10,811,500
+birt_sector:2022-12-31:none	2022	phl_birt_sector_business_support_services	Business Support Services **1	1,228	7,936,725	3,624,824	11,561,549	1,234	7,356,876	3,381,181	10,738,057
+birt_sector:2022-12-31:none	2022	phl_birt_sector_educational_services	Educational Services	218	6,154,235	681,095	6,835,330	207	1,872,921	418,259	2,291,180
+birt_sector:2022-12-31:none	2022	phl_birt_sector_health_and_social_services	Health and Social Services	2,135	19,278,192	7,229,336	26,507,528	2,181	19,741,535	7,026,851	26,768,386
+birt_sector:2022-12-31:none	2022	phl_birt_sector_sports	Sports	18	678,744	913,800	1,592,544	12	59,203	661,368	720,571
+birt_sector:2022-12-31:none	2022	phl_birt_sector_hotels_and_other_accommodations	Hotels and Other Accommodations	102	2,223,614	1,357,450	3,581,064	102	404,524	896,382	1,300,906
+birt_sector:2022-12-31:none	2022	phl_birt_sector_restaurants_bars_and_other_food_services	Restaurants, Bars, and Other Food Services	2,557	10,328,359	4,952,094	15,280,453	2,503	9,985,775	4,108,329	14,094,104
+birt_sector:2022-12-31:none	2022	phl_birt_sector_other_repair_and_personal_services	Other Services **2	1,797	7,430,251	1,960,509	9,390,760	1,796	5,616,892	1,794,887	7,411,779
+birt_sector:2022-12-31:none	2022	phl_birt_sector_all_other_sectors	All Other Sectors	882	13,852,914	3,515,077	17,367,991	871	12,008,120	3,558,152	15,566,272
+birt_sector:2022-12-31:none	2022	phl_birt_sector_unclassified	Unclassified	3,374	15,063,077	4,861,201	19,924,278	3,034	8,525,188	2,840,780	11,365,968
+birt_sector:2022-12-31:none	2022	phl_birt_sector_total	Total	36,451	412,376,197	123,121,118	535,497,315	36,811	434,271,120	134,592,038	568,863,158
+birt_sector:2022-12-31:none	2020	phl_birt_sector_construction	Construction	3,431	25,082,978	12,680,007	37,762,985	3,734	28,283,193	13,556,645	41,839,838
+birt_sector:2022-12-31:none	2020	phl_birt_sector_manufacturing	Manufacturing, subtotal	1,395	9,368,725	5,630,592	14,999,317	1,543	8,449,486	6,347,296	14,796,782
+birt_sector:2022-12-31:none	2020	phl_birt_subsector_food_and_beverage_products	Food and Beverage Products	241	1,491,816	1,024,298	2,516,114	256	1,390,592	1,179,300	2,569,892
+birt_sector:2022-12-31:none	2020	phl_birt_subsector_chemicals_pharmaceuticals_and_petroleum	Chemicals, Pharmaceuticals & Petroleum	141	1,671,788	734,894	2,406,682	143	1,465,683	961,113	2,426,796
+birt_sector:2022-12-31:none	2020	phl_birt_subsector_other_manufacturing	Other Manufacturing	1,013	6,205,121	3,871,400	10,076,521	1,144	5,593,211	4,206,883	9,800,094
+birt_sector:2022-12-31:none	2020	phl_birt_sector_wholesale_trade	Wholesale Trade	1,716	14,664,301	12,923,927	27,588,228	1,832	16,586,677	14,926,185	31,512,862
+birt_sector:2022-12-31:none	2020	phl_birt_sector_retail_trade	Retail Trade	4,306	24,271,169	19,897,555	44,168,724	4,797	24,283,743	18,662,808	42,946,551
+birt_sector:2022-12-31:none	2020	phl_birt_sector_transportation_and_storage	Transportation and Storage	461	3,089,981	1,647,888	4,737,869	482	2,985,675	1,937,460	4,923,135
+birt_sector:2022-12-31:none	2020	phl_birt_sector_information	Information, subtotal	541	12,691,112	4,198,347	16,889,459	568	15,983,705	4,225,068	20,208,773
+birt_sector:2022-12-31:none	2020	phl_birt_subsector_publishing	Publishing	113	1,248,544	481,868	1,730,412	111	2,337,886	518,195	2,856,081
+birt_sector:2022-12-31:none	2020	phl_birt_subsector_broadcasting	Broadcasting (TV and Radio)	22	2,374,457	454,026	2,828,483	23	1,802,095	344,933	2,147,028
+birt_sector:2022-12-31:none	2020	phl_birt_subsector_telecommunications	Telecommunications	115	6,944,303	1,792,806	8,737,109	131	8,189,658	1,846,901	10,036,559
+birt_sector:2022-12-31:none	2020	phl_birt_subsector_other_information	Other Information	291	2,123,808	1,469,647	3,593,455	303	3,654,066	1,515,039	5,169,105
+birt_sector:2022-12-31:none	2020	phl_birt_sector_banking_and_related_activities	Banking and Related Activities	180	4,143,779	1,524,682	5,668,461	197	3,275,652	2,488,685	5,764,337
+birt_sector:2022-12-31:none	2020	phl_birt_sector_financial_investment_services	Financial Investment Services	223	9,242,497	10,625,110	19,867,607	238	8,378,944	8,164,391	16,543,335
+birt_sector:2022-12-31:none	2020	phl_birt_sector_insurance	Insurance	329	20,168,330	12,473,523	32,641,853	357	13,053,359	9,936,086	22,989,445
+birt_sector:2022-12-31:none	2020	phl_birt_sector_real_estate	Real Estate (including REITS)	8,033	56,280,893	9,016,443	65,297,336	8,417	65,958,031	9,141,450	75,099,481
+birt_sector:2022-12-31:none	2020	phl_birt_sector_professional_services	Professional Services, subtotal	3,793	105,473,831	15,241,378	120,715,209	4,265	114,193,988	15,798,588	129,992,576
+birt_sector:2022-12-31:none	2020	phl_birt_subsector_legal_services	Legal Services	1,056	57,038,793	4,786,226	61,825,019	1,236	69,126,689	5,621,404	74,748,093
+birt_sector:2022-12-31:none	2020	phl_birt_subsector_accounting_tax_and_payroll_services	Accounting, Tax and Payroll Services	210	18,892,032	1,905,368	20,797,400	227	18,431,720	2,101,646	20,533,366
+birt_sector:2022-12-31:none	2020	phl_birt_subsector_architect_and_engineering	Architect and Engineering	481	4,249,593	1,421,063	5,670,656	530	5,159,248	1,717,257	6,876,505
+birt_sector:2022-12-31:none	2020	phl_birt_subsector_computer_services	Computer Services	353	8,437,715	1,995,581	10,433,296	380	5,516,223	1,888,679	7,404,902
+birt_sector:2022-12-31:none	2020	phl_birt_subsector_management_and_technical_consulting	Management and Technical Consulting	799	10,649,333	3,086,733	13,736,066	870	9,994,537	2,318,504	12,313,041
+birt_sector:2022-12-31:none	2020	phl_birt_subsector_advertising	Advertising	151	1,652,016	473,438	2,125,454	167	1,961,552	523,921	2,485,473
+birt_sector:2022-12-31:none	2020	phl_birt_subsector_other_professional_services	Other Services	743	4,554,349	1,572,969	6,127,318	855	4,004,019	1,627,177	5,631,196
+birt_sector:2022-12-31:none	2020	phl_birt_sector_business_support_services	Business Support Services **1	1,251	7,195,984	2,884,958	10,080,942	1,428	6,883,738	3,867,752	10,751,490
+birt_sector:2022-12-31:none	2020	phl_birt_sector_educational_services	Educational Services	223	1,159,308	353,080	1,512,388	266	1,320,869	405,579	1,726,448
+birt_sector:2022-12-31:none	2020	phl_birt_sector_health_and_social_services	Health and Social Services	2,225	20,344,287	6,900,132	27,244,419	2,444	18,506,564	6,675,637	25,182,201
+birt_sector:2022-12-31:none	2020	phl_birt_sector_sports	Sports	11	2,315,600	455,257	2,770,857	19	1,927,596	862,150	2,789,746
+birt_sector:2022-12-31:none	2020	phl_birt_sector_hotels_and_other_accommodations	Hotels and Other Accommodations	99	913,923	492,536	1,406,459	111	3,441,069	1,646,165	5,087,234
+birt_sector:2022-12-31:none	2020	phl_birt_sector_restaurants_bars_and_other_food_services	Restaurants, Bars, and Other Food Services	2,389	5,884,442	3,213,657	9,098,099	2,876	11,600,217	4,920,920	16,521,137
+birt_sector:2022-12-31:none	2020	phl_birt_sector_other_repair_and_personal_services	Other Services **2	1,656	3,640,737	1,402,767	5,043,504	2,008	5,531,012	1,782,525	7,313,537
+birt_sector:2022-12-31:none	2020	phl_birt_sector_all_other_sectors	All Other Sectors	860	6,925,426	2,889,683	9,815,109	1,012	19,442,433	4,013,866	23,456,299
+birt_sector:2022-12-31:none	2020	phl_birt_sector_unclassified	Unclassified	1,732	3,388,655	1,229,589	4,618,243	1,829	3,326,875	2,123,054	5,449,930
+birt_sector:2022-12-31:none	2020	phl_birt_sector_total	Total	34,854	336,245,958	125,681,111	461,927,068	38,423	373,412,826	131,482,310	504,895,136
+birt_sector:2022-12-31:none	2018	phl_birt_sector_construction	Construction	3,726	26,001,346	12,418,521	38,419,867				
+birt_sector:2022-12-31:none	2018	phl_birt_sector_manufacturing	Manufacturing, subtotal	1,572	8,586,379	6,024,244	14,610,622				
+birt_sector:2022-12-31:none	2018	phl_birt_subsector_food_and_beverage_products	Food and Beverage Products	275	1,540,627	1,123,841	2,664,468				
+birt_sector:2022-12-31:none	2018	phl_birt_subsector_chemicals_pharmaceuticals_and_petroleum	Chemicals, Pharmaceuticals & Petroleum	132	1,863,228	1,120,670	2,983,898				
+birt_sector:2022-12-31:none	2018	phl_birt_subsector_other_manufacturing	Other Manufacturing	1,165	5,182,524	3,779,733	8,962,256				
+birt_sector:2022-12-31:none	2018	phl_birt_sector_wholesale_trade	Wholesale Trade	1,902	15,906,352	14,507,282	30,413,634				
+birt_sector:2022-12-31:none	2018	phl_birt_sector_retail_trade	Retail Trade	4,727	23,912,282	17,895,655	41,807,937				
+birt_sector:2022-12-31:none	2018	phl_birt_sector_transportation_and_storage	Transportation and Storage	475	3,213,494	1,722,146	4,935,640				
+birt_sector:2022-12-31:none	2018	phl_birt_sector_information	Information, subtotal	523	13,451,416	3,731,393	17,182,809				
+birt_sector:2022-12-31:none	2018	phl_birt_subsector_publishing	Publishing	112	1,867,671	531,729	2,399,400				
+birt_sector:2022-12-31:none	2018	phl_birt_subsector_broadcasting	Broadcasting (TV and Radio)	17	726,679	294,974	1,021,653				
+birt_sector:2022-12-31:none	2018	phl_birt_subsector_telecommunications	Telecommunications	127	7,863,455	1,730,031	9,593,486				
+birt_sector:2022-12-31:none	2018	phl_birt_subsector_other_information	Other Information	267	2,993,611	1,174,659	4,168,270				
+birt_sector:2022-12-31:none	2018	phl_birt_sector_banking_and_related_activities	Banking and Related Activities	183	1,815,752	1,837,518	3,653,270				
+birt_sector:2022-12-31:none	2018	phl_birt_sector_financial_investment_services	Financial Investment Services	242	8,116,084	10,843,364	18,959,448				
+birt_sector:2022-12-31:none	2018	phl_birt_sector_insurance	Insurance	375	17,052,484	7,902,629	24,955,113				
+birt_sector:2022-12-31:none	2018	phl_birt_sector_real_estate	Real Estate (including REITS)	8,159	59,409,313	8,722,965	68,132,278				
+birt_sector:2022-12-31:none	2018	phl_birt_sector_professional_services	Professional Services, subtotal	4,222	102,399,256	14,523,129	116,922,385				
+birt_sector:2022-12-31:none	2018	phl_birt_subsector_legal_services	Legal Services	1,246	60,848,763	5,124,139	65,972,902				
+birt_sector:2022-12-31:none	2018	phl_birt_subsector_accounting_tax_and_payroll_services	Accounting, Tax and Payroll Services	230	18,501,794	1,939,588	20,441,382				
+birt_sector:2022-12-31:none	2018	phl_birt_subsector_architect_and_engineering	Architect and Engineering	529	4,546,615	1,600,416	6,147,031				
+birt_sector:2022-12-31:none	2018	phl_birt_subsector_computer_services	Computer Services	361	4,182,620	1,592,716	5,775,336				
+birt_sector:2022-12-31:none	2018	phl_birt_subsector_management_and_technical_consulting	Management and Technical Consulting	870	9,525,338	2,299,418	11,824,756				
+birt_sector:2022-12-31:none	2018	phl_birt_subsector_advertising	Advertising	166	1,326,292	484,414	1,810,706				
+birt_sector:2022-12-31:none	2018	phl_birt_subsector_other_professional_services	Other Services	820	3,467,834	1,482,438	4,950,272				
+birt_sector:2022-12-31:none	2018	phl_birt_sector_business_support_services	Business Support Services **1	1,417	6,683,112	3,518,558	10,201,670				
+birt_sector:2022-12-31:none	2018	phl_birt_sector_educational_services	Educational Services	258	965,725	388,632	1,354,357				
+birt_sector:2022-12-31:none	2018	phl_birt_sector_health_and_social_services	Health and Social Services	2,496	18,313,907	6,324,475	24,638,382				
+birt_sector:2022-12-31:none	2018	phl_birt_sector_sports	Sports	19	1,289,559	861,431	2,150,990				
+birt_sector:2022-12-31:none	2018	phl_birt_sector_hotels_and_other_accommodations	Hotels and Other Accommodations	116	4,074,864	1,711,710	5,786,574				
+birt_sector:2022-12-31:none	2018	phl_birt_sector_restaurants_bars_and_other_food_services	Restaurants, Bars, and Other Food Services	2,830	11,808,972	4,667,296	16,476,268				
+birt_sector:2022-12-31:none	2018	phl_birt_sector_other_repair_and_personal_services	Other Services **2	2,038	4,919,230	1,709,859	6,629,089				
+birt_sector:2022-12-31:none	2018	phl_birt_sector_all_other_sectors	All Other Sectors	956	11,661,695	3,733,329	15,395,024				
+birt_sector:2022-12-31:none	2018	phl_birt_sector_unclassified	Unclassified	1,595	2,845,944	1,996,143	4,842,087				
+birt_sector:2022-12-31:none	2018	phl_birt_sector_total	Total	37,831	342,427,166	125,040,278	467,467,444				
+birt_sector:2023-12-31:none	2023	phl_birt_sector_construction	Construction	3,516	25,650,289	16,412,271	42,062,560	3,527	24,302,544	14,457,539	38,760,083
+birt_sector:2023-12-31:none	2023	phl_birt_sector_manufacturing	Manufacturing, subtotal	1,442	17,416,128	7,124,508	24,540,636	1,464	14,224,710	7,375,791	21,600,501
+birt_sector:2023-12-31:none	2023	phl_birt_subsector_food_and_beverage_products	Food and Beverage Products	264	2,793,866	1,454,920	4,248,786	275	1,672,327	1,242,805	2,915,132
+birt_sector:2023-12-31:none	2023	phl_birt_subsector_chemicals_pharmaceuticals_and_petroleum	Chemicals, Pharmaceuticals & Petroleum	147	2,676,420	910,595	3,587,015	135	3,296,909	1,024,824	4,321,733
+birt_sector:2023-12-31:none	2023	phl_birt_subsector_other_manufacturing	Other Manufacturing	1,031	11,945,842	4,758,993	16,704,835	1,054	9,255,474	5,108,162	14,363,636
+birt_sector:2023-12-31:none	2023	phl_birt_sector_wholesale_trade	Wholesale Trade	1,633	24,183,880	14,438,007	38,621,887	1,683	22,877,258	14,806,234	37,683,492
+birt_sector:2023-12-31:none	2023	phl_birt_sector_retail_trade	Retail Trade	4,410	29,777,774	23,059,234	52,837,008	4,614	34,230,375	24,073,437	58,303,812
+birt_sector:2023-12-31:none	2023	phl_birt_sector_transportation_and_storage	Transportation and Storage	488	4,872,577	2,170,139	7,042,716	489	6,130,682	3,041,446	9,172,128
+birt_sector:2023-12-31:none	2023	phl_birt_sector_information	Information, subtotal	613	15,513,902	5,072,373	20,586,275	612	15,530,060	4,703,903	20,233,963
+birt_sector:2023-12-31:none	2023	phl_birt_subsector_publishing	Publishing	141	1,895,212	652,952	2,548,164	137	1,666,447	603,906	2,270,353
+birt_sector:2023-12-31:none	2023	phl_birt_subsector_broadcasting	Broadcasting (TV and Radio)	24	1,684,210	574,251	2,258,461	23	2,326,790	508,558	2,835,348
+birt_sector:2023-12-31:none	2023	phl_birt_subsector_telecommunications	Telecommunications	119	5,125,090	1,946,097	7,071,187	115	4,594,858	1,771,723	6,366,581
+birt_sector:2023-12-31:none	2023	phl_birt_subsector_other_information	Other Information	329	6,809,390	1,899,073	8,708,463	337	6,941,965	1,819,716	8,761,681
+birt_sector:2023-12-31:none	2023	phl_birt_sector_banking_and_related_activities	Banking and Related Activities	133	2,075,577	563,977	2,639,554	124	2,756,358	549,822	3,306,180
+birt_sector:2023-12-31:none	2023	phl_birt_sector_financial_investment_services	Financial Investment Services	218	10,480,969	1,553,705	12,034,674	234	10,272,614	1,647,134	11,919,748
+birt_sector:2023-12-31:none	2023	phl_birt_sector_insurance	Insurance	285	14,494,050	10,469,542	24,963,592	284	13,316,714	9,724,142	23,040,856
+birt_sector:2023-12-31:none	2023	phl_birt_sector_real_estate	Real Estate (including REITS)	8,746	44,417,852	10,180,830	54,598,682	8,865	90,401,541	11,345,121	101,746,662
+birt_sector:2023-12-31:none	2023	phl_birt_sector_professional_services	Professional Services, subtotal	4,022	115,824,886	16,996,653	132,821,539	3,998	113,338,582	16,444,197	129,782,779
+birt_sector:2023-12-31:none	2023	phl_birt_subsector_legal_services	Legal Services	1,024	56,718,630	5,369,871	62,088,501	1,034	57,341,957	5,184,600	62,526,557
+birt_sector:2023-12-31:none	2023	phl_birt_subsector_accounting_tax_and_payroll_services	Accounting, Tax and Payroll Services	214	13,477,889	1,763,955	15,241,844	221	15,148,595	1,909,870	17,058,465
+birt_sector:2023-12-31:none	2023	phl_birt_subsector_architect_and_engineering	Architect and Engineering	507	5,904,132	1,852,389	7,756,521	521	6,394,959	1,724,828	8,119,787
+birt_sector:2023-12-31:none	2023	phl_birt_subsector_computer_services	Computer Services	373	14,000,266	2,366,916	16,367,182	386	9,676,619	2,458,392	12,135,011
+birt_sector:2023-12-31:none	2023	phl_birt_subsector_management_and_technical_consulting	Management and Technical Consulting	904	12,180,682	2,867,638	15,048,320	867	13,646,533	2,850,117	16,496,650
+birt_sector:2023-12-31:none	2023	phl_birt_subsector_advertising	Advertising	156	1,414,032	378,556	1,792,588	155	1,417,889	342,395	1,760,284
+birt_sector:2023-12-31:none	2023	phl_birt_subsector_other_professional_services	Other Services	844	12,129,255	2,397,328	14,526,583	814	9,712,030	1,973,995	11,686,025
+birt_sector:2023-12-31:none	2023	phl_birt_sector_business_support_services	Business Support Services **1	1,312	8,959,425	4,202,797	13,162,222	1,340	8,083,291	4,109,404	12,192,695
+birt_sector:2023-12-31:none	2023	phl_birt_sector_educational_services	Educational Services	252	2,783,908	543,460	3,327,368	242	6,248,860	701,657	6,950,517
+birt_sector:2023-12-31:none	2023	phl_birt_sector_health_and_social_services	Health and Social Services	2,291	19,145,703	8,079,623	27,225,326	2,321	20,014,583	7,730,889	27,745,472
+birt_sector:2023-12-31:none	2023	phl_birt_sector_sports	Sports	16	2,807,818	1,066,401	3,874,219	18	678,744	913,800	1,592,544
+birt_sector:2023-12-31:none	2023	phl_birt_sector_hotels_and_other_accommodations	Hotels and Other Accommodations	107	1,093,632	1,736,470	2,830,102	110	2,464,220	1,408,197	3,872,417
+birt_sector:2023-12-31:none	2023	phl_birt_sector_restaurants_bars_and_other_food_services	Restaurants, Bars, and Other Food Services	2,832	12,474,411	5,729,803	18,204,214	2,763	10,964,949	5,183,054	16,148,003
+birt_sector:2023-12-31:none	2023	phl_birt_sector_other_repair_and_personal_services	Other Services **2	1,936	6,926,839	2,225,769	9,152,608	1,964	7,819,420	2,063,280	9,882,700
+birt_sector:2023-12-31:none	2023	phl_birt_sector_all_other_sectors	All Other Sectors	1,008	16,536,610	4,920,502	21,457,112	978	14,137,988	4,134,826	18,272,814
+birt_sector:2023-12-31:none	2023	phl_birt_sector_unclassified	Unclassified	3,161	12,009,150	4,578,418	16,587,568	3,368	13,745,951	4,065,171	17,811,122
+birt_sector:2023-12-31:none	2023	phl_birt_sector_total	Total	38,421	387,445,380	141,124,482	528,569,862	38,998	431,539,444	138,479,044	570,018,488
+birt_sector:2023-12-31:none	2021	phl_birt_sector_construction	Construction	3,589	25,913,320	13,200,107	39,113,427	3,477	25,133,737	12,740,564	37,874,301
+birt_sector:2023-12-31:none	2021	phl_birt_sector_manufacturing	Manufacturing, subtotal	1,426	13,028,802	8,334,899	21,363,701	1,423	9,419,639	5,660,183	15,079,822
+birt_sector:2023-12-31:none	2021	phl_birt_subsector_food_and_beverage_products	Food and Beverage Products	254	1,796,923	1,208,128	3,005,051	247	1,511,149	1,041,814	2,552,963
+birt_sector:2023-12-31:none	2021	phl_birt_subsector_chemicals_pharmaceuticals_and_petroleum	Chemicals, Pharmaceuticals & Petroleum	129	2,016,159	1,846,133	3,862,292	142	1,840,334	783,893	2,624,227
+birt_sector:2023-12-31:none	2021	phl_birt_subsector_other_manufacturing	Other Manufacturing	1,043	9,215,720	5,280,638	14,496,358	1,034	6,068,156	3,834,476	9,902,632
+birt_sector:2023-12-31:none	2021	phl_birt_sector_wholesale_trade	Wholesale Trade	1,690	28,928,136	13,490,762	42,418,898	1,742	14,684,900	13,075,259	27,760,159
+birt_sector:2023-12-31:none	2021	phl_birt_sector_retail_trade	Retail Trade	4,543	40,897,325	22,227,630	63,124,955	4,361	24,055,121	19,963,548	44,018,669
+birt_sector:2023-12-31:none	2021	phl_birt_sector_transportation_and_storage	Transportation and Storage	515	5,063,314	1,784,530	6,847,844	464	3,088,537	1,625,502	4,714,039
+birt_sector:2023-12-31:none	2021	phl_birt_sector_information	Information, subtotal	563	12,889,001	4,454,630	17,343,631	551	12,635,596	4,200,600	16,836,196
+birt_sector:2023-12-31:none	2021	phl_birt_subsector_publishing	Publishing	118	1,712,750	528,566	2,241,316	114	1,240,257	476,936	1,717,193
+birt_sector:2023-12-31:none	2021	phl_birt_subsector_broadcasting	Broadcasting (TV and Radio)	22	2,687,622	527,138	3,214,760	22	2,374,424	454,026	2,828,450
+birt_sector:2023-12-31:none	2021	phl_birt_subsector_telecommunications	Telecommunications	116	5,001,820	1,772,941	6,774,761	120	6,875,669	1,795,671	8,671,340
+birt_sector:2023-12-31:none	2021	phl_birt_subsector_other_information	Other Information	307	3,486,809	1,625,985	5,112,794	295	2,145,246	1,473,967	3,619,213
+birt_sector:2023-12-31:none	2021	phl_birt_sector_banking_and_related_activities	Banking and Related Activities	186	4,539,001	2,326,402	6,865,403	193	4,378,950	2,313,100	6,692,050
+birt_sector:2023-12-31:none	2021	phl_birt_sector_financial_investment_services	Financial Investment Services	236	14,368,279	7,667,658	22,035,937	234	9,067,768	6,530,875	15,598,643
+birt_sector:2023-12-31:none	2021	phl_birt_sector_insurance	Insurance	328	15,653,879	10,925,953	26,579,832	341	21,541,092	10,177,496	31,718,588
+birt_sector:2023-12-31:none	2021	phl_birt_sector_real_estate	Real Estate (including REITS)	8,734	93,827,938	10,598,818	104,426,756	8,130	56,333,688	9,086,120	65,419,808
+birt_sector:2023-12-31:none	2021	phl_birt_sector_professional_services	Professional Services, subtotal	3,853	117,328,765	15,667,913	132,996,678	3,856	105,532,935	15,378,252	120,911,187
+birt_sector:2023-12-31:none	2021	phl_birt_subsector_legal_services	Legal Services	1,048	60,848,093	4,886,977	65,735,070	1,077	57,101,333	4,807,696	61,909,029
+birt_sector:2023-12-31:none	2021	phl_birt_subsector_accounting_tax_and_payroll_services	Accounting, Tax and Payroll Services	218	17,211,684	1,571,212	18,782,896	212	18,881,512	1,909,097	20,790,609
+birt_sector:2023-12-31:none	2021	phl_birt_subsector_architect_and_engineering	Architect and Engineering	498	4,893,803	1,671,473	6,565,276	485	4,249,839	1,416,386	5,666,225
+birt_sector:2023-12-31:none	2021	phl_birt_subsector_computer_services	Computer Services	342	10,196,682	2,243,326	12,440,008	362	8,206,599	2,015,221	10,221,820
+birt_sector:2023-12-31:none	2021	phl_birt_subsector_management_and_technical_consulting	Management and Technical Consulting	812	13,008,493	2,993,684	16,002,177	815	10,976,550	3,105,074	14,081,624
+birt_sector:2023-12-31:none	2021	phl_birt_subsector_advertising	Advertising	157	1,478,724	394,004	1,872,728	152	1,571,051	455,668	2,026,719
+birt_sector:2023-12-31:none	2021	phl_birt_subsector_other_professional_services	Other Services	778	9,691,286	1,907,237	11,598,523	753	4,546,051	1,669,110	6,215,161
+birt_sector:2023-12-31:none	2021	phl_birt_sector_business_support_services	Business Support Services **1	1,296	7,528,969	3,560,809	11,089,778	1,289	7,275,923	2,993,874	10,269,797
+birt_sector:2023-12-31:none	2021	phl_birt_sector_educational_services	Educational Services	227	1,916,987	429,279	2,346,266	226	1,162,129	355,393	1,517,522
+birt_sector:2023-12-31:none	2021	phl_birt_sector_health_and_social_services	Health and Social Services	2,284	19,898,572	7,164,419	27,062,991	2,266	20,803,261	7,005,956	27,809,217
+birt_sector:2023-12-31:none	2021	phl_birt_sector_sports	Sports	12	59,203	661,368	720,571	12	2,332,802	456,430	2,789,232
+birt_sector:2023-12-31:none	2021	phl_birt_sector_hotels_and_other_accommodations	Hotels and Other Accommodations	104	456,617	819,793	1,276,410	100	912,267	528,214	1,440,481
+birt_sector:2023-12-31:none	2021	phl_birt_sector_restaurants_bars_and_other_food_services	Restaurants, Bars, and Other Food Services	2,584	10,082,589	4,172,181	14,254,770	2,414	5,878,727	3,219,487	9,098,214
+birt_sector:2023-12-31:none	2021	phl_birt_sector_other_repair_and_personal_services	Other Services **2	1,890	5,778,645	1,836,060	7,614,705	1,695	3,694,336	1,430,968	5,125,304
+birt_sector:2023-12-31:none	2021	phl_birt_sector_all_other_sectors	All Other Sectors	917	12,254,260	3,615,730	15,869,990	881	7,051,306	2,931,677	9,982,983
+birt_sector:2023-12-31:none	2021	phl_birt_sector_unclassified	Unclassified	2,986	7,928,452	2,353,589	10,282,041	1,767	3,435,411	1,277,733	4,713,143
+birt_sector:2023-12-31:none	2021	phl_birt_sector_total	Total	37,963	438,342,054	135,292,530	573,634,584	35,422	338,418,125	120,951,231	459,369,355
+birt_sector:2023-12-31:none	2019	phl_birt_sector_construction	Construction	3,758	28,197,049	13,509,433	41,706,482	3,734	25,993,130	12,419,787	38,412,917
+birt_sector:2023-12-31:none	2019	phl_birt_sector_manufacturing	Manufacturing, subtotal	1,562	8,453,179	6,346,407	14,799,586	1,580	8,548,623	6,005,575	14,554,197
+birt_sector:2023-12-31:none	2019	phl_birt_subsector_food_and_beverage_products	Food and Beverage Products	258	1,390,592	1,181,134	2,571,726	275	1,490,372	1,099,387	2,589,759
+birt_sector:2023-12-31:none	2019	phl_birt_subsector_chemicals_pharmaceuticals_and_petroleum	Chemicals, Pharmaceuticals & Petroleum	145	1,465,683	939,272	2,404,955	133	1,863,228	1,120,960	2,984,188
+birt_sector:2023-12-31:none	2019	phl_birt_subsector_other_manufacturing	Other Manufacturing	1,159	5,596,904	4,226,001	9,822,905	1,172	5,195,023	3,785,228	8,980,250
+birt_sector:2023-12-31:none	2019	phl_birt_sector_wholesale_trade	Wholesale Trade	1,850	16,509,261	14,933,369	31,442,630	1,910	15,839,325	14,507,377	30,346,702
+birt_sector:2023-12-31:none	2019	phl_birt_sector_retail_trade	Retail Trade	4,834	23,844,338	18,670,986	42,515,324	4,739	23,932,364	17,903,570	41,835,934
+birt_sector:2023-12-31:none	2019	phl_birt_sector_transportation_and_storage	Transportation and Storage	479	2,985,001	1,915,368	4,900,369	477	3,213,846	1,695,424	4,909,270
+birt_sector:2023-12-31:none	2019	phl_birt_sector_information	Information, subtotal	571	15,974,316	4,222,468	20,196,784	525	13,505,268	3,734,773	17,240,041
+birt_sector:2023-12-31:none	2019	phl_birt_subsector_publishing	Publishing	111	2,313,528	513,616	2,827,144	112	1,868,106	531,729	2,399,835
+birt_sector:2023-12-31:none	2019	phl_birt_subsector_broadcasting	Broadcasting (TV and Radio)	23	1,802,095	344,933	2,147,028	17	726,679	294,974	1,021,653
+birt_sector:2023-12-31:none	2019	phl_birt_subsector_telecommunications	Telecommunications	134	8,205,877	1,848,867	10,054,744	129	7,870,575	1,732,234	9,602,809
+birt_sector:2023-12-31:none	2019	phl_birt_subsector_other_information	Other Information	303	3,652,816	1,515,052	5,167,868	267	3,039,908	1,175,836	4,215,744
+birt_sector:2023-12-31:none	2019	phl_birt_sector_banking_and_related_activities	Banking and Related Activities	204	3,052,585	2,729,319	5,781,904	186	2,019,681	2,046,584	4,066,265
+birt_sector:2023-12-31:none	2019	phl_birt_sector_financial_investment_services	Financial Investment Services	241	8,391,248	8,166,145	16,557,393	248	8,134,519	10,867,761	19,002,280
+birt_sector:2023-12-31:none	2019	phl_birt_sector_insurance	Insurance	363	13,230,186	9,938,998	23,169,184	373	17,042,231	7,901,008	24,943,239
+birt_sector:2023-12-31:none	2019	phl_birt_sector_real_estate	Real Estate (including REITS)	8,475	66,073,240	9,175,335	75,248,575	8,174	59,372,420	8,721,993	68,094,413
+birt_sector:2023-12-31:none	2019	phl_birt_sector_professional_services	Professional Services, subtotal	4,317	113,917,389	16,691,721	130,609,110	4,249	102,753,759	15,678,603	118,432,362
+birt_sector:2023-12-31:none	2019	phl_birt_subsector_legal_services	Legal Services	1,251	68,928,119	5,639,357	74,567,476	1,254	60,953,003	5,157,588	66,110,591
+birt_sector:2023-12-31:none	2019	phl_birt_subsector_accounting_tax_and_payroll_services	Accounting, Tax and Payroll Services	229	18,439,676	2,102,178	20,541,854	230	18,501,794	1,939,588	20,441,382
+birt_sector:2023-12-31:none	2019	phl_birt_subsector_architect_and_engineering	Architect and Engineering	536	5,168,722	1,721,147	6,889,869	531	4,550,889	1,602,026	6,152,915
+birt_sector:2023-12-31:none	2019	phl_birt_subsector_computer_services	Computer Services	386	5,184,357	1,868,697	7,053,054	366	4,165,343	1,623,219	5,788,562
+birt_sector:2023-12-31:none	2019	phl_birt_subsector_management_and_technical_consulting	Management and Technical Consulting	882	10,230,234	3,215,339	13,445,573	877	9,772,831	3,397,748	13,170,579
+birt_sector:2023-12-31:none	2019	phl_birt_subsector_advertising	Advertising	169	1,977,202	527,685	2,504,887	168	1,334,876	487,711	1,822,587
+birt_sector:2023-12-31:none	2019	phl_birt_subsector_other_professional_services	Other Services	864	3,989,079	1,617,318	5,606,397	823	3,475,023	1,470,723	4,945,746
+birt_sector:2023-12-31:none	2019	phl_birt_sector_business_support_services	Business Support Services **1	1,455	6,908,097	3,884,247	10,792,344	1,428	6,695,197	3,530,607	10,225,804
+birt_sector:2023-12-31:none	2019	phl_birt_sector_educational_services	Educational Services	270	1,325,438	406,068	1,731,506	259	975,361	389,106	1,364,467
+birt_sector:2023-12-31:none	2019	phl_birt_sector_health_and_social_services	Health and Social Services	2,473	18,479,064	6,709,226	25,188,290	2,507	18,531,861	6,392,196	24,924,057
+birt_sector:2023-12-31:none	2019	phl_birt_sector_sports	Sports	19	1,927,596	862,150	2,789,746	19	1,289,559	861,431	2,150,990
+birt_sector:2023-12-31:none	2019	phl_birt_sector_hotels_and_other_accommodations	Hotels and Other Accommodations	111	3,441,069	1,646,165	5,087,234	115	4,074,864	1,710,818	5,785,682
+birt_sector:2023-12-31:none	2019	phl_birt_sector_restaurants_bars_and_other_food_services	Restaurants, Bars, and Other Food Services	2,892	11,616,210	4,929,057	16,545,267	2,837	11,815,828	4,666,841	16,482,669
+birt_sector:2023-12-31:none	2019	phl_birt_sector_other_repair_and_personal_services	Other Services **2	2,027	5,510,478	1,807,742	7,318,220	2,047	4,930,020	1,715,816	6,645,836
+birt_sector:2023-12-31:none	2019	phl_birt_sector_all_other_sectors	All Other Sectors	1,025	19,406,384	4,078,734	23,485,118	957	11,746,374	3,747,673	15,494,047
+birt_sector:2023-12-31:none	2019	phl_birt_sector_unclassified	Unclassified	1,864	3,412,235	1,267,744	4,679,980	1,599	2,918,334	964,987	3,883,321
+birt_sector:2023-12-31:none	2019	phl_birt_sector_total	Total	38,790	372,654,363	131,890,682	504,545,045	37,963	343,332,564	125,461,929	468,801,829
