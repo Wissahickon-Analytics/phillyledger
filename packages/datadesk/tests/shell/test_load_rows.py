@@ -168,6 +168,28 @@ def test_a_within_the_row_writes_wins() -> None:
     assert (loaded.parent, loaded.within) == (POLICE, RowKey.of(line="total_all_funds"))
 
 
+TWO_FORMS = (
+    'table = "qcmr_positions"\n'
+    f'[[row]]\n{X_SHORT}\nwithin = "line=heading"\nuntil = "2025-06-30"\n'
+    f"[[row]]\n{X_SHORT}\nsince = "
+)
+
+
+def test_one_key_may_have_a_definition_in_each_of_two_spans() -> None:
+    loaded = source(f'{TWO_FORMS}"2025-07-01"\n')
+    heading = RowKey.of(line="heading")
+    assert [(row.key, row.within) for row in loaded.rows] == [(X, heading), (X, None)]
+    assert [
+        row.within
+        for row in schema_for(loaded, version(date(2025, 9, 30), FY2026_Q1), REGISTRY).rows
+    ] == [None]
+
+
+def test_one_key_with_two_definitions_on_one_day_is_refused() -> None:
+    refused = load_row_schema(TABLE, f'{TWO_FORMS}"2025-06-30"\n')
+    assert codes(refused) == [("rowschema_duplicate_key", f"{TABLE}:line=x")]
+
+
 @pytest.mark.parametrize(
     ("ends", "period"),
     [

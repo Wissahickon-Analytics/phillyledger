@@ -6,8 +6,8 @@ on a row that names an entity, which then takes the key of its entity under the 
 ``since`` and ``until`` for one span in place of ``periods`` (design section 7.2).
 """
 
-from collections import Counter
 from datetime import date
+from itertools import combinations
 from re import compile
 from tomllib import TOMLDecodeError, loads
 from typing import Annotated, Self
@@ -198,6 +198,16 @@ class _File(BaseModel):
         return table
 
 
+def _share_a_day(one: RowSource, other: RowSource) -> bool:
+    """Return whether two rows have one key and a day that both of their spans hold."""
+    always = (Period(date.min, date.max),)
+    return one.key == other.key and any(
+        mine.start <= theirs.end and theirs.start <= mine.end
+        for mine in one.periods or always
+        for theirs in other.periods or always
+    )
+
+
 def load_row_schema(table: str, toml_text: str) -> RowSchemaSource | Refused:
     """Read a table's rows file.
 
@@ -208,7 +218,8 @@ def load_row_schema(table: str, toml_text: str) -> RowSchemaSource | Refused:
     ``within`` and ``follows`` as row keys, ``presence``, ``unit``, ``periods`` as an array of
     ``[start, end]`` ISO dates with ``""`` for an open end, or ``since`` and ``until`` as ISO
     dates for one span, and ``absent_editions`` as file shas. Each value must have its type
-    exactly: a bool is not a string, and an integer is not a string.
+    exactly: a bool is not a string, and an integer is not a string. A line whose block changes
+    has a row for each span, with one key, as the School's CURRENT YEAR does (MSCH-Q17).
 
     Parameters
     ----------
@@ -228,9 +239,10 @@ def load_row_schema(table: str, toml_text: str) -> RowSchemaSource | Refused:
         row's first problem, among them rowschema_entity_with_labels for a row that names an
         entity and has labels (change 11) and rowschema_missing_field for a row with no key
         that cannot take one; and rowschema_duplicate_key, with ``"<table>:<key>"``, among the
-        rows that were read. A problem is rowschema_unknown_field, rowschema_missing_field,
-        rowschema_wrong_type or rowschema_bad_value as `finding` maps pydantic's error type,
-        and its message is pydantic's after the field's place.
+        rows that were read, for a key that two rows give in one edition. A problem is
+        rowschema_unknown_field, rowschema_missing_field, rowschema_wrong_type or
+        rowschema_bad_value as `finding` maps pydantic's error type, and its message is
+        pydantic's after the field's place.
     """
     try:
         top = loads(toml_text)
@@ -249,15 +261,16 @@ def load_row_schema(table: str, toml_text: str) -> RowSchemaSource | Refused:
             rows.append(_Row.model_validate(record, context=file.key_part).source())
         except ValidationError as error:
             findings.append(finding("rowschema", f"{table}:row {number}", error))
+    pairs = combinations(rows, 2)
+    repeated = dict.fromkeys(one.key for one, other in pairs if _share_a_day(one, other))
     findings += [
         Finding(
             Severity.BLOCK,
             "rowschema_duplicate_key",
             f"{table}:{key}",
-            f"{count} rows have this key",
+            "two rows with this key hold in one edition",
         )
-        for key, count in Counter(row.key for row in rows).items()
-        if count > 1
+        for key in repeated
     ]
     if findings:
         return Refused(tuple(findings))

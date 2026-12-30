@@ -3463,8 +3463,9 @@ def schema_for(source: RowSchemaSource, version: DocumentVersion, reg: Registry)
 def load_row_schema(table: str, toml_text: str) -> RowSchemaSource | Refused: ...
     # strict pydantic models private to the module read the file's own keys, then each [[row]]
     # on its own, which gives its first problem; a [[row]] with `entity` and `labels` or
-    # `edition_labels` is refused: one home per spelling (change 11). The four short forms of a
-    # row are in section 5.1
+    # `edition_labels` is refused: one home per spelling (change 11). Two rows may have one key
+    # when no edition is in the spans of both, so a line may change its block. The four short
+    # forms of a row are in section 5.1
 
 
 # datadesk/core/measures.py
