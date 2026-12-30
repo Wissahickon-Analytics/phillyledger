@@ -196,6 +196,17 @@ def test_an_unknown_row_inside_a_block_leaves_the_block_open() -> None:
     assert codes(result) == [(Severity.BLOCK, "unknown_row", "aaaaaaaa:staff:Zoo")]
 
 
+def test_an_unknown_heading_closes_the_block_above_it() -> None:
+    defs = schema(*parents_with_breakdowns()[6:])
+    result = matched(defs, full("Police - Total"), full("Civilian"), "Zoo", full("Uniform"))
+    assert keys(result) == [dept("Police"), breakdown("Police", "civilian"), ROOT]
+    assert codes(result) == [
+        (Severity.BLOCK, "unknown_row", "aaaaaaaa:staff:Zoo"),
+        (Severity.BLOCK, "unknown_row", "aaaaaaaa:staff:Uniform"),
+        (Severity.BLOCK, "missing_row", "aaaaaaaa:staff:breakdown=uniform|dept=police"),
+    ]
+
+
 def test_a_parent_block_stays_open_across_a_page_break() -> None:
     defs = schema(*parents_with_breakdowns()[6:])
     result = match_rows(
@@ -247,6 +258,33 @@ def test_a_prefix_of_two_labels_is_an_ambiguous_row() -> None:
     )
     result = matched(defs, full("Parks"))
     assert codes(result)[0] == (Severity.BLOCK, "ambiguous_row", "aaaaaaaa:staff:Parks")
+
+
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [(full("Parks and"), "Zoo"), ("Parks and", full("Zoo")), (full("Parks an"), "Zoo")],
+)
+def test_a_line_that_ends_the_label_a_prefix_matched_joins_its_row(first: str, second: str) -> None:
+    defs = schema(
+        item(PARKS_AND_ZOO, "Parks and Zoo"),
+        item(ROADS, "Parks and Roads", presence=Presence.OPTIONAL),
+        item(dept("Fire"), "Fire"),
+        truncation=Truncation.UNIQUE_PREFIX,
+    )
+    result = matched(defs, full("Fire"), first, second)
+    assert keys(result) == [dept("Fire"), PARKS_AND_ZOO, ROOT]
+    whole = "Parks an Zoo" if first.startswith("Parks an ") else "Parks and Zoo"
+    assert result.rows[1].label.text == whole
+    cut = [(Severity.WARN, "truncated_label", "aaaaaaaa:staff:dept=parks_and_zoo")]
+    assert codes(result) == ([] if whole == "Parks and Zoo" else cut)
+
+
+def test_a_line_that_does_not_end_a_prefix_or_prints_its_own_values_stays_a_row() -> None:
+    defs = schema(item(PARKS_AND_ZOO, "Parks and Zoo"), truncation=Truncation.UNIQUE_PREFIX)
+    for line in ("Aviary", "and Zoo", full("Zoo")):
+        result = matched(defs, full("Parks and"), line)
+        assert keys(result) == [PARKS_AND_ZOO, ROOT]
+        assert [f.code for f in result.findings] == ["truncated_label", "unknown_row"]
 
 
 def test_an_unlabeled_row_matches_only_the_valued_line_right_after_the_row_it_follows() -> None:
