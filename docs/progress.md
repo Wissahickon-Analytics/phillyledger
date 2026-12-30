@@ -1045,5 +1045,5 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   `checks/series.py` 153 (200), `core/acks_migrate.py` 149 (140), `shell/loaders/acks.py` 208 (197)
   and `rows.py` of the kit 261 (290).
 - **The School table against its estimate** (December 30, 2026, S9-E). `collections_school.py` holds
-  140 lines (estimate 120). `read_statement` came out of `collections_city.py`, which holds 214
-  (from 274), and into `collections_common.py`, which holds 296 (from 236).
+  142 lines (estimate 120). `read_statement` came out of `collections_city.py`, which holds 214
+  (from 276), and into `collections_common.py`, which holds 363 (from 298).

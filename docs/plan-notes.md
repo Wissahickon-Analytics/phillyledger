@@ -440,12 +440,6 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     it is added. December 2022 prints PCT over TO MEET CURRENT ESTIMATE, and August, September and
     October 2026 print FY2027 ADAPTED BUDGET.
   - `core/release/plan.py::_null_notes` writes no manifest note for a dash or an N/A row.
-- **What S9-E still needs** (December 30, 2026). All 145 School reports parse, each from its text
-  layer, and every gate passes.
-  - `test_every_edition_of_every_dataset_releases` counts the City's 147 reports too, so it needs the
-    rebase on S9-D.
-  - `test_two_columns_of_one_table_never_share_a_description` fails here until the rebase on S9-D
-    brings the City's two eras. The School's are in it.
 - **The step 5 follow-ups that belong to a later step, for the plans of steps 6, 7, 8, 9, 10
   and 13** (November 28, 2026, the step 5 cleanup). 31 of the 58 items kept in
   `docs/followups.md`, under "Follow-ups after step 5", name a later step's plan. Each step's

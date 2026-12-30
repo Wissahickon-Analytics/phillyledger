@@ -217,6 +217,17 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   page's faults and needs the City's steps in the City's order, so the body of the City's `parse` is
   now `read_statement` of `collections_common`, and each table's `parse` is one call. The City's
   tests pass unchanged. Design sections 3.2 and 5.3.
+- **The School's captions are whole, and three cut words are mended** (December 30, 2026, S9-E).
+  `read_statement` calls `whole_captions`, so a School page that turns its month and year-to-date
+  headings round is BLOCK too. The text layer of November 2016 cuts DATE, so its right heading was
+  blocked, and it cuts or welds a caption's word in seven other reports (MSCH-Q49). `_CUT_WORDS`
+  lists the three words, and a year welded to the next caption is cut off. Joining two words by the
+  gap between them was the other way. It needs a measure of the page's usual space and a limit, for
+  six reports. Over the 145 reports 15,612 of the 22,011 rows get another `caption_printed` than the
+  kit's, and no other field of a row changes. No row of the City changes.
+  `test_a_page_that_prints_two_headings_the_other_way_round_is_blocked` and
+  `test_each_column_is_published_under_the_whole_caption_that_is_printed_over_it` in
+  `tests/test_collections_school.py`. Design section 5.3.
 - **A row's key may have one definition for each span** (December 30, 2026, S9-E). To November 2015
   a School tax is a heading over CURRENT YEAR and PRIOR YEARS, and later each line names its tax.
   One `[[row]]` cannot say both, since `within` would name a heading that later pages lack.

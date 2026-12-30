@@ -630,6 +630,45 @@ def test_each_inventoried_school_edition_parses() -> None:
 
 
 @pytest.mark.enable_socket
+def test_each_school_report_publishes_the_whole_caption_of_each_column() -> None:
+    month = r"MONTH OF [A-Z]+(, 20\d\d| 2020| PRELIMINARY| FINAL| \*\*2)? 20\d\d"
+    to_date = r"FISCAL YEAR TO DATE( \(WITH ACCRUALS\))? 20\d\d"
+    budget = r"(FY20\d\d|Mar-20|May-20) (ORIGINAL |REVISED |ADOPTED |ADAPTED )?BUDGET( ESTIMATES?)?"
+    increase = r"INCREASE \(DECREASE\)"
+    ended = r"(?i: FINAL|( -)? PRELIM(INARY)?( -as of- [\d/]+)?)?"
+    printed = {
+        "prior_year_final": rf"JULY, ?20\d\d TO JUNE, ?20\d\d{ended}",
+        "budget": budget,
+        "revised_budget": budget,
+        "current_estimate": r"May 20\d\d CURRENT ESTIMATES",
+        "month": month,
+        "month_prior": month,
+        "month_increase": increase,
+        "fytd_pre_accrual": to_date,
+        "fytd_prior_pre_accrual": to_date,
+        "net_accrual": r"NET ACCRUALS 20\d\d",
+        "net_accrual_prior": r"NET ACCRUALS 20\d\d",
+        "fytd": to_date,
+        "fytd_prior": to_date,
+        "increase": increase,
+        "remaining": r"NECESSARY TO MEET CURRENT ESTIMATES?",
+        "pct": r"PCT CURR ESTIM COLL\.",
+    }
+    unlike = {
+        (name, column.name): column.caption
+        for name, edition in archived(SCHOOL).items()
+        for document in edition.parsed
+        for table in document.tables
+        for column in table.columns
+        if column.printed and not compile(printed[column.name]).fullmatch(column.caption)
+    }
+    assert unlike == {
+        (f"{SCHOOL}:2016-10-31:none", "budget"): "FY2017 BUDGET ESTIMAT",
+        (f"{SCHOOL}:2022-12-31:none", "pct"): "PCT TO MEET CURRENT ESTIMATE",
+    }
+
+
+@pytest.mark.enable_socket
 def test_every_cell_of_the_school_reports_matches_the_old_release() -> None:
     reports = archived(SCHOOL)
     used: Counter[str] = Counter()
