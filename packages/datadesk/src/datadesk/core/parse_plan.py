@@ -279,8 +279,7 @@ def parse_context(job: ParseJob, repo: RepoSnapshot) -> ParseContext:
 
     The context holds the file's index entry, the job's row schema narrowed by `schema_for` to
     the file's edition, when the table has a schema file, the registry, and the notes,
-    readings, corrections and `TablePages` records of the file and the job's table. It holds no
-    dash rule, which step 9 reads.
+    readings, corrections, dash rules and `TablePages` records of the file and the job's table.
     Its confidence floor is `CONFIDENCE_FLOOR`, the one floor of every series (decision 8). An
     OCR word under it needs a reviewed reading or a correction, except in a number that the
     pinned floor of the table's catalog entry keeps for a check to pin (decision 46). A table
@@ -302,7 +301,8 @@ def parse_context(job: ParseJob, repo: RepoSnapshot) -> ParseContext:
     records = records_for(repo.records, version.sha256, version.edition.period)
     records = records.of_tables(frozenset({job.table}))
     pinned_floor = next((t.pinned_floor for t in TABLES if t.name == job.table), None)
-    cell_records = CellRecords(records.readings, (), CONFIDENCE_FLOOR, pinned_floor)
+    rules = tuple(record.rule for record in records.dash_rules)
+    cell_records = CellRecords(records.readings, rules, CONFIDENCE_FLOOR, pinned_floor)
     return ParseContext(
         version, schemas, repo.registry, cell_records, records.notes, records.table_pages
     )

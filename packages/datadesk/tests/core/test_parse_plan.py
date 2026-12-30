@@ -5,8 +5,11 @@ from re import escape
 from typing import Any
 
 import pytest
+from packages.datadesk.tests.core.editions import checked_of, parsed_document, repo
 
-from checkedtables.kinds import SourceKind
+from checkedtables.cells import Amount, Cell, Dash
+from checkedtables.checks.engine import Outcome
+from checkedtables.kinds import DashMeaning, SourceKind
 from checkedtables.records import CellRecords, CorrectedReading, ReviewedReading
 from checkedtables.refs import Box, Sha256
 from checkedtables.table import RowKey, RowKind, Severity
@@ -50,6 +53,7 @@ from datadesk.core.records import (
 from datadesk.core.registry.model import Registry
 from datadesk.core.rowschemas import RowSchemaSource, RowSource, SchemaLabels, schema_for
 from datadesk.core.tables.catalog import entry
+from datadesk.shell.loaders.records import load_records
 
 SHA = Sha256("5f238d579d4c1d7e2b3a4f5e6d7c8b9a0f1e2d3c4b5a69788796a5b4c3d2e1f0")
 OTHER_SHA = Sha256("cbddaf2f9d4c1d7e2b3a4f5e6d7c8b9a0f1e2d3c4b5a69788796a5b4c3d2e1f0")
@@ -473,3 +477,60 @@ def test_each_table_of_a_scan_waits_for_its_own_pages_alone(
         ParsedDocument(scan, "qcmr_cash", Document(SCAN_SHA, ()), Waiting((third,))),
     )
     assert plan.ocr_missing == (third,)
+
+
+def test_a_dash_rule_of_a_records_file_reaches_the_cell_the_check_and_the_provenance() -> None:
+    edition = "qcmr:2025-09-30:none"
+    printed = parsed_document(edition)
+    aviation = RowKey.of(dept="phl_dept_aviation")
+    (table,) = printed.tables
+    (zero,) = [row.cells[0] for row in table.rows if row.key == aviation]
+    assert isinstance(zero, Amount)
+    assert (table.columns[0].name, zero.printed) == ("prior_general", 0)
+    (dash,) = zero.words
+    pages = tuple(
+        replace(page, words=tuple(replace(w, text="-") if w.ref == dash else w for w in page.words))
+        for page in printed.doc.pages
+    )
+    doc = replace(printed.doc, pages=pages)
+
+    def checked_under(columns: str) -> tuple[Cell, set[Outcome], bool, set[str]]:
+        text = f"""
+[[dash_rule]]
+id = "aviation"
+doc_sha256 = "{doc.sha256}"
+table = "qcmr_positions"
+columns = [{columns}]
+rows = ["{aviation}"]
+meaning = "zero"
+evidence = "The page prints 0 there."
+"""
+        records = load_records(
+            [("records/qcmr/qcmr_2025_09_30.toml", text)],
+            repo().index,
+            frozenset({"qcmr_positions"}),
+        )
+        assert isinstance(records, RepoRecords), records
+        snapshot = replace(repo(), records=records)
+        job = ParseJob(doc.sha256, "qcmr_positions", ())
+        parsed = run_parse_job(job, doc, parse_context(job, snapshot))
+        (built,) = parsed.tables
+        (cell,) = [row.cells[0] for row in built.rows if row.key == aviation]
+        (checked,) = checked_of([parsed], snapshot)
+        outcomes = {
+            result.outcome
+            for result in checked.report.results
+            if any((each.row, each.column) == (aviation, "prior_general") for each in result.parts)
+        }
+        found = {f.code for f in checked.gate.findings if f.severity is Severity.BLOCK}
+        return cell, outcomes, checked.gate.passed, found
+
+    ruled = Dash("-", (dash,), DashMeaning.ZERO, "aviation")
+    assert checked_under('"prior_general"') == (ruled, {Outcome.PASS}, True, set())
+    unruled = Dash("-", (dash,), DashMeaning.NO_VALUE)
+    assert checked_under('"actual_general"') == (
+        unruled,
+        {Outcome.MISSING_OPERAND},
+        False,
+        {"unused_record"},
+    )

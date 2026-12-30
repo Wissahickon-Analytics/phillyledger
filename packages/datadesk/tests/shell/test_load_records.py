@@ -6,9 +6,11 @@ from pathlib import Path
 import pytest
 from packages.datadesk.tests.core.editions import repo
 
-from checkedtables.kinds import Grade, SourceKind
+from checkedtables.kinds import DashMeaning, Grade, SourceKind
 from checkedtables.records import (
     CorrectedReading,
+    DashRule,
+    EveryRow,
     PanelReading,
     ReviewedReading,
     UntestedReading,
@@ -20,6 +22,7 @@ from datadesk.core.context import Parsed, Refused
 from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
 from datadesk.core.parse_plan import ParseJob, parse_context
 from datadesk.core.records import (
+    DashRuleRecord,
     EditionNote,
     GlyphNames,
     NoteKind,
@@ -112,7 +115,7 @@ def test_no_records_file_is_no_record() -> None:
             "a = 1" + "0" * 5000 + "\n", [("records_bad_value", PATH)], id="an_integer_too_long"
         ),
         pytest.param(
-            SCAN.replace("word_source", "dash_rule"),
+            SCAN.replace("word_source", "alias"),
             [("records_unknown_field", PATH)],
             id="a_kind_whose_reader_has_not_landed",
         ),
@@ -923,3 +926,75 @@ def test_glyph_names_under_another_edition_are_misfiled() -> None:
         assert codes(load_records([(PATH, NAMED)], index, TABLES)) == refused
     for index in (EMPTY, ArchiveIndex((version(SHA, DECEMBER),))):
         assert isinstance(load_records([(PATH, NAMED)], index, TABLES), RepoRecords)
+
+
+DASHED = f"""
+[[dash_rule]]
+id = "qcmr_2007_12_31_no_adopted"
+doc_sha256 = "{SHA}"
+table = "qcmr_positions"
+columns = ["adopted_total", "adopted_other"]
+rows = ["breakdown=civilian|dept=phl_dept_police"]
+meaning = "zero"
+evidence = "The total under the dash adds only without it."
+"""
+DASH_RULE = f"{PATH}:dash_rule 1"
+
+
+def test_load_records_reads_a_dash_rule_of_named_rows_or_of_every_row() -> None:
+    rows = 'rows = ["breakdown=civilian|dept=phl_dept_police"]\n'
+    rule = DashRule(
+        "qcmr_2007_12_31_no_adopted",
+        "qcmr_positions",
+        ("adopted_total", "adopted_other"),
+        (RowKey.of(dept="phl_dept_police", breakdown="civilian"),),
+        DashMeaning.ZERO,
+        "The total under the dash adds only without it.",
+    )
+    for text, expected in (
+        (DASHED, rule),
+        (DASHED.replace(rows, ""), replace(rule, rows=EveryRow())),
+    ):
+        file = RecordsFile("qcmr_2007_12_31", (), dash_rules=(DashRuleRecord(SHA, expected),))
+        assert load_records([(PATH, text)], EMPTY, TABLES) == RepoRecords((file,))
+
+
+@pytest.mark.parametrize(
+    ("before", "after", "expected"),
+    [
+        pytest.param('"zero"', '"none"', [("records_bad_value", DASH_RULE)], id="no_meaning"),
+        pytest.param("civilian|", "civilian+", [("records_bad_value", DASH_RULE)], id="no_row_key"),
+        pytest.param(
+            '["breakdown=civilian|dept=phl_dept_police"]',
+            "[]",
+            [("records_wrong_type", DASH_RULE)],
+            id="an_empty_list_of_rows",
+        ),
+        pytest.param(
+            '["adopted_total", "adopted_other"]',
+            "[]",
+            [("records_wrong_type", DASH_RULE)],
+            id="no_column",
+        ),
+        pytest.param(
+            '"qcmr_2007_12_31_no_adopted"', '" "', [("records_bad_value", DASH_RULE)], id="no_id"
+        ),
+        pytest.param(
+            '"qcmr_positions"',
+            '"qcmr_budget"',
+            [("records_unknown_table", "qcmr_2007_12_31_no_adopted")],
+            id="an_unknown_table",
+        ),
+    ],
+)
+def test_load_records_refuses_a_dash_rule_it_cannot_use(
+    before: str, after: str, expected: list[tuple[str, str]]
+) -> None:
+    assert DASHED.count(before) == 1
+    assert codes(load_records([(PATH, DASHED.replace(before, after))], EMPTY, TABLES)) == expected
+
+
+def test_a_dash_rule_under_another_edition_is_misfiled() -> None:
+    index = ArchiveIndex((version(SHA, SEPTEMBER),))
+    refused = [("records_wrong_edition", "qcmr_2007_12_31_no_adopted")]
+    assert codes(load_records([(PATH, DASHED)], index, TABLES)) == refused

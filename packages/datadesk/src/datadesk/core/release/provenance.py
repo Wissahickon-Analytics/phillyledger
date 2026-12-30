@@ -11,7 +11,7 @@ from typing import assert_never
 from checkedtables.cells import Amount, Blank, Cell, Dash, NotApplicable, Text, Unreadable
 from checkedtables.columns import ColumnSpec
 from checkedtables.lex import lex_cell
-from checkedtables.records import CellReading, apply_reading, floored
+from checkedtables.records import CellReading, DashRule, apply_reading, floored
 from checkedtables.refs import WordRef
 from checkedtables.table import Finding, Row, Severity, Table
 from checkedtables.words import Document, Word
@@ -24,17 +24,18 @@ def verify_cell_provenance(
     readings: Sequence[CellReading],
     floor: float,
     pinned_floor: float | None = None,
+    dash_rules: Sequence[DashRule] = (),
 ) -> tuple[Finding, ...]:
     """Return a BLOCK ``provenance_mismatch`` finding for each cell that its words do not give.
 
     For each cell with words, the words come from `doc` by ref and are lexed with the column's
-    spec and the source of their page, as `assemble` lexes them. When the cell names a record,
+    spec and the source of their page, as `assemble` lexes them. A dash that one of `dash_rules`
+    covers takes its meaning, and one that two cover keeps its own. When the cell names a record,
     as an `Amount` that a record gave or an accepted `Unreadable` does, that record is applied
     with `apply_reading`, which holds it to the cell's box and source (68-4). Otherwise the
     confidence floor applies through `floored`, as in `assemble` (68-16). The cell must equal
     the result. A ref that names no word of `doc`, as a ref of another file does, and a record
-    that `readings` lacks or that does not apply are mismatches too. No dash rule applies, so a
-    cell that a `DashRule` changed is a mismatch until step 9 brings the first one.
+    that `readings` lacks or that does not apply are mismatches too.
 
     Parameters
     ----------
@@ -48,6 +49,8 @@ def verify_cell_provenance(
     pinned_floor : float or None
         The pinned floor of the table's catalog entry, which `floored` applies as `assemble`
         does (decision 46).
+    dash_rules : Sequence[DashRule]
+        The dash rules of the document. Those of another table are left out.
 
     Returns
     -------
@@ -63,11 +66,23 @@ def verify_cell_provenance(
     specs = {spec.name: spec for spec in cut_formats}
     words = {word.ref: word for page in doc.pages for word in page.words}
     named = {reading.id: reading for reading in readings if reading.table == table.id.name}
+    rules = [rule for rule in dash_rules if rule.table == table.id.name]
     found = (
         _mismatch(table, row, column.name, problem)
         for row in table.rows
         for column, cell in zip(table.columns, row.cells, strict=True)
-        if (problem := _problem(cell, specs[column.name], doc, words, named, floor, pinned_floor))
+        if (
+            problem := _problem(
+                cell,
+                specs[column.name],
+                doc,
+                words,
+                named,
+                [rule for rule in rules if rule.covers(column.name, row.key)],
+                floor,
+                pinned_floor,
+            )
+        )
         is not None
     )
     return tuple(sorted(found))
@@ -79,6 +94,7 @@ def _problem(
     doc: Document,
     words: dict[WordRef, Word],
     readings: dict[str, CellReading],
+    rules: Sequence[DashRule],
     floor: float,
     pinned_floor: float | None,
 ) -> str | None:
@@ -91,6 +107,8 @@ def _problem(
     own = [words[ref] for ref in refs]
     source = doc.page(refs[0].page).source.kind
     read = lex_cell(own, spec, source)
+    if isinstance(read, Dash) and len(rules) == 1:
+        read = rules[0].applied(read)
     review = _review_id(cell)
     if review is None:
         read = floored(read, own, floor, pinned_floor)

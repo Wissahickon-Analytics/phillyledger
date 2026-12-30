@@ -8,7 +8,8 @@ notes and readings join for the scans' cells, and corrections for FY2008 Q2's (d
 Untested readings join for the cash cells of FY2008 Q1 and Q2 (decision 51), and panel readings for
 the cells that the panel rule decides (decision 52). `reread_headers` joins for four headings of
 FY2008 Q2 that OCR misread, and `unread_places` for the shaded rows of FY2008 Q1 that OCR read no
-word of. `GlyphNames` joins for the fonts of FY2027 Q1 that do not say which characters they draw.
+word of. `GlyphNames` joins for the fonts of FY2027 Q1 that do not say which characters they draw,
+and `DashRuleRecord` for the dashes of the monthly collections.
 The acknowledgments of a dataset's gate are kept apart, one `AcksFile` for each file of
 ``data/acks``, since no parse reads them.
 """
@@ -30,6 +31,7 @@ from checkedtables.pipeline import CutPage
 from checkedtables.records import (
     CellReading,
     CorrectedReading,
+    DashRule,
     PanelReading,
     ReviewedReading,
     UntestedReading,
@@ -332,6 +334,19 @@ class GlyphNames:
 
 
 @dataclass(frozen=True, slots=True)
+class DashRuleRecord:
+    """A dash rule of one file, as ``[[dash_rule]]`` writes it.
+
+    The kit's `DashRule` names no file, since `CellRecords` holds the rules of one document. A
+    records file may name a file that its edition replaced, so each record says which file its
+    rule is for.
+    """
+
+    doc_sha256: Sha256
+    rule: DashRule
+
+
+@dataclass(frozen=True, slots=True)
 class RecordsFile:
     """The records of one file ``data/records/<series>/<stem>.toml``, which names one edition.
 
@@ -351,6 +366,8 @@ class RecordsFile:
         order.
     glyph_names : tuple[GlyphNames, ...]
         Its ``[[glyph_names]]`` tables, in file order.
+    dash_rules : tuple[DashRuleRecord, ...]
+        Its ``[[dash_rule]]`` tables, in file order.
     """
 
     stem: str
@@ -359,6 +376,7 @@ class RecordsFile:
     notes: tuple[EditionNote, ...] = ()
     readings: tuple[CellReading, ...] = ()
     glyph_names: tuple[GlyphNames, ...] = ()
+    dash_rules: tuple[DashRuleRecord, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -400,9 +418,10 @@ class EditionRecords:
     notes: tuple[EditionNote, ...] = ()
     readings: tuple[CellReading, ...] = ()
     glyph_names: tuple[GlyphNames, ...] = ()
+    dash_rules: tuple[DashRuleRecord, ...] = ()
 
     def of_tables(self, tables: frozenset[str]) -> "EditionRecords":
-        """Keep the `TablePages`, notes and readings of every kind of these tables alone.
+        """Keep the `TablePages`, notes, readings and dash rules of these tables alone.
 
         The word sources and the glyph names stay, since each holds for the whole file, which is
         read once for all its tables.
@@ -413,6 +432,7 @@ class EditionRecords:
             tuple(note for note in self.notes if note.table in tables),
             tuple(reading for reading in self.readings if reading.table in tables),
             self.glyph_names,
+            tuple(record for record in self.dash_rules if record.rule.table in tables),
         )
 
 
@@ -439,6 +459,12 @@ def records_for(records: RepoRecords, sha: Sha256, period: Period) -> EditionRec
         tuple(
             names for file in records.files for names in file.glyph_names if names.doc_sha256 == sha
         ),
+        tuple(
+            record
+            for file in records.files
+            for record in file.dash_rules
+            if record.doc_sha256 == sha
+        ),
     )
 
 
@@ -462,7 +488,8 @@ def ocr_source(records: EditionRecords) -> WordSourcePlan | None:
 def unused_records(records: EditionRecords, used: frozenset[str]) -> tuple[Finding, ...]:
     """Return a BLOCK unused_record finding for each record whose id is not in `used`.
 
-    A reading of any kind is used when it changed a cell, and a note when a parser read it.
+    A reading of any kind and a dash rule are used when they changed a cell, and a note when a
+    parser read it.
 
     A record passed in and not used blocks, like every record (design section 2.2). The finding
     names the record's file by its whole sha, so it stops that file's gate alone.
@@ -473,6 +500,7 @@ def unused_records(records: EditionRecords, used: frozenset[str]) -> tuple[Findi
         *((note.doc_sha256, note.id, "note") for note in records.notes),
         *((reading.doc_sha256, reading.id, _kind(reading)) for reading in records.readings),
         *((names.doc_sha256, names.id, "glyph names") for names in records.glyph_names),
+        *((record.doc_sha256, record.rule.id, "dash rule") for record in records.dash_rules),
     )
     return tuple(
         Finding(

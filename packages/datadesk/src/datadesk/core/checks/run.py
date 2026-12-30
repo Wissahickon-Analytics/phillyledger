@@ -41,7 +41,13 @@ from datadesk.core.context import Failed, Parsed, ParsedDocument, RepoSnapshot, 
 from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
 from datadesk.core.glyphs import named_tool
 from datadesk.core.parse_plan import CONFIDENCE_FLOOR
-from datadesk.core.records import GlyphNames, ocr_source, records_for, unused_records
+from datadesk.core.records import (
+    EditionRecords,
+    GlyphNames,
+    ocr_source,
+    records_for,
+    unused_records,
+)
 from datadesk.core.release.proof import CellAt
 from datadesk.core.release.provenance import verify_cell_provenance
 from datadesk.core.tables.catalog import TableEntry, entry
@@ -300,7 +306,7 @@ def _checked(
     findings = (
         *checked.findings,
         *_unmatched(checks, tables, version.sha256),
-        *(f for document in documents for f in _blocks(document, records.readings)),
+        *(f for document in documents for f in _blocks(document, records)),
         *unproven_corrections(tables, checks, checked, declared),
         *refused_untested_readings(tables, checks, checked),
         *unpinned_values(documents, checked),
@@ -927,11 +933,11 @@ def with_cells(edition: CheckedEdition, cells: Mapping[CellAt, Cell]) -> Checked
     return replace(edition, parsed=tuple(parsed), report=report)
 
 
-def _blocks(document: ParsedDocument, readings: Sequence[CellReading]) -> tuple[Finding, ...]:
+def _blocks(document: ParsedDocument, records: EditionRecords) -> tuple[Finding, ...]:
     """Return the BLOCK findings of a parse, its provenance, a failure, no table or a wait.
 
-    Provenance reads each cell again with the file's readings of every kind, which the parse was
-    given.
+    Provenance reads each cell again with the file's readings of every kind and its dash rules,
+    which the parse was given.
 
     The ``parse_failed``, ``no_table`` and ``ocr_missing`` findings name the document's own
     file, so they block its gate whatever file the parse's own findings name.
@@ -944,9 +950,10 @@ def _blocks(document: ParsedDocument, readings: Sequence[CellReading]) -> tuple[
             table,
             document.doc,
             _columns(table_entry, table.era),
-            readings,
+            records.readings,
             CONFIDENCE_FLOOR,
             table_entry.pinned_floor,
+            tuple(record.rule for record in records.dash_rules),
         )
     )
     sha = document.version.sha256

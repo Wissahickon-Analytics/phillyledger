@@ -918,6 +918,9 @@ class DashRule:
     evidence: str              # "maintainer confirmed 2026-10-01 against page 2"
 
     def __post_init__(self) -> None: ...   # ValueError: an id empty after strip()
+    def covers(self, column: str, row: RowKey) -> bool: ...
+    def applied(self, dash: Dash) -> Dash: ...   # with the rule's meaning; assemble and
+                                                 # verify_cell_provenance both call the two (S9-C)
 
 
 @dataclass(frozen=True, slots=True)
@@ -1513,6 +1516,12 @@ class GlyphNames:                    # what the codes of one font of one file dr
 
 
 @dataclass(frozen=True, slots=True)
+class DashRuleRecord:                # one [[dash_rule]] (step 9, S9-C). The kit's DashRule names
+    doc_sha256: Sha256               # no file, since CellRecords holds one document's rules
+    rule: DashRule
+
+
+@dataclass(frozen=True, slots=True)
 class RecordsFile:                   # one file data/records/<series>/<stem>.toml
     stem: str                        # names its edition, as EditionKey.stem writes it
     word_sources: tuple[WordSourcePlan, ...]
@@ -1520,6 +1529,7 @@ class RecordsFile:                   # one file data/records/<series>/<stem>.tom
     notes: tuple[EditionNote, ...] = ()
     readings: tuple[CellReading, ...] = ()    # [[reading]], [[correction]] and [[untested]]
     glyph_names: tuple[GlyphNames, ...] = ()
+    dash_rules: tuple[DashRuleRecord, ...] = ()       # step 9, S9-C
 
 
 @dataclass(frozen=True, slots=True)
@@ -1531,14 +1541,14 @@ class RepoRecords:                   # every records file of the checkout, in pa
 class EditionRecords:
     word_sources: tuple[WordSourcePlan, ...]
     readings: tuple[CellReading, ...]
-    dash_rules: tuple[DashRule, ...]
     notes: tuple[EditionNote, ...]
     table_pages: tuple[TablePages, ...]
     glyph_names: tuple[GlyphNames, ...] = ()
+    dash_rules: tuple[DashRuleRecord, ...] = ()
 
     def of_tables(self, tables: frozenset[str]) -> "EditionRecords": ...
         # the word sources and the glyph names, which hold for the whole file, and the table
-        # pages, notes and readings of these tables (step 8, S8-A)
+        # pages, notes, readings and dash rules of these tables (step 8, S8-A)
 
 
 @dataclass(frozen=True, slots=True)
@@ -1553,9 +1563,11 @@ S7-D, and `notes` and `readings` from S7-E, each after `word_sources` with the d
 Decision 36 adds `[[correction]]`, whose `CorrectedReading`s join the readings, and decision 51
 adds `[[untested]]`, whose `UntestedReading`s join them. Decision 52 adds `[[panel]]`, whose
 `PanelReading`s join them too.
-The report of September 30, 2026 adds `[[glyph_names]]`.
+The report of September 30, 2026 adds `[[glyph_names]]`, and step 9 (S9-C) `[[dash_rule]]`, which
+omits `rows` when it holds for every row of its table.
 From step 8 (S8-A) one file may print several tables, so `[[table_pages]]`, `[[note]]`,
-`[[reading]]`, `[[correction]]`, `[[untested]]` and `[[panel]]` each name their table in `table`.
+`[[reading]]`, `[[correction]]`, `[[untested]]`, `[[panel]]` and `[[dash_rule]]` each name their
+table in `table`.
 A `[[word_source]]` and a `[[glyph_names]]` name none, since the file is read once for all its
 tables.
 Each other kind of record joins them with its reader, at the pull request that writes the
@@ -3252,7 +3264,9 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex,
     # GlyphNames refuses, and adds records_two_glyph_names, with "<sha>:<font>", for two records of
     # one file and font. The reports of 2007 add other_turns to [[table_pages]], a TOML table from
     # a page, written as a code of [[glyph_names]] is, to its turn. It refuses as records_bad_value
-    # a key that is no page, a turn that Turn does not hold and what TablePages refuses. Later kinds
+    # a key that is no page, a turn that Turn does not hold and what TablePages refuses. S9-C reads
+    # [[dash_rule]]: a meaning that is no DashMeaning, a row that is no RowKey and a blank id are
+    # records_bad_value, and an empty list of columns or of rows is records_wrong_type. Later kinds
     # add their own refusals
 
 
@@ -3528,9 +3542,9 @@ CONFIDENCE_FLOOR = 95.0                  # decision 8: one OCR floor for every s
 def parse_context(job: ParseJob, repo: RepoSnapshot) -> ParseContext: ...
     # the file's index entry (KeyError for a sha the index lacks), the job's row schema
     # narrowed by schema_for, the registry, and the file's notes and TablePages records from
-    # records_for, with CellRecords(readings, (), CONFIDENCE_FLOOR, pinned_floor) of the file's
-    # readings (step 7, S7-E), whose pinned_floor is the job's table's TABLES entry's, or None
-    # for a table with no entry (step 8, S8-G, decision 46); the dash rules wait for step 9.
+    # records_for, with CellRecords(readings, rules, CONFIDENCE_FLOOR, pinned_floor) of the file's
+    # readings (step 7, S7-E) and dash rules (step 9, S9-C), whose pinned_floor is the job's table's TABLES entry's, or None
+    # for a table with no entry (step 8, S8-G, decision 46).
     # Each record but a word source and a font's glyph names is the job's table's alone, by
     # EditionRecords.of_tables (step 8, S8-A)
 def run_parse_job(job: ParseJob, doc: Document, ctx: ParseContext) -> ParsedDocument: ...
@@ -3892,7 +3906,8 @@ def proof_of(report: CheckReport, gate: Gate, tables: Sequence[Table]) -> ProofM
     # of another report cannot acknowledge a failure whose residual changed (69-3)
 def verify_cell_provenance(table: Table, doc: Document, cut_formats: Sequence[ColumnSpec],
                            readings: Sequence[CellReading], floor: float,
-                           pinned_floor: float | None = None) -> tuple[Finding, ...]: ...
+                           pinned_floor: float | None = None,
+                           dash_rules: Sequence[DashRule] = ()) -> tuple[Finding, ...]: ...
     # for each cell with words: lex_cell of the words that its refs name in doc, with the
     # column's spec of the era and its page's source, then the reading the cell names
     # (review_id or accepted_by), of any kind, through apply_reading. A cell that
@@ -3902,7 +3917,8 @@ def verify_cell_provenance(table: Table, doc: Document, cut_formats: Sequence[Co
     # (S7-E): a cell that names no reading is read through floored with `floor`, as assemble
     # reads it (68-16), and apply_reading holds a named reading to the cell's box and source.
     # Step 8 (S8-G): floored takes `pinned_floor` too, the table entry's, as assemble's records
-    # give it (decision 46). No dash rule applies yet, so step 9, which has the first, extends it
+    # give it (decision 46). Step 9 (S9-C): a dash takes the meaning of the one rule of its table
+    # that covers it, before the floor, as assemble gives it
 def encode_parquet(rows: Iterable[ReleaseRow]) -> bytes: ...
 def decode_parquet(data: bytes) -> tuple[ReleaseRow, ...]: ...
 def encode_csv(rows: Iterable[ReleaseRow]) -> bytes: ...
