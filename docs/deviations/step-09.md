@@ -242,12 +242,41 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
 - **Two gaps are closed** (December 30, 2026, S9-E). Section 17.3 listed the order of a close page's
   columns and the School's stacked labels as unread. The saved pages show both. Design section
   17.3.
-- **Eleven School reports take their words from OCR** (December 30, 2026, S9-E). The text layer of
-  eight splits or joins amounts. That of February, June and September 2016 only paints one line
-  twice, and February parses from it with every sum held. The drawn pages show each amount clean.
-  Each report has a records file that sends page 1 to OCR, and `read_statement` uses its
-  `[[table_pages]]`. `datadesk ocr` lists those 11 pages and no other.
-  `test_the_record_that_names_the_page_ocr_reads_is_used`. Design section 5.3.
+- **Eleven School pages are read from their own text and not from OCR** (December 30, 2026, S9-E).
+  The plan sends page 1 of the 11 months of fact 15 to OCR. Their text layer holds every digit that
+  the page draws, but in several words, welded to the next column or painted twice (MSCH-Q49,
+  MSCH-Q25). OCR had 34 numbers under its confidence limit or with points for commas, and it
+  missed five dashes. The text gives all of them, and all sums hold but the four that
+  May 2018 prints wrong (MSCH-Q50). The two were compared once: all 1,578 numbers have the same
+  digits and sign. The 11 paid envelopes stay in the archive bucket, and no record names one.
+  The six Use and Occupancy sums of April and November 2016 pass with no acknowledgment.
+  `test_each_inventoried_school_edition_parses` and
+  `test_the_use_and_occupancy_sums_of_april_and_november_2016_need_no_acknowledgment` in
+  `tests/test_held_reports.py`. Design section 5.3.
+- **A column may declare that its numbers print in pieces** (December 30, 2026, S9-E). Decision 12
+  leaves `12, 345` unreadable, and `docs/plans/step-02.md` leaves the join to a new decision once a
+  page prints the form. Seven School months print 90 such amounts. `NumberFormat.pieces` is
+  `Pieces.REFUSE` by default, so the 55 inputs of step 2's probe and the released tables read as
+  before. The School's columns declare `Pieces.JOIN`. There the words are one number when together
+  they are one comma-grouped number and one of them alone is not, so `12 345` stays two words. Each
+  joined amount is in a sum that holds or in a percent that agrees. A choice of the build that the
+  owner may overturn.
+  `test_a_number_in_pieces_reads_as_it_prints_where_its_column_declares_them` in `test_lex.py` of
+  the kit. Design sections 2.1 and 3.1.
+- **Two columns may touch** (December 30, 2026, S9-E). `lanes_from_extents` joined any two numbers
+  that overlap. In five of the 11 months the widest numbers of two columns do. A number now joins a
+  column where they share more than 0.3 of the narrower. The 11 pages share at most 0.257 between
+  columns, and the other 281 collections reports at least 0.361 within one. No lane, cell or label
+  of those 281 moves. `test_two_columns_whose_widest_numbers_touch_are_two_lanes` in
+  `test_columns.py` of the kit. Design section 3.1.
+- **An amount is cut from the percent welded to it** (December 30, 2026, S9-E). `split_numeric_runs`
+  cuts `6,962,27288.46%` after the last whole group of three digits (MSCH-Q49).
+  `test_a_percent_fused_to_the_amount_before_it_splits_off` in `test_lex.py` of the kit. Design
+  section 3.1.
+- **A second print of a label may lack its colon** (December 30, 2026, S9-E). `dedupe_overprint`
+  took TAX over `TAX:` for two words, so June and September 2016 printed `TAX TAX:` (MSCH-Q25).
+  `test_a_label_printed_again_with_its_colon_apart_or_missing_stays_once` in
+  `tests/test_collections_common.py`. Design section 5.3.
 - **One dash of August 2026 is zero** (December 30, 2026, S9-E). For the month, the miscellaneous
   line prints a dash, (68,436) for the year before and an increase of 68,436, so the dash is 0
   (MSCH-Q24), and it is published as 0. The dashes of September and October 2026 and of the earlier
@@ -258,13 +287,6 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   no other number. December 2022 has 16, resolved as `file_replaced` in
   `docs/evidence/resolved/collections_school.tsv`: what is left and the percent now read the
   revised budget (MSCH-Q48). The three Junes are now closes with accruals.
-- **The 11 scans key the lines that their pages cut** (December 30, 2026, S9-E). Two captions take
-  what OCR reads of BUDGET and COLL., and five edition labels name what it reads of the Use and
-  Occupancy lines (MSCH-Q49). June 2016 cuts both lines after `TAX:`, so the prior line now matches
-  only within the current one, which prints just above it in every report. All 145 reports parse,
-  and the six Use and Occupancy sums of April and November 2016 pass with no acknowledgment.
-  `test_each_inventoried_school_edition_parses` and
-  `test_the_use_and_occupancy_sums_of_april_and_november_2016_need_no_acknowledgment`.
 - **The comparison reads every cell of the old School release** (December 30, 2026, S9-E). The old
   release holds 21,272 cells of 142 reports. The three replaced Junes joined the comparison: 240
   cells print another number, and the close prints no column for 84, which the new rule

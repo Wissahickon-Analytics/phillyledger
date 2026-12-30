@@ -168,6 +168,11 @@ class Uncaptioned(StrEnum):        # step 9, S9-C: a page after a grid page with
     CONTINUE = "continue"          # goes on with the columns of the page before it
 
 
+class Pieces(StrEnum):             # step 9, S9-E: a number that a text layer prints as several
+    REFUSE = "refuse"              # words gives no value (decision 12)
+    JOIN = "join"                  # is read in a column that declares it (MSCH-Q49)
+
+
 class PercentSign(StrEnum):
     REQUIRED = "required"
     OPTIONAL = "optional"
@@ -357,6 +362,7 @@ class Label:
 class NumberFormat:
     decimals: int | None = 0                 # printed decimals; None means "as printed"
     percent: PercentSign = PercentSign.ABSENT
+    pieces: Pieces = Pieces.REFUSE
 
 
 @dataclass(frozen=True, slots=True)
@@ -2356,10 +2362,14 @@ def lanes_from_values(body: Sequence[Line]) -> tuple[Lane, ...]: ...
     # leftmost left edge of its cells, so a "$" that opens a cell is in it.
 def lanes_from_extents(body: Sequence[Line]) -> tuple[Lane, ...]: ...
     # step 9 (S9-C), for the monthly collections, whose dashes and N/As end anywhere in their
-    # column (MCITY-Q60). The cells are lanes_from_values'. Those that hold a digit join into one
-    # span wherever they overlap across the page. Any other cell widens the leftmost span it comes
-    # within one of its glyphs of, and makes no lane, so a column of dashes alone has none
-    # (QCASH-Q35). A lane runs from the right edge of the one before it to that of its span.
+    # column (MCITY-Q60). The cells are lanes_from_values', and the pieces of one number are one
+    # cell (S9-E, MSCH-Q49). Those that hold a digit join into one span where one overlaps the span
+    # by more than 0.3 of the narrower of the two. On the 281 collections reports with a whole text
+    # layer the least such share is 0.361, a lone "0" on page 3 of January 2019, and all 104,313
+    # joins stay. Two columns of five School reports touch and share at most 0.257. Any other cell
+    # widens the leftmost span it comes within one of its glyphs of, and makes no lane, so a column
+    # of dashes alone has none (QCASH-Q35). A lane runs from the right edge of the one before it to
+    # that of its span.
 def lanes_from_rules(rules: Sequence[Rule], region: Box) -> tuple[Lane, ...]: ...
     # lanes between consecutive vertical rules that run from the region's top or above to its
     # bottom or below; the region's x0 and x1 are not read. A rule is vertical when under 1 pt
@@ -2457,9 +2467,10 @@ def cut_pages(layout: Layout, pages: Sequence[PageLines], on: date,
 def split_numeric_runs(word: Word) -> tuple[Word, ...]: ...
     # "TAX434,605,553" -> ("TAX", "434,605,553"); "12.3%45,678" -> ("12.3%", "45,678");
     # children get WordRef.child and a box cut in proportion to characters. A cut falls between
-    # a letter and a comma-grouped number on either side, so "FY2016" stays whole, and after a
-    # "%" or ")" that a digit, "(" or "$" follows. A word with one run comes back unchanged, and
-    # so does a word that holds "(cid:", whose ")" ends a font code (VAL-Q05).
+    # a letter and a comma-grouped number on either side, so "FY2016" stays whole, after a "%" or
+    # ")" that a digit, "(" or "$" follows, and after the last group of three digits of a number
+    # that a percent follows, "6,962,27288.46%" (S9-E, MSCH-Q49). A word with one run comes back
+    # unchanged, and so does a word that holds "(cid:", whose ")" ends a font code (VAL-Q05).
 def lex_cell(words: Sequence[Word], col: ColumnSpec, source: SourceKind) -> Cell: ...
     # Decisions 15 and 16 (section 16) change, at the steps decision 18 names, which forms are
     # not applicable, a dash or a minus glyph, and when a leading digit joins a grouped number.
@@ -2493,6 +2504,10 @@ def lex_cell(words: Sequence[Word], col: ColumnSpec, source: SourceKind) -> Cell
     # do not wrap the whole cell, so "$ (1 23,456)" and "$ (1.2 3)" do not join, and neither
     # old reader joins them. No shape joins a cell that both old readers refuse, compared on the
     # cell without its marks.
+    # Shape 3 is for a column whose fmt.pieces is JOIN alone (step 9, S9-E, MSCH-Q49). Any count
+    # of words join when together they are one comma-grouped number, with its parentheses or its
+    # percent sign, and one of them alone is not: "10, 708, 259", "35,5 00,000", "( 1, 130, 698)",
+    # "64. 63%". "12 345" and "12 3,456" are whole numbers side by side and stay two_tokens.
     # A "%" follows col.fmt.percent, and printed decimals equal col.fmt.decimals unless None.
     # Anything else -> Unreadable with the first UnreadableReason that applies: not_a_number
     # (a glyph no number, sign, mark or separator uses, or no digit), two_tokens (tokens that
@@ -5781,14 +5796,16 @@ What the module shows (step 9, S9-D, from a run over the 143 saved reports):
   amount-only line is an orphan finding (change 18), which `orphan_findings` gives.
 - `dedupe_overprint` removes, and never creates, words. It drops three shapes on one line, each only
   where one word covers nine tenths of the other's box (step 9, S9-C). One is a twin with the same
-  text or the same digits without commas. Another is a piece of a number that is printed whole over
-  it. The third is a label painted without spaces, whose letters equal those of the words it covers
-  ("PICAWAGETAX" over "PICA", "WAGE", "TAX"). When such a label prints a mark that those words
-  lack, it takes their spaces and they are dropped, so "ALLOTHERLOCALNON-TAXES" keeps its hyphen.
-  No saved file prints an amount inside a label span, so none is looked for (MCITY-Q18).
+  text without its commas, points and colons, as TAX under "TAX:" (S9-E, MSCH-Q25). Another is a
+  piece with no letter of a word that is printed whole over it. The third is a label painted
+  without spaces, whose letters equal those of the words it covers ("PICAWAGETAX" over "PICA",
+  "WAGE", "TAX"). When such a label prints a mark that those words lack, it takes their spaces and
+  they are dropped, so "ALLOTHERLOCALNON-TAXES" keeps its hyphen. No saved file prints an amount
+  inside a label span, so none is looked for (MCITY-Q18).
 - A label may print over the number columns or be one word with its number (MCITY-Q62, MSCH-Q40).
   `split_welds` cuts such a word, and `lift_label_words` gives the label each word of a cell that is
-  no value word, and each footnote mark that `cut_line` left stray.
+  neither a value word nor a lone comma, point, parenthesis or percent sign (MSCH-Q49), and each
+  footnote mark that `cut_line` left stray.
 - `join_displaced_cells` joins a line of amounts alone to the row just above or below it that prints
   a label and a value and prints nothing, or a dash, in each column where the line prints a number
   (MCITY-Q63, MSCH-Q41). The dash gives way: the totals under it add up with the number. A line that
@@ -5836,8 +5853,10 @@ saved reports whose text layer is whole and whose file is the City's current one
 - June 2020 prints one line where the months beside it print two. The line has the key of the
   payment in lieu of taxes, and it holds the other line's 4,619 too (MSCH-Q23). From September 2020
   the one line has a key of its own, `line=pilot_and_miscellaneous_non_tax`.
-- The 11 pages with a broken text layer take their words from OCR, by an OCR `[[word_source]]` and
-  a `[[table_pages]]` for page 1 of each (`docs/plans/step-09.md`, fact 15).
+- The 11 pages of `docs/plans/step-09.md`, fact 15, take their words from their text layer, as every
+  other page does. It holds the digits that the pages draw, but prints an amount as several words,
+  welds it to the percent beside it or paints a label twice (MSCH-Q49, MSCH-Q25). So each column
+  of the table declares `Pieces.JOIN`, which the City's columns do not.
 - One `DashRule` makes the month of the miscellaneous line zero in August 2026. The row prints a
   dash, (68,436) for the year before and an increase of 68,436 (MSCH-Q24).
 

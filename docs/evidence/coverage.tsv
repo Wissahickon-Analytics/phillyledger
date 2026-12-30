@@ -216,9 +216,9 @@ MSCH-Q21	checkedtables.rows.Truncation	Clipped totals match by unique prefix or 
 MSCH-Q22	datadesk.core.tables.collections_school.checks_for	match_rows joins the two lines of the label. settlements_add_to_use_and_occupancy holds the second total to the first and the settlements, and the row adds into nothing.
 MSCH-Q23	datadesk.core.rowschemas.schema_for	The PILOT RowDef carries the June 2020 label bound to that sha, and the misc RowDef lists that sha in absent_editions, so it is neither required nor ambiguous. That the row holds both lines is not in its key.
 MSCH-Q24	datadesk.core.tables.collections_school.checks_for	PlusIfPrinted leaves a line that prints a dash out of the sum of TOTAL REVENUE. The dash gives no value, but in August 2026, where a DashRule makes the month zero.
-MSCH-Q25	DATA:WordSourcePlan	OCR source for page 1 of 2016-04, one of the 11 pages of docs/plans/step-09.md, fact 15.
-MSCH-Q26	DATA:WordSourcePlan	OCR source for page 1 of 2016-11, one of the same 11 pages.
-MSCH-Q29	DATA:WordSourcePlan	As MSCH-Q25.
+MSCH-Q25	datadesk.core.tables.collections_common.dedupe_overprint	The second print is dropped, and a label's second print that lacks its colon too.
+MSCH-Q26	datadesk.core.tables.collections_common.dedupe_overprint	As MSCH-Q25. The budget reads 7,500,000.
+MSCH-Q29	checkedtables.lex.lex_cell	As MSCH-Q49.
 MSCH-Q30	datadesk.core.tables.collections_common.attach_stacked_labels	Same join as City, inside the one STACKED_LABELS window. The 17 reports to November 2015 stack their labels and no later one does.
 MSCH-Q32	checkedtables.checks.dsl.FirstPresent	FirstPresent(budget_columns(end)) picks the revised budget when the column is printed, even if the cell is unusable; that gives MISSING_OPERAND.
 MSCH-Q33	checkedtables.checks.engine.run_checks	Ratio checks need numeric operands; result proves only the percent cell.
@@ -236,7 +236,7 @@ MSCH-Q45	datadesk.core.tables.collections_school.checks_for	Both budgets are pub
 MSCH-Q46	DATA:SourceCatalog	The amounts are published as printed, under the line that prints them, and a note of the dataset says which.
 MSCH-Q47	DATA:Era	The budget's caption takes AD[AO]PTED.
 MSCH-Q48	DATA:Era	The percent's caption takes PCT TO MEET CURRENT ESTIMATE too.
-MSCH-Q49	checkedtables.rows.match_rows	Two captions take the cut words, and five edition labels take the cut labels.
+MSCH-Q49	checkedtables.lex.lex_cell	A column that declares Pieces.JOIN reads the words as one number. split_numeric_runs cuts the welds, and lanes_from_extents keeps touching columns apart.
 MSCH-Q50	datadesk.core.tables.collections_school.checks_for	remaining_budget blocks on the four lines, so an acknowledgment must cover them.
 QCASH-Q01	checkedtables.pages.find_runs	Header band predicate after NBSP collapse.
 QCASH-Q02	checkedtables.pages.find_runs	Longest contiguous run; ties are a finding.

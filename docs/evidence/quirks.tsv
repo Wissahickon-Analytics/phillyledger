@@ -301,7 +301,7 @@ MSCH-Q45	inherent	August 2020 prints a budget of 4,619 for one line and of 4,500
 MSCH-Q46	inherent	Footnotes in 28 reports say that some amounts belong to another month, year or line
 MSCH-Q47	inherent	The reports of FY2027 print ADAPTED BUDGET for ADOPTED
 MSCH-Q48	inherent	December 2022 prints PCT over the words of the column before it
-MSCH-Q49	inherent	Pages read by OCR cut captions, labels and numbers, as ;UDGET, CURRI and 971.329.000
+MSCH-Q49	inherent	The text layer of seven months prints 90 amounts in pieces, as 10, 936, 234, and two weld amounts to the next column
 MSCH-Q50	inherent	May 2018 takes what is left from the original budget on four lines
 QCASH-Q01	inherent	Cash pages are found by "CASH FLOW PROJECTIONS" in the top two lines; title uses non-breaking spaces
 QCASH-Q02	inherent	Contents page repeats the title; true run is the longest contiguous one
