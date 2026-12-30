@@ -219,7 +219,7 @@ def load_row_schema(table: str, toml_text: str) -> RowSchemaSource | Refused:
     ``[start, end]`` ISO dates with ``""`` for an open end, or ``since`` and ``until`` as ISO
     dates for one span, and ``absent_editions`` as file shas. Each value must have its type
     exactly: a bool is not a string, and an integer is not a string. A line whose block changes
-    has a row for each span, with one key, as the School's CURRENT YEAR does (MSCH-Q17).
+    has a row for each span, with one key, as the School's CURRENT YEAR does (MSCH-Q16).
 
     Parameters
     ----------
