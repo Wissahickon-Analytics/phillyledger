@@ -11,12 +11,14 @@ from tests.test_p1_pages import fixture_page
 from tests.test_positions_release import rows_of
 
 from checkedtables.cells import Amount, Blank, Cell
-from checkedtables.checks.dsl import CheckSet, ChildrenSum, ColumnSum
+from checkedtables.checks.dsl import CellsEqual, CheckSet, ChildrenSum, ColumnSum, FileCellSel
+from checkedtables.checks.engine import Outcome
 from checkedtables.lines import group_lines
 from checkedtables.table import Finding, RowKind, Severity, Table
 from checkedtables.words import Document
 from datadesk.core.checks.run import CheckedEdition
-from datadesk.core.context import ParsedDocument, RepoSnapshot
+from datadesk.core.checks.series import compare_editions, cross_edition_checks
+from datadesk.core.context import Failed, Parsed, ParsedDocument, RepoSnapshot
 from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, sort_versions
 from datadesk.core.parse_plan import ParseJob, parse_context, run_parse_job
 from datadesk.core.periods import month_ending
@@ -83,7 +85,9 @@ def blocking(findings: Sequence[Finding]) -> list[Finding]:
 
 @pytest.mark.parametrize("end", [each for each in PAGES if each != JANUARY_2020], ids=str)
 def test_each_city_fixture_parses(end: date) -> None:
-    stops = blocking(parsed(end).result.findings)
+    result = parsed(end).result
+    assert isinstance(result, Parsed | Failed), result
+    stops = blocking(result.findings)
     if end in WHOLE:
         assert stops == []
         assert len(table(end).rows) == WHOLE[end]
@@ -188,7 +192,9 @@ def test_a_page_opens_at_a_label_cut_at_the_width_of_its_column() -> None:
 def test_the_error_word_under_a_wrapped_label_leaves_its_amount() -> None:
     march = date(2016, 3, 31)
     assert amount(march, f"line=less_pica|{TAXES}", "prior_year_final") == 408491218
-    assert "collections_city_2016_03_31_less_pica_ref_error" in parsed(march).result.used
+    result = parsed(march).result
+    assert isinstance(result, Parsed), result
+    assert "collections_city_2016_03_31_less_pica_ref_error" in result.used
 
 
 def test_a_column_that_the_report_does_not_print_gives_no_release_row() -> None:
@@ -199,6 +205,55 @@ def test_a_column_that_the_report_does_not_print_gives_no_release_row() -> None:
     assert {row.column for row in rows} == printed
     lines = [row for row in table(JULY_2024).rows if row.kind is not RowKind.HEADING]
     assert len(rows) == len(lines) * len(printed)
+
+
+def deltas(*tables: tuple[DocumentVersion, Table]) -> dict[str, tuple[FileCellSel, ...]]:
+    checks = cross_edition_checks(TABLE, tables, ()).checks
+    declared = [each for each in checks if each.id == "month_is_the_change_in_the_year_to_date"]
+    cells: dict[str, tuple[FileCellSel, ...]] = {}
+    for each in declared:
+        assert isinstance(each, CellsEqual) and each.severity is Severity.WARN
+        named = tuple(cell for cell in (*each.left, *each.right) if isinstance(cell, FileCellSel))
+        cells[str(named[0].row)] = named
+    return cells
+
+
+def test_a_month_is_the_year_to_date_less_that_of_the_month_before() -> None:
+    october, november = date(2016, 10, 31), date(2016, 11, 30)
+    (report,) = compare_editions([checked(october), checked(november)], ())
+    changes = [
+        each.result
+        for each in report.comparisons
+        if each.result.key.check_id == "month_is_the_change_in_the_year_to_date"
+    ]
+    grants = f"{DEDICATED}line=grants"
+    assert len(changes) == 10
+    assert {str(r.key.row): r.residual for r in changes if r.outcome is Outcome.FAIL} == {
+        f"{DEDICATED}line=community_development": -78395,
+        grants: 78395,
+        "line=total_general_fund_and_pica": 430,
+        "line=total_general_fund": 430,
+    }
+    declared = deltas(*((version(end), table(end)) for end in (october, november)))
+    assert [(c.doc_sha256, c.column) for c in declared[grants]] == [
+        (version(november).sha256, "fytd"),
+        (version(october).sha256, "fytd"),
+        (version(november).sha256, "month"),
+    ]
+
+
+def test_the_month_of_a_june_close_is_measured_before_accruals() -> None:
+    june = date(2024, 6, 30)
+    may = replace(version(JULY_2024), edition=EditionKey(TABLE, month_ending(date(2024, 5, 31))))
+    declared = deltas((may, table(JULY_2024)), (version(june), table(june)))
+    assert {cells[0].column for cells in declared.values()} == {"fytd_pre_accrual"}
+
+
+@pytest.mark.parametrize("later", [JULY_2024, date(2024, 8, 31)])
+def test_no_month_is_measured_from_another_fiscal_year_or_over_a_missing_month(later: date) -> None:
+    june = date(2024, 6, 30)
+    dated = replace(version(JULY_2024), edition=EditionKey(TABLE, month_ending(later)))
+    assert deltas((version(june), table(june)), (dated, table(JULY_2024))) == {}
 
 
 def summed(checks: CheckSet, check_id: str) -> tuple[str, ...]:

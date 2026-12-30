@@ -1,6 +1,6 @@
 """Checks across editions: two editions that print one fact should print one value.
 
-The one relation, `same_subject_agrees`, groups the printed cells of a dataset's editions by
+The first relation, `same_subject_agrees`, groups the printed cells of a dataset's editions by
 table, instance, row key and `Subject`, which leaves the window out, so a year-end actual meets
 the next year's prior-year column (design section 6.4). Each later edition's cell is compared
 with the cell of the earliest edition that prints the subject. Comparing each edition with the
@@ -10,13 +10,21 @@ the 16 known differences, where the earliest edition gives all 16.
 Only facts that do not move are compared: actuals, and the adopted and proposed budgets. A
 projection, a target or a revised budget is restated by each edition on purpose, so comparing
 one would report thousands of expected revisions (step 8, S8-E). A derived column has no
-subject and is never compared. Every result is WARN (decision 2), and no edition's report holds
+subject and is never compared.
+
+The second, `month_is_the_change_in_the_year_to_date`, holds a monthly statement's month to its
+year to date less that of the month before (MCITY A13). A June close prints the year to date
+before and after accruals, and its month is held to the one before. July starts a year, so its own
+table holds it (A14).
+
+Every result is WARN (decision 2), and no edition's report holds
 one, so a difference stops no gate and enters no release file. Both printed values stay as they
 are.
 """
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from datetime import timedelta
 
 from checkedtables.cells import Amount, Cell
 from checkedtables.checks.dsl import EXACT, CellsEqual, CheckSet, FileCellSel, Tolerance
@@ -30,23 +38,27 @@ from datadesk.core.tables.catalog import entry
 from datadesk.core.vocab import Kind, Version
 
 RELATION = "same_subject_agrees"
+MONTH_CHANGE = "month_is_the_change_in_the_year_to_date"
+_YEAR_TO_DATE = ("fytd_pre_accrual", "fytd")
 _FIXED_BUDGETS = frozenset({Version.ADOPTED, Version.PROPOSED})
 
 
 @dataclass(frozen=True, slots=True)
 class Comparison:
-    """One cell of a later edition compared with the earliest edition that prints its subject.
+    """One cell of a later edition compared with what an earlier edition prints.
 
     Attributes
     ----------
     subject : Subject
-        What both cells are about.
+        What the later cell is about. Under `same_subject_agrees` the earlier cell is about it too.
     earlier : DocumentVersion
-        The earliest edition that prints the subject. Its cell is the one part.
+        The earliest edition that prints the subject, or the month before. Its cell is the first
+        part.
     later : DocumentVersion
-        The later edition, whose file keys the result. Its cell is the total.
+        The later edition, whose file keys the result. Its cell is the total. Its month is the
+        second part of a change in the year to date.
     result : Result
-        What the engine found, WARN, with the later value less the earlier one as residual.
+        What the engine found, WARN, with the later value less its parts as residual.
     """
 
     subject: Subject
@@ -74,7 +86,7 @@ class SeriesReport:
 
 @dataclass(frozen=True, slots=True)
 class _Pair:
-    """A check of one later cell against the earliest edition's cell, with its two tables."""
+    """A check of one later cell against an earlier edition's cell, with its two tables."""
 
     subject: Subject
     earlier: DocumentVersion
@@ -88,10 +100,12 @@ def cross_edition_checks(
     tables: Sequence[tuple[DocumentVersion, Table]],
     notes: Sequence[EditionNote],
 ) -> CheckSet:
-    """Declare `same_subject_agrees` for each cell that an earlier edition prints the subject of.
+    """Declare the two relations for each cell that an earlier edition prints a part of.
 
-    Each check is a `CellsEqual` at WARN of `FileCellSel` cells: the later edition's cell on
-    the left and the earliest edition's on the right. It allows the rounding of the later
+    Each check is a `CellsEqual` at WARN of `FileCellSel` cells. `same_subject_agrees` has the later
+    edition's cell on the left and the earliest edition's on the right. The change in the year to
+    date has the later year to date on the left, and that of the month before and the later month
+    on the right, for each row that prints all three. Each allows the rounding of the later
     table's own declared sums, so a cash balance printed to three decimals agrees with the same
     balance printed to one (fact 9). Only an `Amount` of a printed column is compared, since a
     blank or unreadable cell prints no value to agree with. Two cells of one file are never
@@ -183,14 +197,61 @@ def _pairs(
     tables: Sequence[tuple[DocumentVersion, Table]],
     notes: Sequence[EditionNote],
 ) -> list[_Pair]:
+    """Return the pairs of both relations, or raise ValueError for a table of another dataset."""
+    for _, table in tables:
+        if (of := entry(table.id.name).dataset) != dataset:
+            raise ValueError(f"{table.id.name} is a table of {of}, not {dataset}")
+    return [*_same_subjects(tables, notes), *_month_changes(tables, notes)]
+
+
+def _month_changes(
+    tables: Sequence[tuple[DocumentVersion, Table]], notes: Sequence[EditionNote]
+) -> list[_Pair]:
+    """Pair each row's year to date with the one of the month before in the same fiscal year."""
+    by_end = {(table.id, version.edition.period.end): (version, table) for version, table in tables}
+    pairs: list[_Pair] = []
+    for later, table in tables:
+        printed = {column.name for column in table.columns if column.printed}
+        start = later.edition.period.start
+        found = by_end.get((table.id, start - timedelta(days=1)))
+        if found is None or start.month == 7 or "month" not in printed:
+            continue
+        earlier, before = found
+        running = next(name for name in _YEAR_TO_DATE if name in printed)
+        declared = entry(table.id.name).checks_for(table.era, later.edition.period)
+        amounts = {
+            (row.key, column): subject
+            for row, column, cell, subject in fixed_cells(later, table, notes)
+            if isinstance(cell, Amount)
+        }
+        for row, column, cell, _ in fixed_cells(earlier, before, notes):
+            key = row.key
+            if column != "fytd" or not isinstance(cell, Amount):
+                continue
+            if (key, running) not in amounts or (key, "month") not in amounts:
+                continue
+            check = CellsEqual(
+                MONTH_CHANGE,
+                (FileCellSel(later.sha256, table.id, key, running),),
+                (
+                    FileCellSel(earlier.sha256, table.id, key, "fytd"),
+                    FileCellSel(later.sha256, table.id, key, "month"),
+                ),
+                declared.default_tolerance,
+                Severity.WARN,
+            )
+            pairs.append(_Pair(amounts[key, running], earlier, later, (before, table), check))
+    return pairs
+
+
+def _same_subjects(
+    tables: Sequence[tuple[DocumentVersion, Table]], notes: Sequence[EditionNote]
+) -> list[_Pair]:
     """Group the dataset's cells by subject, and pair each later cell with the earliest one."""
     found: dict[tuple[TableId, RowKey, Subject], list[tuple[DocumentVersion, Table, str]]] = {}
     rounding: dict[tuple[DocumentVersion, TableId], Tolerance] = {}
     for version, table in sorted(tables, key=lambda pair: pair[0].edition.period.end):
-        table_entry = entry(table.id.name)
-        if table_entry.dataset != dataset:
-            raise ValueError(f"{table.id.name} is a table of {table_entry.dataset}, not {dataset}")
-        declared = table_entry.checks_for(table.era, version.edition.period)
+        declared = entry(table.id.name).checks_for(table.era, version.edition.period)
         rounding[(version, table.id)] = declared.default_tolerance
         for row, column, cell, subject in fixed_cells(version, table, notes):
             if isinstance(cell, Amount):
