@@ -203,6 +203,9 @@ Elsewhere: "REAL ESTATE TAX" is also a City entity (`phl_real_estate_tax`, `enti
 | MSCH-Q36 | FY2014 appears only through prior-year columns. | `semantics.yml:2302`; `test_real_artifacts_optional.py:466-482` | inherent |
 | MSCH-Q37 | Watch covers FY2025 pages on; older completeness unknown. | `source_sync.yml:9-10`; `admin.yml:30-32` | artifact (scope choice) |
 | MSCH-Q38 | Several links per month: last wins. Seen for City ("March-2025-revised.pdf"). | `revenue_collections.py:360-379`; `tests/test_revenue_collections.py:55-62` | unsure for School |
+| MSCH-Q39 | A cell prints `#DIV/0!` in place of a number, twice in 2020-07 | the saved School PDFs of the old repo, read by S9-C on December 30, 2026 | inherent |
+| MSCH-Q40 | A label and its number are one word: `CURRENT130,952,769` (2017-08), `PRIOR7,650,981` (2017-12) and `CURRENT168,202,637` (2019-02). In 2016-05, 2017-07, 2017-11, 2017-12 and 2019-03 the last word of a label prints in the first number column | the saved School PDFs of the old repo, read by S9-C on December 30, 2026 | inherent |
+| MSCH-Q41 | From 2016-01 to 2017-04 each report whose page cuts into rows prints three cells of LIQUOR SALES TAX: PRIOR 6 to 9 points below its line, as `694,417 2,175,787 61.15%` in 2016-01. The text layer of 2016-11 and 2017-02 is damaged | the saved School PDFs of the old repo, read by S9-C on December 30, 2026 | inherent |
 
 ## 10. Old code that serves this family
 

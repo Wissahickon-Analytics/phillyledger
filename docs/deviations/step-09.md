@@ -50,3 +50,43 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   found seven of them by size, and the City gives no size for the two of 2018. Its March 2018 has 8
   pages where the old copy has 4. `checked` is blank, as in `bib.tsv`, since the owner fills it. Read
   back from the bucket, all 292 files have their indexed sha256. `tests/test_archive_inventory.py`.
+- **A layout names how its lanes are found, and whether a table goes on under no caption**
+  (December 30, 2026, S9-C). `lanes_from_values` makes a lane of each right edge, and a dash or an
+  N/A of a collections page ends up to 5 points right of its numbers (MCITY-Q60; fact 12 says 10).
+  `lanes_from_extents` joins the numbers of a column where they overlap. `Uncaptioned.CONTINUE`
+  binds a page with no caption to the columns of the page before it (MCITY-Q61). A page with no
+  row is a WARN there, where a table that stops gives `column_unbound`. The five released tables
+  keep the defaults, and their tests pass unchanged. `test_columns.py` and `test_pipeline.py` of the
+  kit. Design sections 2.1 and 3.1.
+- **A dash rule's file is on a record around the rule** (December 30, 2026, S9-C). The kit's
+  `DashRule` holds no sha256, since `CellRecords` holds one document's rules, so `records_for`
+  could not narrow one. `DashRuleRecord` holds the sha and the rule. A sha on the kit's type would
+  be a field that the kit never reads. `verify_cell_provenance` takes the rules too.
+  `test_a_dash_rule_of_a_records_file_reaches_the_cell_the_check_and_the_provenance`. Design
+  sections 2.2 and 3.2.
+- **A dash that means zero has a proof** (December 30, 2026, S9-C). Its row gives value 0, the
+  rule's id as `review_id`, and the proof of the sums that read it. Any other dash and an N/A give
+  no value and proof `unchecked`. `test_a_dash_and_a_not_applicable_cell_give_a_row_with_no_value`
+  in `tests/test_positions_release.py`. Design sections 2.3 and 3.2.
+- **`dedupe_overprint` looks for other shapes** (December 30, 2026, S9-C). 14 saved City pages
+  print twice. None prints an amount inside a label span, the design's third shape, so it is not
+  built. Pieces of a number over the whole print on five of the 14 and are dropped (MCITY-Q18).
+  `test_each_fixture_page_cuts_the_cells_of_its_labeled_file` in `tests/test_collections_common.py`
+  holds 8 of the 14. Design section 5.3.
+- **Three more helpers of the two tables** (December 30, 2026, S9-C). `split_welds` and
+  `lift_label_words` take a label off the number columns (MCITY-Q62, MSCH-Q40).
+  `orphan_findings` names a line of amounts with no label. `match_rows` alone would call it
+  `unknown_row` with an empty label, and may first join it to the label above. Design sections 3.2
+  and 5.3.
+- **A cell may hold a part of a cut word** (December 30, 2026, S9-C, 68-6). The label note rule,
+  `verify_cell_provenance` and `to_release_rows` looked a word up by its ref, and the file holds
+  the whole word alone. `words_of` adds the parts. `core/test_provenance.py`,
+  `core/test_records.py` and `tests/test_positions_release.py`. Design section 3.2.
+- **`money_measures` has no `prior_year_budget`** (December 30, 2026, S9-C). No saved page prints
+  that column of the design's City era, so an era that declares it raises `KeyError`.
+  `test_a_column_that_neither_table_prints_has_no_measure`. Design section 3.2.
+- **The fixtures hold one page of each June close** (December 30, 2026, S9-C). The plan lists each
+  close page, the 2016 pages with overprint and page 4 of June 2023. The close pages alone are 19,
+  which the limit of 48 does not hold. June 2023 is one of the seven saved files that are not the
+  City's current ones (fact 3). Four 2016 pages with overprint are left out too, each with a shape
+  that a held page prints. The run over the 285 files cuts them all.

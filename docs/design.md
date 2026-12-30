@@ -2443,10 +2443,11 @@ def cut_pages(layout: Layout, pages: Sequence[PageLines], on: date,
     # balances of the QCMR cash page 2 (step 8, S8-D, follow-up 1 of pull request 105).
     # Step 9 (S9-C): lanes come from layout.lanes. Under Uncaptioned.CONTINUE a page after a
     # grid page is no commentary, since the monthly City collections print their captions on
-    # page 1 alone from July 2024 (MCITY-Q61). Such a page binds in order the columns that the
-    # page before it bound, when its lanes are as many and each ends within one glyph of that
-    # page's, else BLOCK continuation_lanes_differ. A page with no body line gives no row and a
-    # WARN page_without_rows, or a BLOCK row_in_header when one of its lines ends in a value.
+    # page 1 alone in August 2020 and from July 2024 (MCITY-Q61). Such a page binds in order the
+    # columns that the page before it bound, when its lanes are as many and each ends within one
+    # glyph of that page's, else BLOCK continuation_lanes_differ. A page with no body line gives
+    # no row and a WARN page_without_rows, or a BLOCK row_in_header when one of its lines ends in
+    # a value.
 
 
 # checkedtables/lex.py
@@ -3335,6 +3336,10 @@ def unread_places(
     # and is a BLOCK unread_place_unproven finding with the subject "<sha8>:<record id>". The ids
     # are of every note read, so a refused one is no unused_record. The kit reads a word with no
     # text as Unreadable, so the record of the same box is the cell's and gives it no value
+def words_of(doc: Document, tables: Sequence[Table]) -> dict[WordRef, Word]: ...
+    # step 9 (S9-C): each word of the file by its ref, with the parts of each word that
+    # split_numeric_runs cut and that a cell or a label of the tables names (MCITY-Q62).
+    # misplaced_labels, verify_cell_provenance and to_release_rows look words up in it (68-6)
 def misplaced_labels(
     doc: Document, tables: Sequence[Table], notes: Sequence[EditionNote]
 ) -> tuple[Finding, ...]: ...
@@ -3543,8 +3548,8 @@ def parse_context(job: ParseJob, repo: RepoSnapshot) -> ParseContext: ...
     # the file's index entry (KeyError for a sha the index lacks), the job's row schema
     # narrowed by schema_for, the registry, and the file's notes and TablePages records from
     # records_for, with CellRecords(readings, rules, CONFIDENCE_FLOOR, pinned_floor) of the file's
-    # readings (step 7, S7-E) and dash rules (step 9, S9-C), whose pinned_floor is the job's table's TABLES entry's, or None
-    # for a table with no entry (step 8, S8-G, decision 46).
+    # readings (step 7, S7-E) and dash rules (step 9, S9-C), whose pinned_floor is the job's
+    # table's TABLES entry's, or None for a table with no entry (step 8, S8-G, decision 46).
     # Each record but a word source and a font's glyph names is the job's table's alone, by
     # EditionRecords.of_tables (step 8, S8-A)
 def run_parse_job(job: ParseJob, doc: Document, ctx: ParseContext) -> ParsedDocument: ...
@@ -3817,11 +3822,18 @@ def checks_for(era: str, period: Period) -> CheckSet: ...
 
 # datadesk/core/tables/collections_common.py
 def dedupe_overprint(page: Page) -> Page: ...           # removes words, never creates them (5.3)
+def split_welds(page: Page) -> Page: ...                # step 9 (S9-C), as the next one: the parts
+                                                        # split_numeric_runs gives of each word
+def lift_label_words(raws: Sequence[RawRow]) -> tuple[RawRow, ...]: ...    # labels over columns
 def attach_stacked_labels(raws: Sequence[RawRow]) -> tuple[RawRow, ...]: ...
+def join_displaced_cells(raws: Sequence[RawRow]) -> tuple[RawRow, ...]: ...    # step 9 (S9-C)
+def orphan_findings(raws: Sequence[RawRow]) -> tuple[Finding, ...]: ...
+    # step 9 (S9-C): BLOCK orphan_amounts, "<sha8>:orphan", for each row of amounts with no label
 def caption_year_findings(binding: Binding, header: Sequence[Line], period: Period,
                           notes: Sequence[EditionNote]) -> tuple[tuple[Finding, ...], frozenset[str]]: ...
 def money_measures(era: Era, scope: Scope) -> MeasureSet: ...
-    # remaining and percent collected name revised_budget when scope.printed holds it, else budget
+    # remaining and percent collected name revised_budget when scope.printed holds it, else budget;
+    # KeyError for a column that neither table prints
 
 
 # datadesk/core/tables/qcmr_cash.py
@@ -3902,7 +3914,8 @@ def to_release_rows(dataset: str, scope: Scope, table: Table, cut: CutPages, doc
     # column its page does not print, and for a derived column that `dated_as` refuses
 def proof_of(report: CheckReport, gate: Gate, tables: Sequence[Table]) -> ProofMap: ...
     # the proof of each Amount of the tables and each Dash that means zero (section 8.3), UNCHECKED
-    # for an untested value and for one the panel graded uncertain, whatever reads it (decisions 51 and 52). An instance reads
+    # for an untested value and for one the panel graded uncertain, whatever reads it (decisions
+    # 51 and 52). An instance reads
     # its total and its parts; a covered failure is a result of the report that gate.covered holds,
     # an open failure any other FAIL or MISSING_TOTAL. ValueError when the report holds a result of
     # a file no table is of, and when the gate covers a result the report does not hold, so the gate
@@ -3914,9 +3927,9 @@ def verify_cell_provenance(table: Table, doc: Document, cut_formats: Sequence[Co
     # for each cell with words: lex_cell of the words that its refs name in doc, with the
     # column's spec of the era and its page's source, then the reading the cell names
     # (review_id or accepted_by), of any kind, through apply_reading. A cell that
-    # differs, a ref that names
-    # no word of doc, as a ref of another file does, and a named reading that readings lack or
-    # that does not apply are the BLOCK finding provenance_mismatch, on the row's page. Step 7
+    # differs, a ref that names no word of words_of(doc), as a ref of another file does, and a
+    # named reading that readings lack or that does not apply are the BLOCK finding
+    # provenance_mismatch, on the row's page. Step 7
     # (S7-E): a cell that names no reading is read through floored with `floor`, as assemble
     # reads it (68-16), and apply_reading holds a named reading to the cell's box and source.
     # Step 8 (S8-G): floored takes `pinned_floor` too, the table entry's, as assemble's records
@@ -5608,8 +5621,8 @@ from checkedtables.assemble import assemble
 from checkedtables.checks.dsl import (AllRows, CheckSet, ChildrenSum, ColumnSum, Except,
                                       FirstPresent, Keys, Kinds, Minus, PerOperand, Plus, Ratio,
                                       RowDifference, RowSum, declare)
-from checkedtables.columns import ColumnSpec, Era, NumberFormat
-from checkedtables.kinds import PercentSign, Presence, ValueKind
+from checkedtables.columns import ColumnSpec, Era, NumberFormat, lanes_from_extents
+from checkedtables.kinds import PercentSign, Presence, Uncaptioned, ValueKind
 from checkedtables.lines import PageLines, group_lines
 from checkedtables.pages import BodyRule
 from checkedtables.pipeline import Layout, cut_pages
@@ -5622,11 +5635,13 @@ from datadesk.core.domain import Period
 from datadesk.core.measures import MeasureSet, Scope
 from datadesk.core.records import drop_noted_lines
 from datadesk.core.tables.collections_common import (attach_stacked_labels, caption_year_findings,
-                                                     dedupe_overprint, money_measures)
+                                                     dedupe_overprint, join_displaced_cells,
+                                                     lift_label_words, money_measures,
+                                                     orphan_findings, split_welds)
 
 TABLE = "collections_city"
 STACKED_LABELS = Period(date(2014, 7, 1), date(2015, 11, 30))   # MCITY-Q20: this window only
-_USD = NumberFormat(decimals=0)
+_USD = NumberFormat(decimals=None)    # VEHICLE RENTAL TAX prints cents (step 9, S9-C)
 
 
 def _usd(name: str, caption: str, presence: Presence = Presence.REQUIRED) -> ColumnSpec:
@@ -5674,26 +5689,31 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
     pages: list[PageLines] = []
     used: frozenset[str] = frozenset()
     for page in doc.pages:
-        lines, dropped = drop_noted_lines(group_lines(dedupe_overprint(page)), ctx.notes,
-                                          page.number)                       # MCITY-Q18, Q29
+        lines, dropped = drop_noted_lines(group_lines(split_welds(dedupe_overprint(page))),
+                                          ctx.notes, page.number)       # MCITY-Q18, Q29, Q62
         pages.append(PageLines(page.number, page.source.kind, lines))
         used |= dropped
     body = BodyRule(start=starts_known_row(schema), stop=None, drop=_FURNITURE)
-    cut = cut_pages(Layout(TABLE, ERAS, body), pages, ctx.period.end)
+    layout = Layout(TABLE, ERAS, body, lanes=lanes_from_extents,          # MCITY-Q60, Q61
+                    uncaptioned=Uncaptioned.CONTINUE)
+    cut = cut_pages(layout, pages, ctx.period.end)
     if isinstance(cut, Finding):
         return Failed((cut,))
     findings: tuple[Finding, ...] = cut.findings
-    for page in cut.pages:                                    # every page's captions, not one
+    for page in cut.pages:                                    # each page that prints captions
+        if not page.binding.captions:
+            continue
         more, applied = caption_year_findings(page.binding, page.header, ctx.period, ctx.notes)
         findings = (*findings, *more)
         used |= applied
-    raws = cut.raws
+    raws = lift_label_words(cut.raws)
     if STACKED_LABELS.holds(ctx.period.end):
         raws = attach_stacked_labels(raws)
+    raws = join_displaced_cells(raws)                                              # MCITY-Q63
     matched = match_rows(raws, schema)
     built = assemble(TableId(TABLE), cut, matched.rows, ctx.cell_records)
     findings = tuple(sorted((*findings, *matched.findings, *built.findings,
-                             *stray_findings(raws))))
+                             *stray_findings(raws), *orphan_findings(raws))))
     if built.table is None:
         return Failed(findings)
     return Parsed((built.table,), (cut,), findings, built.used | used)
@@ -5743,12 +5763,20 @@ What the module shows:
   `caption_year_findings` checks the printed years on every page against the calendar basis
   before FY2022 and the fiscal basis after (MCITY-Q11, MCITY-Q12).
 - Stacked labels are joined only inside the 2014 window. Outside it, a heading followed by an
-  amount-only line is an orphan finding (change 18).
-- `dedupe_overprint` removes, and never creates, words. It drops three shapes, each only when the
-  boxes overlap. One is a twin with the same text or the same digits without commas. Another is
-  a welded copy whose squashed text equals the squashed join of the words it covers
-  ("PICAWAGETAX" over "PICA", "WAGE", "TAX"). The third is an amount inside a label span whose
-  digits equal a lane value on the same line (MCITY-Q18).
+  amount-only line is an orphan finding (change 18), which `orphan_findings` gives.
+- `dedupe_overprint` removes, and never creates, words. It drops three shapes on one line, each only
+  where one word covers nine tenths of the other's box (step 9, S9-C). One is a twin with the same
+  text or the same digits without commas. Another is a piece of a number that is printed whole over
+  it. The third is a label painted without spaces, whose letters equal those of the words it covers
+  ("PICAWAGETAX" over "PICA", "WAGE", "TAX"). No saved file prints an amount inside a label span,
+  so none is looked for (MCITY-Q18).
+- A label may print over the number columns or be one word with its number (MCITY-Q62, MSCH-Q40).
+  `split_welds` cuts such a word, and `lift_label_words` gives the label each word of a cell that is
+  no value word.
+- `join_displaced_cells` joins a line of amounts alone to the row just above or below it that prints
+  a label and a value and is blank in each column the line fills (MCITY-Q63, MSCH-Q41). A line that
+  fits neither row or both stays alone, so it is an orphan finding. The rule has no distance limit.
+  Over the 285 saved reports each join is of 6 to 9 points, and no line fits two rows.
 - `FirstPresent` picks revised budget when the edition prints it, else budget. A printed but
   unusable revised cell does not fall back; the check reports `MISSING_OPERAND`.
 - Remaining budget is BLOCK only on the Dedicated Parking row, where it is declared today. On
@@ -6032,7 +6060,7 @@ A repair that is tied to neither an era window nor an edition record does not ex
 | Repair or style rule | Window | Dossier |
 |---|---|---|
 | `attach_stacked_labels` (City) | `STACKED_LABELS`, 2014-07 to 2015-11 | MCITY-Q20 |
-| `attach_stacked_labels` (School) | `STACKED_LABELS`, 2014-07 to 2015-11, bounds to confirm on the first run | MSCH-Q30 |
+| `attach_stacked_labels` (School) | `STACKED_LABELS`, 2014-07 to 2015-11, confirmed on the saved files (S9-C) | MSCH-Q30 |
 | Bold department parent (supplemental revenues) | FY2010, Water fund only | SUPOP-Q21 |
 | Bold owner banners (BiB revenue schedules) | text-layer books; FY2011 to FY2015 scans use the scan grammar | BIB-Q21 |
 | `dedupe_overprint` | every City edition; it only removes overlapping duplicates, so it cannot change a clean page | MCITY-Q18 |
@@ -7254,7 +7282,7 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `core/watch.py` | `plan_listing_fetches`, `judge_listing_responses`, `plan_watch`, `pick_capture`, `plan_pull_request` | 320 |
 | `core/fetch.py` | `confirm_period`, `plan_fetch` | 230 |
 | `core/index.py` | archive index parse, render, add | 100 |
-| `core/records.py` | record types, `records_for`, `unused_records`, `drop_noted_lines`, `illegible_pages`, `reread_headers`, `declared_run`, `blank_cells`, `unread_places`, `misplaced_labels`, `lane_box`, `label_printed` | 273 |
+| `core/records.py` | record types, `records_for`, `unused_records`, `drop_noted_lines`, `illegible_pages`, `reread_headers`, `declared_run`, `blank_cells`, `unread_places`, `words_of`, `misplaced_labels`, `lane_box`, `label_printed` | 273 |
 | `core/rowschemas.py` | `RegistryLabels`, `EditionLabel`, `SchemaLabels`, `RowSource`, `RowSchemaSource`, `schema_for` with registry labels, forms and edition labels | 77 |
 | `core/registry/model.py` | entity, alias, relation and resolution types, `MatchedBy` | 120 |
 | `core/registry/resolve.py` | `resolve`, `resolve_fund`, `labels_for`, `normalize_printed_code` | 190 |
@@ -7291,7 +7319,7 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `core/tables/qcmr_obligations.py` | O-2 | 120 |
 | `core/tables/qcmr_personal_services.py` | O-3, `block_schema` and the typed reader of notes | 170 |
 | `core/tables/qcmr_positions.py` | P-1 (section 5.1) | 90 |
-| `core/tables/collections_common.py` | `dedupe_overprint`, `attach_stacked_labels`, `caption_year_findings`, `money_measures` | 170 |
+| `core/tables/collections_common.py` | `dedupe_overprint`, `split_welds`, `lift_label_words`, `attach_stacked_labels`, `join_displaced_cells`, `orphan_findings`, `caption_year_findings`, `money_measures` | 170 |
 | `core/tables/collections_city.py` | City (section 5.3) | 130 |
 | `core/tables/collections_school.py` | School | 120 |
 | `core/tables/wage_industry.py` | wage by industry, `period_kind` | 130 |

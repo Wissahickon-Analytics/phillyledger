@@ -158,7 +158,7 @@ MCITY-Q14	checkedtables.columns.bind_columns	Current estimate and prior-year bud
 MCITY-Q15	checkedtables.columns.bind_columns	Revised budget is an optional ColumnSpec.
 MCITY-Q16	checkedtables.columns.choose_era	CLOSE era chosen by "NET ACCRUALS" caption.
 MCITY-Q17	checkedtables.checks.dsl.CheckSet	Declared July check: month equals FYTD; equal neighbours are never deduplicated by value.
-MCITY-Q18	datadesk.core.tables.collections_common.dedupe_overprint	Removes overlapping same-text and comma-less twins, welded copies whose squashed text equals the squashed join of the words they cover, and amounts inside label spans that repeat a lane value on the line. Never creates a word.
+MCITY-Q18	datadesk.core.tables.collections_common.dedupe_overprint	Removes overlapping same-text and comma-less twins, the pieces of a number printed whole over them, and labels painted without the spaces of the words they cover. Never creates a word.
 MCITY-Q19	checkedtables.rows.stray_findings	A twin in a neighbouring lane either lexes Unreadable or leaves a numeric stray, both blocking.
 MCITY-Q20	datadesk.core.tables.collections_common.attach_stacked_labels	Runs only inside STACKED_LABELS, 2014-07 to 2015-11. Outside the window an amount-only line under a heading is an orphan finding.
 MCITY-Q21	checkedtables.rows.Truncation	RowSchema.truncation=UNIQUE_PREFIX: a printed prefix of exactly one label matches, after exact and squashed stages fail, with a WARN finding naming the full label.
@@ -189,6 +189,11 @@ MCITY-Q53	datadesk.core.fetch.confirm_period	A printed range that contradicts th
 MCITY-Q56	datadesk.core.watch.plan_watch	A 404 listing page for the current year is "not yet published", not a gap.
 MCITY-Q57	datadesk.core.checks.series.cross_edition_checks	Prior-year columns against last year's edition at WARN.
 MCITY-Q58	datadesk.core.registry.resolve	Collection lines are schema rows; tax links resolve or are listed as unknown.
+MCITY-Q59	checkedtables.lex.lex_cell	#DIV/0!, #VALUE! and #REF! are value words that lex NotApplicable with their text kept (decision 15).
+MCITY-Q60	checkedtables.columns.lanes_from_extents	The numbers of a column join into one span wherever they overlap. A dash or an N/A widens a span and makes none.
+MCITY-Q61	checkedtables.pipeline.cut_pages	Uncaptioned.CONTINUE binds a page with no caption to the columns of the page before it when its lanes are as many and end where that page's do. A page with no row is a WARN.
+MCITY-Q62	datadesk.core.tables.collections_common.lift_label_words	split_welds cuts the joined word, and lift_label_words gives the label each word of a cell that is no value word.
+MCITY-Q63	datadesk.core.tables.collections_common.join_displaced_cells	A line of amounts alone joins the one neighbor row with a label and a value that is blank in each column the line fills. A line that fits neither or both is a BLOCK orphan_amounts.
 MSCH-Q01	DATA:SourceCatalog	A [[source.mistitled]] record indexes the file once, as December 2014, and nothing asks for December 2015.
 MSCH-Q02	datadesk.core.listings.parse_listing	Month and year come from the listing title, never from the filename.
 MSCH-Q03	datadesk.core.fetch.confirm_period	The printed title decides the month; the listing cannot misdate a file.
@@ -220,6 +225,9 @@ MSCH-Q34	checkedtables.lex.lex_cell	Parentheses and leading minus both lex to ne
 MSCH-Q35	checkedtables.rows.match_rows	School schema is its own table scope.
 MSCH-Q36	DATA:MeasureSpec	MeasureSpec value_year offset -2 on prior-year final.
 MSCH-Q38	datadesk.core.watch.plan_watch	Last link per month wins; earlier versions stay superseded.
+MSCH-Q39	checkedtables.lex.lex_cell	As MCITY-Q59.
+MSCH-Q40	datadesk.core.tables.collections_common.lift_label_words	As MCITY-Q62.
+MSCH-Q41	datadesk.core.tables.collections_common.join_displaced_cells	As MCITY-Q63.
 QCASH-Q01	checkedtables.pages.find_runs	Header band predicate after NBSP collapse.
 QCASH-Q02	checkedtables.pages.find_runs	Longest contiguous run; ties are a finding.
 QCASH-Q03	datadesk.core.listings.parse_listing	Infographic titles skipped; revisions handled in plan_watch.
