@@ -1594,3 +1594,20 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - `start_from_reads` takes a value that all the reads it is given agree on, and does not ask for six.
     With three reads of `2.0` it gives 2.0. The shell refuses a cell with a read missing, and each cell
     of the committed batches has all six.
+  - The bound test of `packages/datadesk/tests/core/test_panel_batch.py` has no row with one small set
+    of linked cells before a set past the bound. A `choose_together` that measures each set just before
+    it tries it would pass (Codex's read of the fix of pull request 144).
+  - The docstring of `decide_batch` says that a row past the bound gives `TooMany`. The bound holds for
+    one set of linked cells and not for a whole row, as design section 4.2 says.
+- **What the last read of the reports of 2007 leaves** (December 29, 2026, pull request 144).
+  - The cash table of March 31, 2007 holds Other Funds at April 30 as -11.0, `uncertain`
+    (`qcmr_2007_03_31_cash_balances_other_funds_m10`). Page 72 prints a speck and then 11.0. The table
+    writes its negatives in parentheses, and 720.8 + 50.0 - 3.0 + 3.8 + 11.0 is the printed 782.6. OCR
+    and all six model reads gave -11.0, so the rule has no other candidate (hard rule 4). The owner may
+    record 11.0 as his reading. A rule that takes such a dash for an open glyph needs his yes.
+  - The null note of `core/release/plan.py` says "a reviewer could not read the cell". For the blank
+    cell of Table O-3 of March 31, 2007 the panel rule found no value (decision 68), and no person read
+    it. Reword it in the next piece that changes a note.
+  - `caption_printed` holds a caption as OCR read it, as `label_printed` does: `FY os ACTUAL` on 102 rows
+    of Table O-2 of June 30, 2007, and `Targot Budget` and `Targot Budget Plan` on 468 rows of Table O-3
+    of March 31. The other choice is the caption that the parser matched.
