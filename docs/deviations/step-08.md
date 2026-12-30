@@ -2573,6 +2573,133 @@ The plan is `docs/plans/fy2007.md`, piece 5b of `docs/queue.md`.
      `coverage.tsv` QCASH-Q22 and Q23 move to the panel's rule, whose `rule_cells` hold the three
      cells. Sections 2.2, 3.2, 6.1, 6.3, 9, 11.3, 12.3, 12.4, 13, 15, 16.2, 17.1 and 18.
 
+260. **Batch 6 is 2,507 cells, and the plan estimated 2,000 to 2,500.** 2,340 are the rule's. Of the
+     167 sure numbers in doubt, a failing sum reads 34, every other report contradicts 127, and four
+     have both. The last two are there only because OCR read no decimal point: `80` in Other Taxes
+     and `47` in Locally Generated Non-Tax, on cash page 71 of March 31. Of the 127, 115 are
+     year-to-date actuals of June 30 in Tables O-2 and O-3, for which later reports print another
+     actual of the whole year. The plan expected the annual wage tax of June 30, 2007 as a doubted
+     cell. OCR read its 1,165.9, and the `m06` and `m11` of the same row, under the floor, so all
+     three are the rule's (`test_batch_6_holds_the_annual_wage_tax`). `doubted_in` of
+     `tests/test_panel_reads.py` found a table's dataset in a list without Table P-1, and now asks
+     for the four cash tables. Section 16.6.
+
+261. **An example word gives way to a digit that has no other.** Each image shows six clear words of
+     its page, one for each of 0, 3, 5, 6, 8 and 9. `examples` took the first word not yet taken for
+     each digit in turn, and stopped on cash page 71 of March 31, 2007. That page has one clear word
+     with an 8, `68.0`, and the 6 had taken it, though `92.6` was left. `examples` now takes the
+     first six in reading order that hold all six digits
+     (`test_an_example_leaves_its_first_word_to_a_digit_that_has_no_other`). Where the old choice
+     gave six words, the new one gives the same six. Section 16.6.
+
+262. **Two repairs of the panel's code, made before a record of batch 6.** Neither changes a clause.
+     `beside` cut a table to the columns that a result reads. A blank accrual is no operand, and a
+     check of a row gives no result once a column that it names is gone. So a cash row with a blank
+     accrual was never tried against `budget_adds_total_and_accruals`, though clause 5 asks for every
+     result that reads the cell. It now keeps every column
+     (`test_each_kind_of_result_is_found_again_in_tables_cut_to_the_cells_it_reads`). `second_pass`
+     gave no cell when no open sum had an unread operand, so class 100 `ytd_variance` of Behavioral
+     Health in Table O-3 of June 30, 2007 would have had no reader. It now also gives each cell of
+     `rule_cells` that no batch holds
+     (`test_the_second_pass_holds_a_rule_cell_that_no_batch_holds_though_no_sum_is_open`), and batch 5
+     comes out as it was drawn. Decided again, the 1,432 released panel records keep their value,
+     their grade and their other candidates. The reasons of 28 cash records of the two reports of
+     2006 now name the budget check too. Sections 4.2 and 16.6.
+
+263. **A cell that the rounds leave starts from the value that its six model reads give** (decision
+     67). Clause 6 of section 16.6 gains one sentence. Before it, the cells left were decided one at a
+     time, and one whose value failed a sum beside a number that was still wrong went to the
+     classifier's votes, though all six reads agreed on it. In the cash table of March 31, 2007 a row
+     with 1,742,832 combinations then still failed, past the bound, so the table got no record.
+     `_starts` in `core/panel/batch.py` now gives each such cell the value of its reads as
+     `uncertain`, all at once, and the rounds run again
+     (`test_a_cell_left_by_the_rounds_starts_from_the_value_of_all_six_reads_before_any_guess`,
+     `test_every_step_is_decide_s_on_the_records_before_it`). No row of batch 6 is past the bound.
+     `datadesk panel score` printed `scores.md` again on December 29, 2026, and a diff of the whole
+     page shows the new text of clause 6 and no other change. `approval.tsv` names the new page.
+     On the released cash table of December 31, 2006, 13 cells go from `uncertain` to `agreed`, and
+     no value changes. `docs/evidence/fy2007/regraded.tsv` lists them, and
+     `test_decision_67_regrades_the_13_listed_rows_and_changes_no_other` holds a planned release to
+     the list. Section 16.6.
+
+264. **A digit that no clear word holds shows no example.** The draw of batch 7 stopped on page 23 of
+     June 30, 2007, whose 81 cells it asks for. Only 17 clear words are left there, and none has an 8.
+     `examples` now shows the first clear word not yet taken in the place of such a digit, so an image
+     still holds six numbers of its own page, as the prompt says
+     (`test_a_digit_that_no_clear_word_holds_leaves_its_place_to_the_first_word_not_taken`). The
+     images of every other page keep their words. Section 16.6.
+
+265. **Every table of the two reports of 2007 is released, however many of its numbers are
+     uncertain.** The rule has a record for 2,405 cells: 526 `proven`, 1,174 `agreed` and 705
+     `uncertain`. One cell of Table O-3 of March 31 has no value, since the readers read `.0` or `,0`
+     there and the rule allows no number from either. All eight gates pass. Table O-2 of June 30 is
+     the weakest, with 374 of its 918 numbers `uncertain` and 16 failing sums. The approved
+     rule publishes such a table with its cells marked (`docs/plans/fy2007.md`), so the build released
+     it. `docs/evidence/panel/batch_6.md` lists each uncertain cell with its other candidates. Section
+     16.6.
+
+266. **25 acknowledgments cover the failing sums of the two reports**, as `datadesk panel sums`
+     printed them. 23 are `uncertain_reading` (decision 57). Two are the City's own, in Table O-3. On
+     March 31 the class 100 variance of the whole General Fund is 1 below its target less its actual,
+     and on June 30 the last column of General Support's overtime under Streets prints 145,666, as it
+     does in the three reports before, where its target less its projection is (65,160). `catalog.toml`
+     names the three failing sums of the two reports that read no uncertain number, and the release
+     names the others by itself. Sections 4.2 and 4.5.
+
+267. **Table O-2 of June 30, 2007 differs from the three reports before it in five numbers of which
+     each report should print the same.** Four are adopted amounts and one is the actual of FY2006.
+     The largest is Public Property's adopted 62,585,080, where the three reports print 52,585,088. The
+     rule graded all five `uncertain`, and the release holds what the rule gave.
+     `docs/evidence/fy2007/release.md` lists them with both figures. Clause 6 of section 16.6 counts a
+     sum before the number of another report, and only among values that a read allows.
+
+268. **The Police rows of Table P-1 are published as printed.** In both reports the adopted budget
+     under General has 6,524 civilian and 884 uniformed positions, and June's month-end actual has
+     6,612 and 812. Each pair is the other way round from the reports after them. The totals add up as
+     printed, so no check fails. A note of the dataset gives the numbers. Section 4.5.
+
+269. **P1 compares the cash of the two reports of 2007 with the old release, and the rule kind
+     `ours_lacks` is gone.** Its four rules named the two reports alone. Their gates pass, so the
+     rules, the kind and its two tests are gone, and a cell that only the old release holds now needs
+     a line. Of the 1,151 cash cells that the old release holds, 1,131 have its number. In ten of the
+     other 20 it takes a text with no point as whole millions, as 338 for 33.8. In nine it has another
+     digit, and it has no number for the last. A new kind, `projection_dated_actual`, holds the 39
+     cells of June 2007 that the old release dates actual, since the page prints `Actuals through May
+     31`. 69 cell lines and eight rules join. Section 8.3.
+
+270. **A plan of an earlier release leaves out the two reports of 2007.** The pinned files of
+     `2026.12.28` and `2026.12.29` stay as they are, so `before_the_reports_of_2007` of
+     `tests/test_qcmr_release_plan.py` takes the two out of the plans that are held to them.
+     `release_with_2007` is the plan of today. Section 8.3.
+
+271. **`test_fy2007_changes_no_other_records_file` is gone.** It pinned every records file but those of
+     the four FY2007 reports, for clause 7 of `docs/plans/fy2007.md`, and `docs/followups.md` said that
+     it had to go with this piece. It passed for the last time at `0c3eefe`. Decision 67 then changes
+     the reasons of four released records of December 31, 2007, and no value, grade, box or other
+     candidate of that file (`docs/evidence/fy2007/release.md`). Section 16.6.
+
+272. **One null reading of Table O-3 stands, by name** (decision 68). Clause C2 of
+     `docs/plans/fy2008-q1-o3-cells.md` said that no records file holds one. The cell of March 31, 2007
+     of entry 265 has one, on page 35, and hard rule 4 keeps it blank.
+     `test_no_reading_of_table_o3_is_null_but_the_one_of_march_2007` names its id, so any other null
+     reading of the table still fails. The same decision covers the new sha of the December 31, 2007
+     records in `tests/test_fy2008_cash_cells.py`, which the four reasons of entry 271 move. Section
+     16.6.
+
+273. **The owner reads 11.0 for Other Funds at April 30, 2007 in the cash table of March 31, 2007, so
+     a correction may drop a speck that OCR read as a minus** (decision 69). OCR and all six reads of
+     the panel gave -11.0 on page 72. `correction_ok` let no correction change a sign (decision 49), so
+     it now also passes a reading that is the number word less the minus that leads it. Such a
+     correction does not count as keeping its digits, so it needs a sum that fails with the minus:
+     720.8 + 50.0 - 3.0 + 3.8 + 11.0 = 782.6 is exact, and with -11.0 it is 22.0 off. The record takes
+     the place of the panel's, whose count of entry 265 falls to 2,404 with 704 `uncertain`, and the
+     acknowledgment of that sum goes, so entry 266 has 24, 22 of them `uncertain_reading`. An untested
+     reading still keeps the sign. The old repository kept -11.0 and held the City's total to be
+     wrong. The reports for December 31, 2006 and June 30, 2007 print 11.0. Clause 10 of
+     `docs/plans/fy2007.md` said that the files of 2007 hold no reading by a person, and now names
+     this one. `batch_page` names a corrected cell of a batch and counts it in no grade. The old release
+     holds -11.0, so the cell takes a line of `docs/evidence/resolved/`. Section 16.4.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at

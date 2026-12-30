@@ -62,6 +62,10 @@ CELLS_SHA256 = "2cceef7b999815953bc07b3017943fdfccdaa9e65a9c257b6409fe2517c82279
 ROWS = REPO / "docs/evidence/signed/fy2008_q1_o3_rows.tsv"
 ROWS_SHA256 = "437450cc2a4518e2a551b0a2511d1e5704e6542ec5149ac5c624bb32627a43b1"
 DOC_SHA256 = "7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"
+# The cell reads `.0` or `,0`, and decision 68 lets its null reading stand.
+BLANK_OF_MARCH_2007 = (
+    "qcmr_2007_03_31_o3_l_and_i_zoning_board_of_adjustment_class_100_projection_vs_target"
+)
 # The page and the box of each null reading of the 45 at f09d0e1.
 PLACES = {
     "F001": (25, (299.75, 420.5, 316.03, 426.8)),
@@ -285,11 +289,11 @@ def test_the_signed_cells_are_the_owner_s_45() -> None:
             assert (found.read_by, found.read_on) == ("owner", SIGNED_ON), sheet
 
 
-def test_no_reading_of_table_o3_is_null() -> None:
+def test_no_reading_of_table_o3_is_null_but_the_one_of_march_2007() -> None:
     readings = [reading for file in repo().records.files for reading in file.readings]
     of_o3 = [reading for reading in readings if reading.table == PERSONAL_SERVICES]
     assert of_o3
-    assert [reading.id for reading in of_o3 if reading.reading is None] == []
+    assert [reading.id for reading in of_o3 if reading.reading is None] == [BLANK_OF_MARCH_2007]
 
 
 def fixture_words() -> Document:

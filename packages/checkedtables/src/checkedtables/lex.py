@@ -367,7 +367,8 @@ def correction_ok(seen: str, reading: str) -> bool:
     glyph, as another number (decisions 36, 41 and 49, design section 16.4). Unlike a reviewed
     reading, a correction may change a digit, and the sums that read the cell then prove it,
     unless it keeps every digit OCR saw (`keeps_digits`, section 16.4, clause 4). It never
-    changes a sign that a number word prints and never confirms what OCR read.
+    confirms what OCR read. It changes a sign in one way alone, by dropping a minus that is a
+    speck and changing nothing else (decision 69), which a sum must prove.
 
     Parameters
     ----------
@@ -383,17 +384,18 @@ def correction_ok(seen: str, reading: str) -> bool:
         reader of `lex_cell`. `seen`, less the mark words that end it, is one number word, as
         clause 2 of the reading rule tells one, or one glyph alone, so a label word, a font
         code and two amounts in one cell take none (VAL, "Two count cells in one lane"). For
-        a number word, `reading` has the sign the word prints. When the word, less the mark
-        glyphs that end it, reads as a number through the same reader, `reading` is another
-        number. So "63" to "43", "t" to "0", "(5,678)‡" to "(5,688)" and "(4.920)" to
-        "(4,920)" pass, and "63" to "63", "1*" to "1", "(63)" to "63", "Bob" to "808" and
-        "12 345" to "12,345" fail.
+        a number word, `reading` has the sign the word prints, or is the word less the minus
+        that leads it. When the word, less the mark glyphs that end it, reads as a number
+        through the same reader, `reading` is another number. So "63" to "43", "t" to "0",
+        "(5,678)‡" to "(5,688)", "(4.920)" to "(4,920)" and "-11.0" to "11.0" pass, and "63"
+        to "63", "1*" to "1", "(63)" to "63", "-63" to "53", "Bob" to "808" and "12 345" to
+        "12,345" fail.
     """
     after, word = _read_number(reading), _ending_unmarked(seen)
     signed = _one_word_sign(word)
     if after is None or (signed is None and len(word) != 1):
         return False
-    if signed is not None and after.is_signed() is not signed:
+    if signed is not None and after.is_signed() is not signed and not _drops_a_minus(word, reading):
         return False
     before = _read_number(word.rstrip(_MARKS))
     return before is None or before != after
@@ -404,12 +406,14 @@ def untested_ok(seen: str, reading: str) -> bool:
 
     An untested reading is held to the sums with the scan's number in its place too (design
     section 16.5), so there must be such a number: `correction_ok` holds, and `seen`, less the
-    mark glyphs that end it, reads as a number through the reader of `lex_cell`. So "5.6" to
-    "5.8" and "(5,678)‡" to "(5,688)" pass, and "3.810.1" to "3870.1", "t" to "0" and
-    ".1,816,142" to "1,816,142" fail, though each is a correction.
+    mark glyphs that end it, reads as a number through the reader of `lex_cell`. It keeps the
+    sign, since only a sum can tell a minus from a speck. So "5.6" to "5.8" and "(5,678)‡" to
+    "(5,688)" pass, and "3.810.1" to "3870.1", "t" to "0", ".1,816,142" to "1,816,142" and
+    "-11.0" to "11.0" fail, though each is a correction.
     """
-    number = _read_number(_ending_unmarked(seen).rstrip(_MARKS))
-    return number is not None and correction_ok(seen, reading)
+    word = _ending_unmarked(seen)
+    number = _read_number(word.rstrip(_MARKS))
+    return number is not None and correction_ok(seen, reading) and not _drops_a_minus(word, reading)
 
 
 def keeps_digits(seen: str, reading: str) -> bool:
@@ -442,6 +446,11 @@ def _ending_unmarked(seen: str) -> str:
     while len(words) > 1 and _MARK_WORD.fullmatch(words[-1]):
         words.pop()
     return " ".join(words)
+
+
+def _drops_a_minus(word: str, reading: str) -> bool:
+    """Return whether `reading` is a number word less the minus that leads it and its marks."""
+    return word[0] in _MINUS_GLYPHS and reading == word[1:].rstrip(_MARKS)
 
 
 def _one_word_sign(word: str) -> bool | None:

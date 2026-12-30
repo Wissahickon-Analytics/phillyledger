@@ -92,8 +92,9 @@ class CorrectedReading:
     It is a record of its own, never a field of a `ReviewedReading`, so a plain reading still
     cannot change a digit (decision 36, design section 16.4). It reads OCR words alone, so it
     has no source. `correction_ok` limits it to one number word or one glyph, read as another
-    number with the word's sign (decisions 41 and 49), and a sum must prove it unless it keeps
-    every digit OCR saw in a column that declares its decimals (`correction_keeps_digits`).
+    number with the word's sign or as the word less its minus (decisions 41, 49 and 69), and a sum
+    must prove it unless it keeps the sign and every digit OCR saw in a column that declares its
+    decimals (`correction_keeps_digits`).
 
     Attributes
     ----------
@@ -476,11 +477,15 @@ def seen_value(amount: Amount) -> Decimal | None:
     This reads that text, less each mark that ends it, with a space before it or none, through the
     reader of `lex_cell`, and gives it the sign of the number the cell prints. So "(5,678)‡"
     gives -5,678, and a sum can be tried with the value OCR read, and pass only for the right
-    digits (shape 9 of the step 8 plan). None when the text is no one number, such as
-    ".1,816,142" with a speck before its first digit (BIB-Q66), which no untested reading takes.
+    digits (shape 9 of the step 8 plan). A number that the reader changed only by dropping its
+    minus keeps the minus, so "-11.0" read as 11.0 gives -11.0 (decision 69). None when the text
+    is no one number, such as ".1,816,142" with a speck before its first digit (BIB-Q66), which no
+    untested reading takes.
     """
     number = _read_number(_without_marks(amount.text, amount.marks))
-    return None if number is None else number.copy_sign(amount.printed)
+    if number is None or (number.is_signed() and number == -amount.printed):
+        return number
+    return number.copy_sign(amount.printed)
 
 
 def correction_keeps_digits(amount: Amount) -> bool:
@@ -534,8 +539,9 @@ def apply_reading(
     reads in a one-decimal column, and `assemble` makes the tests that need the column.
 
     A correction must pass `correction_ok` on the same text, so it reads one number word or one
-    glyph as another number with the word's sign (decisions 36, 41 and 49, design section 16.4). On
-    an `Amount` its number must also differ from the number the cell prints and keep its sign. An
+    glyph as another number with the word's sign, or drops the word's minus (decisions 36, 41, 49
+    and 69, design section 16.4). On an `Amount` its number must also differ from the number the
+    cell prints, and keep its sign unless it is that number less its minus. An
     `Unreadable` cell takes it as an `Amount` does, so ".1,816,142", which lexes as "grouping",
     reads as 1,816,142 (BIB-Q66).
 
@@ -572,7 +578,7 @@ def apply_reading(
         the record was written for. "reading_refused" means the cell takes no such record, or
         the reading fails clause 6, or confirms no number and fails `transliteration_ok`, or
         the correction fails `correction_ok`, or the untested reading `untested_ok`, or either
-        confirms the number of an `Amount` or changes its sign.
+        confirms the number of an `Amount` or gives another number of the other sign.
 
     Raises
     ------
@@ -666,7 +672,8 @@ def _renumbered(
         message = f"{reading.reading!r} reads {kept!r} as no other number with its sign"
         return _finding("reading_refused", reading, message)
     if isinstance(cell, Amount) and (
-        number == cell.printed or number.is_signed() is not cell.printed.is_signed()
+        number == cell.printed
+        or (number.is_signed() is not cell.printed.is_signed() and number != -cell.printed)
     ):
         message = f"{reading.reading!r} keeps the number of {kept!r} or changes its sign"
         return _finding("reading_refused", reading, message)

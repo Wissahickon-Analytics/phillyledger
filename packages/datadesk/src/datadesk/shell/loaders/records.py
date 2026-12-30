@@ -245,8 +245,8 @@ class _Correction(BaseModel):
         Raises
         ------
         ValueError
-            When `seen` is no one number word or one glyph, or the reading is no other number
-            with the sign that `seen` prints, an inverted box, or a blank id, reason or reader.
+            When `correction_ok` refuses the two texts, for an inverted box, or for a blank id,
+            reason or reader.
         """
         if not correction_ok(self.seen, self.reading):
             message = f"{self.reading!r} reads {self.seen!r} as no other number with its sign"

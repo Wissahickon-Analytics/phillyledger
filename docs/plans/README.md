@@ -103,14 +103,18 @@ A finding counts once the session has confirmed it, as the `codex-review` skill 
 confirmed finding blocks when it shows one of these at the reviewed head:
 
 1. A gate fails.
-2. A clause of the step's check that the pull request owns has no test, or has a test that
-   still passes with the clause false.
+2. A clause of the step's check that the pull request owns has no test, or is false at that
+   head.
 3. The diff breaks a hard rule of `CLAUDE.md`.
 4. The code gives a number, a label or a period that the words do not print, for an input that
    a dossier, a word fixture or the design shows.
 5. A sentence the diff adds to the design, the rules or a skill is false, or contradicts
    another one, and it states one of these: a signature, a value, a label or a period that is
    published, a clause of a step's check, or a hard rule.
+
+A test that would still pass with its clause false is a follow-up when the code does what the
+clause says. It is the first of the follow-ups and opens no fix round. This is the owner's rule
+of December 29, 2026, and it holds from the last fix round of pull request 143 on.
 
 Rule 5 can open the one fix round and no round after it. Once the fix round is spent, a false
 sentence is a follow-up, in the fix diff or anywhere else, whatever it states.

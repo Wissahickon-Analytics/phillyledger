@@ -1512,10 +1512,10 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     row changes.
   - `test_fy2007_changes_no_other_records_file` pins every records file but those of the four FY2007
     reports, as they were at `5979db7`. It has to go once piece 5b lands, or the next change of
-    another records file fails it.
-  - The notes on the failing sums of 2006 are written by hand in `catalog.toml`, and
-    `test_notes_name_each_sum_of_2006_that_fails` holds them to the checks. A release could write
-    them itself, as it does for a sum that reads an `uncertain` number.
+    another records file fails it. Closed by `fy2007-q34/b-reads`, which removes it.
+  - The notes on the failing sums of the FY2007 reports that read no `uncertain` number are written
+    by hand in `catalog.toml`, and `test_notes_name_each_sum_of_fy2007_that_fails` holds them to the
+    checks. A release could write them itself, as it does for a sum that reads one.
   - Hard rule 4 of `CLAUDE.md` and clause 4 of section 16.6 say that a cash number read with no
     decimal mark gets its point before the last digit. The code leaves two kinds of read alone, a
     single digit and a whole number that commas group, such as 1,234 (section 16.6, below the
@@ -1556,11 +1556,57 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     240 removes released rows, so a plan must list them first. Closed by decision 64 and
     `fy2007-q34/a2-counts`: a withheld record names the 240, and
     `docs/evidence/fy2013-counts/removed.tsv` lists them.
-- **What the review of the two reports of 2007 leaves** (December 29, 2026, pull request 139,
+- **What the review of the two reports of 2007 leaves** (December 29, 2026, pull requests 139 to 144,
   `docs/plans/fy2007.md`).
+  - `test_no_code_design_section_or_coverage_row_names_a_compared_source` holds phrases of the retired
+    comparison, and one deleted sentence of `core/fetch.py`, "A record that compares OCR with another
+    source says the file has a second source of its words", passes it when it comes back alone (pull
+    request 143, rule 2, clause 17). The code and the documents name no compared source. On December
+    29, 2026 the owner put it on this list.
+  - No test of `tests/test_positions_release_plan.py` fails when the 20-edition release is rebuilt from
+    today's catalog and not from the one of its day (pull request 140, rule 2). The rebuilds take the
+    earlier catalog, as `docs/progress.md` says.
   - Two tables of one file may name one page with two turns, and `load_records` accepts it.
     `ocr_pages` then lists the page once for each turn, so `datadesk ocr --spend` would pay for it
     twice. Without the `other_turns` of `qcmr_cash_balances` in the records of March 31, 2007, the
     report has 19 page jobs in place of 18, with page 71 at 0 and at 180. The committed records
     agree, and `test_each_fy2007_page_has_one_ocr_job` holds the four reports of FY2007 to one job a
     page. The loader should refuse the two turns.
+  - In Table O-2 of June 30, 2007 the rule gives Human Relations' adopted budget as 2,156,625. The
+    three reports before it print 2,156,825, OCR reads that on June's page, and both reads of one
+    model allow it. The rule's number wins on one sum whose other numbers are `uncertain` too, since
+    clause 6 of design section 16.6 counts the sums that pass before the other reports.
+    `docs/evidence/fy2007/release.md` lists the five cells where June's number is not that of the
+    other reports. A change of the clause needs the owner's yes.
+  - `select_canonical` marks the newest report and does not look at the grade. In 279 of the 1,910 rows
+    of `docs/evidence/fy2007/superseded.tsv` the mark goes to a number that is `panel_uncertain`, and
+    in 277 of those the older row is not.
+  - QCASH-Q22 and QCASH-Q23 say that the annual wage tax of June 30, 2007 prints 1,185.9. The panel
+    reads 1,165.9, `uncertain`, and so does the planner (`docs/plan-notes.md`, "The FY2007 reports").
+  - `release_with_2007` of `tests/test_qcmr_release_plan.py` plans with the catalog of the day before
+    decision 64, so `test_release_adds_the_listed_editions` passes when the withheld record of FY2013
+    takes June 2007's rows of Table P-1 out too (pull request 144, rule 2, clause 13). The review and
+    the root each planned the release with today's catalog, and all 9,550 rows are there.
+  - `test_batch_5_is_the_second_pass` and `test_batch_7_is_the_second_pass` compare the cells with
+    their other reports left out, so a line of `batch_cells.tsv` that lost them passes (pull request
+    144, rule 2, clause 8). The review compared the 379 cells of batch 7 with the reports, and none
+    differs.
+  - `start_from_reads` takes a value that all the reads it is given agree on, and does not ask for six.
+    With three reads of `2.0` it gives 2.0. The shell refuses a cell with a read missing, and each cell
+    of the committed batches has all six.
+  - The bound test of `packages/datadesk/tests/core/test_panel_batch.py` has no row with one small set
+    of linked cells before a set past the bound. A `choose_together` that measures each set just before
+    it tries it would pass (Codex's read of the fix of pull request 144).
+  - The docstring of `decide_batch` says that a row past the bound gives `TooMany`. The bound holds for
+    one set of linked cells and not for a whole row, as design section 4.2 says.
+- **What the last read of the reports of 2007 leaves** (December 29, 2026, pull request 144).
+  - The panel rule cannot take a speck before a number for anything but a minus. In the cash table of
+    March 31, 2007 (page 72) OCR and all six model reads gave -11.0 where the page prints a speck and
+    11.0, so the owner corrected it (decision 69). A rule that takes such a dash for an open glyph
+    needs his yes.
+  - The null note of `core/release/plan.py` says "a reviewer could not read the cell". For the blank
+    cell of Table O-3 of March 31, 2007 the panel rule found no value (decision 68), and no person read
+    it. Reword it in the next piece that changes a note.
+  - `caption_printed` holds a caption as OCR read it, as `label_printed` does: `FY os ACTUAL` on 102 rows
+    of Table O-2 of June 30, 2007, and `Targot Budget` and `Targot Budget Plan` on 468 rows of Table O-3
+    of March 31. The other choice is the caption that the parser matched.

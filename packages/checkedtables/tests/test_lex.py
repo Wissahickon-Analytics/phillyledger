@@ -514,11 +514,17 @@ CORRECTIONS = (
     ("29.18", "291.8", True, True),
     ("D", "0", True, True),
     ("6B", "68", True, True),
+    ("-11.0", "11.0", True, False),
+    ("\u221263 *", "63", True, False),
     ("63", "63", False, None),
     ("1*", "1", False, None),
     ("242,096 *", "242,096", False, None),
     ("63", "-63", False, None),
     ("(63)", "63", False, None),
+    ("-63", "53", False, None),
+    ("-6B", "68", False, None),
+    ("-0", "0", False, None),
+    ("-63", "(63)", False, None),
     ("(5,678)‡", "5,678", False, None),
     ("(6.436.292)", "6,436,292", False, None),
     ("Bob", "808", False, None),
@@ -531,7 +537,7 @@ CORRECTIONS = (
 
 
 def test_a_correction_gives_each_result_of_its_rule() -> None:
-    assert len(CORRECTIONS) == 29
+    assert len(CORRECTIONS) == 35
     for seen, reading, passes, _ in CORRECTIONS:
         assert correction_ok(seen, reading) is passes, (seen, reading)
 
@@ -554,8 +560,14 @@ def test_untested_ok_reads_one_number_as_another() -> None:
     ):
         assert untested_ok(seen, reading), (seen, reading)
     refused = [(seen, reading) for seen, reading, passes, _ in CORRECTIONS if not passes]
-    assert len(refused) == 13
+    assert len(refused) == 17
     for seen, reading in refused:
+        assert not untested_ok(seen, reading), (seen, reading)
+
+
+def test_untested_ok_keeps_the_minus_that_a_correction_may_drop() -> None:
+    for seen, reading in (("-11.0", "11.0"), ("\u221263 *", "63")):
+        assert correction_ok(seen, reading), (seen, reading)
         assert not untested_ok(seen, reading), (seen, reading)
 
 
@@ -613,6 +625,7 @@ def readings_of(seen: str) -> st.SearchStrategy[str]:
     return st.one_of(
         st.just(seen),
         st.just(glyphs),
+        st.just(seen[1:].rstrip(" *\u2020\u2021\xb9#")),
         st.just(f"({glyphs})" if glyphs else glyphs),
         st.just(f"-{glyphs}"),
         st.builds(str, st.integers(-(10**9), 10**9)),
@@ -632,7 +645,9 @@ def one_number(reading: str) -> Amount | None:
 
 @settings(max_examples=500)
 @given(st.data())
-def test_a_correction_never_confirms_what_ocr_read_and_keeps_its_sign(data: st.DataObject) -> None:
+def test_a_correction_never_confirms_what_ocr_read_and_changes_a_sign_only_by_dropping_a_minus(
+    data: st.DataObject,
+) -> None:
     seen, kind, bare, signed = data.draw(seen_texts())
     reading = data.draw(readings_of(seen))
     if not correction_ok(seen, reading):
@@ -640,8 +655,8 @@ def test_a_correction_never_confirms_what_ocr_read_and_keeps_its_sign(data: st.D
     read = one_number(reading)
     assert read is not None, (seen, reading)
     assert kind in ("number", "glyph"), (seen, reading)
-    if kind == "number":
-        assert read.printed.is_signed() is signed, (seen, reading)
+    if kind == "number" and read.printed.is_signed() is not signed:
+        assert bare[0] in "-\u2212" and bare[1:] == reading, (seen, reading)
     as_seen = lex_cell(words(bare), MONEY, SourceKind.OCR)
     if isinstance(as_seen, Amount):
         assert as_seen.printed != read.printed, (seen, reading)

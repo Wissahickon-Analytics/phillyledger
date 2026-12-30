@@ -1,6 +1,7 @@
 """The order in which the panel rule decides a batch, so each record rests on those before it.
 
-Design section 16.6 leaves the order open, and shapes 4 and 9 of docs/plans/panel-fy2008.md give it.
+Design section 16.6 leaves the order open, and shapes 4 and 9 of docs/plans/panel-fy2008.md give it,
+with the start of decision 67 between the rounds of shape 4 and the cells that they leave.
 `decide` in `rule` decides one cell, and `choose_together` in `joint` the open cells of a row. This
 module says which cells a step decides and which records stand when it does.
 """
@@ -40,6 +41,7 @@ from datadesk.core.panel.rule import (
     glyphs_of,
     listed,
     named,
+    start_from_reads,
     sums_of,
     try_candidates,
 )
@@ -119,10 +121,11 @@ def decide_batch(
 
     First each doubted number that its reads put in question goes blank. It and each freed cell
     that then has no proof are the rule's. Rounds then decide every cell with no record, and each
-    one that is proven or agreed takes its record, while a round settles one. The cells left take
-    theirs one at a time, by the sha256 of their names. The last pass decides again each cell that
-    a failing result reads, of any severity, and each proven cell whose proof no longer stands,
-    until a pass changes no record.
+    one that is proven or agreed takes its record, while a round settles one. Each cell left whose
+    six model reads give one value then takes that value as uncertain, all at once, and the rounds
+    run again (decision 67). The cells still left take their records one at a time, by the sha256 of
+    their names. The last pass decides again each cell that a failing result reads, of any severity,
+    and each proven cell whose proof no longer stands, until a pass changes no record.
 
     Then the open cells of each row are chosen together (`choose_together`), row after row, until no
     row takes a combination. A cell is open when it is uncertain, or a doubted number that keeps the
@@ -212,7 +215,7 @@ def _each_decided(
     doubts: Mapping[CellName, str],
     thresholds: Thresholds,
 ) -> _State:
-    """Decide each cell of the rule one at a time, in the order of shape 4.
+    """Decide each cell of the rule in the order of shape 4, with the start of decision 67.
 
     A freed cell is the rule's once no check pins it. A cell that a joint choice changed keeps its
     record.
@@ -227,10 +230,27 @@ def _each_decided(
         or each.cell.cell.name in doubts
     ]
     state = _settling_rounds(state, ruled, thresholds)
+    if starts := _starts(state, ruled, thresholds):
+        state = _settling_rounds(_after(state, starts), ruled, thresholds)
     for each in ruled:
         if each.at not in state.records:
             state = _after(state, {each.at: _decided(state, each, thresholds)})
     return _last_passes(state, ruled, thresholds)
+
+
+def _starts(state: _State, own: Sequence[_Own], thresholds: Thresholds) -> dict[CellAt, Decided]:
+    """Return the record that each cell with none starts from, where its six reads give one value.
+
+    Each is decided on the same records, so no start rests on another.
+    """
+    found = {}
+    for each in own:
+        if each.at in state.records:
+            continue
+        decision = _decided(state, each, thresholds)
+        if isinstance(decision, Decided) and (start := start_from_reads(decision)):
+            found[each.at] = start
+    return found
 
 
 def _settling_rounds(state: _State, own: Sequence[_Own], thresholds: Thresholds) -> _State:
@@ -345,7 +365,7 @@ def _told(decision: Decision) -> tuple[Grade, Decimal] | None:
 def _decided(state: _State, own: _Own, thresholds: Thresholds) -> Decided | NoCandidate:
     """Return what `decide` gives a cell on the records of a state.
 
-    The checks run on the cells that its results read alone (`beside`).
+    The checks run on the rows that its results read alone (`beside`).
     """
     results = try_candidates(beside(state.sums, own.beside), own.at, own.found)
     return decide(own.cell.cell, own.reads, results, own.cell.other_reports, thresholds)

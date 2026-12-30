@@ -24,11 +24,7 @@ from packages.datadesk.tests.fixtures.o3 import SCAN_RUNS as O3_SCAN_RUNS
 from packages.datadesk.tests.fixtures.p1 import ALL_RUNS
 from packages.datadesk.tests.fixtures.scans import RUNS as SCANS
 from pyarrow import BufferReader
-from tests.test_fy2007_pages import (
-    PAGES,
-    checked_fy2007,
-    read_as_the_run_does,
-)
+from tests.test_fy2007_pages import FY2007, checked_fy2007, read_as_the_run_does
 from tests.test_held_reports import EVERY as HELD_SPAN
 from tests.test_held_reports import held_o3_scans, held_reports, text_words
 from tests.test_obligations_checks import parsed_document as o2_document
@@ -44,7 +40,6 @@ from tests.test_qcmr_personal_services import parsed_document as o3_document
 from tests.test_registry_data import versions
 
 from checkedtables.cells import Amount, Blank, Cell, Dash, NotApplicable, Text, Unreadable
-from checkedtables.checks.acks import Gate
 from checkedtables.refs import Box
 from checkedtables.table import RowKey, RowKind, Table
 from checkedtables.words import Page
@@ -918,13 +913,13 @@ class RuleKind(StrEnum):
     """What one line of the rules file says about every cell of its region."""
 
     OLD_LACKS = "old_lacks"
-    OURS_LACKS = "ours_lacks"
     SAME_REPORT = "same_report"
     SUBTOTAL_FILED_BELOW = "subtotal_filed_below"
     OLD_MARK = "old_mark"
     OPENING_DATED_BEFORE = "opening_dated_before"
     PRIOR_YEAR_FILED_CURRENT = "prior_year_filed_current"
     CUTOFF_MOVED = "cutoff_moved"
+    PROJECTION_DATED_ACTUAL = "projection_dated_actual"
     DECIMAL_MARK = "decimal_mark"
     ZERO_LETTER = "zero_letter"
     BACKTICK = "backtick"
@@ -933,11 +928,14 @@ class RuleKind(StrEnum):
 
 
 REMAP_RULES = frozenset({RuleKind.SAME_REPORT, RuleKind.SUBTOTAL_FILED_BELOW})
-REGION_RULES = frozenset(
-    {RuleKind.OLD_LACKS, RuleKind.OURS_LACKS, RuleKind.OLD_MARK, RuleKind.SAME_REPORT}
-)
+REGION_RULES = frozenset({RuleKind.OLD_LACKS, RuleKind.OLD_MARK, RuleKind.SAME_REPORT})
 PERIOD_RULES = frozenset(
-    {RuleKind.OPENING_DATED_BEFORE, RuleKind.PRIOR_YEAR_FILED_CURRENT, RuleKind.CUTOFF_MOVED}
+    {
+        RuleKind.OPENING_DATED_BEFORE,
+        RuleKind.PRIOR_YEAR_FILED_CURRENT,
+        RuleKind.CUTOFF_MOVED,
+        RuleKind.PROJECTION_DATED_ACTUAL,
+    }
 )
 VALUE_RULES = frozenset(set(RuleKind) - REMAP_RULES - REGION_RULES - PERIOD_RULES)
 
@@ -1246,6 +1244,9 @@ def period_rule_holds(rule: RuleLine, key: Key, old: Held, ours: Held, side: Cel
         case RuleKind.CUTOFF_MOVED:
             (old_end, old_kind), (end, kind) = ended(old.period), ended(ours.period)
             return old_end == end and (old_kind, kind) == ("projection", "actual")
+        case RuleKind.PROJECTION_DATED_ACTUAL:
+            (old_end, old_kind), (end, kind) = ended(old.period), ended(ours.period)
+            return old_end == end and (old_kind, kind) == ("actual", "projection")
         case _:
             return False
 
@@ -1254,7 +1255,7 @@ def region_claims(rule: RuleLine, old: Held | None, ours: Held | None) -> bool:
     match rule.rule:
         case RuleKind.OLD_LACKS | RuleKind.SAME_REPORT:
             return old is None and ours is not None
-        case RuleKind.OURS_LACKS | RuleKind.OLD_MARK:
+        case RuleKind.OLD_MARK:
             return old is not None and ours is None
         case _:
             return False
@@ -1418,17 +1419,10 @@ def places_of(cells: Iterable[Key]) -> dict[tuple[str, str], list[Key]]:
     return found
 
 
-def stopped_of_fy2007(table: str) -> frozenset[str]:
-    return frozenset(
-        edition for dataset, edition in blocked_of(checked_fy2007()) if dataset == DATASET_OF[table]
-    )
-
-
 def region_problems(
     rules: Sequence[RuleLine], old: Cells, ours: Cells, covered: Mapping[str, frozenset[str]]
 ) -> list[str]:
     old_places, our_places = places_of(old), places_of(ours)
-    indexed = {version.edition.id() for version in versions().values()}
     problems: list[str] = []
     for rule in rules:
         olds, theirs = in_region(rule, old_places), in_region(rule, our_places)
@@ -1441,12 +1435,6 @@ def region_problems(
                     problems.append(f"{rule.id}: the old holds {len(olds)} cells, {olds[0]}")
                 if not held or (rule.editions is not None and held != wanted):
                     problems.append(f"{rule.id}: ours holds the region in {sorted(held)}")
-            case RuleKind.OURS_LACKS:
-                if theirs or rule.editions is None or had != set(rule.editions):
-                    problems.append(f"{rule.id}: ours holds {len(theirs)} cells there")
-                held_back = stopped_of_fy2007(rule.table)
-                if rule.editions is None or rule.editions & (indexed - held_back):
-                    problems.append(f"{rule.id}: the index holds the edition, and no gate stops it")
             case RuleKind.SAME_REPORT:
                 others = (rule.table, rule.other) in our_places
                 if had != wanted or rule.other == rule.edition or not others:
@@ -1490,9 +1478,8 @@ def subtotal_problems(
 
 
 O3_FIXTURES = frozenset(run.edition for run in (*O3_RUNS, *O3_SCAN_RUNS, O3_HELD_SCAN_RUN))
-O3_COMPARED = (O3_FIXTURES | PAGES.keys()) & set(EDITIONS_TO_FY2026)
+O3_COMPARED = O3_FIXTURES.union(FY2007) & set(EDITIONS_TO_FY2026)
 DATASETS = frozenset(DATASET_OF.values())
-FY2007_Q3 = "qcmr:2007-03-31:none"
 FY2008_Q1, FY2008_Q2 = "qcmr:2007-09-30:none", "qcmr:2007-12-31:none"
 BLOCKED = frozenset({(OBLIGATIONS, FY2008_Q1)})
 
@@ -1529,7 +1516,7 @@ SCAN_EDITIONS = frozenset(run.edition for run in SCANS)
 
 
 def document_of(table: str, edition: str) -> ParsedDocument:
-    if edition in PAGES:
+    if edition in FY2007:
         return read_as_the_run_does(edition, table)
     if table in CASH:
         scan = edition in SCAN_EDITIONS
@@ -1573,12 +1560,8 @@ def to_fy2026(checked: Iterable[CheckedEdition]) -> tuple[CheckedEdition, ...]:
     )
 
 
-def checked_of_2006(dataset: str) -> tuple[CheckedEdition, ...]:
-    return tuple(
-        each
-        for each in checked_fy2007()
-        if each.dataset == dataset and each.version.edition.id() in PAGES
-    )
+def checked_of_fy2007(dataset: str) -> tuple[CheckedEdition, ...]:
+    return tuple(each for each in checked_fy2007() if each.dataset == dataset)
 
 
 def documents_of(checked: Iterable[CheckedEdition]) -> tuple[ParsedDocument, ...]:
@@ -1739,8 +1722,8 @@ class Sides:
 
 @cache
 def fixture_sides() -> Sides:
-    of_2006 = [each for dataset in sorted(DATASETS) for each in checked_of_2006(dataset)]
-    checked = (*to_fy2026(fixture_checked()), *of_2006)
+    of_fy2007 = [each for dataset in sorted(DATASETS) for each in checked_of_fy2007(dataset)]
+    checked = (*to_fy2026(fixture_checked()), *of_fy2007)
     parsed = parsed_side(documents_of(checked), notes())
     released = released_side(released_rows(checked))
     return Sides(
@@ -1929,31 +1912,6 @@ def test_p1_fails_on_a_legacy_subtotal_that_is_not_its_sum() -> None:
     assert problems_of(parsed) == (
         f"{key}: the old {sides.old[below]} and ours {moved} differ, by []",
     )
-
-
-def test_p1_fails_on_an_ours_lacks_rule_naming_an_indexed_edition() -> None:
-    rule = next(rule for rule in fixture_rules() if rule.id == "qcmr_cash_revenue-fy2007")
-    assert rule.editions is not None
-    rules = changed(rule.id, editions=rule.editions | {FY2008_Q1})
-    held, indexed = region_of(rules)
-    assert held.startswith(f"{rule.id}: ours holds ")
-    assert indexed == f"{rule.id}: the index holds the edition, and no gate stops it"
-
-
-def test_p1_fails_on_an_ours_lacks_rule_once_a_gate_of_fy2007_passes(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    assert region_of(fixture_rules()) == []
-    passing = [
-        replace(each, gate=Gate((), (), (), (), (), (), ()))
-        if (each.dataset, each.version.edition.id()) == ("qcmr_cash", FY2007_Q3)
-        else each
-        for each in checked_fy2007()
-    ]
-    monkeypatch.setattr("tests.test_qcmr_names.checked_fy2007", lambda: tuple(passing))
-    assert region_of(fixture_rules()) == [
-        f"{table}-fy2007: the index holds the edition, and no gate stops it" for table in CASH
-    ]
 
 
 FY2016_Q4, FY2017_Q4 = "qcmr:2016-06-30:none", "qcmr:2017-06-30:none"
@@ -2485,8 +2443,8 @@ def held_o3_checked() -> tuple[CheckedEdition, ...]:
 
 @pytest.mark.enable_socket
 def test_every_held_edition_of_table_o3_matches_the_old_release() -> None:
-    of_2006 = checked_of_2006(PERSONAL_SERVICES)
-    checked = (*to_fy2026(held_o3_checked()), *of_2006)
+    of_fy2007 = checked_of_fy2007(PERSONAL_SERVICES)
+    checked = (*to_fy2026(held_o3_checked()), *of_fy2007)
     documents = documents_of(checked)
     blocked = blocked_of(checked)
     every = frozenset(EDITIONS_TO_FY2026)

@@ -93,8 +93,8 @@ step is finished when its check passes.
     2. Work that cannot be done without a change to `../gov-budget-data` (hard rule 1).
     3. A check that passes only when it is weakened, skipped or reworded (hard rule 2). The
        run stops at once and sends it to no fix round.
-    4. A finding that blocks, or a clause of the piece's check with no test that proves it,
-       still open after the piece's last fix round.
+    4. A finding that blocks, or a clause of the piece's check with no test, still open after
+       the piece's last fix round.
     5. A dry run that changes or removes a published value which neither the plan nor the
        file it names lists, or that changes a key or an entity. He accepts such a diff by its
        sha, as before.
@@ -131,7 +131,7 @@ step is finished when its check passes.
   does not review the plan or read the fix diff. The rest of the Build run and every hard rule
   below still hold. In a run under the standing go the root applies the same test to each
   piece. A light-track piece there keeps its one fix round, and a finding that blocks, or a
-  clause of its check that no test proves, stops the run when it is still open after it.
+  clause of its check with no test, stops the run when it is still open after it.
 - **A list of design choices, in all work.** While it works, a session keeps a running list of the
   taste and design decisions it runs into that were not in the owner's prompt. An entry gives the
   choice, the other options considered and why this one. A choice that a plan or a brief makes

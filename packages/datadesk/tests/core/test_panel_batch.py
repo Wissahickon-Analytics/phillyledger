@@ -128,6 +128,10 @@ def split(*values: str) -> CellReads:
     return reads(*(value for value in values for _ in range(6 // len(values))))
 
 
+def most(first: str, then: str) -> CellReads:
+    return reads(first, first, first, first, then, then)
+
+
 def told(decision: Decision) -> tuple[str, str]:
     match decision:
         case Decided() | Chosen():
@@ -208,6 +212,75 @@ def test_the_cells_left_are_decided_one_at_a_time_in_order() -> None:
         ]
         assert outcomes == [[Outcome.MISSING_OPERAND], [Outcome.PASS]]
         assert {told(each)[0] for each in decided.decisions} == {"uncertain"}
+
+
+BOTH_WAYS = [("ytd_actual", "ytd_variance"), ("ytd_variance", "ytd_actual")]
+
+
+@pytest.mark.parametrize(("apart", "alike"), BOTH_WAYS)
+def test_a_cell_left_by_the_rounds_starts_from_the_value_of_all_six_reads_before_any_guess(
+    apart: str, alike: str
+) -> None:
+    own = edition({"police": {"ytd_target": "10", "ytd_actual": "t", "ytd_variance": "t"}})
+    cells = {
+        batch_cell("police", apart): split("6", "8"),
+        batch_cell("police", alike, seen="4"): reads("2", votes="4:9"),
+    }
+    decided = decide_batch(own, cells, THRESHOLDS)
+    assert steps_of(decided) == [{alike: ("uncertain", "2")}, {apart: ("uncertain", "8")}]
+    (start, _) = decided.steps
+    assert [str(value) for each in start if isinstance(each, Decided) for value in each.others] == [
+        "4"
+    ]
+
+
+@pytest.mark.parametrize("sixth", ["4", "?", "blank"])
+def test_a_cell_whose_six_reads_do_not_all_give_one_value_starts_from_none(sixth: str) -> None:
+    own = edition({"police": {"adopted": "t"}, "zoo": {"adopted": "t"}})
+    police, zoo = batch_cell("police", "adopted"), batch_cell("zoo", "adopted")
+    cells = {zoo: reads(*"22222", sixth), police: reads("3")}
+    decided = decide_batch(own, cells, THRESHOLDS)
+    assert [[each.cell for each in step] for step in decided.steps] == [[police.cell], [zoo.cell]]
+
+
+def test_the_cells_that_start_do_so_at_once_and_a_sum_may_give_one_another_value() -> None:
+    own = edition(
+        {
+            TOTAL: {"adopted": "10"},
+            "fire": {"adopted": "t"},
+            "police": {"adopted": "t"},
+            "zoo": {"adopted": "t"},
+        }
+    )
+    cells = {
+        batch_cell("fire", "adopted"): most("2", "1"),
+        batch_cell("police", "adopted", seen="7"): reads("6", votes="7:9"),
+        batch_cell("zoo", "adopted"): reads("1"),
+    }
+    decided = decide_batch(own, cells, THRESHOLDS)
+    assert by_row(replace(decided, decisions=decided.steps[0])) == {
+        "police": ("uncertain", "6"),
+        "zoo": ("uncertain", "1"),
+    }
+    assert by_row(decided) == {
+        "fire": ("uncertain", "2"),
+        "police": ("uncertain", "7"),
+        "zoo": ("uncertain", "1"),
+    }
+
+
+@pytest.mark.parametrize(("misread", "sure"), BOTH_WAYS)
+def test_the_rounds_settle_the_cells_that_started_from_their_reads(misread: str, sure: str) -> None:
+    own = edition({"police": {"ytd_target": "10", misread: "6?", sure: "t"}})
+    cells = {
+        batch_cell("police", misread, seen="6"): reads("8", votes="6:9"),
+        batch_cell("police", sure, seen="2"): reads("2", votes="2:9"),
+    }
+    decided = decide_batch(own, cells, THRESHOLDS)
+    assert column_and_told(decided.decisions) == {
+        misread: ("proven", "8"),
+        sure: ("agreed", "2"),
+    }
 
 
 @pytest.mark.parametrize(
@@ -415,10 +488,6 @@ def row_of(target: str, actual: str, variance: str) -> dict[str, str]:
     return dict(zip(IN_PRINT, (target, actual, variance), strict=True))
 
 
-def most(first: str, then: str) -> CellReads:
-    return reads(first, first, first, first, then, then)
-
-
 HELD_IN_PLACE = {
     batch_cell("police", "ytd_actual"): most("3", "6"),
     batch_cell("police", "ytd_variance"): most("5", "4"),
@@ -551,29 +620,30 @@ def test_a_cell_elsewhere_that_the_mended_sum_reads_gets_its_grade_back() -> Non
 def test_a_cell_that_changed_with_its_row_stays_uncertain_though_every_reader_reads_it_so() -> None:
     own = edition(
         {
-            TOTAL: {"ytd_actual": "14"},
-            "fire": row_of("9", "5", "t"),
-            "zoo": row_of("10", "3?", "t"),
+            TOTAL: {"ytd_variance": "7"},
+            "fire": row_of("7", "t", "4?"),
+            "zoo": row_of("7?", "7?", "2?"),
         }
     )
-    zoo = batch_cell("zoo", "ytd_actual", "3")
+    zoo = batch_cell("zoo", "ytd_variance", "2")
     cells = {
-        batch_cell("fire", "ytd_actual", "5", BatchKind.DOUBTED): most("5", "8"),
-        batch_cell("fire", "ytd_variance"): reads("1"),
-        zoo: reads("6"),
-        batch_cell("zoo", "ytd_variance"): most("7", "4"),
+        batch_cell("fire", "ytd_actual"): most("2", "3"),
+        batch_cell("fire", "ytd_variance", "4"): reads("3"),
+        batch_cell("zoo", "ytd_target", "7"): reads("6"),
+        batch_cell("zoo", "ytd_actual", "7"): reads("4"),
+        zoo: reads("3"),
     }
     decided = decide_batch(own, cells, READS_ALONE)
     assert [told(each) for each in decided.decisions] == [
-        ("uncertain", "8"),
-        ("uncertain", "1"),
-        ("uncertain", "6"),
-        ("uncertain", "4"),
-    ]
-    assert [told(each) for step in decided.steps for each in step if each.cell == zoo.cell] == [
         ("uncertain", "3"),
-        ("uncertain", "6"),
+        ("uncertain", "4"),
+        ("uncertain", "7"),
+        ("uncertain", "4"),
+        ("uncertain", "3"),
     ]
+    taken = [each for step in decided.steps for each in step if each.cell == zoo.cell]
+    assert [told(each)[1] for each in (taken[0], *taken[-2:])] == ["3", "2", "3"]
+    assert isinstance(taken[-1], Chosen)
 
 
 def test_a_sure_number_changes_with_the_open_cells_of_its_row() -> None:
@@ -668,6 +738,18 @@ def decided_on(own: CheckedEdition, each: BatchCell, texts: CellReads, at: Thres
     return decide(each.cell, texts, results, each.other_reports, at)
 
 
+def read_alike(texts: CellReads) -> bool:
+    return len(set(texts.models.values())) == 1
+
+
+def start_of(own: CheckedEdition, each: BatchCell, texts: CellReads, at: Thresholds) -> Decided:
+    decision = decided_on(own, each, texts, at)
+    assert isinstance(decision, Decided)
+    (value,) = map(Decimal, set(texts.models.values()))
+    first_then_others = sorted(decision.ranked, key=lambda one: one.candidate.value != value)
+    return replace(decision, grade=Grade.UNCERTAIN, ranked=tuple(first_then_others))
+
+
 def failing_reads(own: CheckedEdition) -> set[tuple[str, str, str]]:
     return {
         (str(each.table), str(each.row), each.column)
@@ -759,13 +841,18 @@ def replayed(
 
     def shape_4(own: CheckedEdition) -> CheckedEdition:
         free = [each for each in ordered if not isinstance(held.get(each), Chosen)]
-        while settled := {
-            each: decision
-            for each in free
-            if each not in held or told(held[each])[0] == "uncertain"
-            if told(decision := decided_on(own, each, cells[each], at))[0] in {"proven", "agreed"}
-        }:
-            own = take(own, settled)
+        for starts in (True, False):
+            while settled := {
+                each: decision
+                for each in free
+                if each not in held or told(held[each])[0] == "uncertain"
+                if told(decision := decided_on(own, each, cells[each], at))[0]
+                in {"proven", "agreed"}
+            }:
+                own = take(own, settled)
+            left = [each for each in free if each not in held and read_alike(cells[each])]
+            if starts and left:
+                own = take(own, {each: start_of(own, each, cells[each], at) for each in left})
         for each in free:
             if each not in held:
                 own = take(own, {each: decided_on(own, each, cells[each], at)})

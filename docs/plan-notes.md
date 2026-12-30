@@ -648,8 +648,8 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   - On the archived page 71 of June 30, 2007 OCR reads 85.8, 109.7 and 1,165.9 in the three cells of
     QCASH-Q22. The first two are what the quirk says the page prints. The third reads 1,165.9 to the
     planner too, and OCR's digits of the twelve months, the column and the budget line agree with it.
-    The old release has 1,185.9 (QCASH-Q23). All three are under the confidence floor and no exact
-    sum pins them, so `rule_cells` gives them to the panel.
+    The old release has 1,185.9 (QCASH-Q23). The panel took the three numbers that OCR reads and
+    graded each `uncertain`, with 65.8, 108.7 and 1,185.9 among the other candidates.
   - Clause 7 of the reading rule, and clause 8 on a text layer, are not built (design section 16.2).
 - **The five gates of the FY2008 Q1 and Q2 scans, a piece of work of its own** (December 20,
   2026, S8-J, decision 48. Updated December 21, 2026, decision 50). It needs a plan of its own.

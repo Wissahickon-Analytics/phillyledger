@@ -422,7 +422,7 @@ def test_every_record_of_the_scans_is_used_and_the_gates_of_all_26_scans_pass() 
         if record.table == TABLE
     ]
     kinds = Counter(type(record).__name__ for record in records)
-    assert kinds == {"ReviewedReading": 408, "CorrectedReading": 10}
+    assert kinds == {"ReviewedReading": 408, "CorrectedReading": 10, "PanelReading": 140}
     findings = [finding for each in checked for finding in each.gate.findings]
     assert [finding.code for finding in findings if finding.code == "unused_record"] == []
     for each in checked:
@@ -432,15 +432,22 @@ def test_every_record_of_the_scans_is_used_and_the_gates_of_all_26_scans_pass() 
 
 @cache
 def checked_81() -> dict[str, CheckedEdition]:
-    checked = check_all([parsed_document(run.edition) for run in ALL_RUNS], repo())
+    parsed = [read_as_the_run_does(edition, TABLE) for edition in FY2007]
+    parsed += [parsed_document(run.edition) for run in ALL_RUNS]
+    checked = check_all(parsed, repo())
     return {each.version.edition.id(): each for each in checked if each.dataset == "qcmr_positions"}
 
 
 EDITIONS_TO_FY2026 = (*FY2007, *(run.edition for run in ALL_RUNS_TO_FY2026))
 
 
-def checked_80() -> dict[str, CheckedEdition]:
-    return {edition: checked_81()[edition] for edition in EDITIONS_TO_FY2026}
+EDITIONS_OF_THE_PINS = tuple(
+    edition for edition in EDITIONS_TO_FY2026 if edition not in {MARCH, JUNE}
+)
+
+
+def checked_78() -> dict[str, CheckedEdition]:
+    return {edition: checked_81()[edition] for edition in EDITIONS_OF_THE_PINS}
 
 
 def printed(operand: Operand) -> str:
@@ -1362,11 +1369,11 @@ def test_fy2008_q2_passes_its_gate_with_its_four_failures_acknowledged() -> None
     ] == []
 
 
-def test_the_gates_of_all_editions_but_the_four_of_fy2007_pass() -> None:
+def test_the_gates_of_all_editions_but_the_two_of_2006_pass() -> None:
     checked = checked_81()
     assert list(checked) == [*FY2007, *sorted(run.edition for run in ALL_RUNS)]
     assert len(checked) == 81
-    assert [e for e, each in checked.items() if not each.gate.passed] == list(FY2007)
+    assert [e for e, each in checked.items() if not each.gate.passed] == list(PAGES_OF_2006)
 
 
 def test_an_acknowledgment_whose_residual_no_failure_has_stops_its_edition() -> None:
@@ -1540,12 +1547,8 @@ def test_while_the_cash_and_o2_pages_wait_p1_passes_in_the_26_and_each_wait_name
             dataset: sorted((f.code, f.subject) for f in gates[dataset, edition].findings)
             for dataset in datasets
         }
-        p1_findings = found.pop("qcmr_positions")
-        if edition in (MARCH, JUNE):
-            assert {code for code, _ in p1_findings} <= {"unreadable_cell", "check_all_missing"}
-        else:
-            assert p1_findings == stopped, edition
         assert found == {
+            "qcmr_positions": stopped,
             "qcmr_obligations": [
                 ("ocr_missing", f"{sha8}:p{scan.o3 - 2}"),
                 ("ocr_missing", f"{sha8}:p{scan.o3 - 1}"),
@@ -1558,7 +1561,7 @@ def test_while_the_cash_and_o2_pages_wait_p1_passes_in_the_26_and_each_wait_name
                 ("ocr_missing", f"{sha8}:p{number}") for number in range(scan.o3, scan.o3_last + 1)
             ],
         }, edition
-        assert gates["qcmr_positions", edition].passed is (edition not in FY2007), edition
+        assert gates["qcmr_positions", edition].passed is (edition not in PAGES_OF_2006), edition
 
 
 def test_a_parse_that_failed_gives_a_gate_that_does_not_pass() -> None:

@@ -8,7 +8,7 @@ from packages.datadesk.tests.core.editions import repo
 from tests.test_p1_pages import fixture_page, stem
 from tests.test_registry_data import versions
 
-from checkedtables.cells import Amount
+from checkedtables.cells import Amount, Reading
 from checkedtables.lines import page_lines
 from checkedtables.table import RowKey, Severity
 from checkedtables.words import Document
@@ -29,7 +29,6 @@ DECEMBER = "qcmr:2006-12-31:none"
 MARCH = "qcmr:2007-03-31:none"
 JUNE = "qcmr:2007-06-30:none"
 FY2007 = (SEPTEMBER, DECEMBER, MARCH, JUNE)
-FY2007_BLOCKED = tuple(BlockedEdition(P1, edition) for edition in FY2007)
 PAGE_ONE = (REVENUE, EXPENSE, LIFECYCLE)
 CASH = (*PAGE_ONE, BALANCES)
 TABLES = (O2, O3, P1, *CASH)
@@ -37,6 +36,7 @@ PAGES = {
     SEPTEMBER: {O2: (21, 22), O3: tuple(range(23, 35)), P1: (39, 40), BALANCES: (70, 71)},
     DECEMBER: {O2: (25, 26), O3: tuple(range(27, 39)), P1: (46, 47), BALANCES: (86, 87)},
 }
+FY2007_BLOCKED = tuple(BlockedEdition(P1, edition) for edition in PAGES)
 TABLE_PAGES = PAGES | {
     MARCH: {O2: (22, 23), O3: tuple(range(24, 36)), P1: (42, 43), BALANCES: (71, 72)},
     JUNE: {O2: (23, 24), O3: tuple(range(25, 37)), P1: (43, 44), BALANCES: (71, 72)},
@@ -308,25 +308,33 @@ def test_june_2007_prints_the_o2_actuals_of_fy2006_under_a_year_that_ocr_reads_a
     ]
     assert captions == [["FY os"], ["FY as"]]
     march, june = prior_actuals(MARCH), prior_actuals(JUNE)
-    both = march.keys() & june.keys()
-    assert (len(both), sum(march[key].printed == june[key].printed for key in both)) == (98, 89)
+    assert (len(march), march.keys()) == (102, june.keys())
+    apart = {key for key in march if march[key].printed != june[key].printed}
+    assert {str(key): june[key].reading for key in apart} == {
+        "dept=phl_finance_indemnities": Reading.PANEL_UNCERTAIN
+    }
 
 
-def test_the_reports_of_2007_release_no_row() -> None:
-    codes = {
-        (each.version.edition.id(), each.dataset): {f.code for f in each.gate.findings}
-        for each in checked_fy2007()
-        if each.version.edition.id() not in PAGES and not each.gate.passed
-    }
-    read = {"unreadable_cell", "unpinned_value"}
-    unsummed = {"unreadable_cell", "check_all_missing"}
-    assert codes == {
-        (MARCH, O2): read,
-        (JUNE, O2): read | unsummed,
-        (MARCH, O3): read,
-        (JUNE, O3): read,
-        (MARCH, P1): {"unreadable_cell"},
-        (JUNE, P1): unsummed,
-        (MARCH, "qcmr_cash"): read | unsummed,
-        (JUNE, "qcmr_cash"): read | unsummed,
-    }
+def other_funds_at_april(edition: str) -> Amount:
+    (table,) = read_as_the_run_does(edition, BALANCES).tables
+    at = [column.name for column in table.columns].index("m10")
+    (cell,) = (
+        row.cells[at] for row in table.rows if str(row.key) == "grid=balances|line=other_funds"
+    )
+    assert isinstance(cell, Amount)
+    return cell
+
+
+def test_the_owner_reads_the_speck_of_march_2007_as_no_minus() -> None:  # QCASH-Q53, decision 69
+    cell = other_funds_at_april(MARCH)
+    assert (str(cell.printed), cell.text, cell.reading) == ("11.0", "-11.0", Reading.CORRECTED)
+    others = [other_funds_at_april(edition) for edition in (DECEMBER, JUNE)]
+    assert [(str(each.printed), each.reading) for each in others] == [("11.0", Reading.DIRECT)] * 2
+
+
+def test_every_gate_of_fy2007_passes_but_the_two_of_table_p1_of_2006() -> None:
+    gates = {(each.dataset, each.version.edition.id()): each.gate for each in checked_fy2007()}
+    assert len(gates) == 16
+    held = [BlockedEdition(*at) for at, gate in gates.items() if not gate.passed]
+    assert tuple(held) == FY2007_BLOCKED
+    assert [f for gate in gates.values() if gate.passed for f in gate.findings] == []

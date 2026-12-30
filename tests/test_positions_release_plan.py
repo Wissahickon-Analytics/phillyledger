@@ -24,13 +24,14 @@ from packages.datadesk.tests.core.test_release_plan import (
 from packages.datadesk.tests.fixtures.p1 import ALL_RUNS_TO_FY2026, RUNS_TO_FY2026
 from pyarrow import BufferReader
 from tests.test_fy2007_pages import FY2007, FY2007_BLOCKED, read_as_the_run_does
+from tests.test_fy2007_pages import PAGES as PAGES_OF_2006
 from tests.test_fy2013_counts import before_decision_64
 from tests.test_positions_checks import (
     ACK_ID,
-    EDITIONS_TO_FY2026,
+    EDITIONS_OF_THE_PINS,
     FORTY,
     LAST,
-    checked_80,
+    checked_78,
     checked_with,
     finance_133,
     parsed_document,
@@ -129,7 +130,7 @@ UNTESTED_NOTE = (
 
 
 def checked_20() -> tuple[CheckedEdition, ...]:
-    return tuple(each for each in checked() if edition_id(each) in EDITIONS_TO_FY2026)
+    return tuple(each for each in checked() if edition_id(each) in EDITIONS_OF_THE_PINS)
 
 
 @cache
@@ -282,7 +283,7 @@ def test_a_blank_row_and_a_null_reading_row_pass_the_planner_and_read_back_from_
 @cache
 def seventy_six() -> ReleasePlanned:
     return planned(
-        plan_release(inputs(checked_80().values(), datasets=before_decision_64((spec(),))))
+        plan_release(inputs(checked_78().values(), datasets=before_decision_64((spec(),))))
     )
 
 
@@ -302,13 +303,13 @@ def by_key(rows: Iterable[ReleaseRow]) -> dict[ReleaseKey, ReleaseRow]:
     return {key_of(row): row for row in rows}
 
 
-def test_the_plan_releases_76_editions_and_names_the_four_of_fy2007() -> None:
-    checked = checked_80()
-    assert sorted(checked) == [*FY2007, *released_editions()]
+def test_the_plan_releases_76_editions_and_names_the_two_of_2006() -> None:
+    checked = checked_78()
+    assert sorted(checked) == [*PAGES_OF_2006, *released_editions()]
     for edition in released_editions():
         (parsed,) = checked[edition].parsed
         assert table_in(parsed)
-    assert [e for e, each in checked.items() if not each.gate.passed] == list(FY2007)
+    assert [e for e, each in checked.items() if not each.gate.passed] == list(PAGES_OF_2006)
     release = seventy_six()
     manifest = manifest_of(release)
     (dataset,) = manifest.datasets
@@ -320,7 +321,7 @@ def test_the_plan_releases_76_editions_and_names_the_four_of_fy2007() -> None:
     assert manifest.withheld.editions == FY2007_BLOCKED
     assert release.plan.withheld == manifest.withheld
     blocked = [line for line in render_plan(release).splitlines() if line.startswith("blocked")]
-    assert blocked == [f"blocked {DATASET} {edition}" for edition in FY2007]
+    assert blocked == [f"blocked {DATASET} {edition}" for edition in PAGES_OF_2006]
     checks = pq.read_table(BufferReader(blob(release, f"{DATASET}.checks.parquet")))
     shas = {versions()[edition].sha256 for edition in released_editions()}
     assert set(checks.column("doc_sha256").to_pylist()) == shas
@@ -438,7 +439,7 @@ def test_the_rows_of_fy2008_q2_are_600_with_a_value_and_10_corrected() -> None:
 
 
 def test_each_row_of_fy2008_q2_has_the_proof_its_checks_give() -> None:
-    edition = checked_80()[FY2008_Q2]
+    edition = checked_78()[FY2008_Q2]
     covered = dict(edition.gate.covered)
     reads: dict[tuple[str, str], list[Result]] = {}
     for result in edition.report.results:
@@ -494,11 +495,11 @@ def left_out(
     checked = {
         edition_id(each): each
         for each in every
-        if each.dataset == DATASET and edition_id(each) in EDITIONS_TO_FY2026
+        if each.dataset == DATASET and edition_id(each) in EDITIONS_OF_THE_PINS
     }
-    assert sorted(checked) == [*FY2007, *released_editions()]
+    assert sorted(checked) == [*PAGES_OF_2006, *released_editions()]
     stopped = sorted(e for e, each in checked.items() if not each.gate.passed)
-    assert stopped == [*FY2007, edition]
+    assert stopped == [*PAGES_OF_2006, edition]
     datasets = before_decision_64((spec(),))
     first = planned(plan_release(inputs(checked.values(), datasets=datasets)))
     later = planned(

@@ -19,8 +19,10 @@ from tests.test_fy2007_pages import (
     FY2007,
     JUNE,
     MARCH,
+    P1,
     PAGES,
     SEPTEMBER,
+    TABLES,
     read_as_the_run_does,
 )
 from tests.test_fy2007_pages import document as document_of_2006
@@ -42,7 +44,7 @@ from tests.test_registry_data import REPO
 from checkedtables.cells import Amount, Cell, Reading, Unreadable
 from checkedtables.checks.engine import CheckReport, Outcome
 from checkedtables.kinds import Grade, SourceKind
-from checkedtables.records import CellReading, PanelReading, ReviewedReading
+from checkedtables.records import CellReading, CorrectedReading, PanelReading, ReviewedReading
 from checkedtables.refs import Box, Sha256
 from checkedtables.table import RowKey, Severity
 from checkedtables.words import Document, Word
@@ -114,7 +116,7 @@ from datadesk.shell.settings import MissingSettings, load_settings
 PANEL = REPO / PANEL_PATH
 FY2008 = ("qcmr:2007-09-30:none", "qcmr:2007-12-31:none")
 EARLIER_LINES = {
-    "approval.tsv": "f7cbb4779a5ddfaef3f35676e420cbe6a861e9b4d334de75260db1f54d1dba39",
+    "approval.tsv": "30aa6a3edc9c8e7274a9f7c9dcd4acb25c70f338a83e4afdd6b84023b5ef96ef",
     "batch_2.md": "17a1e69a03df95136155fdf45d581e5bea316f3ee6186fb44c3591652efbd741",
     "batch_cells.tsv": "7c29425bff59de2ea4e11fe7f36dd2e212d78e2806495c588ddf83b8dcaa8bd0",
     "clauses_before.md": "c5aacab2314f1b0b5a3808e64b2cd15dff50d9153a0a858f450584d654058b09",
@@ -126,14 +128,14 @@ EARLIER_LINES = {
     "reads/opus.tsv": "869a3062c37816a1cab870259f5635b8cf1694e8248882c3b81c8933ed076c51",
     "reads/sol.tsv": "5c39f10d1f8a12fd403165f461de5ee13a76814ecd33aaa341c680351a5e785f",
     "runs.tsv": "2a70a11fd29252eee53a28e0f401e504204151a2e1aeaf0cebe382bf2e2318a0",
-    "scores.md": "6a9e3000a3c16cd728c5dfa0bb816bbe3629ca27db652ad8c087f06218d808ff",
+    "scores.md": "c245e082d8249b290b5031c56f7bfc082fd77873360ac71dbb44beca4931be93",
     "score_cells.tsv": "8f014d7849a99053548fb8cb4417a46511e1bd1e74189246b9e0a5ab2930d46e",
     "sum_check_prompt.md": "04d98cac1efd6768e6b10f2026bfacbade2fde955a9e00ddb89519f1fd096b32",
     "sum_checks.tsv": "0f91f828c99930538be482885821ba6148f821164ff749c0859642894c31528d",
 }
-PINNED = {
+AT_THE_FIFTH_BATCH = {
     **EARLIER_LINES,
-    "batch_4.md": "f60183ea18e759e83c50b839d101c9e63ba6e05c51ae85c84ae7dbebc6b5c900",
+    "batch_4.md": "9009cf62fba62a238dd5068d7942909a4c74dbc7e1260590a54807da4461bb81",
     "batch_cells.tsv": "6d3f21f7ac3479974de0bb33d8627b7f59d0ef8bde9d6d470d7e0ef8d2b6fadc",
     "other_figures.tsv": "97feb9dba9068b8b258b4bf0dba0328519ca5a7e8c45dbe258e6e5c45e1b5fe4",
     "reads/astra.tsv": "3407a93115dee63416ad05157996fecb4e3875777e4582ae205da52858b3e9f4",
@@ -141,6 +143,17 @@ PINNED = {
     "reads/opus.tsv": "adb55e3b6ee95b2617223d49473648c896c4d185cad576dc9356d57e9b786abf",
     "reads/sol.tsv": "58e433de17f368bc1ea709f242a8342df91f28e2781aaf7fc456d6b37f296792",
     "runs.tsv": "d5a9e1db50e710f7867830ef163e510f90321497023e630526839504e51002d4",
+}
+PINNED = {
+    **AT_THE_FIFTH_BATCH,
+    "batch_6.md": "5621ba663a08b79b4568c7ab2235f3ccd6c8cac5e6cf6289eadb2dcf7c4ab1b6",
+    "batch_cells.tsv": "873287c267c7aca8c970a02e971d8a4a239fb122f05b37cdecb3e421494c38bd",
+    "other_figures.tsv": "854e41fb19cdd09b5976333f63dc49f652a8876e29cc829788d737a93589db38",
+    "reads/astra.tsv": "c08ca66ce83785f721c0ba5d582b977867f1705cbcd482f7dcf23a9eb4ea21ad",
+    "reads/ink.tsv": "8a90d7064027bc2ded0950aafe3ef39cb60226ecc694c3345a3537dc34dd468c",
+    "reads/opus.tsv": "7df430d23f3561c838ebb4a1b03c24130b6cd11e2d0f1ff9edefbcd93242c385",
+    "reads/sol.tsv": "adab43725cac63c8c946345994b7207db574e817283e1b00673504518636346a",
+    "runs.tsv": "49bf3555ff6269e13e1cf33a1292eb0367dc4d3106b9f0ef1ba38e637a43a1d9",
 }
 FIRST_READS = {
     "reads/astra.tsv": "66b54aebeb1e2601d1267447f3991893178f4b570c65254e87f9190c13921023",
@@ -163,6 +176,7 @@ BATCHES = {
     1: {("qcmr_cash", FY2008[0])},
     2: {("qcmr_obligations", FY2008[1]), ("qcmr_personal_services", FY2008[1])},
     4: set(product(DATASETS, PAGES)),
+    6: set(product((*DATASETS, P1), (MARCH, JUNE))),
 }
 SECOND_BATCH = {
     ("qcmr_obligations", BatchKind.RULE): 239,
@@ -180,6 +194,34 @@ FOURTH_BATCH = {
     (SEPTEMBER, PERSONAL_SERVICES, BatchKind.DOUBTED): 65,
     (DECEMBER, PERSONAL_SERVICES, BatchKind.RULE): 104,
     (DECEMBER, PERSONAL_SERVICES, BatchKind.DOUBTED): 112,
+}
+SIXTH_BATCH = {
+    (MARCH, "qcmr_cash", BatchKind.RULE): 243,
+    (MARCH, "qcmr_cash", BatchKind.DOUBTED): 13,
+    (MARCH, OBLIGATIONS, BatchKind.RULE): 149,
+    (MARCH, OBLIGATIONS, BatchKind.DOUBTED): 3,
+    (MARCH, PERSONAL_SERVICES, BatchKind.RULE): 429,
+    (MARCH, PERSONAL_SERVICES, BatchKind.DOUBTED): 6,
+    (MARCH, P1, BatchKind.RULE): 56,
+    (MARCH, P1, BatchKind.DOUBTED): 1,
+    (JUNE, "qcmr_cash", BatchKind.RULE): 120,
+    (JUNE, "qcmr_cash", BatchKind.DOUBTED): 3,
+    (JUNE, OBLIGATIONS, BatchKind.RULE): 587,
+    (JUNE, OBLIGATIONS, BatchKind.DOUBTED): 46,
+    (JUNE, PERSONAL_SERVICES, BatchKind.RULE): 675,
+    (JUNE, PERSONAL_SERVICES, BatchKind.DOUBTED): 82,
+    (JUNE, P1, BatchKind.RULE): 81,
+    (JUNE, P1, BatchKind.DOUBTED): 13,
+}
+SEVENTH_BATCH = {
+    (MARCH, "qcmr_cash", BatchKind.DOUBTED): 5,
+    (MARCH, OBLIGATIONS, BatchKind.DOUBTED): 119,
+    (MARCH, OBLIGATIONS, BatchKind.FREED): 7,
+    (MARCH, PERSONAL_SERVICES, BatchKind.DOUBTED): 49,
+    (MARCH, PERSONAL_SERVICES, BatchKind.FREED): 11,
+    (JUNE, OBLIGATIONS, BatchKind.DOUBTED): 165,
+    (JUNE, OBLIGATIONS, BatchKind.FREED): 22,
+    (JUNE, PERSONAL_SERVICES, BatchKind.FREED): 1,
 }
 WITH_NO_POINT = {
     ("grid=expense|line=contributions_indemnities", "m04"): "13",
@@ -393,9 +435,9 @@ def test_undoing_a_batch_drawn_before_the_unread_places_drops_them() -> None:
     sha = document.version.sha256
     before_batch_4 = with_only(
         repo(),
-        lambda each: not isinstance(each, PanelReading) or each.doc_sha256 not in _ARCHIVED_FROM,
+        lambda each: isinstance(each, EditionNote) or each.doc_sha256 not in _ARCHIVED_FROM,
     )
-    stems = {each.edition.stem() for each in repo().index.versions if each.edition.id() in PAGES}
+    stems = {each.edition.stem() for each in repo().index.versions if each.edition.id() in FY2007}
     acks = tuple(file for file in repo().acks if file.stem not in stems)
     archived = tuple(v for v in repo().index.versions if v.edition.id() not in {MARCH, JUNE})
     before_batch_4 = replace(before_batch_4, acks=acks, index=ArchiveIndex(archived))
@@ -736,17 +778,39 @@ def documents_of_2006() -> tuple[ParsedDocument, ...]:
     )
 
 
-def test_the_fourth_batch_is_the_rule_s_cells_and_the_doubted_of_2006() -> None:
-    assert (
-        Counter(
-            (edition_of(each.cell), DATASET_OF[each.cell.name.table], each.kind)
-            for each in batch(4)
-        )
-        == FOURTH_BATCH
+def counts_of(number: int) -> Counter[tuple[str, str, BatchKind]]:
+    dataset = {**DATASET_OF, P1: P1}
+    return Counter(
+        (edition_of(each.cell), dataset[each.cell.name.table], each.kind) for each in batch(number)
     )
+
+
+def test_the_fourth_batch_is_the_rule_s_cells_and_the_doubted_of_2006() -> None:
+    assert counts_of(4) == FOURTH_BATCH
     pinned = {each.cell.name: each.other_reports for each in batch_cells()}
     drawn = drawn_batch_cells(documents_of_2006(), lambda _: pinned, (4,))
     assert drawn.splitlines() == lines_of_the_batches((4,))
+
+
+@cache
+def documents_of_2007() -> tuple[ParsedDocument, ...]:
+    return tuple(
+        read_as_the_run_does(edition, table) for edition in (MARCH, JUNE) for table in TABLES
+    )
+
+
+def test_the_sixth_batch_is_the_rule_s_cells_and_the_doubted_of_2007() -> None:
+    assert counts_of(6) == SIXTH_BATCH
+    pinned = {each.cell.name: each.other_reports for each in batch_cells()}
+    drawn = drawn_batch_cells(documents_of_2007(), lambda _: pinned, (6,))
+    assert drawn.splitlines() == lines_of_the_batches((6,))
+
+
+def test_the_seventh_batch_asks_for_no_cell_that_the_panel_has_read() -> None:
+    assert counts_of(7) == SEVENTH_BATCH
+    read = {each.cell.name for each in batch_cells() if each.batch < 7}
+    read |= {each.cell.name for each in score_cells()}
+    assert read.isdisjoint(each.cell.name for each in batch(7))
 
 
 def test_the_fourth_batch_moves_no_record_of_fy2008_q1() -> None:
@@ -758,15 +822,34 @@ def test_the_fourth_batch_moves_no_record_of_fy2008_q1() -> None:
     assert undone == held
 
 
-def test_a_cell_with_no_record_keeps_the_scans_value() -> None:
-    records = [each for each in readings_of(repo()) if each.doc_sha256 in _ARCHIVED_FROM]
-    assert Counter(type(each) for each in records) == {PanelReading: 611}
-    own = [each for each in batch_cells() if edition_of(each.cell) in PAGES]
-    ruled = {each.cell.name for each in own if any(record_reads(one, each.cell) for one in records)}
-    assert ruled == {
-        each.cell.name for each in own if each.batch == 4 and each.kind is BatchKind.RULE
-    }
-    unread = unread_repo(4)
+@pytest.mark.parametrize(
+    ("number", "documents_of", "counts", "doubted"),
+    [
+        (4, documents_of_2006, {PanelReading: 611}, 0),
+        (
+            6,
+            documents_of_2007,
+            {PanelReading: 2_404, ReviewedReading: 1, CorrectedReading: 1},
+            66,
+        ),
+    ],
+)
+def test_a_cell_with_no_record_keeps_the_scans_value(
+    number: int,
+    documents_of: Callable[[], tuple[ParsedDocument, ...]],
+    counts: dict[type[CellReading], int],
+    doubted: int,
+) -> None:
+    shas = {sha for sha, first in _ARCHIVED_FROM.items() if first == number}
+    records = [each for each in readings_of(repo()) if each.doc_sha256 in shas]
+    assert Counter(type(each) for each in records) == counts
+    own = [each for each in batch_cells() if each.cell.name.doc_sha256 in shas]
+    ruled = {each.cell.name: one for each in own for one in records if record_reads(one, each.cell)}
+    kinds = {each.cell.name: each.kind for each in own}
+    of_the_rule = {name for name, kind in kinds.items() if kind is BatchKind.RULE}
+    assert of_the_rule <= ruled.keys() <= kinds.keys()
+    assert len(ruled.keys() - of_the_rule) == doubted
+    unread = unread_repo(number)
     scanned, held = (
         {
             name: printed.cell
@@ -775,13 +858,15 @@ def test_a_cell_with_no_record_keeps_the_scans_value() -> None:
             for name, printed in printed_cells(edition).items()
         }
         for documents, snapshot in (
-            (reparsed(documents_of_2006(), repo(), unread), unread),
-            (documents_of_2006(), repo()),
+            (reparsed(documents_of(), repo(), unread), unread),
+            (documents_of(), repo()),
         )
     )
     assert scanned.keys() == held.keys()
-    assert {name for name in held if held[name] != scanned[name]} == ruled
-    assert all(isinstance(held[name], Amount) for name in ruled)
+    assert {name for name in held if held[name] != scanned[name]} == ruled.keys()
+    assert {name for name in ruled if not isinstance(held[name], Amount)} == {
+        name for name, one in ruled.items() if one.reading is None
+    }
 
 
 def kinds_drawn_from(document: ParsedDocument) -> dict[tuple[str, str], BatchKind]:
@@ -818,6 +903,49 @@ def test_a_cash_number_with_no_point_is_drawn() -> None:
     doc = replace(december.doc, pages=pages)
     drawn = kinds_drawn_from(run_parse_job(job, doc, parse_context(job, before)))
     assert {at for at, kind in drawn.items() if kind is BatchKind.DOUBTED} == WITH_NO_POINT.keys()
+
+
+def cash_of_2007() -> tuple[CheckedEdition, ...]:
+    before = unread_repo(6)
+    documents = [each for each in documents_of_2007() if each.table in CASH]
+    return check_all(reparsed(documents, repo(), before), before)
+
+
+def test_each_cash_number_of_2007_with_no_point_is_drawn() -> None:
+    kinds = {each.cell.name: each.kind for each in batch(6)}
+    drawn = Counter(
+        (edition.version.edition.id(), kinds.get(name))
+        for edition in cash_of_2007()
+        for name, each in printed_cells(edition).items()
+        if isinstance(each.cell, Amount) and "." not in each.cell.text
+    )
+    assert drawn == {
+        (MARCH, BatchKind.RULE): 43,
+        (MARCH, BatchKind.DOUBTED): 3,
+        (JUNE, BatchKind.RULE): 16,
+    }
+
+
+def test_batch_6_holds_the_annual_wage_tax() -> None:
+    # QCASH-Q22: OCR gives each of the three less confidence than the floor.
+    printed = {"m06": "85.8", "m11": "109.7", "total": "1,165.9"}
+    row = "grid=revenue|line=wage_earnings_net_profits"
+    cash = repo().catalog.dataset("qcmr_cash")
+    of_the_rule = {
+        cell.name.column: (cell.page, cell.seen)
+        for edition in cash_of_2007()
+        for cell in rule_cells(edition, cash)
+        if (edition_of(cell), cell.name.row_key) == (JUNE, row)
+    }
+    of_the_batch = {
+        each.cell.name.column: (each.cell.page, each.cell.seen)
+        for each in batch(6)
+        if each.kind is BatchKind.RULE
+        and (edition_of(each.cell), each.cell.name.row_key) == (JUNE, row)
+    }
+    for column, text in printed.items():
+        assert of_the_rule.get(column) == (71, text)
+        assert of_the_batch.get(column) == (71, text)
 
 
 def test_a_freed_cell_with_reads_is_in_no_call() -> None:
@@ -1072,24 +1200,25 @@ def test_each_panel_file_has_its_pinned_sha256() -> None:
     assert held == PINNED
 
 
-def earlier_lines(path: str) -> str:
+def earlier_lines(path: str, last: int = 3) -> str:
     header, *lines = (PANEL / path).read_text(encoding="utf-8").splitlines(keepends=True)
-    score = [each.cell for each in score_cells()]
-    calls = {str(call.number) for n in (1, 2, 3) for call in calls_of(score, batch_cells(), n, 1)}
+    score, numbers = [each.cell for each in score_cells()], range(1, last + 1)
+    calls = {str(call.number) for n in numbers for call in calls_of(score, batch_cells(), n, 1)}
     read = {
         "\t".join(astuple(cell.name))
-        for number in (1, 2, 3)
+        for number in numbers
         for cell in cells_read(score, batch_cells(), number)
     }
+    later = {sha for sha, first in _ARCHIVED_FROM.items() if first > last}
 
     def is_earlier(line: str) -> bool:
         fields = line.split("\t")
         if path == BATCH_CELLS:
-            return fields[0] in {"1", "2", "3"}
+            return int(fields[0]) in numbers
         if path == CALLS:
             return fields[3] in calls
         if path == OTHER_FIGURES:
-            return fields[0] not in _ARCHIVED_FROM
+            return fields[0] not in later
         return path not in {*READS.values(), INK_READS} or "\t".join(fields[:4]) in read
 
     return "".join((header, *filter(is_earlier, lines)))
@@ -1100,14 +1229,15 @@ def put_the_earlier_lines_in(root: Path) -> None:
         (root / PANEL_PATH / path).write_text(earlier_lines(path), encoding="utf-8")
 
 
-def test_the_lines_of_the_earlier_batches_are_unchanged() -> None:
-    held = {path: sha256(earlier_lines(path).encode()).hexdigest() for path in EARLIER_LINES}
-    assert held == EARLIER_LINES
+@pytest.mark.parametrize(("last", "lines"), [(3, EARLIER_LINES), (5, AT_THE_FIFTH_BATCH)])
+def test_the_lines_of_the_earlier_batches_are_unchanged(last: int, lines: dict[str, str]) -> None:
+    held = {path: sha256(earlier_lines(path, last).encode()).hexdigest() for path in lines}
+    assert held == lines
 
 
 def test_each_cell_has_two_reads_of_each_of_the_three_models() -> None:
     names = names_read()
-    assert len(names) == 603 + 812 + 43 + 862 + 3
+    assert len(names) == 603 + 812 + 43 + 862 + 3 + 2507 + 379
     for reader, path in READS.items():
         reads = load_reads(reader, (PANEL / path).read_text(encoding="utf-8"), names)
         assert isinstance(reads, tuple), reads
@@ -1339,11 +1469,7 @@ def doubted_in(
         name: each
         for name, each in sure.items()
         if name in failing
-        or (
-            isinstance(each.cell, Amount)
-            and DATASET_OF[name.table] == "qcmr_cash"
-            and "." not in each.cell.text
-        )
+        or (isinstance(each.cell, Amount) and name.table in CASH and "." not in each.cell.text)
         or (
             (elsewhere := {value for _, value in reports.get(name, ())})
             and isinstance(each.cell, Amount)
@@ -1472,6 +1598,13 @@ def test_batch_4_is_the_draw_of_2006() -> None:
     printed = reports_of_the_archive(check_all(reparsed(parsed, unread_repo(4), repo()), repo()))
     fifth = {each.cell.name: each.other_reports for each in batch(5)}
     assert fifth == {name: printed.get(name, ()) for name in fifth}
+
+
+@pytest.mark.enable_socket
+def test_batch_6_is_the_draw_of_2007() -> None:
+    parsed = run_parse(held_deps(), unread_repo(6))
+    drawn = drawn_batch_cells(parsed, reports_of_the_archive, (6,))
+    assert drawn.splitlines() == lines_of_the_batches((6,))
 
 
 @pytest.mark.enable_socket

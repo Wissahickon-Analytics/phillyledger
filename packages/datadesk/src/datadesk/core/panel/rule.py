@@ -183,7 +183,9 @@ _FOUND = MappingProxyType(
         Outcome.MISSING_OPERAND: "misses an operand",
     }
 )
-_ID_TABLES = MappingProxyType({"qcmr_obligations": "o2", "qcmr_personal_services": "o3"})
+_ID_TABLES = MappingProxyType(
+    {"qcmr_obligations": "o2", "qcmr_personal_services": "o3", "qcmr_positions": "p1"}
+)
 _COMMA_AS_POINT = compile(r"(?<=[0-9])\.(?=[0-9]{3}(?![0-9]))")
 _CASH_COLUMNS = frozenset(
     column
@@ -324,31 +326,22 @@ def sums_of(edition: CheckedEdition) -> Sums:
 
 
 def beside(sums: Sums, cells: frozenset[CellAt]) -> Sums:
-    """Return the checks with their tables cut to the rows and the columns of some cells.
+    """Return the checks with their tables cut to the rows of some cells, each with every column.
 
     Each result that reads no other cell is the same there. In Table O-3 it is found in a fraction
-    of the time.
+    of the time. The other columns stay, since a check of a row runs only in a table that has every
+    column it names, and a cell that a sparse column leaves blank is no operand of its result. The
+    budget check of the cash tables reads such columns.
     """
     tables = []
     for table in sums.tables:
         rows = {row for name, row, _ in cells if name == table.id}
-        columns = {column for name, _, column in cells if name == table.id}
-        kept = [place for place, column in enumerate(table.columns) if column.name in columns]
-        tables.append(
-            replace(
-                table,
-                columns=tuple(table.columns[place] for place in kept),
-                rows=tuple(
-                    replace(
-                        row,
-                        cells=tuple(row.cells[place] for place in kept),
-                        parent=row.parent if row.parent in rows else None,
-                    )
-                    for row in table.rows
-                    if row.key in rows
-                ),
-            )
+        kept = tuple(
+            replace(row, parent=row.parent if row.parent in rows else None)
+            for row in table.rows
+            if row.key in rows
         )
+        tables.append(replace(table, rows=kept))
     return replace(sums, tables=tuple(tables))
 
 
@@ -457,7 +450,7 @@ class Decided:
     ranked : tuple[Weighed, ...]
         The cell's value, then the other candidates in the order that ranks an uncertain cell. The
         value of an uncertain cell ranks first too, unless its reads agree on it and only the
-        classifier's consent is missing.
+        classifier's consent is missing, or the cell starts from it (`start_from_reads`).
     """
 
     cell: PanelCell
@@ -575,6 +568,26 @@ def decide(
     else:
         grade, first = Grade.UNCERTAIN, ranked[0]
     return Decided(cell, reads, grade, (first, *(each for each in ranked if each is not first)))
+
+
+def start_from_reads(decision: Decided) -> Decided | None:
+    """Return the decision as `UNCERTAIN` at the value that every model read of the cell gives.
+
+    A cell that the rounds of a batch leave unsettled starts there, before the classifier's votes
+    rank its candidates (clause 6 of section 16.6, decision 67). The candidates and their evidence
+    stay, and the others keep their order.
+
+    Returns
+    -------
+    Decided or None
+        None when the reads give more than one value, or when one gives none or leaves a glyph open.
+    """
+    every = frozenset(decision.reads.models)
+    for each in decision.ranked:
+        if every <= each.candidate.given:
+            others = (other for other in decision.ranked if other is not each)
+            return replace(decision, grade=Grade.UNCERTAIN, ranked=(each, *others))
+    return None
 
 
 def _has_consent(value: Decimal, cell: PanelCell, reads: CellReads, thresholds: Thresholds) -> bool:
@@ -701,11 +714,12 @@ def _new_id(name: CellName, stem: str) -> str:
     """Name a record as the records files do, such as ``qcmr_2007_12_31_o2_art_museum_adopted``.
 
     A cash table's name says its grid, so the id leaves that part of the row key out. The section
-    or department comes first, then the line and the metric, as the page prints them.
+    or department comes first, then the line and the metric, or the breakdown of a Table P-1 row,
+    as the page prints them.
     """
     table = name.table.partition("|")[0]
     parts = {part: value for part, value in RowKey.parse(name.row_key).parts if part != "grid"}
-    order = sorted(parts, key=lambda part: (part in {"line", "metric"}, part))
+    order = sorted(parts, key=lambda part: (part in {"breakdown", "line", "metric"}, part))
     row = [parts[part].removeprefix("phl_dept_") for part in order]
     return "_".join((stem, _ID_TABLES.get(table, table.removeprefix("qcmr_")), *row, name.column))
 

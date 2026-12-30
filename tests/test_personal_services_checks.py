@@ -838,6 +838,8 @@ def test_the_gates_of_the_fixture_editions_pass_with_their_acknowledgments() -> 
     assert {stem: len(file.acknowledgments) for stem, file in files.items()} == {
         "qcmr_2006_09_30": 3,
         "qcmr_2006_12_31": 3,
+        "qcmr_2007_03_31": 5,
+        "qcmr_2007_06_30": 1,
         "qcmr_2007_09_30": 1,
         "qcmr_2007_12_31": 13,
         "qcmr_2008_03_31": 1,

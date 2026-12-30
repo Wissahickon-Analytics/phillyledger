@@ -373,12 +373,14 @@ As it stands:
 >      print it for the same figure, or every read that they ask gave it with no glyph left open and
 >      the classifier's best digits give the same value.
 >    - `uncertain`: any other cell. Where the reads agree on a value and only the classifier's does
->      not, the cell keeps the value that the reads agree on. The value of any other is the candidate
->      that the rule ranks first: by the count of results that pass with it, then of other reports
->      that print it, then of the classifier's votes for its digits, then of model reads that give it
->      or fit it at every glyph but the open ones. A tie on all four goes to the value that OCR read,
->      and then to the lesser number, so the same read files always give the same value. The release
->      lists the other candidates beside it.
+>      not, the cell keeps the value that the reads agree on. A cell that is still unsettled starts
+>      from the value that all six model reads give, when they agree, before the classifier's votes
+>      rank its candidates (decision 67). The value of any other is the candidate that the rule ranks
+>      first: by the count of results that pass with it, then of other reports that print it, then of
+>      the classifier's votes for its digits, then of model reads that give it or fit it at every glyph
+>      but the open ones. A tie on all four goes to the value that OCR read, and then to the lesser
+>      number, so the same read files always give the same value. The release lists the other
+>      candidates beside it.
 >
 >    A sum with a tolerance passes with each value near the printed one. So it proves a value against
 >    the other candidates alone, and it can pass with a neighbour that no read allows. A result that

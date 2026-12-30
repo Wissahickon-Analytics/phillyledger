@@ -1,3 +1,4 @@
+from collections import Counter
 from collections.abc import Iterable, Mapping
 from dataclasses import replace
 from datetime import date
@@ -11,7 +12,15 @@ from shutil import copytree
 import pytest
 from packages.datadesk.tests.core.test_panel_rule import decide_batch
 from packages.datadesk.tests.shell.fakes import DictCache, DictStore, FakePdf
-from tests.test_fy2007_pages import DECEMBER, PAGES, SEPTEMBER, checked_fy2007
+from tests.test_fy2007_pages import (
+    DECEMBER,
+    FY2007,
+    JUNE,
+    MARCH,
+    PAGES,
+    SEPTEMBER,
+    checked_fy2007,
+)
 from tests.test_panel_batch import (
     O2,
     Q2,
@@ -165,6 +174,10 @@ OF_2006 = {
         "-phl-dept-streets-projection-vs-target",
     },
 }
+OF_2007 = {
+    MARCH: {AckKind.UNCERTAIN_READING: 6, AckKind.SOURCE_ARITHMETIC: 1},
+    JUNE: {AckKind.UNCERTAIN_READING: 16, AckKind.SOURCE_ARITHMETIC: 1},
+}
 MISREAD_BY_ASTRA = {
     (SEPTEMBER, "ytd_target", "dept=phl_dept_labor_mayors_office_of"): "160621",
     (SEPTEMBER, "ytd_target", "dept=phl_dept_office_of_homeless_services"): "22387994",
@@ -263,10 +276,14 @@ def written_by_the_command() -> list[Acknowledgment]:
         ack for file in repo().acks for ack in file.acknowledgments if ack.reviewed_by == CHECKED_BY
     ]
     assert len(OF_FY2008_Q2) == 13
-    reports: dict[str, set[str]] = {}
+    reports: dict[str, list[Acknowledgment]] = {}
     for ack in held:
-        reports.setdefault(ack.expects[0].key.doc_sha256, set()).add(ack.id)
-    assert reports == {
+        reports.setdefault(ack.expects[0].key.doc_sha256, []).append(ack)
+    of_2007 = {edition: reports.pop(versions()[edition].sha256) for edition in OF_2007}
+    assert {
+        edition: Counter(ack.kind for ack in acks) for edition, acks in of_2007.items()
+    } == OF_2007
+    assert {report: {ack.id for ack in acks} for report, acks in reports.items()} == {
         ZONING.doc_sha256: OF_FY2008_Q2,
         **{versions()[edition].sha256: ids for edition, ids in OF_2006.items()},
     }
@@ -327,25 +344,41 @@ def gives(texts: Iterable[str], value: str) -> bool:
     return all("[" not in text and number_read(text) == Decimal(value) for text in texts)
 
 
-def test_each_acknowledgment_of_2006_has_every_operand_read_as_held() -> None:
+@pytest.mark.parametrize(
+    ("numbers", "editions", "records_of", "citys_own", "misread_by_astra"),
+    [
+        pytest.param((4, 5), OF_2006, 611, 9, MISREAD_BY_ASTRA, id="2006"),
+        pytest.param((6, 7), OF_2007, 2_404, 2, {}, id="2007"),
+    ],
+)
+def test_each_sum_of_fy2007_that_is_the_citys_own_has_every_operand_read_as_held(
+    numbers: tuple[int, ...],
+    editions: Iterable[str],
+    records_of: int,
+    citys_own: int,
+    misread_by_astra: dict[tuple[str, str, str], str],
+) -> None:
     read: dict[tuple[CellName, Reader], list[str]] = {}
     for reader in Reader:
         lines = load_reads(reader, (PANEL / READS[reader]).read_text(encoding="utf-8"), None)
         assert isinstance(lines, tuple), lines
         for each in lines:
             read.setdefault((each.cell, reader), []).append(each.text)
-    drawn = {each.cell.name: each.cell for each in (*batch(4), *batch(5))}
+    drawn = {each.cell.name: each.cell for number in numbers for each in batch(number)}
     records = [each for each in readings_of(repo()) if isinstance(each, PanelReading)]
     ruled = {
         name for name, cell in drawn.items() if any(record_reads(each, cell) for each in records)
     }
-    assert len(ruled) == 611
-    editions = {versions()[edition].sha256: edition for edition in OF_2006}
-    acks = [ack for ack in written_by_the_command() if ack.expects[0].key.doc_sha256 in editions]
-    assert len(acks) == 9
+    assert len(ruled) == records_of
+    edition_by_sha = {versions()[edition].sha256: edition for edition in editions}
+    acks = [
+        ack
+        for ack in written_by_the_command()
+        if ack.kind is AckKind.SOURCE_ARITHMETIC and ack.expects[0].key.doc_sha256 in edition_by_sha
+    ]
+    assert len(acks) == citys_own
     misread = {}
     for ack in acks:
-        assert ack.kind is AckKind.SOURCE_ARITHMETIC
         for expected in ack.expects:
             for table, row, column, value in expected.operands:
                 name = CellName(expected.key.doc_sha256, table, row, column)
@@ -356,8 +389,8 @@ def test_each_acknowledgment_of_2006_has_every_operand_read_as_held() -> None:
                     continue
                 assert gives((*twice[Reader.SOL], *twice[Reader.OPUS], drawn[name].seen), value)
                 assert f"{column} of {row}" in ack.reason
-                misread[editions[name.doc_sha256], column, row] = value
-    assert misread == MISREAD_BY_ASTRA
+                misread[edition_by_sha[name.doc_sha256], column, row] = value
+    assert misread == misread_by_astra
 
 
 def test_each_open_sum_of_a_made_up_batch_that_reads_an_uncertain_cell_takes_a_record() -> None:
@@ -402,7 +435,7 @@ def test_the_acknowledgments_files_of_the_batch_are_rebuilt_from_its_records_and
             held[name] = blocks_of_the_command(path.read_text(encoding="utf-8"))
         if acks := [own.acknowledgment for own in sums if not isinstance(own, Holds)]:
             built[name] = render_acks(acks)
-        if each.version.edition.id() in PAGES:
+        if each.version.edition.id() in FY2007:
             assert not [own for own in sums if isinstance(own, Holds)], name
     assert {name: text for name, text in held.items() if text} == built
     ids = {each for text in held.values() for each in ids_of(text)}
@@ -534,7 +567,7 @@ def left_by_the_second_batch() -> tuple[CheckedEdition, ...]:
 
 
 def test_the_third_batch_of_the_checkout_is_what_its_sum_checks_give() -> None:
-    assert {each.batch for each in batch_cells()} <= {1, 2, 3, 4, 5}
+    assert {each.batch for each in batch_cells()} <= {1, 2, 3, 4, 5, 6, 7}
     found = thirds(left_by_the_second_batch(), sum_checks())
     drawn = [BatchCell(3, kind, cell, None, ()) for cell, kind in found.items()]
     held = [replace(each, before=None, other_reports=()) for each in batch(3)]
@@ -698,16 +731,25 @@ def test_sums_takes_an_edition_with_no_drawn_cell(
 
 
 @pytest.mark.enable_socket
-def test_acks_of_2006_are_what_sums_prints(tmp_path: Path) -> None:
-    stems = {versions()[edition].edition.stem() for edition in PAGES}
+@pytest.mark.parametrize(
+    ("last", "editions", "files"),
+    [pytest.param(5, tuple(PAGES), 3, id="2006"), pytest.param(7, (MARCH, JUNE), 4, id="2007")],
+)
+def test_acks_of_fy2007_are_what_sums_prints(
+    last: int, editions: tuple[str, ...], files: int, tmp_path: Path
+) -> None:
+    stems = {versions()[edition].edition.stem() for edition in editions}
     unacknowledged = replace(
         repo(), acks=tuple(file for file in repo().acks if file.stem not in stems)
     )
     copytree(PANEL, tmp_path / PANEL_PATH)
+    drawn = [each for each in batch_cells() if each.batch <= last]
+    cells = tmp_path / PANEL_PATH / BATCH_CELLS
+    cells.write_text(render_batch_cells(drawn), encoding="utf-8")
     lines = sums_command(held_deps(), unacknowledged, tmp_path, tmp_path / "logs", tmp_path)
     assert all(line.startswith("# ") for line in lines), lines
     printed = dict(line.removeprefix("# ").split("\n", 1) for line in lines)
-    assert len(printed) == len(lines) == 3
+    assert len(printed) == len(lines) == files
     assert printed == {
         f"{file.dataset}/{file.stem}.toml": (
             REPO / ACKS_PATH / file.dataset / f"{file.stem}.toml"

@@ -912,6 +912,12 @@ def null(record: str, reading: str | None = None) -> ReviewedReading:
             "m09",
             "cash_revenue_sales_tax_m09",
         ),
+        (
+            "qcmr_positions",
+            "breakdown=uniform|dept=phl_dept_police",
+            "actual_general",
+            "p1_police_uniform_actual_general",
+        ),
     ],
 )
 def test_a_cell_with_no_null_reading_takes_a_panel_record(

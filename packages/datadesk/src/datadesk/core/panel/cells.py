@@ -12,6 +12,7 @@ from dataclasses import dataclass, replace
 from datetime import date
 from decimal import Decimal
 from enum import StrEnum
+from itertools import product
 from types import MappingProxyType
 
 from checkedtables.cells import Amount, Cell, Reading, Unreadable
@@ -146,7 +147,7 @@ _TOLD_OF = frozenset(
         ),
     }
 )
-_DECIDED_WITH = MappingProxyType({3: 2, 5: 4})
+_DECIDED_WITH = MappingProxyType({3: 2, 5: 4, 7: 6})
 _UNREAD_FROM = MappingProxyType(
     {Sha256("7b7bae79629090785261508bdbb8fc931e6b78da077d63595a18606b1b6ba6a2"): 4}
 )
@@ -177,7 +178,7 @@ class BatchKind(StrEnum):
         `is_told_of` names.
     FREED
         A number under the floor whose one proof reads a doubted number, so it has none when that
-        number is blank.
+        number is blank, and may have none once the panel decides that number.
     """
 
     RULE = "rule"
@@ -287,7 +288,8 @@ def opening_batch(batch: int) -> int:
 
     The third holds numbers that the second kept as the scan gave them. The two are decided from the
     checkout as it stood before the second, and the third is drawn from it, so deciding both again
-    moves no word that a reader of the third was shown. The fifth goes with the fourth so.
+    moves no word that a reader of the third was shown. The fifth goes with the fourth so, and the
+    seventh with the sixth.
     """
     return _DECIDED_WITH.get(batch, batch)
 
@@ -542,22 +544,30 @@ def clear_words(
 
 
 def examples(clear: Sequence[Word]) -> tuple[Word, ...]:
-    """Return six clear words of one page, one that holds each digit of `SHOWN_DIGITS`.
+    """Return six clear words of one page, one that holds each digit of `SHOWN_DIGITS` it can show.
 
-    Each is the first word, in reading order, that holds its digit and is not yet taken.
+    No word is shown twice. Each digit takes the first word, in reading order, that leaves one for
+    each digit after it. That is one of its own first six, since the others take five at most. A
+    digit that no clear word is left for takes none, and the first words not yet taken stand for
+    it, so the image still shows six.
 
     Raises
     ------
     ValueError
-        When the page has no such word left for a digit.
+        When the page has fewer than six clear words.
     """
-    taken: list[Word] = []
+    taken: tuple[Word, ...] = ()
+    holding: list[list[Word]] = []
     for digit in SHOWN_DIGITS:
-        word = next((each for each in clear if digit in each.text and each not in taken), None)
-        if word is None:
-            raise ValueError(f"no clear word is left that holds a {digit}")
-        taken.append(word)
-    return tuple(taken)
+        own = [word for word in clear if digit in word.text][: len(SHOWN_DIGITS)]
+        choices = product(*holding, own)
+        if found := next((each for each in choices if len(set(each)) == len(each)), None):
+            holding.append(own)
+            taken = found
+    shown = (*taken, *(word for word in clear if word not in taken))[: len(SHOWN_DIGITS)]
+    if len(shown) < len(SHOWN_DIGITS):
+        raise ValueError(f"a page shows {len(shown)} clear words and an image needs six")
+    return shown
 
 
 def column_of(name: CellName) -> ColumnSpec:
