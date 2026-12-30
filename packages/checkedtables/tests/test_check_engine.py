@@ -43,10 +43,12 @@ from checkedtables.checks.dsl import (
     PerOperand,
     Plus,
     PlusIfPrinted,
+    PlusLines,
     Ratio,
     RowDifference,
     RowSel,
     RowSum,
+    Term,
     declare,
 )
 from checkedtables.checks.engine import (
@@ -75,7 +77,7 @@ def rows_of(result: Result) -> list[RowKey]:
     return [part.row for part in result.parts]
 
 
-def column_sum(*terms: Plus | Minus | PlusIfPrinted, na: tuple[RowKey, ...] = ()) -> ColumnSum:
+def column_sum(*terms: Term, na: tuple[RowKey, ...] = ()) -> ColumnSum:
     return ColumnSum("sum", ROOT, terms, ("total",), na_excluded=na, tolerance=EXACT)
 
 
@@ -307,6 +309,59 @@ def test_an_unreadable_part_that_adds_if_printed_is_a_missing_operand(printed: s
     result = only(check, table(root(n(printed)), row("a", n("5")), row("b", unread)))
     assert (result.outcome, result.residual) == (Outcome.MISSING_OPERAND, None)
     assert rows_of(result) == [key("a"), key("b")]
+
+
+TAXES = key("taxes")
+LINES = column_sum(PlusLines(Keys((TAXES, key("fees")))))
+
+
+def with_taxes(printed: str, current: Cell, prior: Cell, subtotal: Cell) -> Table:
+    return table(
+        root(n(printed)),
+        row("current", current, parent=TAXES),
+        row("prior", prior, parent=TAXES),
+        row("taxes", subtotal, kind=RowKind.SUBTOTAL),
+        row("fees", n("5")),
+    )
+
+
+@pytest.mark.parametrize(
+    ("prior", "subtotal", "printed"),
+    [(n("3"), n("9"), "10"), (BLANK, n("9"), "7"), (DASH, BLANK, "7"), (ZERO, n("9"), "7")],
+    ids=["both_lines", "a_blank_line", "a_dash_and_no_subtotal", "a_zero_dash"],
+)
+def test_a_plus_lines_row_adds_its_children_that_print_a_value(
+    prior: Cell, subtotal: Cell, printed: str
+) -> None:
+    result = only(LINES, with_taxes(printed, n("2"), prior, subtotal))
+    lines = [key("current"), key("prior")] if prior in (n("3"), ZERO) else [key("current")]
+    assert (result.outcome, rows_of(result)) == (Outcome.PASS, [*lines, key("fees")])
+
+
+def test_a_plus_lines_row_whose_children_print_no_value_adds_itself() -> None:
+    result = only(LINES, with_taxes("14", BLANK, DASH, n("9")))
+    assert (result.outcome, rows_of(result)) == (Outcome.PASS, [TAXES, key("fees")])
+    empty = only(LINES, with_taxes("5", BLANK, DASH, NA))
+    assert (empty.outcome, rows_of(empty)) == (Outcome.PASS, [key("fees")])
+
+
+def test_an_unreadable_child_of_a_plus_lines_row_is_a_missing_operand() -> None:
+    unread = Unreadable("2.o", WORDS, UnreadableReason.NOT_A_NUMBER)
+    result = only(LINES, with_taxes("14", unread, BLANK, n("9")))
+    assert (result.outcome, rows_of(result)) == (
+        Outcome.MISSING_OPERAND,
+        [key("current"), key("fees")],
+    )
+
+
+def test_a_plus_lines_row_adds_no_memo_child() -> None:
+    memo = table(
+        root(n("9")),
+        row("of_which", n("4"), kind=RowKind.MEMO, parent=TAXES),
+        row("taxes", n("9"), kind=RowKind.SUBTOTAL),
+    )
+    result = only(LINES, memo)
+    assert (result.outcome, rows_of(result)) == (Outcome.PASS, [TAXES])
 
 
 def sparse(rows: Table, name: str) -> Table:
@@ -669,6 +724,7 @@ def test_a_total_row_is_never_one_of_its_own_parts(case: str, data: st.DataObjec
     checks = (
         ColumnSum("sum", total, (Plus(selector), Minus(selector)), ("total",), tolerance=EXACT),
         ColumnSum("printed", total, (PlusIfPrinted(selector),), ("total",), tolerance=EXACT),
+        ColumnSum("lines", total, (PlusLines(selector),), ("total",), tolerance=EXACT),
         ChildrenSum("children", selector, ("total",), tolerance=EXACT),
     )
     for check in checks:

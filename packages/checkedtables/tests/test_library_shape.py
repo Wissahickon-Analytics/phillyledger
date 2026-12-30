@@ -22,7 +22,7 @@ from typing import (
 import checkedtables
 from checkedtables.cells import Reading
 from checkedtables.checks.acks import AckKind
-from checkedtables.checks.dsl import CellRef, Check, RowSel
+from checkedtables.checks.dsl import CellRef, Check, RowSel, Term
 from checkedtables.grammar import Style, Values
 from checkedtables.kinds import Density, Grade, UnreadableReason
 from datadesk.core.fetch import PeriodRefusal, Refusal
@@ -158,6 +158,7 @@ FIELD_SNAPSHOT: dict[str, tuple[str, ...]] = {
     "Plus": ("rows",),
     "Minus": ("rows",),
     "PlusIfPrinted": ("rows",),
+    "PlusLines": ("rows",),
     "RowSum": ("id", "total", "parts", "rows", "tolerance", "severity"),
     "RowDifference": ("id", "minuend", "subtrahend", "result", "rows", "tolerance", "severity"),
     "ColumnSum": ("id", "total", "terms", "columns", "na_excluded", "tolerance", "severity"),
@@ -500,6 +501,7 @@ def test_closed_lists_are_pinned() -> None:
         "Has",
         "Except",
     ]
+    assert [c.__name__ for c in get_args(Term)] == ["Plus", "Minus", "PlusIfPrinted", "PlusLines"]
     assert [d.value for d in Density] == ["dense", "sparse"]
     assert [k.value for k in AckKind] == [
         "source_arithmetic",
