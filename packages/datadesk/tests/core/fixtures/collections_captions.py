@@ -1,7 +1,7 @@
 # The caption lines of page 1 of nine monthly collections reports, as PdfPlumberReader.page1_text
 # reads them, which is the text confirm_period sees at fetch. Read on December 30, 2026 from the old
 # repo's copies, ../gov-budget-data/data/phila/collections/monthly-<series>/<YYYY>_<MM>.pdf. The
-# last line of December 2022 is its footnote.
+# last line of January 2023 is its footnote, which names December.
 CAPTIONS = {
     ("collections_city", 2014, 7): (
         "C I T Y O F P H I L A D E L P H I A\n"
@@ -79,14 +79,14 @@ CAPTIONS = {
         "JUNE, 2017 BUDGET ESTIMATE (DECREASE) (DECREASE) CURRENT ESTIM\n"
         "PRELIM 2017 2016 2018 2017 ESTIMATE COLL."
     ),
-    ("collections_school", 2022, 12): (
+    ("collections_school", 2023, 1): (
         "School District of Philadelphia - Board of Education\n"
         "Comparative Statement of Net Revenue Collections\n"
-        "NECESSARY CURR PCT\n"
-        "JULY, 2021 FY2023 FY2023 MONTH OF DECEMBER INCREASE FISCAL YEAR TO DATE INCREASE ESTIM "
-        "TO MEET\n"
-        "TO ORIGINAL REVISED (DECREASE) (DECREASE) COLL. CURRENT\n"
-        "JUNE, 2022 BUDGET BUDGET 2023 2022 2023 2022 ESTIMATE\n"
+        "NECESSARY PCT\n"
+        "JULY, 2021 FY2023 FY2023 MONTH OF JANUARY INCREASE FISCAL YEAR TO DATE INCREASE TO MEET "
+        "CURR\n"
+        "TO ORIGINAL REVISED (DECREASE) (DECREASE) CURRENT ESTIM\n"
+        "JUNE, 2022 BUDGET BUDGET 2023 2022 2023 2022 ESTIMATE COLL.\n"
         "the current and prior allocations for the month of December 2023 and correspondingly "
         "2023 Fiscal Year To Date were entered incorrectly and will be adjusted in future reports."
     ),
