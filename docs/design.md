@@ -3894,7 +3894,8 @@ def to_release_rows(dataset: str, scope: Scope, table: Table, cut: CutPages, doc
     # scope is the one measures was built for, and gives the edition; doc gives the boxes;
     # withheld is DatasetSpec.withheld_in(edition), cells parsed and checked but not written
     # (decision 23, BSALES-Q32), so rows.py never imports the catalog. A HEADING row gives no
-    # row, since it holds no value (BH-C). Step 7 (S7-E): cut is
+    # row, since it holds no value (BH-C), and nor does a column that the edition does not print
+    # (S9-D). Step 7 (S7-E): cut is
     # the one the table was assembled from, and a row's bound_by is its page's in the cut:
     # POSITION for a page bind_by_position bound, which records no caption, or that prints no
     # caption and continues the page before it (Uncaptioned.CONTINUE), and CAPTION for
@@ -3913,7 +3914,8 @@ def to_release_rows(dataset: str, scope: Scope, table: Table, cut: CutPages, doc
     # its mark_meaning, reading DIRECT and proof UNCHECKED. A Dash that means zero gives value 0,
     # its rule as review_id, and the proof of the sums that read it.
     # ValueError for a Text and an Unreadable that no reading accepted, for a blank cell in a
-    # column its page does not print, and for a derived column that `dated_as` refuses
+    # column that its page does not print and another page does, and for a derived column that
+    # `dated_as` refuses
 def proof_of(report: CheckReport, gate: Gate, tables: Sequence[Table]) -> ProofMap: ...
     # the proof of each Amount of the tables and each Dash that means zero (section 8.3), UNCHECKED
     # for an untested value and for one the panel graded uncertain, whatever reads it (decisions

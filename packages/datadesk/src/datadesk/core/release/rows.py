@@ -260,17 +260,19 @@ def to_release_rows(
 ) -> tuple[ReleaseRow, ...]:
     """Write each published cell of one checked table as a release row.
 
-    A heading row gives no row, since it holds no value (`RowKind.HEADING`). A cell gives no
-    row when `withheld` names its row key and column (decision 23) or its column is
-    `NotPublished`. An `Amount` gives its number. A dash and a not-applicable mark give a row
-    with no number, their text and what it means, a blank cell a row with no number and no text,
-    and a cell that a null reading accepted a row with no number and the text OCR read, each with
-    proof UNCHECKED. A dash that means zero gives 0 and its proof (`_shown`). A derived column's
-    row has the kind `DERIVED` and the version NONE, and takes its window, `value_year` and period
-    from the stated column that `dated_as` gives. A row's `bound_by` is what bound the columns of
-    its own page in the cut: POSITION on a page that a HEADER_ILLEGIBLE note named or that prints
-    no caption, CAPTION on any other, a page with no drawn rule included. Every row has
-    `is_canonical` False until `select_canonical` decides it.
+    A heading row gives no row, since it holds no value (`RowKind.HEADING`), and nor does a
+    column that the edition does not print, as the City's monthly statement prints no revised
+    budget in most months. A cell gives no row when `withheld` names its row key and column
+    (decision 23) or its column is `NotPublished`. An `Amount` gives its number. A dash and a
+    not-applicable mark give a row with no number, their text and what it means, a blank cell a
+    row with no number and no text, and a cell that a null reading accepted a row with no number
+    and the text OCR read, each with proof UNCHECKED. A dash that means zero gives 0 and its
+    proof (`_shown`). A derived column's row has the kind `DERIVED` and the version NONE, and
+    takes its window, `value_year` and period from the stated column that `dated_as` gives. A
+    row's `bound_by` is what bound the columns of its own page in the cut: POSITION on a page
+    that a HEADER_ILLEGIBLE note named or that prints no caption, CAPTION on any other, a page
+    with no drawn rule included. Every row has `is_canonical` False until `select_canonical`
+    decides it.
 
     Parameters
     ----------
@@ -302,6 +304,8 @@ def to_release_rows(
         if row.kind is RowKind.HEADING:
             continue
         for column, cell in zip(table.columns, row.cells, strict=True):
+            if not column.printed:
+                continue
             spec = measure_for(measures, row.key, column.name)
             described = _described(spec, measures, row.key, scope)
             if (row.key, column.name) in withheld or described is None:
