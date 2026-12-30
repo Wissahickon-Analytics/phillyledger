@@ -440,28 +440,20 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     it is added. December 2022 prints PCT over TO MEET CURRENT ESTIMATE, and August, September and
     October 2026 print FY2027 ADAPTED BUDGET.
   - `core/release/plan.py::_null_notes` writes no manifest note for a dash or an N/A row.
-- **What part 1 of S9-E leaves for part 2** (December 30, 2026). Part 1 was built on 126 saved
-  copies of the School reports.
-  - Tests that read the archive: `test_each_inventoried_school_edition_parses`,
-    `test_the_school_inventory_holds_142_months_each_indexed_once`, the count of each line of
-    `docs/evidence/resolved/collections_school.tsv` over the 142 reports (the counts there are of
-    the 126), and `test_every_edition_of_every_dataset_releases`.
-  - The sha of the two January 2020 notes, and the June 2020 sha that `collections_school.toml`
-    names twice, are those of the saved copies. No CI fixture holds January 2020, so its two notes
-    are proved by the run over the saved files alone.
-  - The 11 pages of fact 15. Ten do not parse. February 2016 does: every sum holds, its text lines
-    agree with the drawn page, and its fault is one label printed twice. Look at it before its page
-    is paid for.
-  - In June and September 2016 the damage is in one label, `USE AND OCCUPANCY TAX TAX: C` and
-    `USE AND OCCUPANCY TAX TAX: PRIOR`, and their amounts cut with no finding. An `edition_labels`
-    line for each would match them without OCR.
-  - The saved January 2021 stops with two `heading_mismatch` and December 2022 with
-    `columns_out_of_order`. The saved June 2021, June 2022 and June 2023 parse, and every sum holds.
-    None of the five is the City's current file.
-  - The `DashRule` of August 2026. `PlusIfPrinted` already leaves a dash of the miscellaneous line
-    out of its sum, so the rule changes the published cell and not the sum.
-  - `test_two_columns_of_one_table_never_share_a_description` gains `ordinary` and `june_close` of
-    `collections_school`, as it does the City's.
+- **What S9-E still needs after the paid OCR run** (December 30, 2026). The 134 School reports that
+  read their text layer parse with no finding that blocks, and the other 11 wait for their envelopes.
+  - `test_each_inventoried_school_edition_parses` fails for those 11 alone until the run.
+  - Two pages draw the labels of the Use and Occupancy tax cut. June 2016 shows a sliver of the C and
+    of the P after `USE AND OCCUPANCY TAX:`, and its text layer has both letters. May 2018 shows the
+    upper half of the three labels. OCR may read them wrong, and an `edition_labels` line can name
+    what it reads.
+  - The count of each line of `docs/evidence/resolved/collections_school.tsv` over the 142 reports.
+    The counts there are of the 126, but that of December 2022.
+  - The old release's June 2021, June 2022 and June 2023 are other reports, in the ordinary form
+    with no accruals. The comparison stops on them, since the close prints no month's increase.
+  - `test_every_edition_of_every_dataset_releases`.
+  - `test_two_columns_of_one_table_never_share_a_description` fails here until the rebase on S9-D
+    brings the City's two eras. The School's are in it.
 - **The step 5 follow-ups that belong to a later step, for the plans of steps 6, 7, 8, 9, 10
   and 13** (November 28, 2026, the step 5 cleanup). 31 of the 58 items kept in
   `docs/followups.md`, under "Follow-ups after step 5", name a later step's plan. Each step's

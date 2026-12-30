@@ -1046,4 +1046,4 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   and `rows.py` of the kit 261 (290).
 - **The School table against its estimate** (December 30, 2026, S9-E). `collections_school.py` holds
   140 lines (estimate 120). `read_statement` came out of `collections_city.py`, which holds 214
-  (from 274), and into `collections_common.py`, which holds 290 (from 236).
+  (from 274), and into `collections_common.py`, which holds 296 (from 236).

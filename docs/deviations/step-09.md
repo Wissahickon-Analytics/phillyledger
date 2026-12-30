@@ -242,3 +242,19 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
 - **Two gaps are closed** (December 30, 2026, S9-E). Section 17.3 listed the order of a close page's
   columns and the School's stacked labels as unread. The saved pages show both. Design section
   17.3.
+- **Eleven School reports take their words from OCR** (December 30, 2026, S9-E). The text layer of
+  eight splits or joins amounts. That of February, June and September 2016 only paints one line
+  twice, and February parses from it with every sum held. The drawn pages show each amount clean.
+  Each report has a records file that sends page 1 to OCR, and `read_statement` uses its
+  `[[table_pages]]`. `datadesk ocr` lists those 11 pages and no other.
+  `test_the_record_that_names_the_page_ocr_reads_is_used`. Design section 5.3.
+- **One dash of August 2026 is zero** (December 30, 2026, S9-E). For the month, the miscellaneous
+  line prints a dash, (68,436) for the year before and an increase of 68,436, so the dash is 0
+  (MSCH-Q24), and it is published as 0. The dashes of September and October 2026 and of the earlier
+  reports keep no value, since the plan names August alone. A choice of the build.
+  `test_the_dash_of_august_2026_is_zero_by_its_one_rule`. Design section 5.3.
+- **The old release read another file for five months** (December 30, 2026, S9-E). The City has
+  replaced the School reports of 2021-01, 2021-06, 2022-06, 2022-12 and 2023-06. January 2021 has
+  no other number. December 2022 has 16, resolved as `file_replaced` in
+  `docs/evidence/resolved/collections_school.tsv`: what is left and the percent now read the
+  revised budget (MSCH-Q48). The three Junes are now closes with accruals.

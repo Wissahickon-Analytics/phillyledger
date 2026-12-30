@@ -5645,7 +5645,7 @@ def read_statement(table: str, eras: tuple[Era, ...], doc: Document,
                    ctx: ParseContext) -> ParseResult:
     schema = ctx.schema(table)
     pages: list[PageLines] = []
-    used: set[str] = set()
+    _, used = declared_run(ctx.table_pages, table)    # the pages that OCR reads (S9-E)
     for page in doc.pages:
         cleaned = split_welds(dedupe_overprint(page))                          # MCITY-Q18, Q62
         lines, dropped = drop_noted_lines(group_lines(cleaned), ctx.notes, page.number)
@@ -5836,6 +5836,10 @@ saved reports whose text layer is whole and whose file is the City's current one
 - June 2020 prints one line where the months beside it print two. The line has the key of the
   payment in lieu of taxes, and it holds the other line's 4,619 too (MSCH-Q23). From September 2020
   the one line has a key of its own, `line=pilot_and_miscellaneous_non_tax`.
+- The 11 pages with a broken text layer take their words from OCR, by an OCR `[[word_source]]` and
+  a `[[table_pages]]` for page 1 of each (`docs/plans/step-09.md`, fact 15).
+- One `DashRule` makes the month of the miscellaneous line zero in August 2026. The row prints a
+  dash, (68,436) for the year before and an increase of 68,436 (MSCH-Q24).
 
 ### 5.4 Budget in Brief cross-table check
 
