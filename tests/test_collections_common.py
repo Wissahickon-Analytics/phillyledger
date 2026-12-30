@@ -19,7 +19,7 @@ from checkedtables.pipeline import CutPages, Layout, cut_pages
 from checkedtables.refs import Box, Sha256, WordRef
 from checkedtables.rows import RawRow, stray_findings
 from checkedtables.table import Severity, TableId
-from checkedtables.text import normalize_label, squash
+from checkedtables.text import parse_label
 from checkedtables.words import Page, Word, WordSource
 from datadesk.core.domain import EditionKey, Period
 from datadesk.core.measures import Basis, Derived, MeasureSet, Scope, Stated
@@ -193,7 +193,7 @@ def test_each_fixture_page_cuts_the_cells_of_its_labeled_file(series: str, end: 
     printed = [
         (
             raw.page,
-            squash(normalize_label(label(raw))),
+            label(raw),
             {**dict.fromkeys(columns, ""), **texts(raw)},
         )
         for raw in rows
@@ -201,7 +201,7 @@ def test_each_fixture_page_cuts_the_cells_of_its_labeled_file(series: str, end: 
     expected = [
         (
             page,
-            squash(normalize_label(row["row_label"])),
+            row["row_label"],
             {column: row[column] for column in columns},
         )
         for page in fixture_pages()[series, end]
@@ -394,6 +394,15 @@ def raw(label_text: str, *amounts: str, page: int = 1, index: int = 0) -> RawRow
         for at, (name, amount) in enumerate(zip(columns, amounts, strict=True))
     )
     return RawRow(page, (), words, cells, (), None, 0.0)
+
+
+def test_a_footnote_mark_alone_in_a_number_lane_goes_to_the_label() -> None:
+    mark, amount = word("*", 122, 8), word("1,234", 900, 9)
+    line = replace(raw("TOTAL TAX REVENUE", "", "", ""), stray=(mark, amount))
+    (lifted,) = lift_label_words([line])
+    printed = parse_label((), lifted.label_words)
+    assert (printed.printed, printed.marks) == ("TOTAL TAX REVENUE *", ("*",))
+    assert lifted.stray == (amount,)
 
 
 def rows_of(*raws: RawRow) -> list[tuple[str, str]]:

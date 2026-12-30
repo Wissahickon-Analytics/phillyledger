@@ -158,7 +158,7 @@ MCITY-Q14	checkedtables.columns.bind_columns	Current estimate and prior-year bud
 MCITY-Q15	checkedtables.columns.bind_columns	Revised budget is an optional ColumnSpec.
 MCITY-Q16	checkedtables.columns.choose_era	CLOSE era chosen by "NET ACCRUALS" caption.
 MCITY-Q17	checkedtables.checks.dsl.CheckSet	Declared July check: month equals FYTD; equal neighbours are never deduplicated by value.
-MCITY-Q18	datadesk.core.tables.collections_common.dedupe_overprint	Removes overlapping same-text and comma-less twins, the pieces of a number printed whole over them, and labels painted without the spaces of the words they cover. Never creates a word.
+MCITY-Q18	datadesk.core.tables.collections_common.dedupe_overprint	Removes overlapping same-text and comma-less twins, the pieces of a number printed whole over them, and labels painted without the spaces of the words they cover. A label that alone prints a hyphen stays and takes their spaces. Never creates a word.
 MCITY-Q19	checkedtables.rows.stray_findings	A twin in a neighbouring lane either lexes Unreadable or leaves a numeric stray, both blocking.
 MCITY-Q20	datadesk.core.tables.collections_common.attach_stacked_labels	Runs only inside STACKED_LABELS, 2014-07 to 2015-11. Outside the window an amount-only line under a heading is an orphan finding.
 MCITY-Q21	checkedtables.rows.Truncation	RowSchema.truncation=UNIQUE_PREFIX: a printed prefix of exactly one label matches, after exact and squashed stages fail, with a WARN finding naming the full label.

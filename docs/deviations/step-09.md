@@ -73,6 +73,14 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   built. Pieces of a number over the whole print on five of the 14 and are dropped (MCITY-Q18).
   `test_each_fixture_page_cuts_the_cells_of_its_labeled_file` in `tests/test_collections_common.py`
   holds 8 of the 14. Design section 5.3.
+- **A label keeps each mark that its page prints** (December 30, 2026, S9-C). City January 2017
+  paints ALLOTHERLOCALNON-TAXES over the same words with no hyphen, and dropping it lost the
+  hyphen. In September and October 2014 and March 2015 the `*` of TOTAL TAX REVENUE stood alone in a
+  number lane and was left a stray word. Over the 283 reports that the test's layout cuts, these four
+  labels change and no other label or cell does, and no word is stray.
+  `test_each_fixture_page_cuts_the_cells_of_its_labeled_file` now compares each label as printed, and
+  `test_a_footnote_mark_alone_in_a_number_lane_goes_to_the_label` holds the mark, both in
+  `tests/test_collections_common.py`. Design section 5.3.
 - **Three more helpers of the two tables** (December 30, 2026, S9-C). `split_welds` and
   `lift_label_words` take a label off the number columns (MCITY-Q62, MSCH-Q40).
   `orphan_findings` names a line of amounts with no label. `match_rows` alone would call it

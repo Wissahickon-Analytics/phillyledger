@@ -5768,11 +5768,12 @@ What the module shows:
   where one word covers nine tenths of the other's box (step 9, S9-C). One is a twin with the same
   text or the same digits without commas. Another is a piece of a number that is printed whole over
   it. The third is a label painted without spaces, whose letters equal those of the words it covers
-  ("PICAWAGETAX" over "PICA", "WAGE", "TAX"). No saved file prints an amount inside a label span,
-  so none is looked for (MCITY-Q18).
+  ("PICAWAGETAX" over "PICA", "WAGE", "TAX"). When such a label prints a mark that those words
+  lack, it takes their spaces and they are dropped, so "ALLOTHERLOCALNON-TAXES" keeps its hyphen.
+  No saved file prints an amount inside a label span, so none is looked for (MCITY-Q18).
 - A label may print over the number columns or be one word with its number (MCITY-Q62, MSCH-Q40).
   `split_welds` cuts such a word, and `lift_label_words` gives the label each word of a cell that is
-  no value word.
+  no value word, and each footnote mark that `cut_line` left stray.
 - `join_displaced_cells` joins a line of amounts alone to the row just above or below it that prints
   a label and a value and is blank in each column the line fills (MCITY-Q63, MSCH-Q41). A line that
   fits neither row or both stays alone, so it is an orphan finding. The rule has no distance limit.

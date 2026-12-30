@@ -3,7 +3,7 @@
 Both statements print one row for each tax and total over four or fewer pages, with one form of
 columns and the same print faults. Some pages print a line twice over itself, a label over the
 number columns, or a cell off the line of its row. Each helper here takes one fault away before
-the rows are matched. It drops, cuts or moves a printed word, and changes no glyph.
+the rows are matched. It drops, cuts, moves or spaces a printed word, and changes no glyph.
 """
 
 from collections.abc import Sequence
@@ -72,10 +72,11 @@ def dedupe_overprint(page: Page) -> Page:
     two words that differ in commas and points alone, as ``134.09%`` over ``13409%``, the longer
     stays, and of two equal words the first. A piece of a number is dropped, as the ``(`` and the
     ``,`` over ``(595,089)``. A label painted without its spaces is dropped, as PICAWAGETAX over
-    PICA, WAGE and TAX.
+    PICA, WAGE and TAX. One that alone prints a hyphen or another mark stays in place of the words
+    under it, and takes their spaces (`_spaced`).
     """
-    kept = {word.ref for line in group_lines(page) for word in _printed_once(line.words)}
-    return replace(page, words=tuple(word for word in page.words if word.ref in kept))
+    kept = {word.ref: word for line in group_lines(page) for word in _printed_once(line.words)}
+    return replace(page, words=tuple(kept[word.ref] for word in page.words if word.ref in kept))
 
 
 def split_welds(page: Page) -> Page:
@@ -94,7 +95,9 @@ def lift_label_words(raws: Sequence[RawRow]) -> tuple[RawRow, ...]:
 
     A label on a line of its own crosses the first columns, as TOTAL PICA AND CITY WAGE TAX does,
     and page 2 of the City's January 2016 prints a label on both sides of its first number
-    (MCITY-Q62). A cell keeps its numbers, dashes and ``N/A``, and gives the label the rest.
+    (MCITY-Q62). A cell keeps its numbers, dashes and ``N/A``, and gives the label the rest. The
+    label also takes a footnote mark that `cut_line` left stray, as it does the ``*`` of TOTAL TAX
+    REVENUE, alone in a number lane on page 3 of the City's September 2014.
     """
     return tuple(_lifted(raw) for raw in raws)
 
@@ -257,7 +260,16 @@ def money_measures(era: Era, scope: Scope) -> MeasureSet:
 def _printed_once(words: Sequence[Word]) -> list[Word]:
     """Return the words of a line without its second copies, its pieces and its joined labels."""
     once = [word for word in words if not any(_is_copy(word, other) for other in words)]
-    return [word for word in once if not _is_piece(word, once) and not _is_joined(word, once)]
+    kept: list[Word] = []
+    under: list[Word] = []
+    for word in once:
+        copy = _split_copy(word, once)
+        if copy and (spaced := _spaced(word, copy)):
+            kept.append(spaced)
+            under.extend(copy)
+        elif not copy and not _is_piece(word, once):
+            kept.append(word)
+    return [word for word in kept if word not in under]
 
 
 def _covers(over: Word, under: Word) -> bool:
@@ -293,18 +305,33 @@ def _is_piece(word: Word, words: Sequence[Word]) -> bool:
     )
 
 
-def _is_joined(word: Word, words: Sequence[Word]) -> bool:
-    """Return whether a word is a label that the words under it print with their spaces.
+def _split_copy(word: Word, words: Sequence[Word]) -> list[Word]:
+    """Return the words under a joined label that print it with its spaces, or none.
 
-    Only letters count, since January 2017 paints ALLOTHERLOCALNON-TAXES over ALL OTHER LOCAL NON
-    TAXES (MCITY-Q18). So a number is never one.
+    Only letters count, since a joined label may print a mark that its copy lacks (`_spaced`). So a
+    number has no such copy.
     """
 
     def letters(of: Sequence[Word]) -> str:
         return "".join(glyph for each in of for glyph in each.text if glyph.isalpha())
 
     under = [other for other in words if other.ref != word.ref and _covers(word, other)]
-    return len(under) > 1 and letters([word]) == letters(under) != ""
+    return under if len(under) > 1 and letters([word]) == letters(under) != "" else []
+
+
+def _spaced(label: Word, copy: Sequence[Word]) -> Word | None:
+    """Return a joined label with its copy's spaces, or None when it prints no mark of its own.
+
+    January 2017 paints ALLOTHERLOCALNON-TAXES over ALL OTHER LOCAL NON TAXES, so the joined label
+    alone prints the hyphen, where its copy prints a space (MCITY-Q18).
+    """
+    text, rest = "", label.text
+    for word in copy:
+        mark, _, rest = rest.partition(word.text)
+        text += (mark or " ") + word.text
+    text = (text + rest).strip()
+    has_marks = text.replace(" ", "") == label.text != "".join(word.text for word in copy)
+    return replace(label, text=text) if has_marks else None
 
 
 def _lifted(raw: RawRow) -> RawRow:
@@ -314,10 +341,13 @@ def _lifted(raw: RawRow) -> RawRow:
         values = tuple(word for word in words if has_values(Line(raw.page, (word,), word.box)))
         lifted.extend(word for word in words if word not in values)
         kept.append((name, values))
+    marks = tuple(word for word in raw.stray if word.text.startswith("*"))
+    lifted.extend(marks)
     if not lifted:
         return raw
     label = replace(raw, cells=tuple((name, ()) for name, _ in raw.cells), stray=())
-    rest = replace(raw, prefix=(), label_words=tuple(lifted), cells=tuple(kept))
+    stray = tuple(word for word in raw.stray if word not in marks)
+    rest = replace(raw, prefix=(), label_words=tuple(lifted), cells=tuple(kept), stray=stray)
     return join_rows(label, rest)
 
 
