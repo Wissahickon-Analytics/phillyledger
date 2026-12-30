@@ -133,12 +133,12 @@ def cut_pages(
     of pull request 105).
 
     Under ``Uncaptioned.CONTINUE`` a page after a grid page is no commentary, so a table may print
-    its captions on its first page alone, as the monthly City collections do from July 2024
-    (MCITY-Q61). Such a page takes the columns that the page before it bound, in order, when its
-    lanes are as many and each ends within one glyph, the median one of its value words, of where
-    that page's lane ends. A page of the table with no body line, whatever captions it prints,
-    gives no row and a WARN ``page_without_rows``, as page 3 of the City's report of September
-    2022 does (MCITY-Q61), or the BLOCK ``row_in_header`` when one of its lines ends in a value.
+    its captions on its first page alone, as the monthly collections do (MCITY-Q61). Such a page
+    takes the columns that the page before it bound, in order, when its lanes are as many and each
+    ends within one glyph, the median one of its value words, of where that page's lane ends. A
+    page of the table with no body line, whatever captions it prints, gives no row and a WARN
+    ``page_without_rows`` (MCITY-Q61), or the BLOCK ``row_in_header`` when one of its lines ends
+    in a value.
 
     Parameters
     ----------
@@ -158,9 +158,9 @@ def cut_pages(
         The cut pages. Otherwise the BLOCK finding that stops the table, with the subject
         ``"<doc sha8>:<table>"``: ``commentary_after_grid`` for a commentary page after
         a grid page, ``no_grid_page`` when no page that the caller did not name prints an
-        era's caption, or none of a table that continues holds a row, a finding of `choose_era`
-        when a page's header names no one era in range, ``eras_differ_by_page`` when a page names
-        another era than the first, a finding of `bind_columns` or `bind_by_position`,
+        era's caption, or when no page of a table that continues holds a row, a finding of
+        `choose_era` when a page's header names no one era in range, ``eras_differ_by_page`` when a
+        page names another era than the first, a finding of `bind_columns` or `bind_by_position`,
         ``continuation_lanes_differ`` when the lanes of a page with no caption are not those of the
         page before it, and ``columns_differ_by_page`` when a page binds other column names than
         the first.

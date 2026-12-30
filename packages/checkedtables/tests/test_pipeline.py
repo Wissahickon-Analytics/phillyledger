@@ -233,13 +233,15 @@ def test_an_uncaptioned_page_whose_lanes_are_others_stops_the_table() -> None:
 
 def test_a_page_of_a_table_that_continues_with_no_row_is_a_warning() -> None:
     pages = (CAPTIONED, page(4, header()), page(5, COMMENTARY), page(6, TOTAL))
-    cut = cut_of(cut_pages(ONWARD, pages, ON))
+    cut = cut_of(cut_pages(ONWARD, (page(2, COMMENTARY), *pages), ON))
     assert [each.number for each in cut.pages] == [3, 6]
     assert [(f.severity, f.code, f.page) for f in cut.findings] == [
+        (Severity.WARN, "commentary_page", 2),
         (Severity.WARN, "page_without_rows", 4),
         (Severity.WARN, "page_without_rows", 5),
     ]
     assert stop_of(cut_pages(ONWARD, (page(4, header()),), ON)).code == "no_grid_page"
+    assert stop_of(cut_pages(LAYOUT, pages[:2], ON)).code == "column_unbound"
 
 
 def test_a_row_that_the_body_rule_does_not_know_on_a_page_with_no_other_is_a_finding() -> None:
