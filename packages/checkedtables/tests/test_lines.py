@@ -374,6 +374,14 @@ def test_value_words_end_a_row_with_values() -> None:
         assert not has_values(line(f"Taxes {text}")), text
 
 
+def test_a_spreadsheet_error_ends_a_row_with_a_value() -> None:
+    # MCITY-Q59, MSCH-Q39
+    for error in ("#DIV/0!", "#VALUE!", "#REF!"):
+        assert has_values(line(f"Other Non Tax {error}")), error
+    for text in ("#DIV/0", "#NAME?", "DIV"):
+        assert not has_values(line(f"Other Non Tax {text}")), text
+
+
 def test_page_lines_carry_the_source_and_the_text() -> None:
     page = page_from_text("#ocr\nCASH\xa0FLOW  PROJECTIONS\n\nNon \u2010 Tax 1,234", SHA, 2)
     found = page_lines(page)

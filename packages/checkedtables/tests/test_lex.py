@@ -881,6 +881,12 @@ def test_a_fund_that_prints_n_a_is_not_applicable() -> None:
     assert lexed("N/A", CASH) == NotApplicable("N/A", (WordRef(SHA, 1, 0),))
 
 
+def test_a_spreadsheet_error_is_not_applicable_and_keeps_its_text() -> None:
+    # MCITY-Q59, MSCH-Q39
+    for error in ("#DIV/0!", "#VALUE!", "#REF!"):
+        assert lexed(error, CASH) == NotApplicable(error, (WordRef(SHA, 1, 0),)), error
+
+
 def test_a_fused_money_lane_is_unreadable() -> None:
     # MSCH-Q29
     assert reason("1,234 5") == "two_tokens"
