@@ -52,7 +52,7 @@ in a run of December 29, 2026.
 | `qcmr_positions` | `qcmr:2007-06-30:none` | 600 |
 
 - **It adds 9,550 rows. It changes no value and no entity, and `removed` is empty.** The sha of the
-  diff is `1df8199ad9a0f3a4d4185dad0dc5bf9fedcc4c68763931b36f6cea209492eb61`.
+  diff is `a24dfd58b666eaf59e92eb75f71242a701fdae11040271ea4a841481e26a4898`.
 - **The diff lists 240 rows under `key_changed`.** They are the counts of FY2013 that decision 64
   takes out of Table P-1, and `docs/evidence/fy2013-counts/removed.tsv` holds each with its value
   before and none after. The release waits for `--accept-diff` with the sha because of them.
