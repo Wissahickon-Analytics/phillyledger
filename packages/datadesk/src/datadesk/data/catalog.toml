@@ -414,6 +414,7 @@ tables = ["collections_city"]
 vintage = "all_vintages"
 notes = [
   "Every check of the release compares cells within one edition. Comparisons across editions run at WARN and decide nothing.",
+  "Some amounts are printed under another month, year or line than their own, and each is published where it prints. Footnotes say so in 25 reports: 20 of August 2020 to May 2022, three of December 2022 to February 2023, and those of March and April 2024.",
 ]
 
 [[dataset]]
