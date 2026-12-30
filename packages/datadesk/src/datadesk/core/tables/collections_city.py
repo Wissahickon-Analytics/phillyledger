@@ -155,7 +155,6 @@ _GFP_BLOCKS = (
     *_GENERAL_FUND_PARKING,
     RowKey.of(block="other_taxes", tax="realty_transfer"),
     RowKey.of(block="other_taxes", tax="outdoor_advertising"),
-    RowKey.of(block="other_taxes", tax="beverage"),
     RowKey.of(block="other_taxes", line="total", tax="beverage"),
     RowKey.of(block="other_taxes", tax="construction_impact"),
     RowKey.of(block="other_taxes", line="all_other"),

@@ -262,7 +262,7 @@ within = "block=other_taxes|line=heading"
 # One line to December 2017, named SWEETENED BEVERAGE TAX in 2016, and from January 2018 a heading
 # with two lines and a total.
 [[row]]
-key = "block=other_taxes|tax=beverage"
+key = "block=other_taxes|line=total|tax=beverage"
 entity = "phl_tax_beverage"
 parent = "line=total_tax_revenue"
 within = "block=other_taxes|line=heading"
@@ -560,7 +560,7 @@ parent = "block=dedicated_funds|line=total_hotel_fund"
 within = "line=total_general_fund"
 until = "2020-01-31"
 [[row]]
-key = "block=dedicated_funds|line=hotel_fund"
+key = "block=dedicated_funds|line=total_hotel_fund"
 labels = ["HOTEL TAX"]
 within = "line=total_general_fund"
 since = "2020-02-01"
