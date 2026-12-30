@@ -65,6 +65,7 @@ PURE_IMPORTS: dict[str, tuple[str, ...]] = {
         "enum.IntEnum",
         "enum.StrEnum",
         "hashlib.sha256",
+        "html.parser.HTMLParser",
         "io.StringIO",
         "itertools.accumulate",
         "itertools.pairwise",

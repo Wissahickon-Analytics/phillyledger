@@ -3,12 +3,20 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
+from types import MappingProxyType
 
 from checkedtables.table import Finding, Severity
 from datadesk.core.catalog import SourceCatalog
 from datadesk.core.domain import ArchiveIndex, EditionKey, Via
 from datadesk.core.listings import ListedLink, Listing
 from datadesk.core.listings.titles import SkipReason
+
+WARNED_SKIPS = MappingProxyType(
+    {
+        SkipReason.NOT_A_QUARTER_END: "reads as a report whose date is not a quarter end",
+        SkipReason.NOT_A_MONTH_OF_ITS_PAGE: "names no month of the fiscal year of its page",
+    }
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -89,8 +97,8 @@ def plan_watch(
     is still requested, and `plan_fetch` judges the bytes by their sha. A capture of a listed
     source is requested, with its stamp as listed_at and `Via.WAYBACK`, when its edition is not
     dropped, has no indexed version and has no kept link. The requests are in edition order.
-    Each link skipped as `SkipReason.NOT_A_QUARTER_END` is a WARN finding with the code
-    not_a_quarter_end. `today` is not read yet.
+    Each link skipped for a reason of `WARNED_SKIPS` is a WARN finding with that reason as its
+    code. `today` is not read yet.
     """
     kept = [
         (link.edition, link)
@@ -108,7 +116,7 @@ def plan_watch(
     indexed = {version.edition for version in index.versions}
     captured = (
         FetchRequest(edition, capture.url, capture.title, capture.stamp, "new", Via.WAYBACK)
-        for source in (catalog.entry(listing.source) for listing in listings)
+        for source in map(catalog.entry, dict.fromkeys(listing.source for listing in listings))
         for capture in source.captures
         if (edition := capture.edition(source.series)).period.end >= source.first_period_end
         and edition not in indexed
@@ -118,14 +126,13 @@ def plan_watch(
     findings = tuple(
         Finding(
             Severity.WARN,
-            "not_a_quarter_end",
+            link.skip_reason.value,
             link.url,
-            f"{link.title!r} reads as a report whose date is not a quarter end, "
-            "so it is not fetched",
+            f"{link.title!r} {WARNED_SKIPS[link.skip_reason]}, so it is not fetched",
         )
         for listing in listings
         for link in listing.links
-        if link.skip_reason is SkipReason.NOT_A_QUARTER_END
+        if link.skip_reason is not None and link.skip_reason in WARNED_SKIPS
     )
     return WatchPlan(fetch, (), (), findings)
 

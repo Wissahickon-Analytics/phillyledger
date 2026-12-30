@@ -1,11 +1,11 @@
 """Read catalog.toml with strict pydantic models.
 
 The file holds one ``[[source]]`` table for each listing, with the fields of `SourceEntry` and its
-captures as ``[[source.capture]]`` tables, and one ``[[dataset]]`` table for each dataset, with
-the fields of `DatasetSpec`, its withheld records as ``[[dataset.withheld]]`` tables and their
-rows as `RowKey` text. Each record is read on its own, and its reader builds the core's value, so
-a withheld record that names nothing is a finding of its dataset, and a capture that names no
-quarter one of its source.
+captures as ``[[source.capture]]`` tables and its mistitled files as ``[[source.mistitled]]``
+tables, and one ``[[dataset]]`` table for each dataset, with the fields of `DatasetSpec`, its
+withheld records as ``[[dataset.withheld]]`` tables and their rows as `RowKey` text. Each record is
+read on its own, and its reader builds the core's value, so a withheld record that names nothing is
+a finding of its dataset, and a capture that names no quarter one of its source.
 """
 
 from collections import Counter
@@ -22,6 +22,7 @@ from datadesk.core.catalog import (
     Capture,
     DatasetSpec,
     ListingShape,
+    Mistitled,
     SourceCatalog,
     SourceEntry,
     Withheld,
@@ -57,6 +58,20 @@ class _Capture(BaseModel):
         return Capture(self.period_end, self.url, self.title, self.found_on)
 
 
+class _Mistitled(BaseModel):
+    """One ``[[source.mistitled]]``."""
+
+    model_config = ConfigDict(strict=True, extra="forbid")
+
+    url: str
+    period_end: date
+    reason: str
+
+    def mistitled(self) -> Mistitled:
+        """Return the record as the core holds it, which refuses a day that ends no month."""
+        return Mistitled(self.url, self.period_end, self.reason)
+
+
 class _Source(BaseModel):
     """One ``[[source]]``. A date and time is not a date."""
 
@@ -69,6 +84,7 @@ class _Source(BaseModel):
     category: str
     first_period_end: date
     capture: list[Annotated[Capture, built_by(_Capture.capture, _Capture)]] = []
+    mistitled: list[Annotated[Mistitled, built_by(_Mistitled.mistitled, _Mistitled)]] = []
 
     def entry(self) -> SourceEntry:
         """Return the source as the core holds it."""
@@ -80,6 +96,7 @@ class _Source(BaseModel):
             self.category,
             self.first_period_end,
             tuple(self.capture),
+            tuple(self.mistitled),
         )
 
 

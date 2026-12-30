@@ -85,6 +85,12 @@ def bib(year: int, stage: Stage) -> EditionKey:
     return EditionKey("bib", Period(date(year - 1, 7, 1), date(year, 6, 30)), stage)
 
 
+def month(series: str, year: int, number: int) -> EditionKey:
+    start = date(year, number, 1)
+    following = date(year + number // 12, number % 12 + 1, 1)
+    return EditionKey(series, Period(start, following - timedelta(days=1)))
+
+
 def report_title(day: date, manager: str = "Managers", dash: str = "-") -> str:
     return f"Quarterly City {manager} Report {dash} {NAMES[day.month]} {day.day}, {day.year}"
 
@@ -185,6 +191,38 @@ def test_title_rules_hold_the_qcmr_rule() -> None:
 
 def test_title_rules_hold_the_bib_rule() -> None:
     assert TITLE_RULES["bib"] is bib_title
+
+
+@pytest.mark.parametrize("series", ["collections_city", "collections_school"])
+@pytest.mark.parametrize(
+    ("title", "year", "number"),
+    [
+        ("October 2026 School monthly revenue collections", 2026, 10),
+        ("October 2015 Schools District revenue collections", 2015, 10),
+        ("December 2015 City revenue collections", 2015, 12),
+        ("July 2023 (Prelim)", 2023, 7),
+        ("February 2024", 2024, 2),
+    ],
+)
+def test_a_collections_title_gives_the_month_it_opens_with(
+    series: str, title: str, year: int, number: int
+) -> None:
+    assert TITLE_RULES[series](title) == month(series, year, number)
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        pytest.param("December School District revenue collections", id="no_year"),
+        pytest.param("Febuary 2024", id="a_word_that_names_no_month"),
+        pytest.param("FY 2024 School monthly revenue collections", id="a_fiscal_year"),
+        pytest.param("July 20235", id="a_year_run_on_into_another_digit"),
+    ],
+)
+def test_a_collections_title_that_opens_with_no_month_is_skipped_with_a_reason_that_warns(
+    title: str,
+) -> None:
+    assert TITLE_RULES["collections_school"](title) is SkipReason.NOT_A_MONTH_OF_ITS_PAGE
 
 
 def test_each_budget_in_brief_title_of_the_feed_gives_its_edition() -> None:

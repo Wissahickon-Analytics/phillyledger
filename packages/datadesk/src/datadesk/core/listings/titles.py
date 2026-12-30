@@ -7,7 +7,8 @@ from re import compile
 from types import MappingProxyType
 
 from datadesk.core.domain import EditionKey, Period, Stage
-from datadesk.core.periods import MONTHS, QUARTER_ENDS
+from datadesk.core.periods import MONTHS, QUARTER_ENDS, fiscal_period
+from datadesk.core.vocab import Window
 
 QCMR_REPORT = compile(
     r"Quarterly City Manager'?s Report\s+[-–]\s+"
@@ -19,6 +20,7 @@ BIB_STAGES = (
     (Stage.ADOPTED, compile(r"(?i)\bApproved\s+by\b")),
     (Stage.PROPOSED, compile(r"(?i)\bProposed\s+to\b")),
 )
+COLLECTIONS_MONTH = compile(r"(?P<month>[A-Za-z]+)\s+(?P<year>[1-9]\d{3})(?!\d)")
 
 
 class SkipReason(StrEnum):
@@ -35,12 +37,16 @@ class SkipReason(StrEnum):
     UNSTAGED
         A Budget in Brief title that names its fiscal year and no budget stage, such as
         "FY2024 Budget in Brief" (BIB-Q04).
+    NOT_A_MONTH_OF_ITS_PAGE
+        A title of a monthly report that names no month, or a month outside the fiscal year of
+        the page that lists it.
     """
 
     INFOGRAPHIC = "infographic"
     UNRELATED = "unrelated"
     NOT_A_QUARTER_END = "not_a_quarter_end"
     UNSTAGED = "unstaged"
+    NOT_A_MONTH_OF_ITS_PAGE = "not_a_month_of_its_page"
 
 
 def qcmr_title(title: str) -> EditionKey | SkipReason:
@@ -99,6 +105,31 @@ def bib_title(title: str) -> EditionKey | SkipReason:
     return EditionKey("bib", Period(date(end.year - 1, 7, 1), end), stages[0])
 
 
+def collections_title(series: str, title: str) -> EditionKey | SkipReason:
+    """Read a listing title of the monthly collections as its edition, or as the reason to skip it.
+
+    A title opens with its month and calendar year, such as "October 2026 School monthly revenue
+    collections", and the words after them vary. The month comes from the title alone, never from
+    the URL, since the file of July 2025 of the School District is named 2026 (MSCH-Q02).
+
+    Returns
+    -------
+    EditionKey | SkipReason
+        The calendar month, or `SkipReason.NOT_A_MONTH_OF_ITS_PAGE` for any other title.
+        `parse_listing` gives that reason too for a month that the page's fiscal year lacks.
+    """
+    opening = COLLECTIONS_MONTH.match(title)
+    month = MONTHS.get(opening["month"].casefold()) if opening else None
+    if opening is None or month is None:
+        return SkipReason.NOT_A_MONTH_OF_ITS_PAGE
+    return EditionKey(series, fiscal_period(Window.MONTH, int(opening["year"]), (month, month)))
+
+
 TITLE_RULES: MappingProxyType[str, Callable[[str], EditionKey | SkipReason]] = MappingProxyType(
-    {"qcmr": qcmr_title, "bib": bib_title}
+    {
+        "qcmr": qcmr_title,
+        "bib": bib_title,
+        "collections_city": lambda title: collections_title("collections_city", title),
+        "collections_school": lambda title: collections_title("collections_school", title),
+    }
 )

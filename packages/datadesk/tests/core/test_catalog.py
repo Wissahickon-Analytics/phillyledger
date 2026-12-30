@@ -2,12 +2,14 @@ from dataclasses import replace
 from datetime import date
 
 import pytest
+from packages.datadesk.tests.core.fixtures.collections_pages import DECEMBER_2014_URL
 
 from checkedtables.table import RowKey
 from datadesk.core.catalog import (
     Capture,
     DatasetSpec,
     ListingShape,
+    Mistitled,
     SourceCatalog,
     SourceEntry,
     Withheld,
@@ -22,6 +24,20 @@ QCMR = SourceEntry(
     listing_url="https://api.phila.gov/phila/document-finder/v1/151831",
     category="Quarterly City Managers Report",
     first_period_end=date(2021, 9, 30),
+)
+MISTITLED = Mistitled(
+    url=DECEMBER_2014_URL,
+    period_end=date(2014, 12, 31),
+    reason="Two pages title the report of December 2014 as December 2015.",
+)
+SCHOOL = SourceEntry(
+    id="collections_school",
+    series="collections_school",
+    shape=ListingShape.PHILA_DOCUMENTS,
+    listing_url="https://www.phila.gov/documents/fy-{fiscal_year}-school-district-monthly-revenue-collections/",
+    category="",
+    first_period_end=date(2014, 7, 31),
+    mistitled=(MISTITLED,),
 )
 SEPTEMBER = EditionKey("qcmr", Period(date(2023, 7, 1), date(2023, 9, 30)))
 JUNE_2009 = EditionKey("qcmr", Period(date(2009, 4, 1), date(2009, 6, 30)))
@@ -120,3 +136,42 @@ def test_a_capture_refuses_what_the_watch_could_not_request(
 ) -> None:
     with pytest.raises(ValueError, match=message):
         replace(CAPTURE, **change)
+
+
+@pytest.mark.parametrize(
+    ("today", "last"),
+    [
+        pytest.param(date(2026, 12, 30), 2027, id="december"),
+        pytest.param(date(2027, 6, 30), 2027, id="the_last_day_of_the_fiscal_year"),
+        pytest.param(date(2027, 7, 1), 2028, id="the_first_day_of_the_next"),
+    ],
+)
+def test_a_source_has_one_page_for_each_fiscal_year_from_its_first_edition(
+    today: date, last: int
+) -> None:
+    assert SCHOOL.listing_urls(today) == tuple(
+        f"https://www.phila.gov/documents/fy-{year}-school-district-monthly-revenue-collections/"
+        for year in range(2015, last + 1)
+    )
+    assert QCMR.listing_urls(today) == (QCMR.listing_url,)
+
+
+def test_a_mistitled_file_is_the_edition_of_the_month_it_prints() -> None:
+    assert MISTITLED.edition("collections_school") == EditionKey(
+        "collections_school", Period(date(2014, 12, 1), date(2014, 12, 31))
+    )
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        pytest.param({"period_end": date(2014, 12, 30)}, "month", id="a_day_that_ends_no_month"),
+        pytest.param({"url": ""}, "url", id="no_url"),
+        pytest.param({"reason": ""}, "reason", id="no_reason"),
+    ],
+)
+def test_a_mistitled_file_with_no_month_url_or_reason_is_refused(
+    change: dict[str, object], message: str
+) -> None:
+    with pytest.raises(ValueError, match=message):
+        replace(MISTITLED, **change)

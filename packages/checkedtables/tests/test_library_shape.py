@@ -539,6 +539,7 @@ def test_closed_lists_are_pinned() -> None:
         "unrelated",
         "not_a_quarter_end",
         "unstaged",
+        "not_a_month_of_its_page",
     ]
     assert [r.value for r in Reading] == [
         "direct",

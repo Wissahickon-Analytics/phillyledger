@@ -9,10 +9,11 @@ from re import compile, escape
 
 from checkedtables.table import RowKey
 from datadesk.core.domain import EditionKey
-from datadesk.core.periods import quarter_ending
+from datadesk.core.periods import fiscal_year_of, month_ending, quarter_ending
 from datadesk.core.vintage import VintagePolicy
 
 WAYBACK = "https://web.archive.org/web/"
+YEAR_MARK = "{fiscal_year}"
 _CAPTURE = compile(rf"{escape(WAYBACK)}\d{{14}}id_/https?://\S+")
 
 
@@ -77,6 +78,45 @@ class Capture:
 
 
 @dataclass(frozen=True, slots=True)
+class Mistitled:
+    """A listed file whose title names another month than its page 1 prints (MSCH-Q01).
+
+    `parse_listing` gives a link to the file the edition that this record names, on every page
+    that lists it, and keeps the title as the publisher prints it.
+
+    Attributes
+    ----------
+    url : str
+        The file's address on www.phila.gov.
+    period_end : date
+        The last day of the month that page 1 prints.
+    reason : str
+        What the title says, what page 1 prints, and what the listing then lacks.
+
+    Raises
+    ------
+    ValueError
+        When `period_end` ends no month, or `url` or `reason` is empty.
+    """
+
+    url: str
+    period_end: date
+    reason: str
+
+    def __post_init__(self) -> None:
+        """Refuse a day that ends no month, and empty text."""
+        month_ending(self.period_end)
+        if not self.url:
+            raise ValueError("a mistitled file needs its url")
+        if not self.reason:
+            raise ValueError("a mistitled file needs a reason")
+
+    def edition(self, series: str) -> EditionKey:
+        """Return the edition of the series whose month ends on `period_end`."""
+        return EditionKey(series, month_ending(self.period_end))
+
+
+@dataclass(frozen=True, slots=True)
 class SourceEntry:
     """One publisher listing that the archive reads, from one `[[source]]` table.
 
@@ -84,12 +124,18 @@ class SourceEntry:
     ----------
     series
         The series of its editions, and the key of its title rule.
+    listing_url
+        The address of the listing page. An address that holds `YEAR_MARK` is a page for each
+        fiscal year, and `listing_urls` gives them.
     category
-        For a document-finder listing, the category whose documents are read.
+        For a document-finder listing, the category whose documents are read, and empty for any
+        other shape.
     first_period_end
         An edition that ends before this date is never fetched.
     captures
         The reports of its series that the listing lacks, each a Wayback capture.
+    mistitled
+        The listed files whose title names the wrong month.
     """
 
     id: str
@@ -99,6 +145,18 @@ class SourceEntry:
     category: str
     first_period_end: date
     captures: tuple[Capture, ...] = ()
+    mistitled: tuple[Mistitled, ...] = ()
+
+    def listing_urls(self, today: date) -> tuple[str, ...]:
+        """Return the address of each listing page, in fiscal-year order.
+
+        A source with `YEAR_MARK` in its address has one page for each fiscal year, from the year
+        of `first_period_end` to the year of `today`. Any other source has one page.
+        """
+        if YEAR_MARK not in self.listing_url:
+            return (self.listing_url,)
+        years = range(fiscal_year_of(self.first_period_end), fiscal_year_of(today) + 1)
+        return tuple(self.listing_url.replace(YEAR_MARK, str(year)) for year in years)
 
 
 @dataclass(frozen=True, slots=True)
