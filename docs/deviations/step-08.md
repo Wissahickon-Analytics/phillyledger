@@ -2544,6 +2544,25 @@ The plan is `docs/plans/fy2007.md`, piece 5b of `docs/queue.md`.
      operand (`test_the_reports_of_2007_release_no_row`). The fixtures bind every row, and no cell is
      a `blank_cell`. Batch 6 reads them.
 
+256. **240 counts of Table P-1 leave the release** (decision 64, QPOS-Q41). One withheld record names
+     `prior_other` and `prior_total` in 30 rows of the four reports of FY2013, as entry 245 did for
+     September 30, 2026. The whole `Other` column of the four prints June 30, 2011 under Fiscal Year
+     2012. In the other 32 rows the two years have the same count, so those cells stay. The wording of
+     the public reason is a choice of the build, and
+     `test_the_reason_of_the_withheld_counts_of_fy2013_is_true_of_each_row` holds it to the reports.
+     The diff files a row that leaves a kept edition under `key_changed`, so the release that drops
+     the 240 is planned only with `--accept-diff`. Section 4.5.
+
+257. **The tests of earlier releases read the catalog without that record.** `before_decision_64` in
+     `tests/test_fy2013_counts.py` takes it out, so no pinned file of an earlier release changes, and
+     `test_the_release_loses_the_240_counts_of_fy2013_and_no_other_row` ties those files to the
+     catalog as it is.
+
+258. **One withheld count keeps its `same_value` line in the resolved file.** The District Attorney's
+     total of March 31, 2013 prints 524 with a speck that Textract read as a comma, so the parse and
+     the old release print it apart, and a cell has one line. The other 239 take `withheld` lines, from
+     a read of the eight drawn pages on December 29, 2026. Section 8.3.
+
 ### The proposed corrections, and the null readings that name a number
 
 Pull requests 112 and 113 propose 51 values. Each of the 51 cells held a null reading at

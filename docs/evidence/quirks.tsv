@@ -448,6 +448,7 @@ QPOS-Q37	inherent	Parent labels print as "X Total" or "X - Total", both in one e
 QPOS-Q38	inherent	Eight fonts of the FY2027 Q1 report, the cover's among them, do not say which characters they draw
 QPOS-Q39	inherent	FY2007 Q1 and Q2: Table P-1 prints the General Fund alone, in the eleven columns of Table O-3
 QPOS-Q40	inherent	FY2007 Q3 and Q4: Table P-1 prints Civic Center and Tax Reform Commission, which no later report prints, and no Board of Ethics
+QPOS-Q41	inherent	FY2013 and FY2027 Q1: the prior year's Other counts of Table P-1 are a year old, and so each Total mixes two years
 RTT-Q01	inherent	One listing page per calendar year; 2015 slug ends `-2`
 RTT-Q02	inherent	Listing pages carry unrelated PDFs
 RTT-Q03	unsure	Filename can name the wrong year or month; title is the better witness

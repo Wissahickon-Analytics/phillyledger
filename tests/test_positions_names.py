@@ -144,6 +144,12 @@ LETTERS: dict[OldCell, tuple[str, Decimal]] = {
         Decimal(0),
     ),
 }
+WITHHELD_WITH_A_READING: OldCell = (
+    "qcmr:2013-03-31:none",
+    "phl_dept_district_attorney",
+    "",
+    "prior_total",
+)
 RESOLVED = REPO / "docs" / "evidence" / "resolved" / "qcmr_positions.tsv"
 RESOLVED_HEADER = (
     "edition",
@@ -396,20 +402,23 @@ def test_every_released_cell_of_the_older_editions_matches_the_old_release() -> 
     releasing = list(OLDER)
     old = baseline_of(releasing)
     lines = resolved()
-    assert len(lines) == 65
-    withheld = {cell for cell, line in lines.items() if line["kind"] == "withheld"}
+    assert len(lines) == 304
     reasons = withheld_reasons()
-    assert len(released) == 34_692
+    withheld = {cell for cell in reasons if cell[0] in {run.edition for run in releasing}}
+    assert len(released) == 34_452
     assert set(released) - set(old) == BLANK
     assert {(released[cell].value, released[cell].printed) for cell in BLANK} == {(None, None)}
     assert set(old) - set(released) == withheld
-    assert withheld == {cell for cell in reasons if cell[0] in {run.edition for run in releasing}}
-    assert len(withheld) == 48
+    assert len(withheld) == 288
+    named = {cell for cell, line in lines.items() if line["kind"] == "withheld"}
+    assert named == withheld - {WITHHELD_WITH_A_READING}
+    of_the_reading = lines[WITHHELD_WITH_A_READING]
+    assert of_the_reading["kind"] == "same_value"
+    assert of_the_reading["note"].endswith("The release holds no row of the cell (decision 64).")
     parsed = parsed_cells(releasing)
     assert {
-        cell: (lines[cell]["old"], lines[cell]["note"], int(lines[cell]["page"]))
-        for cell in withheld
-    } == {cell: (old[cell], reasons[cell], parsed[cell][0]) for cell in withheld}
+        cell: (lines[cell]["old"], lines[cell]["note"], int(lines[cell]["page"])) for cell in named
+    } == {cell: (old[cell], reasons[cell], parsed[cell][0]) for cell in named}
     unequal = {
         cell: (old[cell], row.page, row.value, row.printed, row.review_id or "")
         for cell, row in released.items()

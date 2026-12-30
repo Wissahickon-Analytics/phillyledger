@@ -20,6 +20,8 @@ from tests.test_bib_history_release_plan import PINNED_DATA_FILES as BIB_DATA_FI
 from tests.test_bib_history_release_plan import release as release_2026_12_15
 from tests.test_bib_history_scans import checked_scans as bib_scans
 from tests.test_fy2007_pages import FY2007, PAGES, checked_fy2007
+from tests.test_fy2013_counts import FY2013, before_decision_64, record_of_fy2013
+from tests.test_fy2013_counts import listed as listed_counts_of_fy2013
 from tests.test_panel_reads import (
     FY2008,
     PANEL,
@@ -32,6 +34,7 @@ from tests.test_panel_reads import (
     with_records,
 )
 from tests.test_positions_checks import checked_81
+from tests.test_positions_names import as_number
 from tests.test_positions_release_plan import (
     BLANK_NOTE,
     CORRECTED_NOTE,
@@ -80,11 +83,11 @@ from datadesk.core.panel.reads import CellName
 from datadesk.core.panel.rule import named
 from datadesk.core.release.diff import diff_rows, key_of
 from datadesk.core.release.encode import decode_csv, decode_parquet, encode_csv
-from datadesk.core.release.plan import ReleasePlanned, plan_release
+from datadesk.core.release.plan import ReleaseBlocked, ReleasePlanned, plan_release
 from datadesk.core.release.proof import Proof
 from datadesk.core.release.rows import ReleaseRow
 from datadesk.shell.report import render_plan
-from phillyledger.manifest import BlockedEdition, ReleaseId
+from phillyledger.manifest import BlockedEdition, ReleaseId, WithheldCells
 
 PAGE = "batch_2.md"
 P1, BIB, CASH = "qcmr_positions", "bib_obligation_history", "qcmr_cash"
@@ -127,6 +130,35 @@ O3_FILES_2026_12_28 = {
 # The release's own rows of the 17 older editions of Table O-3 that CI reads, as `encode_csv` writes
 # them with is_canonical false, since a plan of fewer editions marks other rows.
 O3_ROWS_2026_12_28 = "baf658ec65294e372316c6f151a282cd93be39bfdec4e8b86240e39a28bdcf0b"
+FILES_2026_12_29 = {
+    **BIB_DATA_FILES,
+    "qcmr_cash.parquet": "856bcb79587cc1efa0428fb6b95a73bfa5282cc5296907246090c120178888b8",
+    "qcmr_cash.csv": "381a02886f4cf77a59410f9f73a7d3313203cbfbda25a3ae5666fa9d47e3e9bd",
+    "qcmr_cash.checks.parquet": "03acec49b64cb137654886e7e5fe30b0a10a99b43c8c7a6667a8c0a98b52884b",
+    "qcmr_obligations.parquet": "1f9d6288536e18ce8ef1db80fbc7a0b577fde33c83631469753c275109948924",
+    "qcmr_obligations.csv": "10e762f38813cd4f2fc9045f0b4e9d0c02742c9da4c7f47ddbdc8ccc503b7412",
+    "qcmr_obligations.checks.parquet": (
+        "577f653e06b3581e5bd75915c8c9c11c23ff33a7ca2f719993b6cfe7ea61d7c9"
+    ),
+    "qcmr_positions.parquet": "273fdb47fec987236e069a707a0fd74ca26fee477d037a354ca767cfbf1dffa8",
+    "qcmr_positions.csv": "eef9b47d93de8ea082af96c86b1b381ec35a4fd1f9efc1bddc480f29b5aaedad",
+    "qcmr_positions.checks.parquet": (
+        "c0d43aa75f2e34684b356a2bd971e1a435537cbcb52235ffdec3a5b14467b49d"
+    ),
+}
+O3_FILES_2026_12_29 = {
+    "qcmr_personal_services.parquet": (
+        "61bf2049b67c44261a88925011d7d6250f695a0b87dc21f79d5becd1b394b8f5"
+    ),
+    "qcmr_personal_services.csv": (
+        "85a1837b77ce7c1db23c0157907d6544d99e053281f7b215e67a904e5f1367c7"
+    ),
+    "qcmr_personal_services.checks.parquet": (
+        "5b3bfbcaec1127afdc16302c794cf6d266e227978bd48addbfbbad5a50f828c5"
+    ),
+}
+# As O3_ROWS_2026_12_28, with September 2026: 18 editions.
+O3_ROWS_2026_12_29 = "7ec52e0f57631abece8cd14158567c0c3d783b4490242cf46548aab33bb819e8"
 
 rows_of_parquet, rows_of_csv = cache(decode_parquet), cache(decode_csv)
 
@@ -153,7 +185,7 @@ def previous_rows() -> tuple[ReleaseRow, ...]:
 
 def planned_on_2026_12_15(checked: Iterable[CheckedEdition]) -> ReleasePlanned:
     previous = previous_of(release_2026_12_15(), previous_rows())
-    datasets = repo().catalog.datasets
+    datasets = before_decision_64(repo().catalog.datasets)
     return planned(plan_release(inputs(checked, previous, LATER, datasets, notes(), panel())))
 
 
@@ -502,16 +534,20 @@ def o3_without_and_with() -> Iterator[tuple[Rows, Rows]]:
     yield from without_and_with(*releases, (PERSONAL_SERVICES,))
 
 
-def test_without_september_2026_the_rows_are_those_of_release_2026_12_28() -> None:
-    release = fixture_release_to_fy2026()
-    assert_it_holds_the_pinned_files(release, FILES_2026_12_28)
-    ((with_june, _),) = o3_without_and_with()
+def digest_of_o3_rows(release: ReleasePlanned, with_june: Rows) -> str:
     june = [row for row in with_june if row.edition_id == JUNE_2026]
     rows = [
         replace(row, is_canonical=False)
         for row in (*parquet_rows(release, PERSONAL_SERVICES), *june)
     ]
-    assert sha256(encode_csv(rows)).hexdigest() == O3_ROWS_2026_12_28
+    return sha256(encode_csv(rows)).hexdigest()
+
+
+def test_without_september_2026_the_rows_are_those_of_release_2026_12_28() -> None:
+    release = fixture_release_to_fy2026()
+    assert_it_holds_the_pinned_files(release, FILES_2026_12_28)
+    ((with_june, _),) = o3_without_and_with()
+    assert digest_of_o3_rows(release, with_june) == O3_ROWS_2026_12_28
 
 
 def test_september_2026_takes_the_mark_from_366_rows_of_june_2026() -> None:
@@ -545,6 +581,79 @@ def test_the_listed_differences_are_the_series_results_that_fail() -> None:
         PERSONAL_SERVICES: 11,
         P1: 64,
     }
+
+
+def assert_the_240_counts_leave_and_no_other_row_changes(
+    checked: Iterable[CheckedEdition], before: ReleasePlanned
+) -> None:
+    rows = {dataset: parquet_rows(before, dataset) for dataset in DATASETS}
+    lines = {
+        (line["edition"], line["row_key"], line["column"]): line
+        for line in listed_counts_of_fy2013()
+    }
+
+    def in_the_list(row: ReleaseRow) -> bool:
+        return row.dataset == P1 and (row.edition_id, row.row_key, row.column) in lines
+
+    leaving = [row for each in rows.values() for row in each if in_the_list(row)]
+    assert len(leaving) == len(lines) == 240
+    for row in leaving:
+        line = lines[row.edition_id, row.row_key, row.column]
+        assert (row.value, str(row.page)) == (as_number(line["before"]), line["page"])
+        assert str(row.is_canonical).lower() == line["is_canonical"]
+    assert sum(row.is_canonical for row in leaving) == 60
+    built = inputs(
+        checked,
+        previous_of(before, [row for each in rows.values() for row in each]),
+        ReleaseId("2026.12.04"),
+        repo().catalog.datasets,
+        notes(),
+        panel(),
+    )
+    stopped = plan_release(built)
+    assert isinstance(stopped, ReleaseBlocked)
+    assert [finding.code for finding in stopped.findings] == ["diff_not_accepted"]
+    diff = stopped.diff
+    assert (diff.added, diff.removed, diff.value_changed, diff.entity_changed) == ((),) * 4
+    assert [change.key for change in diff.key_changed] == sorted(key_of(row) for row in leaving)
+    assert {change.after for change in diff.key_changed} == {None}
+    after = planned(plan_release(replace(built, accepted_diff=diff.sha)))
+    for dataset, held in rows.items():
+        kept = tuple(row for row in held if not in_the_list(row))
+        for written in rows_files(after, dataset):
+            assert written == kept, dataset
+    old, new = ({file.path: file.sha256 for file in each.plan.files} for each in (before, after))
+    assert {path for path in old if old[path] != new[path]} == {
+        f"{P1}.parquet",
+        f"{P1}.csv",
+        "manifest.json",
+        "SHA256SUMS",
+    }
+    (added,) = set(manifest_of(after).withheld.cells) - set(manifest_of(before).withheld.cells)
+    record = record_of_fy2013()
+    assert added == WithheldCells(
+        P1,
+        tuple(str(row) for row in record.rows),
+        ("prior_other", "prior_total"),
+        FY2013,
+        record.reason,
+    )
+    assert len(added.rows) == 30
+
+
+def test_the_release_loses_the_240_counts_of_fy2013_and_no_other_row() -> None:
+    before = fixture_release()
+    assert_it_holds_the_pinned_files(before, FILES_2026_12_29)
+    ((_, with_june),) = o3_without_and_with()
+    assert digest_of_o3_rows(before, with_june) == O3_ROWS_2026_12_29
+    assert_the_240_counts_leave_and_no_other_row_changes(corpus(fixture_checked()), before)
+
+
+@pytest.mark.enable_socket
+def test_the_whole_release_loses_the_240_counts_of_fy2013_and_no_other_row() -> None:
+    before = held_release()
+    assert_it_holds_the_pinned_files(before, {**FILES_2026_12_29, **O3_FILES_2026_12_29})
+    assert_the_240_counts_leave_and_no_other_row_changes(held_corpus(), before)
 
 
 def told_of(rows: Iterable[ReleaseRow]) -> dict[CellName, tuple[object, ...]]:
@@ -728,7 +837,7 @@ def test_two_plans_of_the_corpus_give_identical_bytes() -> None:
         reversed(corpus(fixture_checked())),
         previous,
         LATER,
-        tuple(reversed(repo().catalog.datasets)),
+        tuple(reversed(before_decision_64(repo().catalog.datasets))),
         tuple(reversed(notes())),
         panel(),
     )
