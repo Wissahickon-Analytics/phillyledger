@@ -223,22 +223,6 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     for a number beside a label word (`docs/plans/step-05.md`, shape 7). Whether that is enough
     for this heading is for the step 10 plan. Step 10 parses this report, and the RTT dossier finds a zone's columns
     "from amount-bearing lines only" (section 4, rule 3).
-  - A spreadsheet error hides two valued rows, for the owner and the step 9 plan (design section
-    15, "Monthly City and School"). On page 1 of the July 2020 School report
-    (`collections/monthly-school/2020_07.pdf`), the rows `PAYMENT IN LIEU OF TAXES` and
-    `OTHER NON TAX` end in the text `#DIV/0!` in the percent column, and `has_values` is false
-    for both. The design's rule reads the last word that is not a mark, and `#DIV/0!` is not a
-    value word. No dossier records that text. The Codex review of S2-C at `d3dbb428` found it
-    (finding 2 of `.codex-review/step-02-pr-d3dbb428.md`). The S2-E fix round 3 reran it at
-    `f82950e`, read-only, with `pdftotext -f 1 -l 1 -layout` piped to a script that builds each
-    row with `page_from_text` and calls `group_lines` and `has_values`. It printed
-    `has_values=False` for `PAYMENT IN LIEU OF TAXES 4,574,002 - 96,584 350,198 (253,614)
-    96,584 350,198 (253,614) (96,584) #DIV/0!` and for `OTHER NON TAX 2,557 - - - - - - - -
-    #DIV/0!`. The owner decides what the cell publishes. An idea, not a plan: a spreadsheet
-    error text could count as a value word, so the row keeps its values while the cell itself
-    lexes as `Unreadable`. A reviewed reading of the same cell can also give a number, since the
-    reading `0.0%` gives a reviewed `Amount` of 0.0 (the note "What a reviewed reading can still
-    do", in its bullet on a confusable letter).
 - **Constructor checks the kit does not make** (November 23, 2026, step 2, S2-B). Design section
   2.1 says that the checks a kit type makes at construction are the ones its block shows, and no
   others. Those checks guard what enters the kit from outside: an adapter's words, pages and
@@ -367,11 +351,6 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     net. The owner was asked about
     `Commerce` alone (decision 21). Whether either row is an entity seam is his call.
 - **What the release rows of step 6 leave for later steps** (November 30, 2026, S6-E).
-  - A dash or a not-applicable mark, for the step 9 plan (updated December 11, 2026, S7-I).
-    `to_release_rows` raises `ValueError` for a `Dash`, a `NotApplicable`, a `Text` and an
-    `Unreadable` with no review. Step 7 gave a blank cell and an accepted `Unreadable` their rows,
-    with `value` None and the proof `unchecked` (S7-E). The step that first publishes a dash or a
-    not-applicable mark gives its row a shape: `value` None, `printed` and `mark_meaning`.
   - What a withheld record covers, for the plan of the first dataset with two tables or two
     table instances. A record names rows, columns and editions and no table, so it withholds the
     cell in each table of the dataset that has the row and the column.
@@ -425,51 +404,55 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   `FINAL` (finding 1 of `.codex-review/step-05-fix-3413bbda.md`). The step 9 plan writes each
   City column's regex to match on the first printed line of its caption, and checks the
   captions on its word fixtures.
-- **How the kit finds columns does not hold on City and School pages, a note for the step 9
-  plan** (November 28, 2026, from the interrogation of that day; pull request 55 holds its
-  history). `lanes_from_values` builds the lanes from the right edges of the value cells. It was
-  run over the old repo's copies of the reports, with the kit's reader and no table module, the
-  body taken from the first full row to the last. A page counts as right when it gets the printed
-  number of lanes and every full row is cut one value to a cell. That holds on 135 of 606 monthly
-  City pages and 44 of 161 monthly School pages. On the rest the lane count is another one, so
-  the cut stops. On none of the 767 pages does it give the printed lane count with a wrong cell.
-  Two causes were shown. A centered dash placeholder ends several points left of its column's
-  right edge and seeds a lane of its own (City `2014_07.pdf` page 1, School `2016_12.pdf` page
-  1). A `$` word between the amounts ends the run of value words, so only the rightmost columns
-  seed lanes (realty transfer `2013_03.pdf` page 1 and `2020_06.pdf` page 2).
-
-  Three other ways were tried on the same pages. Page-wide whitespace gaps of 8 points over the
-  amount lines, the old repo's rule (`tables/column_detection.py`), cut the 40 P-1 grids as the
-  kit does and are right on 545 of 606 City pages and 116 of 161 School pages. On 6 City pages
-  they put a dash placeholder in the neighbouring cell with no finding (`2021_08.pdf` page 3, row
-  `INTEREST INCOME`), and on School `2018_01.pdf` page 1 they merge two columns that stand 4.75
-  points apart, so the cut stops. Lanes from the captions miscut every P-1 grid in three of four
-  variants while `bind_columns` reports no finding, and 69 of 606 City pages print rows under no
-  caption. No City or School table page has a vertical rule.
-
+- **Split amounts and `$` words, a note for S9-E and the step 10 plan** (November 28, 2026, from
+  the interrogation of that day; pull request 55 holds its history. Cut December 30, 2026, S9-C,
+  which settled how the lanes of City and School pages are found).
   Split amounts are real. School `2016_11.pdf` page 1 prints `6 4,725,923` as two words, and
   seven School files (`2016_04`, `2016_10`, `2016_11`, `2017_02`, `2017_05`, `2018_04`,
   `2018_05`) print 81 broken amounts such as `650,4 94,000`. None of the 143 monthly City files
-  prints one through the kit's reader. The kit stops on the split page. Rule R2, which split
-  close numbers only where other rows showed an edge, was built and taken off on the owner's
-  word. It read one built page two ways, 100 million apart, on a shift of one point, and it put
-  two printed columns of School `2015_04.pdf` page 1 in one cell. The built page of VAL row 36,
-  `1 37,332,523` with a blank Budget, which the kit cuts into Budget 1 and Actual 37,332,523 with
-  no finding, stays a follow-up of pull request 55 for this step.
-
-  The step 9 plan settles how lanes and cells are found for City and School on word fixtures of
-  real pages, before a table module is written. The files named here are the old repo's copies
-  under `../gov-budget-data/data/phila/collections/`, and some are cut from the publisher's
-  files, so the plan probes the archived bytes first.
-- **`verify_cell_provenance` applies no dash rule, a note for the step 9 plan** (November 30,
-  2026, S6-D. Cut December 10, 2026, S7-E, which applies the confidence floor). It lexes a
-  cell's words and applies the reading the cell names, and `assemble` also gives a dash the
-  meaning of the `DashRule` that covers it. So a cell that a dash rule changed is a
-  `provenance_mismatch`. Step 9 has the first dash rule (August 2026), and extends the function
-  before its first such cell, with its signature in design section 3.2 (68-16, pull request 68).
-  No test reaches one path of `core/release/provenance.py`: a `Dash`, `NotApplicable` or `Text`
-  cell with words. S7-E's tests reach a reading that does not apply, `accepted_by` and the
-  naming of a cell that is not an `Amount` (68-13, pull request 68, moved here by S7-I).
+  prints one through the kit's reader. A rule that split close numbers only where other rows
+  showed an edge was built and taken off on the owner's word. It read one built page two ways, 100
+  million apart, on a shift of one point.
+  A `$` word between the amounts ends the run of value words, so only the rightmost columns seed
+  lanes (realty transfer `2013_03.pdf` page 1 and `2020_06.pdf` page 2). `lanes_from_extents` reads
+  the same runs, so it does not help there.
+  The built page of VAL row 36, `1 37,332,523` with a blank Budget, still cuts into Budget 1 and
+  Actual 37,332,523 with no finding.
+- **What S9-C leaves for S9-D and S9-E** (December 30, 2026, from a run over the 285 saved files).
+  The captions, the row starts and the drops that the run used are in
+  `tests/test_collections_common.py`.
+  - The order of a close page is `month`, `month_prior`, `fytd_pre_accrual`,
+    `fytd_prior_pre_accrual`, `net_accrual`, `net_accrual_prior`, `fytd`, `fytd_prior`, `increase`,
+    `remaining`, `pct`, on each held City and School close page. The code of design section 5.3
+    has another.
+  - Money needs `NumberFormat(decimals=None)`. VEHICLE RENTAL TAX prints cents, all of them `.00`,
+    in reports from December 2015 to August 2021. Page 2 of the City's July 2021 prints a percent
+    in `remaining` on three rows, as `-807681548.00%`, and those cells are `Unreadable`.
+  - 1,298 rows of the run have a blank cell in a printed column, nearly all of them in a budget
+    column. `blank_cells` stops a gate for each unless its column is `Density.SPARSE` or a note
+    names it.
+  - `lane_box` finds a blank cell's line by the label words of `cut.pages`, so a module that joins
+    rows puts the joined rows back in the `CutPages` it returns.
+  - `match_rows` may join a label with no candidate to the line of amounts below it. So
+    `orphan_findings` reads the rows before `match_rows` does.
+  - HEADER_MISPRINT notes: the City's August 2019 prints month years 2020 and 2019 for 2019 and
+    2018 on each of its four pages, and the School's January 2020 prints 2019 and 2018 for 2020
+    and 2019. The saved School January 2021 prints 2020 and 2019 too, and it is not the City's
+    current file.
+  - The saved School December 2022 prints NECESSARY and PCT over each other's columns, which stops
+    it with `columns_out_of_order`. It is not the City's current file either.
+  - Six School files stop with `column_unbound`: 2016-11, 2017-02, 2017-05, 2017-06, 2018-04 and
+    2018-05. Three more, 2016-02, 2016-06 and 2016-09, cut with no finding though their text layer
+    is damaged, so a clean cut does not show that a page needs no OCR.
+  - A line of dashes alone prints on five City pages, from December 2015 to June 2020, and on
+    eight School pages, from December 2020 to June 2025. Each dash is in a column that the rows
+    beside it fill, so it is no displaced cell, and the run drops the line.
+  - The City's current files of the nine changed months and of the seven later ones were cut the
+    same way. The City's March 2018 ends in four blank pages, each a WARN `page_without_rows`. Four
+    School files stop on a caption that the test's columns lack, and each cuts with no finding once
+    it is added. December 2022 prints PCT over TO MEET CURRENT ESTIMATE, and August, September and
+    October 2026 print FY2027 ADAPTED BUDGET.
+  - `core/release/plan.py::_null_notes` writes no manifest note for a dash or an N/A row.
 - **The step 5 follow-ups that belong to a later step, for the plans of steps 6, 7, 8, 9, 10
   and 13** (November 28, 2026, the step 5 cleanup). 31 of the 58 items kept in
   `docs/followups.md`, under "Follow-ups after step 5", name a later step's plan. Each step's

@@ -1,14 +1,17 @@
 """Cut a table's pages into lines and lanes, and check that every page binds the same columns."""
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from datetime import date
 from re import compile
+from statistics import median
 from typing import assert_never
 
 from checkedtables.columns import (
     Binding,
     Era,
+    Lane,
+    _glyph,
     bind_by_position,
     bind_columns,
     choose_era,
@@ -16,8 +19,8 @@ from checkedtables.columns import (
     lanes_from_rules,
     lanes_from_values,
 )
-from checkedtables.kinds import SourceKind
-from checkedtables.lines import Line, PageLines, has_values, lines_text
+from checkedtables.kinds import SourceKind, Uncaptioned
+from checkedtables.lines import Line, PageLines, _value_words, has_values, lines_text
 from checkedtables.pages import BodyRule, slice_body
 from checkedtables.refs import Sha256
 from checkedtables.rows import RawRow, _head
@@ -38,11 +41,18 @@ class Layout:
         The table's printed formats.
     body : BodyRule
         Where the body starts and stops on each page, and which lines are furniture.
+    lanes : Callable[[Sequence[Line]], tuple[Lane, ...]]
+        How the lanes of a page are found from its body lines: `lanes_from_values` or
+        `lanes_from_extents`.
+    uncaptioned : Uncaptioned
+        Whether a page after a grid page that prints no caption stops the table or continues it.
     """
 
     table: str
     eras: tuple[Era, ...]
     body: BodyRule
+    lanes: Callable[[Sequence[Line]], tuple[Lane, ...]] = lanes_from_values
+    uncaptioned: Uncaptioned = Uncaptioned.STOP
 
 
 @dataclass(frozen=True, slots=True)
@@ -122,6 +132,14 @@ def cut_pages(
     prints the caption of every column of the era, as a caption row of dates does (follow-up 1
     of pull request 105).
 
+    Under ``Uncaptioned.CONTINUE`` a page after a grid page is no commentary, so a table may print
+    its captions on its first page alone, as the monthly collections do (MCITY-Q61). Such a page
+    takes the columns that the page before it bound, in order, when its lanes are as many and each
+    ends within one glyph, the median one of its value words, of where that page's lane ends. A
+    page of the table with no body line, whatever captions it prints, gives no row and a WARN
+    ``page_without_rows`` (MCITY-Q61), or the BLOCK ``row_in_header`` when one of its lines ends
+    in a value.
+
     Parameters
     ----------
     layout : Layout
@@ -140,18 +158,24 @@ def cut_pages(
         The cut pages. Otherwise the BLOCK finding that stops the table, with the subject
         ``"<doc sha8>:<table>"``: ``commentary_after_grid`` for a commentary page after
         a grid page, ``no_grid_page`` when no page that the caller did not name prints an
-        era's caption, a finding of `choose_era` when a page's header names no one era in
-        range, ``eras_differ_by_page`` when a page names another era than the first, a finding of
-        `bind_columns` or `bind_by_position`, and ``columns_differ_by_page`` when a page binds
-        other column names than the first.
+        era's caption, or when no page of a table that continues holds a row, a finding of
+        `choose_era` when a page's header names no one era in range, ``eras_differ_by_page`` when a
+        page names another era than the first, a finding of `bind_columns` or `bind_by_position`,
+        ``continuation_lanes_differ`` when the lanes of a page with no caption are not those of the
+        page before it, and ``columns_differ_by_page`` when a page binds other column names than
+        the first.
     """
     doc = _doc(pages)
     subject = f"{_head(doc)}:{layout.table}"
     warnings: list[Finding] = []
     grid: list[PageLines] = []
+    continued: set[int] = set()
     for page in pages:
         if page.number in positional or _prints_a_signature(layout.eras, page):
             grid.append(page)
+        elif grid and layout.uncaptioned is Uncaptioned.CONTINUE:
+            grid.append(page)
+            continued.add(page.number)
         elif grid:
             message = "it prints no caption of any era's signature, after a page that does"
             return Finding(
@@ -163,7 +187,11 @@ def cut_pages(
                 Finding(Severity.WARN, "commentary_page", subject, message, page.number, doc)
             )
     sliced = [(page, *slice_body(page.lines, layout.body)) for page in grid]
-    legible = [(page, header) for page, header, _, _ in sliced if page.number not in positional]
+    legible = [
+        (page, header)
+        for page, header, _, _ in sliced
+        if page.number not in positional and page.number not in continued
+    ]
     if not legible:
         message = "no page of the run that the caller did not name prints an era's caption"
         return Finding(Severity.BLOCK, "no_grid_page", subject, message, None, doc)
@@ -178,10 +206,22 @@ def cut_pages(
             assert_never(era)
     cut: list[CutPage] = []
     for page, header, body, furniture in sliced:
+        if not body and layout.uncaptioned is Uncaptioned.CONTINUE:
+            lost = next((line for line in header if has_values(line)), None)
+            severity, code, message = (
+                (Severity.WARN, "page_without_rows", "it prints no row of the table")
+                if lost is None
+                else (Severity.BLOCK, "row_in_header", _lost_row(lost))
+            )
+            warnings.append(Finding(severity, code, subject, message, page.number, doc))
+            continue
         split = [_split(line, layout.body.prefix) for line in body]
-        lanes = lanes_from_values([line for _, line in split])
+        lines = [line for _, line in split]
+        lanes = layout.lanes(lines)
         if page.number in positional:
             bound = bind_by_position(era, lanes)
+        elif page.number in continued and cut:
+            bound = _continue(cut[-1].binding, lanes, lines)
         else:
             named = choose_era(layout.eras, lines_text(header), on)
             match named:
@@ -218,11 +258,39 @@ def cut_pages(
             and has_values(header[-1])
             and not _prints_every_caption(header[-1], era)
         ):
-            message = f"its last header line {header[-1].text!r} ends in a value, as a row does"
+            message = _lost_row(header[-1])
             warnings.append(
                 Finding(Severity.BLOCK, "row_in_header", subject, message, page.number, doc)
             )
+    if not cut:
+        message = "no page of the run prints a row"
+        return Finding(Severity.BLOCK, "no_grid_page", subject, message, None, doc)
     return CutPages(era, cut[0].binding, tuple(cut), tuple(warnings))
+
+
+def _continue(before: Binding, lanes: Sequence[Lane], body: Sequence[Line]) -> Binding | Finding:
+    """Bind the lanes of a page with no caption to the columns the page before it bound, in order.
+
+    The lanes must be as many, and each must end within one glyph of where that page's lane ends,
+    the median glyph of the page's value words: a column that prints no negative on a page ends a
+    parenthesis short of one that does. The captions stay empty, as `bind_by_position` leaves them.
+    """
+    held = [lane.x1 for _, lane in before.columns if lane is not None]
+    ends = [lane.x1 for lane in lanes]
+    glyphs = [_glyph(word) for line in body for word in _value_words(line.words)]
+    if len(ends) != len(held) or any(
+        abs(end - old) > median(glyphs) for end, old in zip(ends, held, strict=True)
+    ):
+        message = f"it prints no caption, and its lanes end at {ends} where {held} were bound"
+        return Finding(Severity.BLOCK, "continuation_lanes_differ", before.era, message)
+    new = iter(lanes)
+    columns = tuple((spec, None if lane is None else next(new)) for spec, lane in before.columns)
+    return Binding(before.era, columns, lanes[0].x0)
+
+
+def _lost_row(line: Line) -> str:
+    """Return the message of a ``row_in_header``, which names the header line that is a row."""
+    return f"its header line {line.text!r} ends in a value, as a row does"
 
 
 def _doc(pages: Sequence[PageLines]) -> Sha256 | None:

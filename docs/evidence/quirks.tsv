@@ -246,6 +246,11 @@ MCITY-Q55	artifact	Release fails if no City document is eligible (exact-value co
 MCITY-Q56	inherent	Current fiscal-year listing page may not exist yet
 MCITY-Q57	unsure	Prior-year columns can disagree with last year's own edition
 MCITY-Q58	unsure	201 default facts lack a stable entity (91,914 trusted versus 91,713 entity observations)
+MCITY-Q59	inherent	A cell prints a spreadsheet error in place of a number
+MCITY-Q60	inherent	A dash or an N/A ends up to 5 points right of the numbers of its column
+MCITY-Q61	inherent	Some pages print rows and no caption, and one prints captions and no row
+MCITY-Q62	inherent	A label prints over the first number columns, or is one word with its number
+MCITY-Q63	inherent	One or two cells of a row print 6 to 9 points off its line
 MSCH-Q01	inherent	2015_12 file is the December 2014 report, byte-identical to 2014_12. December 2015 is missing.
 MSCH-Q02	inherent	July and August filenames sometimes carry the fiscal year.
 MSCH-Q03	unsure	Year override trusts the listing page. A page listing a month from the next fiscal year would be misdated (seen on the Water page).
@@ -284,6 +289,9 @@ MSCH-Q35	inherent	"REAL ESTATE TAX" also names a City entity.
 MSCH-Q36	inherent	FY2014 appears only through prior-year columns.
 MSCH-Q37	artifact	Watch covers FY2025 pages on; older completeness unknown.
 MSCH-Q38	unsure	Several links per month: last wins. Seen for City ("March-2025-revised.pdf").
+MSCH-Q39	inherent	A cell prints a spreadsheet error in place of a number
+MSCH-Q40	inherent	A label prints over the first number column, or is one word with its number
+MSCH-Q41	inherent	Three cells of LIQUOR SALES TAX: PRIOR print 6 to 9 points below its line
 QCASH-Q01	inherent	Cash pages are found by "CASH FLOW PROJECTIONS" in the top two lines; title uses non-breaking spaces
 QCASH-Q02	inherent	Contents page repeats the title; true run is the longest contiguous one
 QCASH-Q03	inherent	Infographics share the listing category; revised attachments are appended later

@@ -22,9 +22,9 @@ from typing import (
 import checkedtables
 from checkedtables.cells import Reading
 from checkedtables.checks.acks import AckKind
-from checkedtables.checks.dsl import CellRef, Check, RowSel
+from checkedtables.checks.dsl import CellRef, Check, RowSel, Term
 from checkedtables.grammar import Style, Values
-from checkedtables.kinds import Density, Grade, UnreadableReason
+from checkedtables.kinds import Density, Grade, Uncaptioned, UnreadableReason
 from datadesk.core.fetch import PeriodRefusal, Refusal
 from datadesk.core.listings.titles import SkipReason
 from datadesk.core.records import NoteKind
@@ -115,7 +115,7 @@ FIELD_SNAPSHOT: dict[str, tuple[str, ...]] = {
     "CellRecords": ("readings", "dash_rules", "confidence_floor", "pinned_floor"),
     "PageRun": ("first", "last"),
     "BodyRule": ("start", "stop", "drop", "prefix"),
-    "Layout": ("table", "eras", "body"),
+    "Layout": ("table", "eras", "body", "lanes", "uncaptioned"),
     "CutPage": ("number", "source", "header", "binding", "raws", "furniture"),
     "CutPages": ("era", "binding", "pages", "findings"),
     "RawRow": ("page", "prefix", "label_words", "cells", "stray", "bold", "x0"),
@@ -158,6 +158,7 @@ FIELD_SNAPSHOT: dict[str, tuple[str, ...]] = {
     "Plus": ("rows",),
     "Minus": ("rows",),
     "PlusIfPrinted": ("rows",),
+    "PlusLines": ("rows",),
     "RowSum": ("id", "total", "parts", "rows", "tolerance", "severity"),
     "RowDifference": ("id", "minuend", "subtrahend", "result", "rows", "tolerance", "severity"),
     "ColumnSum": ("id", "total", "terms", "columns", "na_excluded", "tolerance", "severity"),
@@ -500,7 +501,9 @@ def test_closed_lists_are_pinned() -> None:
         "Has",
         "Except",
     ]
+    assert [c.__name__ for c in get_args(Term)] == ["Plus", "Minus", "PlusIfPrinted", "PlusLines"]
     assert [d.value for d in Density] == ["dense", "sparse"]
+    assert [u.value for u in Uncaptioned] == ["stop", "continue"]
     assert [k.value for k in AckKind] == [
         "source_arithmetic",
         "source_typo",

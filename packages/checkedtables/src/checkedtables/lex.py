@@ -9,7 +9,7 @@ from typing import assert_never
 from checkedtables.cells import Amount, Blank, Cell, Dash, NotApplicable, Text, Unreadable
 from checkedtables.columns import ColumnSpec
 from checkedtables.kinds import PercentSign, SourceKind, UnreadableReason, ValueKind
-from checkedtables.lines import _FOOTNOTE, _is_raised_digit
+from checkedtables.lines import _FOOTNOTE, _NOT_APPLICABLE, _is_raised_digit
 from checkedtables.words import Word
 
 _DIGITS = "0123456789"
@@ -17,7 +17,6 @@ _MINUS = "-\u2212\u2013\u2014"
 _MARKS = "*\u2020\u2021\xa7#`\u2070\xb9\xb2\xb3\u2074\u2075\u2076\u2077\u2078\u2079"
 _GLYPHS = f"{_DIGITS},.$%()+{_MINUS}{_MARKS}"
 _DASHES = ("-", "--", "\u2013", "\u2014")
-_NOT_APPLICABLE = ("N/A", "NA")
 _TEXT_KINDS = (ValueKind.YEAR, ValueKind.CODE, ValueKind.TEXT)
 _JOIN_KINDS = (ValueKind.MONEY, ValueKind.PERCENT)
 _PERCENT_ALLOWED = (
@@ -202,10 +201,11 @@ def lex_cell(words: Sequence[Word], col: ColumnSpec, source: SourceKind) -> Cell
 
     The rules apply in order. No words give `Blank`. A word that holds ``(cid:``, a font code
     that extraction could not decode, makes the cell `Unreadable` with "font_code" in every
-    column (VAL-Q05). A year, code or text column gives `Text`. One word "N/A" or "NA" gives
-    `NotApplicable`, and one word "-", "--", an en dash or an em dash, alone or after one ``$``
-    word, gives a `Dash` with the column's meaning, so one word that holds a space, such as
-    "$ -", is neither. A number may end in marks, which the `Amount` keeps apart from its value:
+    column (VAL-Q05). A year, code or text column gives `Text`. One word "N/A", "NA", "#DIV/0!",
+    "#VALUE!" or "#REF!" gives `NotApplicable` with its text kept (decision 15), and one word
+    "-", "--", an en dash or an em dash, alone or after one ``$`` word, gives a `Dash` with the
+    column's meaning, so one word that holds a space, such as "$ -", is neither. A number may end
+    in marks, which the `Amount` keeps apart from its value:
     the glyphs ``*``, ``†``, ``‡``, ``§``, ``#``, a backtick and superscript digits, and a last
     word of one digit, alone or with those glyphs after it as in "1*", under 0.7 of the size of
     the number word just before it whose bottom is above that word's bottom. That word is one

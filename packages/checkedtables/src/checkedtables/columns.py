@@ -246,7 +246,7 @@ def lanes_from_values(body: Sequence[Line]) -> tuple[Lane, ...]:
         first lane starts at the leftmost left edge of its cells, so a "$" that opens a cell is
         in it. Empty when no cell seeds one.
     """
-    seeds = [box for line in body for box in _seeds(line)]
+    seeds = [Box.around(word.box for word in run) for line in body for run in _seeds(line)]
     if not seeds:
         return ()
     tolerance = median(box.bottom - box.top for box in seeds)
@@ -266,6 +266,55 @@ def lanes_from_values(body: Sequence[Line]) -> tuple[Lane, ...]:
         lanes.append(Lane(left, cluster[-1], ""))
         left = cluster[-1]
     return tuple(lanes)
+
+
+def lanes_from_extents(body: Sequence[Line]) -> tuple[Lane, ...]:
+    """Return the lanes that the spans of the numbers of a page make, whatever their right edges.
+
+    For a page whose placeholders do not end where the numbers of their column do, where
+    `lanes_from_values` makes a lane of each such edge. A dash or an ``N/A`` of the monthly
+    collections ends anywhere in its column, and up to 5 points right of it (MCITY-Q60). The
+    cells are those of `lanes_from_values`. The cells that hold a digit join into one span
+    wherever they overlap across the page. Any other cell widens the leftmost span it comes
+    within one of its glyphs of, and makes no lane, so a column of dashes alone has none.
+
+    Parameters
+    ----------
+    body : Sequence[Line]
+        The body lines, with their line number prefixes split off.
+
+    Returns
+    -------
+    tuple[Lane, ...]
+        The lanes, left to right, as `lanes_from_values` gives them: each runs from the right
+        edge of the lane before it to the right edge of its own span. Empty when no cell holds a
+        digit.
+    """
+    numbers: list[Box] = []
+    placeholders: list[tuple[Box, float]] = []
+    for run in (run for line in body for run in _seeds(line)):
+        box = Box.around(word.box for word in run)
+        if any(glyph.isdigit() for word in run for glyph in word.text):
+            numbers.append(box)
+        else:
+            placeholders.append((box, median(map(_glyph, run))))
+    spans: list[Box] = []
+    for box in sorted(numbers, key=lambda box: box.x0):
+        if spans and box.x0 <= spans[-1].x1:
+            spans[-1] = Box.around((spans[-1], box))
+        else:
+            spans.append(box)
+    rights = [span.x1 for span in spans]
+    for box, glyph in placeholders:
+        near = (
+            index
+            for index, span in enumerate(spans)
+            if box.x0 <= span.x1 + glyph and box.x1 >= span.x0 - glyph
+        )
+        if (index := next(near, None)) is not None:
+            rights[index] = max(rights[index], box.x1)
+    edges = [*(span.x0 for span in spans[:1]), *rights]
+    return tuple(Lane(left, right, "") for left, right in pairwise(edges))
 
 
 def lanes_from_rules(rules: Sequence[Rule], region: Box) -> tuple[Lane, ...]:
@@ -513,8 +562,8 @@ def _glyph(word: Word) -> float:
     return (word.box.x1 - word.box.x0) / max(len(word.text), 1)
 
 
-def _seeds(line: Line) -> list[Box]:
-    """Return the box of each cell of a line that seeds a lane, leaving out a label's mark."""
+def _seeds(line: Line) -> list[list[Word]]:
+    """Return the words of each cell of a line that seeds a lane, leaving out a label's mark."""
     values = _value_words(line.words)
     if not values:
         return []
@@ -529,7 +578,7 @@ def _seeds(line: Line) -> list[Box]:
         else:
             runs.append([word])
     return [
-        Box.around(word.box for word in run)
+        run
         for before, run in zip((None, *runs), runs, strict=False)
         if any(word in values for word in run)
         and not any(

@@ -56,6 +56,21 @@ class Density(StrEnum):
     SPARSE = "sparse"
 
 
+class Uncaptioned(StrEnum):
+    """What `cut_pages` does with a page after a grid page that prints no caption of its own.
+
+    Attributes
+    ----------
+    STOP
+        The page is commentary, and the table stops with a finding.
+    CONTINUE
+        The table runs on. The page takes the columns that the page before it bound, by position.
+    """
+
+    STOP = "stop"
+    CONTINUE = "continue"
+
+
 class PercentSign(StrEnum):
     """Whether a percent cell prints its ``%`` sign."""
 

@@ -244,7 +244,26 @@ class PlusIfPrinted:
     rows: RowSel
 
 
-Term = Plus | Minus | PlusIfPrinted
+@dataclass(frozen=True, slots=True)
+class PlusLines:
+    """Rows that add into a column sum by their lines, the children that print a value there.
+
+    For a total that adds the lines of its blocks and not their printed subtotals. A block whose
+    lines print none in a column, as where a budget prints at the subtotal alone (MCITY-Q32), adds
+    itself there. A row with no child adds as under `PlusIfPrinted`, and an `Unreadable` child is a
+    missing operand.
+
+    Attributes
+    ----------
+    rows : RowSel
+        The rows whose children add, such as the subtotal of each block. Their own children alone
+        are read, never the children of those.
+    """
+
+    rows: RowSel
+
+
+Term = Plus | Minus | PlusIfPrinted | PlusLines
 
 
 @dataclass(frozen=True, slots=True)

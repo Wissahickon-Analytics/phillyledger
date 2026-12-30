@@ -6,7 +6,7 @@ from typing import assert_never
 
 from checkedtables.cells import Amount, Blank, Cell, Dash, NotApplicable, Text, Unreadable
 from checkedtables.columns import ColumnSpec
-from checkedtables.kinds import DashMeaning, SourceKind, ValueKind
+from checkedtables.kinds import SourceKind, ValueKind
 from checkedtables.lex import _read_number, lex_cell
 from checkedtables.pipeline import CutPage, CutPages
 from checkedtables.records import (
@@ -14,7 +14,6 @@ from checkedtables.records import (
     CellRecords,
     CorrectedReading,
     DashRule,
-    EveryRow,
     PanelReading,
     ReviewedReading,
     UntestedReading,
@@ -25,7 +24,7 @@ from checkedtables.records import (
 )
 from checkedtables.refs import Sha256
 from checkedtables.rows import KeyedRow, _words
-from checkedtables.table import Column, Finding, Row, RowKey, Severity, Table, TableId
+from checkedtables.table import Column, Finding, Row, Severity, Table, TableId
 from checkedtables.words import Word
 
 
@@ -117,7 +116,7 @@ def assemble(
         where = f"{subject}:{keyed.key}"
         cells: list[Cell] = []
         for name, words in raw.cells:
-            ruled = tuple(rule for rule in rules if _covers(rule, name, keyed.key))
+            ruled = tuple(rule for rule in rules if rule.covers(name, keyed.key))
             dashed = _dashed(lex_cell(words, specs[name], source), ruled, where, raw.page, sha)
             found = reading_for(words, page_words[raw.page], source, readings)
             read = _read(dashed.cell, words, source, specs[name], found, records)
@@ -161,17 +160,6 @@ def _page_words(page: CutPage) -> tuple[Word, ...]:
     )
 
 
-def _covers(rule: DashRule, column: str, key: RowKey) -> bool:
-    """Return whether a dash rule names this column and this row."""
-    match rule.rows:
-        case EveryRow():
-            return column in rule.columns
-        case tuple():
-            return column in rule.columns and key in rule.rows
-        case _:
-            assert_never(rule.rows)
-
-
 def _dashed(cell: Cell, rules: Sequence[DashRule], subject: str, page: int, sha: Sha256) -> _Step:
     """Give a dash the meaning of the one dash rule that names it."""
     if not isinstance(cell, Dash) or not rules:
@@ -182,8 +170,7 @@ def _dashed(cell: Cell, rules: Sequence[DashRule], subject: str, page: int, sha:
         found = Finding(Severity.BLOCK, "duplicate_dash_rule", subject, message, page, sha)
         return _Step(cell, (found,))
     [rule] = rules
-    named = rule.id if rule.meaning is DashMeaning.ZERO else None
-    ruled = Dash(cell.text, cell.words, rule.meaning, named)
+    ruled = rule.applied(cell)
     return _Step(ruled, used=() if ruled == cell else (rule.id,))
 
 

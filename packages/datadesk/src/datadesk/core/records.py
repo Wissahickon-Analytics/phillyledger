@@ -8,7 +8,8 @@ notes and readings join for the scans' cells, and corrections for FY2008 Q2's (d
 Untested readings join for the cash cells of FY2008 Q1 and Q2 (decision 51), and panel readings for
 the cells that the panel rule decides (decision 52). `reread_headers` joins for four headings of
 FY2008 Q2 that OCR misread, and `unread_places` for the shaded rows of FY2008 Q1 that OCR read no
-word of. `GlyphNames` joins for the fonts of FY2027 Q1 that do not say which characters they draw.
+word of. `GlyphNames` joins for the fonts of FY2027 Q1 that do not say which characters they draw,
+and `DashRuleRecord` for the dashes of the monthly collections.
 The acknowledgments of a dataset's gate are kept apart, one `AcksFile` for each file of
 ``data/acks``, since no parse reads them.
 """
@@ -24,12 +25,14 @@ from checkedtables.cells import Blank
 from checkedtables.checks.acks import Acknowledgment
 from checkedtables.kinds import Density, SourceKind
 from checkedtables.labels import Label
+from checkedtables.lex import split_numeric_runs
 from checkedtables.lines import Line, PageLines
 from checkedtables.pages import BodyRule, PageRun, slice_body
 from checkedtables.pipeline import CutPage
 from checkedtables.records import (
     CellReading,
     CorrectedReading,
+    DashRule,
     PanelReading,
     ReviewedReading,
     UntestedReading,
@@ -332,6 +335,19 @@ class GlyphNames:
 
 
 @dataclass(frozen=True, slots=True)
+class DashRuleRecord:
+    """A dash rule of one file, as ``[[dash_rule]]`` writes it.
+
+    The kit's `DashRule` names no file, since `CellRecords` holds the rules of one document. A
+    records file may name a file that its edition replaced, so each record says which file its
+    rule is for.
+    """
+
+    doc_sha256: Sha256
+    rule: DashRule
+
+
+@dataclass(frozen=True, slots=True)
 class RecordsFile:
     """The records of one file ``data/records/<series>/<stem>.toml``, which names one edition.
 
@@ -351,6 +367,8 @@ class RecordsFile:
         order.
     glyph_names : tuple[GlyphNames, ...]
         Its ``[[glyph_names]]`` tables, in file order.
+    dash_rules : tuple[DashRuleRecord, ...]
+        Its ``[[dash_rule]]`` tables, in file order.
     """
 
     stem: str
@@ -359,6 +377,7 @@ class RecordsFile:
     notes: tuple[EditionNote, ...] = ()
     readings: tuple[CellReading, ...] = ()
     glyph_names: tuple[GlyphNames, ...] = ()
+    dash_rules: tuple[DashRuleRecord, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -400,9 +419,10 @@ class EditionRecords:
     notes: tuple[EditionNote, ...] = ()
     readings: tuple[CellReading, ...] = ()
     glyph_names: tuple[GlyphNames, ...] = ()
+    dash_rules: tuple[DashRuleRecord, ...] = ()
 
     def of_tables(self, tables: frozenset[str]) -> "EditionRecords":
-        """Keep the `TablePages`, notes and readings of every kind of these tables alone.
+        """Keep the `TablePages`, notes, readings and dash rules of these tables alone.
 
         The word sources and the glyph names stay, since each holds for the whole file, which is
         read once for all its tables.
@@ -413,6 +433,7 @@ class EditionRecords:
             tuple(note for note in self.notes if note.table in tables),
             tuple(reading for reading in self.readings if reading.table in tables),
             self.glyph_names,
+            tuple(record for record in self.dash_rules if record.rule.table in tables),
         )
 
 
@@ -439,6 +460,12 @@ def records_for(records: RepoRecords, sha: Sha256, period: Period) -> EditionRec
         tuple(
             names for file in records.files for names in file.glyph_names if names.doc_sha256 == sha
         ),
+        tuple(
+            record
+            for file in records.files
+            for record in file.dash_rules
+            if record.doc_sha256 == sha
+        ),
     )
 
 
@@ -462,7 +489,8 @@ def ocr_source(records: EditionRecords) -> WordSourcePlan | None:
 def unused_records(records: EditionRecords, used: frozenset[str]) -> tuple[Finding, ...]:
     """Return a BLOCK unused_record finding for each record whose id is not in `used`.
 
-    A reading of any kind is used when it changed a cell, and a note when a parser read it.
+    A reading of any kind and a dash rule are used when they changed a cell, and a note when a
+    parser read it.
 
     A record passed in and not used blocks, like every record (design section 2.2). The finding
     names the record's file by its whole sha, so it stops that file's gate alone.
@@ -473,6 +501,7 @@ def unused_records(records: EditionRecords, used: frozenset[str]) -> tuple[Findi
         *((note.doc_sha256, note.id, "note") for note in records.notes),
         *((reading.doc_sha256, reading.id, _kind(reading)) for reading in records.readings),
         *((names.doc_sha256, names.id, "glyph names") for names in records.glyph_names),
+        *((record.doc_sha256, record.rule.id, "dash rule") for record in records.dash_rules),
     )
     return tuple(
         Finding(
@@ -740,6 +769,26 @@ def _label_words(note: EditionNote) -> tuple[tuple[str, Box], ...]:
     return tuple(placed)
 
 
+def words_of(doc: Document, tables: Sequence[Table]) -> dict[WordRef, Word]:
+    """Return each word of a file by its ref, with the parts of each cut word that a table names.
+
+    A cell or a label may name one part of a word that `split_numeric_runs` cut, such as the
+    number of ``TAX434,600,417`` (MCITY-Q62), and the file holds the whole word alone. A ref that
+    names no word of the file has no entry.
+    """
+    whole = {word.ref: word for page in doc.pages for word in page.words}
+    named = (
+        ref
+        for table in tables
+        for row in table.rows
+        for refs in (row.label_words, *(c.words for c in row.cells if not isinstance(c, Blank)))
+        for ref in refs
+    )
+    cut = {replace(ref, child=None) for ref in named if ref.child is not None}
+    parts = (split_numeric_runs(whole[ref]) for ref in cut if ref in whole)
+    return whole | {part.ref: part for each in parts for part in each}
+
+
 def misplaced_labels(
     doc: Document, tables: Sequence[Table], notes: Sequence[EditionNote]
 ) -> tuple[Finding, ...]:
@@ -748,9 +797,9 @@ def misplaced_labels(
     The words that `unread_places` put in `doc` for a LABEL_UNREAD note must be the whole label of
     the row that its `row` names, so a label at a wrong place gives no other row a name.
     """
-    words = {word.ref: (word.text, word.box) for page in doc.pages for word in page.words}
+    words = words_of(doc, tables)
     labels = {
-        (row.key, tuple(words[ref] for ref in row.label_words))
+        (row.key, tuple((words[ref].text, words[ref].box) for ref in row.label_words))
         for table in tables
         for row in table.rows
     }

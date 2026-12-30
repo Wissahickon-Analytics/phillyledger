@@ -1035,3 +1035,7 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   December 2015 and July 2026. `docs/evidence/inventory/collections_city.tsv` holds the 143 months to
   May 2026 and `collections_school.tsv` the 142, since those are the months of the old repo's copies
   that the step's check counts, and the seven later files are in the index alone.
+- **The cut of the collections pages against its estimates** (December 30, 2026, S9-C). Counted as
+  design section 12 counts: `core/tables/collections_common.py` 204 lines (estimate 170),
+  `columns.py` 409 (330, from 383), `pipeline.py` 183 (130, from 141) and `checks/engine.py` 447
+  (270, from 431). The shared module runs over with the three helpers that the design did not list.

@@ -48,6 +48,7 @@ from checkedtables.checks.dsl import (
     PerOperand,
     Plus,
     PlusIfPrinted,
+    PlusLines,
     Ratio,
     RowDifference,
     RowSel,
@@ -461,28 +462,53 @@ def _term_parts(term: Term, table: Table, column: str, check: ColumnSum) -> tupl
 
     A `PlusIfPrinted` row with no value is dropped, never a missing operand (QCASH-Q43), unless
     its cell is `Unreadable`: the page prints a value there that no reader could read, so the sum
-    waits for it as it does under `Plus`. An N/A cell of a row that `na_excluded` names and a
-    blank cell of a sparse column are dropped too.
+    waits for it as it does under `Plus`. Under `PlusLines` a row's children that such a rule keeps
+    stand for it, and where it keeps none the row stands for itself, by the same rule. An N/A cell
+    of a row that `na_excluded` names and a blank cell of a sparse column are dropped too.
     """
+
+    def read(rows: Iterable[Row]) -> tuple[Operand, ...]:
+        return tuple(_operand(table, row, column) for row in rows if row.key != check.total)
+
+    rows = _select(term.rows, table)
+    sign = 1
     match term:
-        case Plus() | PlusIfPrinted():
-            sign = 1
+        case Plus():
+            operands = read(rows)
         case Minus():
-            sign = -1
+            operands, sign = read(rows), -1
+        case PlusIfPrinted():
+            operands = _printed(read(rows))
+        case PlusLines():
+            operands = tuple(
+                operand
+                for row in rows
+                for operand in _printed(read(_parts_of(row, table))) or _printed(read((row,)))
+            )
         case _:
             assert_never(term)
-    rows = (row for row in _select(term.rows, table) if row.key != check.total)
-    operands = (_operand(table, row, column) for row in rows)
     return tuple(
         (operand, sign)
         for operand in operands
-        if (
-            operand.value is not None
-            or operand.cell is CellKind.UNREADABLE
-            or not isinstance(term, PlusIfPrinted)
-        )
-        and not _excluded(operand, check.na_excluded)
-        and not _sparse_blank(operand, (table,))
+        if not _excluded(operand, check.na_excluded) and not _sparse_blank(operand, (table,))
+    )
+
+
+def _printed(operands: Iterable[Operand]) -> tuple[Operand, ...]:
+    """Keep the operands that print a value, one that no reader could read among them."""
+    return tuple(
+        operand
+        for operand in operands
+        if operand.value is not None or operand.cell is CellKind.UNREADABLE
+    )
+
+
+def _parts_of(parent: Row, table: Table) -> tuple[Row, ...]:
+    """Return the children that add into a row: not itself, and no memo or heading."""
+    return tuple(
+        row
+        for row in table.children(parent.key)
+        if row.key != parent.key and row.additivity is not Additivity.NONE
     )
 
 
@@ -495,10 +521,9 @@ def _children_sums(check: ChildrenSum, tables: Sequence[Table]) -> Iterable[_Ins
     """
     for table in tables:
         for parent in _select(check.parents, table):
-            children = tuple(row for row in table.children(parent.key) if row.key != parent.key)
-            if not children:
+            if all(row.key == parent.key for row in table.children(parent.key)):
                 continue
-            summed = tuple(row for row in children if row.additivity is not Additivity.NONE)
+            summed = _parts_of(parent, table)
             for column in (name for name in check.columns if _has_column(table, name)):
                 key = FailureKey(table.doc_sha256, check.id, table.id, parent.key, column)
                 operands = (_operand(table, row, column) for row in summed)

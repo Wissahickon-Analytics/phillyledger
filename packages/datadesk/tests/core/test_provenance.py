@@ -109,6 +109,18 @@ def test_a_cell_that_its_words_do_not_give_is_a_provenance_mismatch(cell: Cell) 
     ]
 
 
+def test_a_cell_is_read_from_its_part_of_a_word_that_joins_a_label_and_a_number() -> None:
+    cut = doc_of(page_from_text("Finance TAX434,600 14\nPolice 1,234", SHA, PAGE))
+    part = replace(ref(1), child=1)
+    cell = Amount(Decimal(434600), "434,600", (part,), SourceKind.TEXT_LAYER)
+    assert mismatches(with_finance_count(cell), doc=cut) == []
+    for wrong in (replace(ref(1), child=0), replace(ref(1), child=2), ref(1)):
+        table = with_finance_count(replace(cell, words=(wrong,)))
+        assert [found.subject for found in mismatches(table, doc=cut)] == [
+            f"aaaaaaaa:positions:{FINANCE}"
+        ]
+
+
 def test_a_column_the_era_lacks_raises() -> None:
     with pytest.raises(KeyError, match="other"):
         verify_cell_provenance(TABLE, DOC, COLUMNS[:1], (), FLOOR)

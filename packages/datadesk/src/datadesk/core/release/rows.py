@@ -25,7 +25,7 @@ from typing import assert_never
 
 from checkedtables.cells import Amount, Blank, Cell, Dash, NotApplicable, Reading, Text, Unreadable
 from checkedtables.columns import Binding
-from checkedtables.kinds import SourceKind
+from checkedtables.kinds import DashMeaning, SourceKind
 from checkedtables.pipeline import CutPage, CutPages
 from checkedtables.refs import Box, Sha256, WordRef
 from checkedtables.table import Row, RowKey, RowKind, Table
@@ -44,7 +44,7 @@ from datadesk.core.measures import (
     period_of,
 )
 from datadesk.core.periods import fiscal_year_of
-from datadesk.core.records import label_printed, lane_box
+from datadesk.core.records import label_printed, lane_box, words_of
 from datadesk.core.release.proof import CellAt, CellProof, Proof, ProofMap
 from datadesk.core.vocab import How, Kind, Quantity, Version, Window
 
@@ -62,7 +62,8 @@ class BoundBy(StrEnum):
     CAPTION
         The lane's printed caption matched the column's spec.
     POSITION
-        A HEADER_ILLEGIBLE note bound the lanes by their order alone.
+        The lanes were bound by their order alone, on a page that a HEADER_ILLEGIBLE note names,
+        or on one that prints no caption and goes on with the page before it (MCITY-Q61).
     DECLARED
         A `TablePages` record chose the pages.
     """
@@ -129,12 +130,16 @@ class ReleaseRow:
         A derived column's operand columns in the order `how` reads them, as
         "adopted_total,actual_total". None for a stated column.
     value : Decimal or None
-        The printed number times `scale`. None unless the cell is an `Amount`: a blank cell
-        that a BLANK_CELL note names, or a cell that a null reading accepted.
+        The printed number times `scale`, and 0 for a dash that a `DashRule` or its column
+        reads as zero. None for any other cell: another dash, an N/A or a spreadsheet's error
+        (MCITY-Q59), a blank cell that a BLANK_CELL note names, or a cell that a null reading
+        accepted.
     printed : str or None
         The cell's text, verbatim. None for a blank cell.
     mark_meaning : str or None
-        What a mark that holds no number means: "zero", "no_value" or "not_applicable".
+        What a mark that holds no number means: "zero" or "no_value" for a dash, as
+        `DashMeaning` spells it, and "not_applicable" for an N/A or a spreadsheet's error. None
+        for a cell that prints no such mark.
     unit : str
         What `value` counts, such as "positions" or "USD".
     scale : Decimal
@@ -151,7 +156,8 @@ class ReleaseRow:
         untested reading (decision 51), or from the panel rule, with the grade it gave (decision
         52).
     review_id : str or None
-        The record that gave the number, or the reading that accepted the cell as null.
+        The record that gave the number, a dash rule of zero included, or the reading that
+        accepted the cell as null.
     page : int
         The 1-based page of the row in the publisher's file.
     box : str
@@ -256,14 +262,15 @@ def to_release_rows(
 
     A heading row gives no row, since it holds no value (`RowKind.HEADING`). A cell gives no
     row when `withheld` names its row key and column (decision 23) or its column is
-    `NotPublished`. An `Amount` gives its number. A blank cell gives a row with no
-    number and no text, and a cell that a null reading accepted a row with no number and the
-    text OCR read, each with proof UNCHECKED (`_shown`). A derived column's row has the kind
-    `DERIVED` and the version NONE, and takes its window, `value_year` and period from the
-    stated column that `dated_as` gives. A row's `bound_by` is what bound the columns of its
-    own page in the cut: POSITION on a page that a HEADER_ILLEGIBLE note named, CAPTION on any
-    other, a page with no drawn rule included. Every row has `is_canonical` False until
-    `select_canonical` decides it.
+    `NotPublished`. An `Amount` gives its number. A dash and a not-applicable mark give a row
+    with no number, their text and what it means, a blank cell a row with no number and no text,
+    and a cell that a null reading accepted a row with no number and the text OCR read, each with
+    proof UNCHECKED. A dash that means zero gives 0 and its proof (`_shown`). A derived column's
+    row has the kind `DERIVED` and the version NONE, and takes its window, `value_year` and period
+    from the stated column that `dated_as` gives. A row's `bound_by` is what bound the columns of
+    its own page in the cut: POSITION on a page that a HEADER_ILLEGIBLE note named or that prints
+    no caption, CAPTION on any other, a page with no drawn rule included. Every row has
+    `is_canonical` False until `select_canonical` decides it.
 
     Parameters
     ----------
@@ -282,14 +289,13 @@ def to_release_rows(
     Raises
     ------
     ValueError
-        When a cell to publish is a dash, a not-applicable mark, text or an `Unreadable` that
-        no reading accepted, whose row no step has given a shape yet, or `dated_as` refuses a
-        derived column.
+        When a cell to publish is text or an `Unreadable` that no reading accepted, whose row
+        no step has given a shape yet, or `dated_as` refuses a derived column.
     KeyError
-        When `proof` has no proof of an `Amount` to publish, or `doc` has no word that a cell
-        names.
+        When `proof` has no proof of an `Amount` or a dash of zero to publish, or `doc` has no
+        word that a cell names.
     """
-    words = {word.ref: word for page in doc.pages for word in page.words}
+    words = words_of(doc, [table])
     bound_by = {page.number: _bound_by(page.binding) for page in cut.pages}
     rows: list[ReleaseRow] = []
     for row in table.rows:
@@ -326,7 +332,7 @@ def to_release_rows(
                     derived_from=described.derived_from,
                     value=None if shown.printed is None else _scaled(shown.printed, spec.scale),
                     printed=shown.text,
-                    mark_meaning=None,
+                    mark_meaning=shown.mark_meaning,
                     unit=spec.unit,
                     scale=spec.scale,
                     value_year=_value_year(described.window, described.period),
@@ -359,6 +365,7 @@ class _Shown:
     box: str
     source: SourceKind
     proof: CellProof
+    mark_meaning: str | None = None
 
 
 _UNPROVEN = CellProof(Proof.UNCHECKED, (), ())
@@ -375,7 +382,9 @@ def _shown(
 ) -> _Shown:
     """Return what a row shows of a cell to publish, by the cell's kind.
 
-    An `Amount` shows its number, its words' box and its proof. A `Blank` cell, which a
+    An `Amount` shows its number, its words' box and its proof. A `Dash` that means zero shows 0,
+    the rule that says so and its proof, and any other `Dash` and a `NotApplicable` show no
+    number and proof UNCHECKED, each with its text and what that means. A `Blank` cell, which a
     BLANK_CELL note let through the gate, shows no number and no text, the box of its lane
     and its row's line on its page, and proof UNCHECKED. An `Unreadable` cell that a null
     reading accepted shows no number, the text OCR read, the reading's id and proof
@@ -385,11 +394,11 @@ def _shown(
     Raises
     ------
     ValueError
-        For a `Dash`, a `NotApplicable`, a `Text` or an `Unreadable` that no reading accepted,
-        whose row no step has given a shape yet, and for a blank cell of a column that its
-        page does not print.
+        For a `Text` or an `Unreadable` that no reading accepted, whose row no step has given a
+        shape yet, and for a blank cell of a column that its page does not print.
     KeyError
-        When `proof` has no proof of an `Amount`, or `words` has no word that a cell names.
+        When `proof` has no proof of an `Amount` or a dash of zero, or `words` has no word that a
+        cell names.
     """
     match cell:
         case Amount():
@@ -402,6 +411,18 @@ def _shown(
                 box,
                 cell.source,
                 proof[at],
+            )
+        case Dash() | NotApplicable():
+            zero = isinstance(cell, Dash) and cell.meaning is DashMeaning.ZERO
+            return _Shown(
+                Decimal(0) if zero else None,
+                cell.text,
+                Reading.DIRECT,
+                cell.rule_id if isinstance(cell, Dash) else None,
+                _written(Box.around(words[ref].box for ref in cell.words)),
+                _page(cut, row.page).source,
+                proof[at] if zero else _UNPROVEN,
+                cell.meaning.value if isinstance(cell, Dash) else "not_applicable",
             )
         case Blank():
             page = _page(cut, row.page)
@@ -421,7 +442,7 @@ def _shown(
             box = _written(Box.around(words[ref].box for ref in cell.words))
             source = _page(cut, row.page).source
             return _Shown(None, cell.text or None, Reading.REVIEWED, review, box, source, _UNPROVEN)
-        case Unreadable() | Dash() | NotApplicable() | Text():
+        case Unreadable() | Text():
             raise ValueError(f"{place} is a {type(cell).__name__}, which has no row yet")
         case _:
             assert_never(cell)

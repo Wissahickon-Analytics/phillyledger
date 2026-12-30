@@ -7,6 +7,8 @@ from decimal import Clamped, Context, Decimal, DefaultContext, localcontext
 from functools import cache
 from io import StringIO
 from json import loads
+from re import fullmatch
+from typing import Any
 
 import pyarrow.parquet as pq
 import pytest
@@ -26,10 +28,11 @@ from tests.test_positions_checks import (
 from tests.test_qcmr_positions import BY_EDITION, document, table_of
 from tests.test_registry_data import versions
 
-from checkedtables.cells import Amount, Blank, Cell, Dash, Reading, Unreadable
+from checkedtables.cells import Amount, Blank, Cell, Dash, NotApplicable, Reading, Text, Unreadable
 from checkedtables.checks.report import report_rows
 from checkedtables.columns import Binding, bind_by_position
 from checkedtables.kinds import DashMeaning, SourceKind, UnreadableReason
+from checkedtables.lex import split_numeric_runs
 from checkedtables.lines import page_lines
 from checkedtables.pipeline import CutPages
 from checkedtables.records import ReviewedReading
@@ -823,7 +826,7 @@ def test_an_unpublished_column_gives_no_row_and_a_cell_with_no_row_shape_is_refu
     assert "over_under" not in {row.column for row in rows}
     for name, unshaped in (
         ("Unreadable", lambda cell: Unreadable(cell.text, cell.words, UnreadableReason.SIGN)),
-        ("Dash", lambda cell: Dash(cell.text, cell.words, DashMeaning.NO_VALUE)),
+        ("Text", lambda cell: Text(cell.text, cell.words)),
     ):
         with pytest.raises(ValueError, match=name):
             to_release_rows(
@@ -836,6 +839,86 @@ def test_an_unpublished_column_gives_no_row_and_a_cell_with_no_row_shape_is_refu
                 proof,
                 frozenset(),
             )
+
+
+def test_a_dash_and_a_not_applicable_cell_give_a_row_with_no_value() -> None:
+    (edition,) = [each for each in checked() if each.version.edition.id() == LAST]
+    (document,) = edition.parsed
+    table = table_in(document)
+    scope = scope_of(edition, table)
+    measures = measures_of(table, scope)
+    given = {row.row_key: row for row in rows_of(edition) if row.column == "actual_total"}
+    unproven = {"value": None, "proof": Proof.UNCHECKED, "check_ids": ""}
+    cases: tuple[tuple[Callable[[Amount], Cell], dict[str, Any]], ...] = (
+        (
+            lambda cell: Dash("-", cell.words, DashMeaning.NO_VALUE),
+            {**unproven, "printed": "-", "mark_meaning": "no_value"},
+        ),
+        (
+            lambda cell: NotApplicable("#DIV/0!", cell.words),
+            {**unproven, "printed": "#DIV/0!", "mark_meaning": "not_applicable"},
+        ),
+        (
+            lambda cell: Dash("-", cell.words, DashMeaning.ZERO, "rule"),
+            {"value": Decimal(0), "printed": "-", "mark_meaning": "zero", "review_id": "rule"},
+        ),
+    )
+    for cell_of, shown in cases:
+        marked = changed(table, "actual_total", cell_of)
+        proof = proof_of(edition.report, edition.gate, [marked])
+        cut = cut_in(document)
+        rows = to_release_rows(
+            DATASET, scope, marked, cut, document.doc, measures, proof, frozenset()
+        )
+        found = {row.row_key: row for row in rows if row.column == "actual_total"}
+        assert found == {
+            key: replace(row, is_canonical=False, **shown) for key, row in given.items()
+        }, shown
+
+
+def test_the_row_of_a_cell_in_a_cut_word_has_the_box_of_its_part() -> None:
+    (edition,) = [each for each in checked() if each.version.edition.id() == LAST]
+    (document,) = edition.parsed
+    table = table_in(document)
+    joined = {
+        word.ref: replace(word, text=f"TAX{word.text}")
+        for page in document.doc.pages
+        for word in page.words
+        if fullmatch(r"\d+,\d{3}", word.text)
+    }
+    pages = tuple(
+        replace(page, words=tuple(joined.get(word.ref, word) for word in page.words))
+        for page in document.doc.pages
+    )
+
+    def part(cell: Amount) -> Amount:
+        (ref,) = cell.words
+        return replace(cell, words=(replace(ref, child=1),)) if ref in joined else cell
+
+    parts = changed(table, "actual_total", part)
+    scope = scope_of(edition, table)
+    rows = to_release_rows(
+        DATASET,
+        scope,
+        parts,
+        cut_in(document),
+        replace(document.doc, pages=pages),
+        measures_of(table, scope),
+        proof_of(edition.report, edition.gate, [parts]),
+        frozenset(),
+    )
+    index = [column.name for column in table.columns].index("actual_total")
+    cells = [cell for row in parts.rows if isinstance(cell := row.cells[index], Amount)]
+    of_parts = [
+        split_numeric_runs(joined[whole])[1].box
+        for cell in cells
+        if (whole := replace(cell.words[0], child=None)) in joined
+    ]
+    boxes = [row.box for row in rows if row.column == "actual_total" and "," in (row.printed or "")]
+    assert boxes == [
+        f"{box.x0:.2f},{box.top:.2f},{box.x1:.2f},{box.bottom:.2f}" for box in of_parts
+    ]
+    assert len(boxes) > 1
 
 
 def test_a_heading_row_gives_no_release_row() -> None:

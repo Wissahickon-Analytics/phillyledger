@@ -36,6 +36,7 @@ from datadesk.core.records import (
     declared_run,
     illegible_pages,
     label_printed,
+    misplaced_labels,
     ocr_source,
     records_for,
     reread_headers,
@@ -656,3 +657,14 @@ def test_a_heading_row_gives_no_blank_cell() -> None:
     heading = replace(table, rows=(replace(table.rows[0], kind=RowKind.HEADING),))
     assert len(blank_cells(table, ())[0]) == 2
     assert blank_cells(heading, ()) == ((), frozenset())
+
+
+def test_a_label_that_holds_a_part_of_a_cut_word_is_no_misplaced_label() -> None:
+    doc = doc_of(page_from_text("NET PROFITS TAX434,600", SHA, 1))
+    words = (WordRef(SHA, 1, 0), WordRef(SHA, 1, 1), WordRef(SHA, 1, 2, child=0))
+    label = Label(
+        "NET PROFITS TAX", "NET PROFITS TAX", "net profits tax", "netprofitstax", (), None
+    )
+    row = Row(RowKey.of(tax="net"), RowKind.ITEM, label, None, 1, words, (), None, None)
+    table = Table(TableId("collections"), SHA, "era", (1,), (), (row,))
+    assert misplaced_labels(doc, (table,), ()) == ()

@@ -3,10 +3,11 @@
 A records file is ``data/records/<series>/<stem>.toml``, and its stem names one edition as
 `EditionKey.stem` writes it, such as ``qcmr_2007_12_31``, since an edition id holds colons. It
 holds an array of tables for each kind of record. ``[[word_source]]``, ``[[table_pages]]``,
-``[[note]]``, ``[[reading]]``, ``[[correction]]``, ``[[untested]]``, ``[[panel]]`` and
-``[[glyph_names]]`` have readers, and each other kind joins with its reader (design section 2.2), so
-an array of another name is an unknown field. Each record is read on its own, and its reader builds
-the core's value, so a value that breaks the rule of its dataclass is a finding of the record.
+``[[note]]``, ``[[reading]]``, ``[[correction]]``, ``[[untested]]``, ``[[panel]]``,
+``[[glyph_names]]`` and ``[[dash_rule]]`` have readers, and each other kind joins with its reader
+(design section 2.2), so an array of another name is an unknown field. Each record is read on its
+own, and its reader builds the core's value, so a value that breaks the rule of its dataclass is a
+finding of the record.
 """
 
 from collections import Counter
@@ -18,11 +19,13 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
 
-from checkedtables.kinds import Grade, SourceKind
+from checkedtables.kinds import DashMeaning, Grade, SourceKind
 from checkedtables.lex import correction_ok, digits_kept, prints_confusable, untested_ok
 from checkedtables.records import (
     CellReading,
     CorrectedReading,
+    DashRule,
+    EveryRow,
     PanelReading,
     ReviewedReading,
     UntestedReading,
@@ -32,6 +35,7 @@ from checkedtables.table import Finding, RowKey, Severity
 from datadesk.core.context import Refused
 from datadesk.core.domain import ArchiveIndex
 from datadesk.core.records import (
+    DashRuleRecord,
     EditionNote,
     GlyphNames,
     NoteKind,
@@ -370,6 +374,40 @@ class _GlyphNames(BaseModel):
 
 
 _GLYPH_NAMES = TypeAdapter(Annotated[GlyphNames, built_by(_GlyphNames.glyph_names, _GlyphNames)])
+
+
+class _DashRule(BaseModel):
+    """One ``[[dash_rule]]``, whose rows are the texts of row keys.
+
+    A rule for every row of its table omits ``rows``, since TOML has no null.
+    """
+
+    model_config = ConfigDict(strict=True, extra="forbid")
+
+    id: str
+    doc_sha256: Annotated[Sha256, built_by(Sha256)]
+    table: str
+    columns: Annotated[list[str], Field(min_length=1)]
+    rows: Annotated[list[Annotated[RowKey, built_by(RowKey.parse)]], Field(min_length=1)] | None = (
+        None
+    )
+    meaning: Annotated[DashMeaning, built_by(DashMeaning)]
+    evidence: str
+
+    def dash_rule(self) -> DashRuleRecord:
+        """Return the rule as the core holds it, beside its file.
+
+        Raises
+        ------
+        ValueError
+            When the id is blank.
+        """
+        rows = EveryRow() if self.rows is None else tuple(self.rows)
+        rule = DashRule(self.id, self.table, tuple(self.columns), rows, self.meaning, self.evidence)
+        return DashRuleRecord(self.doc_sha256, rule)
+
+
+_DASH_RULE = TypeAdapter(Annotated[DashRuleRecord, built_by(_DashRule.dash_rule, _DashRule)])
 _KINDS = (
     "word_source",
     "table_pages",
@@ -379,6 +417,7 @@ _KINDS = (
     "untested",
     "panel",
     "glyph_names",
+    "dash_rule",
 )
 
 
@@ -401,9 +440,9 @@ def load_records(
         The archive index of the checkout.
     tables : frozenset[str]
         The names of the `TABLES` entries, each the table of a catalog dataset. A
-        ``[[table_pages]]``, ``[[note]]``, ``[[reading]]``, ``[[correction]]``, ``[[untested]]``
-        or ``[[panel]]`` names one of them, and a ``[[word_source]]`` and a ``[[glyph_names]]``
-        name none, since each holds for the whole file.
+        ``[[table_pages]]``, ``[[note]]``, ``[[reading]]``, ``[[correction]]``, ``[[untested]]``,
+        ``[[panel]]`` or ``[[dash_rule]]`` names one of them, and a ``[[word_source]]`` and a
+        ``[[glyph_names]]`` name none, since each holds for the whole file.
 
     Returns
     -------
@@ -422,8 +461,9 @@ def load_records(
         CUTOFF note's value that is no ``YYYY-MM``, an inverted box, a reading that fails
         clause 1 or clause 6 of design section 16.2, a correction that fails `correction_ok`,
         an untested reading that fails `untested_ok`, a panel reading whose grade is no
-        `Grade` or whose candidates are not each another number, or glyph names whose code is no
-        number or that `GlyphNames` refuses;
+        `Grade` or whose candidates are not each another number, glyph names whose code is no
+        number or that `GlyphNames` refuses, or a dash rule whose meaning is no `DashMeaning`,
+        whose row is no `RowKey`, or whose list of columns or of rows is empty;
         records_duplicate_id, with the id as subject, for two records of any kinds;
         records_two_word_sources, with the sha as subject, for two word sources of one file;
         records_two_table_pages, with ``"<sha>:<table>"``, for two `TablePages` of one file
@@ -451,6 +491,7 @@ def load_records(
         notes: list[EditionNote] = []
         readings: list[CellReading] = []
         names: list[GlyphNames] = []
+        rules: list[DashRuleRecord] = []
         for name, records in arrays.items():
             if name not in _KINDS:
                 message = f"no reader reads the array {name}"
@@ -479,14 +520,22 @@ def load_records(
                             readings.append(_UNTESTED.validate_python(record))
                         case "panel":
                             readings.append(_PANEL.validate_python(record))
-                        case _:
+                        case "glyph_names":
                             names.append(_GLYPH_NAMES.validate_python(record))
+                        case _:
+                            rules.append(_DASH_RULE.validate_python(record))
                 except ValidationError as error:
                     findings.append(finding("records", f"{path}:{name} {number}", error))
         stem = PurePosixPath(path).stem
         files.append(
             RecordsFile(
-                stem, tuple(plans), tuple(pages), tuple(notes), tuple(readings), tuple(names)
+                stem,
+                tuple(plans),
+                tuple(pages),
+                tuple(notes),
+                tuple(readings),
+                tuple(names),
+                tuple(rules),
             )
         )
     findings += _repeated(files)
@@ -586,7 +635,12 @@ def _unknown_tables(files: Sequence[RecordsFile], tables: frozenset[str]) -> lis
     named = (
         (record.id, record.table)
         for file in files
-        for record in (*file.table_pages, *file.notes, *file.readings)
+        for record in (
+            *file.table_pages,
+            *file.notes,
+            *file.readings,
+            *(ruled.rule for ruled in file.dash_rules),
+        )
     )
     return [
         Finding(Severity.BLOCK, "records_unknown_table", id, f"no dataset has the table {table}")
@@ -603,4 +657,5 @@ def _named(file: RecordsFile) -> tuple[tuple[str, Sha256], ...]:
         *((note.id, note.doc_sha256) for note in file.notes),
         *((reading.id, reading.doc_sha256) for reading in file.readings),
         *((names.id, names.doc_sha256) for names in file.glyph_names),
+        *((ruled.rule.id, ruled.doc_sha256) for ruled in file.dash_rules),
     )

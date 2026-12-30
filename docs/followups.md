@@ -368,8 +368,8 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     and `cut_pages` compares eras by name, so two such eras look like one (F013, pull request 55).
   - `_value_words` in `checkedtables/lines.py` stops at a `$` word, so a row that prints `$` in two
     columns, such as `Parks 120 $ 30`, seeds a lane for its last cell only, and the cut stops with
-    `columns_tie`. This is for the step 9 plan, whose note "How the kit finds columns does not hold
-    on City and School pages" names this cause on realty transfer pages (F015, pull request 55).
+    `columns_tie`. The note "Split amounts and `$` words" of `docs/plan-notes.md` names this cause on
+    realty transfer pages, for step 10 (F015, pull request 55).
   - No test covers a later grid page whose header lost a caption. With `cut_pages` changed to ignore
     a `choose_era` finding after the first page, `test_pipeline.py` and the P-1 tests still pass.
     Only a first page that lost a caption is tested (F016, pull request 55).
@@ -379,8 +379,8 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     carries it (F019, pull request 55).
   - On a built page from VAL row 36 with a blank Budget cell, the cut reads `1 37,332,523` as Budget
     1 and Actual 37,332,523 with no finding, where the page means 137,332,523. No archived page is
-    known to print it. This is for the step 9 plan, whose note "How the kit finds columns does not
-    hold on City and School pages" names it (F022, pull request 55).
+    known to print it. The note "Split amounts and `$` words" of `docs/plan-notes.md` names it
+    (F022, pull request 55).
   - `assemble` takes the document sha from the first word of the cut with `next()` and no default
     (`assemble.py`, line 93), so a hand-built `CutPages` with no word raises `StopIteration`.
     `cut_pages` never builds one (F023, pull request 57).
@@ -572,8 +572,6 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     a printed `0` gives no finding (68-3, pull request 68).
   - `verify_cell_provenance`, called alone, does not check the table's sha against the document's.
     On the `check_all` path `ParsedDocument` checks it (68-5, pull request 68).
-  - `verify_cell_provenance` reports a cell whose ref is a child that `split_numeric_runs` cut
-    (VAL-Q34) as a ref that names no word of the file. P-1 has none (68-6, pull request 68).
   - `check_all` given one parse twice multiplies the report, 1,164 results over 291 keys for the
     June 2026 edition, and the gate still passes (68-7, pull request 68).
   - `gather_repo` reads a rows folder it cannot list as empty. After `chmod 0` on it, the snapshot

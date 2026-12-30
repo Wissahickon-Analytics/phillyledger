@@ -334,6 +334,25 @@ class DashRule:
         if not self.id.strip():
             raise ValueError("a dash rule needs an id")
 
+    def covers(self, column: str, row: RowKey) -> bool:
+        """Return whether the rule names this column and this row of its table."""
+        match self.rows:
+            case EveryRow():
+                return column in self.columns
+            case tuple():
+                return column in self.columns and row in self.rows
+            case _:
+                assert_never(self.rows)
+
+    def applied(self, dash: Dash) -> Dash:
+        """Return a dash that the rule covers with the rule's meaning.
+
+        The dash names the rule when that meaning is ZERO, since only then does the rule give it a
+        value.
+        """
+        named = self.id if self.meaning is DashMeaning.ZERO else None
+        return Dash(dash.text, dash.words, self.meaning, named)
+
 
 @dataclass(frozen=True, slots=True)
 class CellRecords:
