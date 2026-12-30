@@ -25,6 +25,7 @@ _VALUE_WORD = compile(
     rf"{'|'.join(_NOT_APPLICABLE)}|-|--|\u2013|\u2014|"
     rf"[{_VALUE_GLYPHS}]*\d[{_VALUE_GLYPHS}]*[{_MARKS}]*"
 )
+_GROUPED = compile(r"(?P<open>\()?(?:0|[1-9][0-9]{0,2}(?:,[0-9]{3})*)(?:\.[0-9]+)?%?(?(open)\))")
 
 
 @dataclass(frozen=True, slots=True)
@@ -241,6 +242,18 @@ def _tilt(lines: Sequence[Line]) -> float:
         across += sum((x - mean_x) * (y - mean_y) for x, y in zip(xs, ys, strict=True))
         along += sum((x - mean_x) ** 2 for x in xs)
     return across / along if along else 0.0
+
+
+def _are_pieces(texts: Sequence[str]) -> bool:
+    """Return whether words are the pieces of one number that a text layer prints apart.
+
+    Read together they are one number in groups of three digits, with its parentheses or its
+    percent sign, and at least one of them alone is not, as ``597,7`` before ``31,111``. So two
+    whole numbers are never pieces. Nor is a minus, which may be the dash of another cell.
+    """
+    return _GROUPED.fullmatch("".join(texts)) is not None and not all(
+        _GROUPED.fullmatch(text) for text in texts
+    )
 
 
 def page_lines(page: Page) -> PageLines:

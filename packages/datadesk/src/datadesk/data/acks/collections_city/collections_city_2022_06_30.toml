@@ -65,7 +65,7 @@ reviewed_on = 2026-12-30
 [[acknowledgment]]
 id = "collections-city-2022-06-total-general-fund-and-pica"
 kind = "source_arithmetic"
-reason = "Publisher arithmetic discrepancy repeated in the opening-balance and corresponding FYTD-with-accrual measures. The source prints 5,529,417,527 on the grand-total row while the complete printed contributor network sums to 5,529,417,579 in each measure. Extraction preserves every displayed integer; both exact 52-dollar gaps are in the source rollup."
+reason = "Publisher arithmetic discrepancy repeated in the opening-balance and corresponding FYTD-with-accrual measures. On the grand-total row the source prints 5,529,417,527 for FISCAL YEAR TO DATE 2021 and 5,226,098,317 for FISCAL YEAR TO DATE (WITH ACCRUALS) 2021, while the complete printed contributor network sums to 5,529,417,579 and 5,226,098,369. Extraction preserves every displayed integer; both exact 52-dollar gaps are in the source rollup."
 reviewed_by = "S9-D"
 reviewed_on = 2026-12-30
 

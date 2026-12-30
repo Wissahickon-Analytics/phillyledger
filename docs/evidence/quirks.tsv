@@ -259,23 +259,23 @@ MSCH-Q03	unsure	Year override trusts the listing page. A page listing a month fr
 MSCH-Q04	inherent	Title prints the month without a year; year comes from the one printed "FY". Fallbacks: title date "October 31,2018", body month-year, decayed tokens "SEPTMEBER
 MSCH-Q05	inherent	Narrative "month of December 2023" text near the title must not win.
 MSCH-Q06	artifact	The manifest field `fiscal_year` holds the calendar year for monthly reports.
-MSCH-Q07	inherent	One-page report; one table.
+MSCH-Q07	inherent	One table, on two pages to 2015-11 and on one page since.
 MSCH-Q08	inherent	Two increase/decrease columns, Month and FYTD.
 MSCH-Q09	inherent	Revised estimate and prior-year final are each optional; 8 to 11 columns.
-MSCH-Q10	inherent	2020_03 to 2021_06 print a revised budget column.
-MSCH-Q11	inherent	2021_07 to 2023_12 month captions carry the fiscal year; prior-year final always printed.
-MSCH-Q12	unsure	2024 on fall back to "Current Estimates" and calendar-year captions.
+MSCH-Q10	inherent	A revised budget column prints in the later months of a year from 2020 on. In 2026-05 it prints alone.
+MSCH-Q11	inherent	From 2021-07 on month captions carry the fiscal year.
+MSCH-Q12	inherent	A current estimate prints in eight reports of 2017 to 2019, in two of them the estimate of the year before.
 MSCH-Q13	inherent	June close adds four accrual columns (13 total).
 MSCH-Q14	artifact	Remaining and percent identities are missing for 46 editions because the era profiles shadow the catch-all.
 MSCH-Q15	artifact	No exact Decimal or dash contract for School.
 MSCH-Q16	inherent	Tax heading rows carry the parent for bare CURRENT YEAR and PRIOR YEARS rows. "FISCAL YEAR TO DATE" furniture must not reset it.
-MSCH-Q17	inherent	Fused parent and cohort: "SCHOOL INCOME TAX CURRENT YEAR", "USE AND OCCUPANCY TAX CURRENT YEAR COLLECTIONS".
+MSCH-Q17	artifact	Fused parent and cohort: "SCHOOL INCOME TAX CURRENT YEAR". No saved page prints one; the heading and the cohort print on two lines.
 MSCH-Q18	inherent	An unknown heading or unknown fused label clears the parent; cohort rows stay unresolved.
-MSCH-Q19	unsure	Clipped cohort suffixes: C, CU, CUR, CURRE, CURREN, P, PR, PRI.
-MSCH-Q20	unsure	"LI QUOR SALES TAX" spaced label.
-MSCH-Q21	unsure	Clipped totals "TOTAL USE AND OCCUPANCY T" and "TA"; "Subtotal REAL ESTATE TAX".
-MSCH-Q22	inherent	U&O settlements block with a two-line total label "TOTAL U&O TAX COLLECTIONS &" / "SETTLEMENTS".
-MSCH-Q23	inherent	June 2020 prints the PILOT row as MISCELLANEOUS NON TAX REVENUES; the misc row is absent.
+MSCH-Q19	inherent	The page cuts a cohort's label at the width of its column, as TAX: C, TAX: P, TAX: CUR and TAX: PRI.
+MSCH-Q20	inherent	"LI QUOR SALES TAX" is in the text layer of 2017-11, and the page draws LIQUOR.
+MSCH-Q21	inherent	Cut totals "TOTAL USE AND OCCUPANCY" and "TOTAL USE AND OCCUPANCY TA".
+MSCH-Q22	inherent	U&O settlements block to 2015-11, all dashes, with a two-line total label "TOTAL U&O TAX COLLECTIONS &" / "SETTLEMENTS" that says the tax's total again.
+MSCH-Q23	inherent	June 2020 prints the PILOT row as MISCELLANEOUS NON TAX REVENUES; the misc row is absent, and the row holds both.
 MSCH-Q24	inherent	Misc non-tax cells print a dash meaning zero; it blocks the TOTAL REVENUE sum in that column.
 MSCH-Q25	inherent	2016_04 overprint: U&O Prior final, budget and prior-month amounts unreadable.
 MSCH-Q26	inherent	2016_11 overprint: two Prior amounts lost and 7,500,000 read as 77,500,000. The ack encodes the -70,000,000 residual.
@@ -286,7 +286,7 @@ MSCH-Q30	inherent	Early labels sit on their own baseline above amounts. City nee
 MSCH-Q31	artifact	No layout catch-all for School; most editions run engine defaults.
 MSCH-Q32	inherent	Remaining and percent use the revised estimate when printed, else the budget. A printed but unusable revised cell must not fall back.
 MSCH-Q33	inherent	Percent proof needs accounted operands and proves only the result.
-MSCH-Q34	inherent	Prior-year month cells can be negative.
+MSCH-Q34	inherent	Month cells can be negative, in parentheses. A negative percent prints with a minus.
 MSCH-Q35	inherent	"REAL ESTATE TAX" also names a City entity.
 MSCH-Q36	inherent	FY2014 appears only through prior-year columns.
 MSCH-Q37	artifact	Watch covers FY2025 pages on; older completeness unknown.
@@ -294,6 +294,15 @@ MSCH-Q38	unsure	Several links per month: last wins. Seen for City ("March-2025-r
 MSCH-Q39	inherent	A cell prints a spreadsheet error in place of a number
 MSCH-Q40	inherent	A label prints over the first number column, or is one word with its number
 MSCH-Q41	inherent	Three cells of LIQUOR SALES TAX: PRIOR print 6 to 9 points below its line
+MSCH-Q42	inherent	January 2020 prints its month columns under 2019 and 2018
+MSCH-Q43	inherent	A line prints nothing in some columns
+MSCH-Q44	inherent	What TOTAL REVENUE has left takes off a line that prints N/A for its own
+MSCH-Q45	inherent	August 2020 prints a budget of 4,619 for one line and of 4,500,000 for the next
+MSCH-Q46	inherent	Footnotes in 28 reports say that some amounts belong to another month, year or line
+MSCH-Q47	inherent	The reports of FY2027 print ADAPTED BUDGET for ADOPTED
+MSCH-Q48	inherent	December 2022 prints PCT over the words of the column before it
+MSCH-Q49	inherent	The text layer of seven months prints 90 amounts in pieces, as 10, 936, 234, and two weld amounts to the next column
+MSCH-Q50	inherent	May 2018 takes what is left from the original budget on four lines
 QCASH-Q01	inherent	Cash pages are found by "CASH FLOW PROJECTIONS" in the top two lines; title uses non-breaking spaces
 QCASH-Q02	inherent	Contents page repeats the title; true run is the longest contiguous one
 QCASH-Q03	inherent	Infographics share the listing category; revised attachments are appended later

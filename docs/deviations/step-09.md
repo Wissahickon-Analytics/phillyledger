@@ -213,3 +213,106 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   and `October 31,2018 FY 2019 2018` is published.
   `test_a_page_that_prints_two_headings_the_other_way_round_is_blocked`. Design sections 3.2 and
   5.3.
+- **One function reads both statements** (December 30, 2026, S9-E). The School page has the City
+  page's faults and needs the City's steps in the City's order, so the body of the City's `parse` is
+  now `read_statement` of `collections_common`, and each table's `parse` is one call. The City's
+  tests pass unchanged. Design sections 3.2 and 5.3.
+- **The School's captions are whole, and three cut words are mended** (December 30, 2026, S9-E).
+  `read_statement` calls `whole_captions`, so a School page that turns its month and year-to-date
+  headings round is BLOCK too. The text layer of November 2016 cuts DATE, so its right heading was
+  blocked, and it cuts or welds a caption's word in seven other reports (MSCH-Q49). `_CUT_WORDS`
+  lists the three words, and a year welded to the next caption is cut off. Joining two words by the
+  gap between them was the other way. It needs a measure of the page's usual space and a limit, for
+  six reports. Over the 145 reports 15,612 of the 22,011 rows get another `caption_printed` than the
+  kit's, and no other field of a row changes. No row of the City changes.
+  `test_a_page_that_prints_two_headings_the_other_way_round_is_blocked` and
+  `test_each_column_is_published_under_the_whole_caption_that_is_printed_over_it` in
+  `tests/test_collections_school.py`. Design section 5.3.
+- **A row's key may have one definition for each span** (December 30, 2026, S9-E). To November 2015
+  a School tax is a heading over CURRENT YEAR and PRIOR YEARS, and later each line names its tax.
+  One `[[row]]` cannot say both, since `within` would name a heading that later pages lack.
+  `load_row_schema` now refuses a repeated key only where one edition is in both spans.
+  `test_one_key_may_have_a_definition_in_each_of_two_spans` and
+  `test_one_key_with_two_definitions_on_one_day_is_refused` in `shell/test_load_rows.py`. Design
+  section 3.2.
+- **The School's revenue sum leaves out one column and each dash** (December 30, 2026, S9-E). MSCH
+  sections 5 and 11 declare it in every money column. In `remaining` it is off in 30 of the 126
+  reports by what the miscellaneous line collected, as page 2 of September 2014 and page 1 of
+  January 2020 show, so the page does not make that total from its lines (MSCH-Q44). A dash in the
+  other lines is left out by `PlusIfPrinted`. The sum holds in all 1,042 results.
+  `test_the_sums_hold_every_dollar_the_page_makes_from_its_lines`. Design section 5.3.
+- **The School's row checks block** (December 30, 2026, S9-E). The City's `remaining_budget` and
+  `percent_collected` warn. Over the 126 reports the School's hold on each of the 1,779 rows that
+  print their operands. Design section 5.3.
+- **June 2020's line holds two lines** (December 30, 2026, S9-E). Clause N3 keys it to the payment
+  in lieu of taxes, and it is. Its year to date is that line's 4,574,002 and the miscellaneous
+  line's 4,619, as page 1 of August 2020 prints both for the year (MSCH-Q23). From September 2020
+  one line prints for both and has a key of its own, `line=pilot_and_miscellaneous_non_tax`. The old
+  release files that line as miscellaneous revenue. Both are choices of the build. Design sections
+  5.3 and 7.1.
+- **Two gaps are closed** (December 30, 2026, S9-E). Section 17.3 listed the order of a close page's
+  columns and the School's stacked labels as unread. The saved pages show both. Design section
+  17.3.
+- **Eleven School pages are read from their own text and not from OCR** (December 30, 2026, S9-E).
+  The plan sends page 1 of the 11 months of fact 15 to OCR. Their text layer holds every digit that
+  the page draws, but in several words, welded to the next column or painted twice (MSCH-Q49,
+  MSCH-Q25). OCR had 34 numbers under its confidence limit or with points for commas, and it
+  missed five dashes. The text gives all of them, and all sums hold but the four that
+  May 2018 prints wrong (MSCH-Q50). The two were compared once: all 1,578 numbers have the same
+  digits and sign. The 11 paid envelopes stay in the archive bucket, and no record names one.
+  The six Use and Occupancy sums of April and November 2016 pass with no acknowledgment.
+  `test_each_inventoried_school_edition_parses` and
+  `test_the_use_and_occupancy_sums_of_april_and_november_2016_need_no_acknowledgment` in
+  `tests/test_held_reports.py`. Design section 5.3.
+- **A column may declare that its numbers print in pieces** (December 30, 2026, S9-E). Decision 12
+  leaves `12, 345` unreadable, and `docs/plans/step-02.md` leaves the join to a new decision once a
+  page prints the form. Seven School months print 90 such amounts. `NumberFormat.pieces` is
+  `Pieces.REFUSE` by default, so the 55 inputs of step 2's probe and the released tables read as
+  before. The School's columns declare `Pieces.JOIN`. There the words are one number when together
+  they are one comma-grouped number and one of them alone is not, so `12 345` stays two words. Each
+  joined amount is in a sum that holds or in a percent that agrees. A choice of the build that the
+  owner may overturn.
+  `test_a_number_in_pieces_reads_as_it_prints_where_its_column_declares_them` in `test_lex.py` of
+  the kit. Design sections 2.1 and 3.1.
+- **Two columns may touch** (December 30, 2026, S9-E). `lanes_from_extents` joined any two numbers
+  that overlap. In five of the 11 months the widest numbers of two columns do. A number now joins a
+  column where they share more than 0.3 of the narrower. The 11 pages share at most 0.257 between
+  columns, and the other 281 collections reports at least 0.361 within one. No lane, cell or label
+  of those 281 moves. `test_two_columns_whose_widest_numbers_touch_are_two_lanes` in
+  `test_columns.py` of the kit. Design section 3.1.
+- **An amount is cut from the percent welded to it** (December 30, 2026, S9-E). `split_numeric_runs`
+  cuts `6,962,27288.46%` after the last whole group of three digits (MSCH-Q49).
+  `test_a_percent_fused_to_the_amount_before_it_splits_off` in `test_lex.py` of the kit. Design
+  section 3.1.
+- **A second print of a label may lack its colon** (December 30, 2026, S9-E). `dedupe_overprint`
+  took TAX over `TAX:` for two words, so June and September 2016 printed `TAX TAX:` (MSCH-Q25).
+  `test_a_label_printed_again_with_its_colon_apart_or_missing_stays_once` in
+  `tests/test_collections_common.py`. Design section 5.3.
+- **One dash of August 2026 is zero** (December 30, 2026, S9-E). For the month, the miscellaneous
+  line prints a dash, (68,436) for the year before and an increase of 68,436, so the dash is 0
+  (MSCH-Q24), and it is published as 0. The dashes of September and October 2026 and of the earlier
+  reports keep no value, since the plan names August alone. A choice of the build.
+  `test_the_dash_of_august_2026_is_zero_by_its_one_rule`. Design section 5.3.
+- **The old release read another file for five months** (December 30, 2026, S9-E). The City has
+  replaced the School reports of 2021-01, 2021-06, 2022-06, 2022-12 and 2023-06. January 2021 has
+  no other number. December 2022 has 16, resolved as `file_replaced` in
+  `docs/evidence/resolved/collections_school.tsv`: what is left and the percent now read the
+  revised budget (MSCH-Q48). The three Junes are now closes with accruals.
+- **The comparison reads every cell of the old School release** (December 30, 2026, S9-E). The old
+  release holds 21,272 cells of 142 reports. The three replaced Junes joined the comparison: 240
+  cells print another number, and the close prints no column for 84, which the new rule
+  `column_gone` counts. The old release ran 16 cells of April and November 2016 and of May and June
+  2017 together with a second print or the column beside them, and 77,500,000 is one of them, where
+  the page prints a budget of 7,500,000 for November 2016. `number_in` took the first of two numbers
+  in one text, which hid two of the 16, and it now takes neither.
+  `test_every_cell_of_the_school_reports_matches_the_old_release`.
+- **June 2016's one budget column is the budget** (December 30, 2026, S9-E). The page prints FY2016
+  BUDGET ESTIMATE, as the other reports of the year do, so its 15 cells are published as `budget`.
+  The old release files them with the current estimates. The column's total is 954,413,000, and May
+  2016 prints 937,576,000. A choice of the build. Design section 5.3.
+- **The hotel fund and the beverage tax each have one key** (December 30, 2026, S9-E). The key of each
+  changed with its form, so 54 figures of the fund and 23 of the tax were canonical under two keys. The
+  56 reports of February 2020 to September 2024 now give HOTEL TAX the key `line=total_hotel_fund`, and
+  the 18 of July 2016 to December 2017 give the beverage tax `line=total|tax=beverage`. No value, kind,
+  parent or check changes. `test_a_line_has_one_key_in_every_report_that_prints_it` in
+  `tests/test_collections_city.py`. Design section 5.3.

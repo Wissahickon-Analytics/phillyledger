@@ -162,7 +162,7 @@ def test_each_word_fixture_is_the_text_render_fixture_writes_of_its_page() -> No
         "qcmr": 171 + 106 + 101 + 7 + 102 + 104 + 65 + 72,
         "bib": 146,
         "collections_city": 39,
-        "collections_school": 13,
+        "collections_school": 17,
     }
     assert sum(map(len, held.values())) == len(list(FIXTURES.glob("*.py")))
     for names in held.values():

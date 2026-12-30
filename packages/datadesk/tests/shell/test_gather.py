@@ -62,6 +62,7 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
     assert repo.registry == load_registry(texts(REGISTRY_PATH))
     assert repo.rows == (
         load_row_schema("collections_city", text(f"{ROWS_PATH}/collections_city.toml")),
+        load_row_schema("collections_school", text(f"{ROWS_PATH}/collections_school.toml")),
         *(
             load_row_schema(f"qcmr_cash_{grid}", text(f"{ROWS_PATH}/qcmr_cash_{grid}.toml"))
             for grid in CASH_TABLES
@@ -78,13 +79,14 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
             *(f"qcmr_cash_{grid}" for grid in CASH_TABLES),
             "bib_history",
             "collections_city",
+            "collections_school",
         }
     )
     assert repo.records == load_records(texts(RECORDS_PATH), repo.index, tables)
     assert Counter(file.stem.split("_", 1)[0] for file in repo.records.files) == {
         "qcmr": 34,
         "bib": 8,
-        "collections": 5,
+        "collections": 7,
     }
     assert (ACKS_FILE, text(ACKS_FILE)) in texts(ACKS_PATH)
     assert repo.acks == load_acks(texts(ACKS_PATH), repo.index)
@@ -150,6 +152,7 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
         ("collections_city", "collections_city_2024_07_31"),
         ("collections_city", "collections_city_2025_03_31"),
         ("collections_city", "collections_city_2025_09_30"),
+        ("collections_school", "collections_school_2018_05_31"),
         ("qcmr_cash", "qcmr_2007_12_31"),
         ("qcmr_cash", "qcmr_2008_03_31"),
         ("qcmr_cash", "qcmr_2008_12_31"),

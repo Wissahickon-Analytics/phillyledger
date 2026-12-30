@@ -1,9 +1,9 @@
 """What the City and the School District tables of monthly collections share.
 
-Both statements print one row for each tax and total over four or fewer pages, with one form of
-columns and the same print faults. Some pages print a line twice over itself, a label over the
-number columns, or a cell off the line of its row. Each helper here takes one fault away before
-the rows are matched. It drops, cuts, moves or spaces a printed word, and changes no glyph.
+Both statements print one row for each tax and total, with one form of columns and the same print
+faults. Some pages print a line twice over itself, a label over the number columns, or a cell off
+the line of its row. `read_statement` reads either table. Each helper it calls takes one fault away
+before the rows are matched. It drops, cuts, moves or spaces a printed word, and changes no glyph.
 """
 
 from collections.abc import Callable, Sequence
@@ -13,15 +13,19 @@ from decimal import Decimal
 from itertools import takewhile
 from re import compile
 
-from checkedtables.columns import Binding, Era
+from checkedtables.assemble import assemble
+from checkedtables.columns import Binding, Era, lanes_from_extents
+from checkedtables.kinds import Uncaptioned
 from checkedtables.lex import split_numeric_runs
-from checkedtables.lines import Line, group_lines, has_values
-from checkedtables.pipeline import CutPage, CutPages
+from checkedtables.lines import Line, PageLines, group_lines, has_values
+from checkedtables.pages import BodyRule
+from checkedtables.pipeline import CutPage, CutPages, Layout, cut_pages
 from checkedtables.refs import Sha256
-from checkedtables.rows import RawRow, RowSchema, join_rows
-from checkedtables.table import Finding, Severity
+from checkedtables.rows import KeyedRow, RawRow, RowSchema, join_rows, match_rows, stray_findings
+from checkedtables.table import Finding, Severity, TableId
 from checkedtables.text import normalize_label, parse_label
-from checkedtables.words import Page, Word
+from checkedtables.words import Document, Page, Word
+from datadesk.core.context import Failed, ParseContext, Parsed, ParseResult
 from datadesk.core.domain import Period
 from datadesk.core.measures import (
     Basis,
@@ -33,11 +37,17 @@ from datadesk.core.measures import (
     Stated,
 )
 from datadesk.core.periods import fiscal_year_of
-from datadesk.core.records import EditionNote, NoteKind
+from datadesk.core.records import EditionNote, NoteKind, blank_cells, drop_noted_lines
 from datadesk.core.vocab import How, Kind, Quantity, Version, Window
 
+# To November 2015 both statements print each row's label on the line above its amounts (MCITY-Q20,
+# MSCH-Q30).
+STACKED_LABELS = Period(date(2014, 7, 1), date(2015, 11, 30))
 _FISCAL_MONTHS_FROM = date(2021, 7, 1)
 _PRINTED_YEAR = compile(r"20\d\d|2,0\d\d")
+# MSCH-Q49: the text layer of six School reports cuts these words, and the page draws them whole.
+_CUT_WORDS = compile(r"\b(D ATE|INCREA SE|Fi nal)\b")
+_WELDED_YEAR = compile(r"20\d\d[A-Z]+")
 _YEARS_BACK = (
     ("month", 0),
     ("month_prior", 1),
@@ -73,25 +83,86 @@ _MEANINGS: tuple[tuple[str, Meaning], ...] = (
 )
 
 
+def read_statement(
+    table: str, eras: tuple[Era, ...], doc: Document, ctx: ParseContext
+) -> ParseResult:
+    """Read one of the two statements from every page of one report.
+
+    The words of each page are cleaned first: an overprint is dropped, and a label welded to its
+    number is cut (MCITY-Q18, MCITY-Q62). A line that a DROP_LINE note names is left out. A page
+    with no caption goes on with the page before it (MCITY-Q61). To November 2015 each label is
+    joined to the amounts under it (MCITY-Q20, MSCH-Q30), and in every report a cell printed off
+    its row's line is joined to its row (MCITY-Q63, MSCH-Q41).
+
+    Returns
+    -------
+    ParseResult
+        `Parsed` with the table, the cut it was assembled from, every finding, sorted, and the
+        ids of the records used. The pages of the cut hold the rows as joined, whose lines
+        `lane_box` reads for a blank cell. `Failed` when the cut stops or the assembly builds no
+        table.
+    """
+    schema = ctx.schema(table)
+    pages: list[PageLines] = []
+    used: set[str] = set()
+    for page in doc.pages:
+        cleaned = split_welds(dedupe_overprint(page))
+        lines, dropped = drop_noted_lines(group_lines(cleaned), ctx.notes, page.number)
+        pages.append(PageLines(page.number, page.source.kind, lines))
+        used |= dropped
+    layout = Layout(
+        table,
+        eras,
+        BodyRule(opens_known_row(schema), None, schema.drop),
+        lanes=lanes_from_extents,
+        uncaptioned=Uncaptioned.CONTINUE,
+    )
+    cut = cut_pages(layout, pages, ctx.period.end)
+    if isinstance(cut, Finding):
+        return Failed((cut,))
+    cut = whole_captions(cut)
+    findings = list(cut.findings)
+    for page in cut.pages:
+        years, excused = caption_year_findings(page.binding, page.header, ctx.period, ctx.notes)
+        findings += years
+        used |= excused
+    raws = lift_label_words(cut.raws)
+    if STACKED_LABELS.holds(ctx.period.end):
+        raws = attach_stacked_labels(raws)
+    raws = join_displaced_cells(raws)
+    matched = match_rows(raws, schema)
+    joined = _with_rows(cut, matched.rows)
+    built = assemble(TableId(table), joined, matched.rows, ctx.cell_records)
+    findings += (*orphan_findings(raws), *stray_findings(raws), *matched.findings, *built.findings)
+    if built.table is None:
+        return Failed(tuple(sorted(findings)))
+    blanks, noted = blank_cells(built.table, ctx.notes)
+    return Parsed(
+        (built.table,), (joined,), tuple(sorted((*findings, *blanks))), built.used | used | noted
+    )
+
+
 def dedupe_overprint(page: Page) -> Page:
     """Drop each word that a page prints a second time over itself (MCITY-Q18).
 
     Three shapes are dropped, each only where one word covers nine tenths of the other's box. Of
-    two words that differ in commas and points alone, as ``134.09%`` over ``13409%``, the longer
-    stays, and of two equal words the first. A piece of a number is dropped, as the ``(`` and the
-    ``,`` over ``(595,089)``. A label painted without its spaces is dropped, as PICAWAGETAX over
-    PICA, WAGE and TAX. One that alone prints a hyphen or another mark stays in place of the words
-    under it, and takes their spaces (`_spaced`).
+    two words that differ in commas, points and colons alone, as ``134.09%`` over ``13409%`` or
+    ``TAX:`` over ``TAX`` (MSCH-Q25), the longer stays, and of two equal words the first. A piece
+    with no letter is dropped, as the ``(`` and the ``,`` over ``(595,089)``. A label painted
+    without its spaces is dropped, as PICAWAGETAX over PICA, WAGE and TAX. One that alone prints a
+    hyphen or another mark stays in place of the words under it, and takes their spaces
+    (`_spaced`).
     """
     kept = {word.ref: word for line in group_lines(page) for word in _printed_once(line.words)}
     return replace(page, words=tuple(kept[word.ref] for word in page.words if word.ref in kept))
 
 
 def split_welds(page: Page) -> Page:
-    """Cut each word that joins a label and the number right of it, as ``TAX434,600,417``.
+    """Cut each word that joins two cells, as ``TAX434,600,417`` or ``6,962,27288.46%``.
 
-    The City's January 2016 prints one on page 2 (MCITY-Q62), and three School pages print others
-    (MSCH-Q40). Each part is a child of the word, as `split_numeric_runs` cuts it.
+    The City's January 2016 joins a label to its number on page 2 (MCITY-Q62), and three School
+    pages do too (MSCH-Q40). May and June 2017 of the School join two numbers (MSCH-Q49). Each part
+    is a child of the word, as `split_numeric_runs` cuts it.
     """
     return replace(
         page, words=tuple(part for word in page.words for part in split_numeric_runs(word))
@@ -119,9 +190,10 @@ def lift_label_words(raws: Sequence[RawRow]) -> tuple[RawRow, ...]:
 
     A label on a line of its own crosses the first columns, as TOTAL PICA AND CITY WAGE TAX does,
     and page 2 of the City's January 2016 prints a label on both sides of its first number
-    (MCITY-Q62). A cell keeps its numbers, dashes and ``N/A``, and gives the label the rest. The
-    label also takes a footnote mark that `cut_line` left stray, as it does the ``*`` of TOTAL TAX
-    REVENUE, alone in a number lane on page 3 of the City's September 2014.
+    (MCITY-Q62). A cell keeps its numbers, dashes and ``N/A``, and a comma or a parenthesis that is
+    a piece of a number (MSCH-Q49), and gives the label the rest. The label also takes a word that
+    starts with ``*`` and that `cut_line` left stray, as TOTAL TAX REVENUE's does, alone in a number
+    lane on page 3 of the City's September 2014.
     """
     return tuple(_lifted(raw) for raw in raws)
 
@@ -209,7 +281,8 @@ def whole_captions(cut: CutPages) -> CutPages:
     of years share the heading over them, so August 2026 gives ``MONTH OF AUGUST 2027`` and
     ``FISCAL YEAR TO DATE 2027``. October 2018 prints a date there and no month heading. Each
     word goes to the lane that holds its middle, and one left of every lane, as ``JULY,`` is, to
-    the first. A page that prints no caption keeps none.
+    the first. A word that the text layer cuts or welds to the next column's is published as the
+    page draws it (MSCH-Q49). A page that prints no caption keeps none.
     """
     pages = tuple(
         replace(page, binding=replace(page.binding, captions=_whole_captions(page)))
@@ -343,12 +416,14 @@ def _whole_captions(page: CutPage) -> tuple[tuple[str, str], ...]:
         after = (name for name, lane in reversed(lanes.items()) if lane.x0 < middle)
         return next(after, next(iter(lanes)))
 
-    def over(columns: Sequence[str], printed: Sequence[Line]) -> list[str]:
-        words = (word for line in printed for word in line.words)
-        return [word.text for word in words if column_under(word) in columns]
+    def over(columns: Sequence[str], printed: Sequence[Sequence[Word]]) -> list[str]:
+        return [word.text for line in printed for word in line if column_under(word) in columns]
 
     first = next(at for at, line in enumerate(page.header) if "NECESSARY" in line.text)
-    lines = page.header[first:]
+    lines = [
+        [part for word in line.words for part in _cut_after_year(word)]
+        for line in page.header[first:]
+    ]
     dated = (
         at
         for at, line in enumerate(lines)
@@ -359,8 +434,35 @@ def _whole_captions(page: CutPage) -> tuple[tuple[str, str], ...]:
     for name in lanes:
         together = next((pair for pair in _PAIRS if name in pair), (name,))
         words = (*over(together, lines[:years]), *over((name,), (lines[years],)))
-        captions.append((name, " ".join(words)))
+        whole = _CUT_WORDS.sub(lambda cut: cut[0].replace(" ", ""), " ".join(words))
+        captions.append((name, whole))
     return tuple(captions)
+
+
+def _cut_after_year(word: Word) -> tuple[Word, ...]:
+    """Cut the year that ends one column's caption off the word of the next column welded to it.
+
+    May 2016 and May 2017 of the School print ``2015BUDGET`` and ``2016BUDGET`` (MSCH-Q49). Each
+    part takes the share of the box that its characters do.
+    """
+    if _WELDED_YEAR.fullmatch(word.text) is None:
+        return (word,)
+    cut = word.box.x0 + (word.box.x1 - word.box.x0) * 4 / len(word.text)
+    return (
+        replace(word, text=word.text[:4], box=replace(word.box, x1=cut)),
+        replace(word, text=word.text[4:], box=replace(word.box, x0=cut)),
+    )
+
+
+def _with_rows(cut: CutPages, rows: Sequence[KeyedRow]) -> CutPages:
+    """Return a cut whose pages hold the matched rows, two lines joined in one among them."""
+    return replace(
+        cut,
+        pages=tuple(
+            replace(page, raws=tuple(row.raw for row in rows if row.raw.page == page.number))
+            for page in cut.pages
+        ),
+    )
 
 
 def _printed_once(words: Sequence[Word]) -> list[Word]:
@@ -390,23 +492,19 @@ def _is_copy(word: Word, other: Word) -> bool:
     """Return whether a word is the one to drop of two that print the same glyphs in one place."""
 
     def glyphs(of: Word) -> str:
-        return of.text.replace(",", "").replace(".", "")
+        return of.text.replace(",", "").replace(".", "").replace(":", "")
 
     return (
         glyphs(word) == glyphs(other)
         and (-len(other.text), other.ref) < (-len(word.text), word.ref)
         and _covers(other, word)
-        and _covers(word, other)
     )
 
 
 def _is_piece(word: Word, words: Sequence[Word]) -> bool:
-    """Return whether a word is a part of a number that is printed whole over it."""
-    return any(
-        word.text in other.text
-        and word.ref != other.ref
-        and any(glyph.isdigit() for glyph in other.text)
-        and _covers(other, word)
+    """Return whether a word is a part, with no letter, of a word that is printed whole over it."""
+    return not any(glyph.isalpha() for glyph in word.text) and any(
+        word.text in other.text and word.ref != other.ref and _covers(other, word)
         for other in words
     )
 
@@ -448,7 +546,9 @@ def _lifted(raw: RawRow) -> RawRow:
     kept: list[tuple[str, tuple[Word, ...]]] = []
     lifted: list[Word] = []
     for name, words in raw.cells:
-        values = tuple(word for word in words if _is_value(raw.page, word))
+        values = tuple(
+            word for word in words if _is_value(raw.page, word) or not word.text.strip("(),.%")
+        )
         lifted.extend(word for word in words if word not in values)
         kept.append((name, values))
     marks = tuple(word for word in raw.stray if word.text.startswith("*"))

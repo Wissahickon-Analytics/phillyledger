@@ -56,7 +56,7 @@ FIELD_SNAPSHOT: dict[str, tuple[str, ...]] = {
     "Blank": (),
     "Unreadable": ("text", "words", "reason", "accepted_by"),
     "Text": ("text", "words"),
-    "NumberFormat": ("decimals", "percent"),
+    "NumberFormat": ("decimals", "percent", "pieces"),
     "ColumnSpec": ("name", "caption", "kind", "fmt", "presence", "dash", "group", "density"),
     "Era": ("name", "signature", "columns", "expected", "excludes"),
     "Lane": ("x0", "x1", "caption"),

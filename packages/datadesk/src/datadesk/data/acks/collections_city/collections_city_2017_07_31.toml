@@ -114,7 +114,7 @@ reviewed_on = 2026-12-30
     ["collections_city", "block=local_non_tax|line=traffic_fines", "increase", "-10160"],
     ["collections_city", "block=other_taxes|line=all_other", "increase", "-605"],
     ["collections_city", "block=other_taxes|tax=amusement", "increase", "76652"],
-    ["collections_city", "block=other_taxes|tax=beverage", "increase", "6920394"],
+    ["collections_city", "block=other_taxes|line=total|tax=beverage", "increase", "6920394"],
     ["collections_city", "block=other_taxes|tax=outdoor_advertising", "increase", "151041"],
     ["collections_city", "block=other_taxes|tax=parking_lot", "increase", "50849"],
     ["collections_city", "block=other_taxes|tax=realty_transfer", "increase", "12712978"],

@@ -1,15 +1,23 @@
 from collections.abc import Callable, Sequence
 from dataclasses import replace
 from decimal import Decimal
-from itertools import product
+from itertools import pairwise, product
+from re import compile
 from string import ascii_letters, digits, punctuation
 
-from hypothesis import example, given, settings
+from hypothesis import assume, example, given, settings
 from hypothesis import strategies as st
 
 from checkedtables.cells import Amount, Blank, Cell, Dash, NotApplicable, Text, Unreadable
 from checkedtables.columns import ColumnSpec, NumberFormat
-from checkedtables.kinds import DashMeaning, PercentSign, SourceKind, UnreadableReason, ValueKind
+from checkedtables.kinds import (
+    DashMeaning,
+    PercentSign,
+    Pieces,
+    SourceKind,
+    UnreadableReason,
+    ValueKind,
+)
 from checkedtables.lex import (
     correction_ok,
     digits_kept,
@@ -33,6 +41,9 @@ COUNT_COLUMN = ColumnSpec("count", "Count", ValueKind.COUNT)
 PERCENT = ColumnSpec(
     "percent", "Percent", ValueKind.PERCENT, NumberFormat(None, PercentSign.OPTIONAL)
 )
+PIECES = NumberFormat(None, PercentSign.OPTIONAL, Pieces.JOIN)
+PIECED_MONEY = ColumnSpec("money", "Money", ValueKind.MONEY, PIECES)
+PIECED_PERCENT = ColumnSpec("percent", "Percent", ValueKind.PERCENT, PIECES)
 YEAR = ColumnSpec("year", "Year", ValueKind.YEAR)
 CODE = ColumnSpec("code", "Code", ValueKind.CODE)
 LABEL = ColumnSpec("label", "Label", ValueKind.TEXT)
@@ -751,6 +762,45 @@ def test_join_shapes_keep_their_token_limits() -> None:
     assert reason("67,215,504.0 0", CASH) == "decimals"
 
 
+@given(st.integers(-(10**12), 10**12), st.lists(st.integers(1, 19), min_size=1, max_size=5))
+@example(-1130698, [1, 3, 7])
+@example(12345, [3])
+def test_a_number_in_pieces_reads_as_it_prints_where_its_column_declares_them(
+    number: int, places: list[int]
+) -> None:
+    # MSCH-Q49
+    text = f"({-number:,})" if number < 0 else f"{number:,}"
+    cuts = sorted({0, len(text), *(place for place in places if place < len(text))})
+    pieces = [text[start:end] for start, end in pairwise(cuts)]
+    whole = compile(r"0|[1-9][0-9]{0,2}(,[0-9]{3})*|\([1-9][0-9]{0,2}(,[0-9]{3})*\)")
+    assume(not all(whole.fullmatch(piece) for piece in pieces))
+    cell = amount(" ".join(pieces), PIECED_MONEY)
+    assert (cell.printed, cell.text) == (Decimal(number), " ".join(pieces))
+
+
+def test_a_percent_in_pieces_is_read_only_where_its_column_declares_them() -> None:
+    # MSCH-Q49
+    assert amount("64. 63%", PIECED_PERCENT).printed == Decimal("64.63")
+    assert amount("1 00.86%", PIECED_PERCENT).printed == Decimal("100.86")
+    assert reason("64. 63%", PERCENT) == "two_tokens"
+
+
+def test_parentheses_after_a_dollar_word_wrap_no_number_in_pieces() -> None:
+    for text in ("$ (1 23,456)", "$ (1.2 3)", "$ ( 1, 130, 698)"):
+        for col in (PIECED_MONEY, PIECED_PERCENT):
+            assert reason(text, col) == "two_tokens", text
+    # MSCH-Q49
+    assert amount("(202 , 220)", PIECED_MONEY).printed == Decimal("-202220")
+
+
+def test_whole_numbers_a_minus_and_ocr_words_are_no_pieces() -> None:
+    texts = ("12 345", "12 3,456", "204,935 3,344", "1 2 37,332,523", "1 2,345%", "- 5,000")
+    for text in (*texts, "1,23 4,56", "#ocr\n10, 936, 234"):
+        assert reason(text, PIECED_MONEY) == "two_tokens", text
+    count = ColumnSpec("count", "Count", ValueKind.COUNT, PIECES)
+    assert reason("10, 936, 234", count) == "two_tokens"
+
+
 def test_a_raised_digit_after_a_small_dollar_sign_is_a_mark() -> None:
     # VAL-Q28
     cell_words = (placed(0, "$", 6.0, 12.0), placed(1, "2.8", 12.0, 12.0), placed(2, "1", 6.0, 6.0))
@@ -1076,6 +1126,21 @@ def test_two_percents_in_one_cell_split_apart() -> None:
     # RTT-Q22
     (word,) = words("12.3%4.5%")
     assert [child.text for child in split_numeric_runs(word)] == ["12.3%", "4.5%"]
+
+
+def test_a_percent_fused_to_the_amount_before_it_splits_off() -> None:
+    # MSCH-Q49
+    cases = {
+        "6,962,27288.46%": ["6,962,272", "88.46%"],
+        "1,234100%": ["1,234", "100%"],
+        "(302,132)106.96%": ["(302,132)", "106.96%"],
+    }
+    for text, children in cases.items():
+        (word,) = words(text)
+        assert [child.text for child in split_numeric_runs(word)] == children, text
+    for text in ("6,962,27288", "6,962,272%", "12,34588.46", "1234,56788.46%"):
+        (word,) = words(text)
+        assert split_numeric_runs(word) == (word,), text
 
 
 def test_split_children_carry_their_parent_and_a_cut_box() -> None:

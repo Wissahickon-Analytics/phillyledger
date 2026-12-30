@@ -8,8 +8,8 @@ from typing import assert_never
 
 from checkedtables.cells import Amount, Blank, Cell, Dash, NotApplicable, Text, Unreadable
 from checkedtables.columns import ColumnSpec
-from checkedtables.kinds import PercentSign, SourceKind, UnreadableReason, ValueKind
-from checkedtables.lines import _FOOTNOTE, _NOT_APPLICABLE, _is_raised_digit
+from checkedtables.kinds import PercentSign, Pieces, SourceKind, UnreadableReason, ValueKind
+from checkedtables.lines import _FOOTNOTE, _NOT_APPLICABLE, _are_pieces, _is_raised_digit
 from checkedtables.words import Word
 
 _DIGITS = "0123456789"
@@ -57,6 +57,7 @@ _JOINS = (
 )
 _LABEL_THEN_NUMBER = compile(r"(?<=[A-Za-z])(?=\(?\$?[0-9]{1,3}(?:,[0-9]{3})+(?![0-9]))")
 _NUMBER_THEN_LABEL = compile(r"(?<![0-9,.])[0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]+)?\)?(?=[A-Za-z])")
+_NUMBER_THEN_PERCENT = compile(r"(?<![0-9,.])[0-9]{1,3}(?:,[0-9]{3})+(?=[0-9]+(?:\.[0-9]+)?%)")
 _AFTER_CLOSE = compile(r"(?<=[%)])(?=[0-9($])")
 
 
@@ -90,10 +91,16 @@ def _tokens_and_marks(words: Sequence[Word]) -> tuple[tuple[str, ...], tuple[str
 
 
 def _joined(dollar: str, tokens: Sequence[str], col: ColumnSpec, source: SourceKind) -> str | None:
-    """Join two words into the one number they print, in a form `lex_cell` lists, or None."""
-    if len(tokens) != 2 or col.kind not in _JOIN_KINDS or source is not SourceKind.TEXT_LAYER:
+    """Join words into the one number they print, in a form `lex_cell` lists, or None."""
+    if col.kind not in _JOIN_KINDS or source is not SourceKind.TEXT_LAYER:
         return None
-    wrapped = not dollar and tokens[0].startswith("(") and tokens[1].endswith(")")
+    if dollar and tokens[0].startswith("("):
+        return None
+    if col.fmt.pieces is Pieces.JOIN and _are_pieces(tokens):
+        return "".join(tokens)
+    if len(tokens) != 2:
+        return None
+    wrapped = tokens[0].startswith("(") and tokens[1].endswith(")")
     opening, closing = ("(", ")") if wrapped else ("", "")
     head, tail = tokens[0].removeprefix(opening), tokens[1].removesuffix(closing)
     for head_shape, tail_shape in _JOINS:
@@ -154,7 +161,9 @@ def split_numeric_runs(word: Word) -> tuple[Word, ...]:
     stays one word. Before the number a ``(`` or ``$`` may follow the letter, as in
     "TAX$434,605", and after it a decimal part and a ``)`` may come before the letter, as in
     "(408,491.2)NET". A cut also falls after a ``%`` or a ``)`` that a digit, a ``(`` or a
-    ``$`` follows. A word that holds ``(cid:``, the start of a font code, is never cut.
+    ``$`` follows, and after the last whole group of three digits of a number that a percent
+    follows, as in "6,962,27288.46%" (MSCH-Q49). A word that holds ``(cid:``, the start of a font
+    code, is never cut.
 
     Parameters
     ----------
@@ -176,6 +185,7 @@ def split_numeric_runs(word: Word) -> tuple[Word, ...]:
     cuts = sorted(
         {found.start() for found in _LABEL_THEN_NUMBER.finditer(text)}
         | {found.end() for found in _NUMBER_THEN_LABEL.finditer(text)}
+        | {found.end() for found in _NUMBER_THEN_PERCENT.finditer(text)}
         | {found.start() for found in _AFTER_CLOSE.finditer(text)}
     )
     if not cuts:
@@ -218,15 +228,17 @@ def lex_cell(words: Sequence[Word], col: ColumnSpec, source: SourceKind) -> Cell
     (``-``, U+2212, an en dash or an em dash) give its sign, a ``$`` stands at most once before
     the digits on either side of that sign, the digits are ASCII, 1 to 3 then comma groups of
     3, or plain, then an optional point and digits, with a leading zero only as the whole
-    integer part, and a ``%``, if any, follows the digits inside the parentheses. Two words
-    read as one number only in a money or percent column on a text layer, in two printed forms,
-    each of which may sit inside one pair of parentheses around the whole cell: one bare digit,
-    then 1 or 2 digits and comma groups ("1 37,332,523"), or a number with a point whose
-    integer part is 1 to 3 digits or comma-grouped, with an optional ``$`` and minus glyph,
-    then one digit ("67,215,504.0 0"). Parentheses after a ``$`` word do not wrap the whole
-    cell, so "$ (1 23,456)" does not join. Whether a ``%`` may or must be printed follows
-    ``col.fmt.percent``, and the printed decimals must equal ``col.fmt.decimals`` unless it is
-    None.
+    integer part, and a ``%``, if any, follows the digits inside the parentheses. Several
+    words read as one number only in a money or percent column on a text layer. Two words do in
+    two printed forms, each of which may sit inside one pair of parentheses around the whole
+    cell: one bare digit, then 1 or 2 digits and comma groups ("1 37,332,523"), or a number with
+    a point whose integer part is 1 to 3 digits or comma-grouped, with an optional ``$`` and
+    minus glyph, then one digit ("67,215,504.0 0"). Parentheses after a ``$`` word do not wrap
+    the whole cell, so "$ (1 23,456)" joins in no column. Where ``col.fmt.pieces`` is
+    `Pieces.JOIN`, any count of words do when together they are one comma-grouped number and one
+    of them alone is not, as "10, 708, 259" (MSCH-Q49). Two whole numbers, as "12 345", never do.
+    Whether a ``%`` may or must be printed follows ``col.fmt.percent``, and the printed decimals
+    must equal ``col.fmt.decimals`` unless it is None.
 
     Parameters
     ----------

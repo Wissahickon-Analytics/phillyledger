@@ -1,0 +1,185 @@
+# The rows of the School District's statement of monthly collections, in print order (MSCH.md,
+# section 2). To November 2015 a tax is a heading over CURRENT YEAR and PRIOR YEARS. From December
+# 2015 no heading prints and each line names its tax, so a line has a row for each span.
+table = "collections_school"
+# Pages of 2016 and 2017 cut labels at the column's width (MSCH-Q19, MSCH-Q21).
+truncation = "unique_prefix"
+# A line of dashes alone, the footnotes, and the second line of a footnote of January 2023.
+drop = ['^-( -)*$', '^\*', '^the current and prior allocations']
+
+[[row]]
+key = "block=real_estate|line=heading"
+kind = "heading"
+labels = ["REAL ESTATE TAXES"]
+until = "2015-11-30"
+[[row]]
+key = "line=heading|tax=real_estate"
+kind = "heading"
+labels = ["REAL ESTATE TAX"]
+until = "2015-11-30"
+[[row]]
+key = "cohort=current|tax=real_estate"
+labels = ["CURRENT YEAR"]
+parent = "line=total|tax=real_estate"
+within = "line=heading|tax=real_estate"
+until = "2015-11-30"
+[[row]]
+key = "cohort=prior|tax=real_estate"
+labels = ["PRIOR YEARS"]
+parent = "line=total|tax=real_estate"
+within = "line=heading|tax=real_estate"
+until = "2015-11-30"
+[[row]]
+key = "cohort=current|tax=real_estate"
+labels = ["REAL ESTATE: CURRENT"]
+parent = "line=total|tax=real_estate"
+since = "2015-12-01"
+[[row]]
+key = "cohort=prior|tax=real_estate"
+labels = ["REAL ESTATE: PRIOR"]
+parent = "line=total|tax=real_estate"
+since = "2015-12-01"
+[[row]]
+key = "line=total|tax=real_estate"
+kind = "subtotal"
+labels = ["TOTAL REAL ESTATE TAXES"]
+parent = "line=total_revenue"
+
+# June 2020 prints this line as MISCELLANEOUS NON TAX REVENUES (MSCH-Q23).
+[[row]]
+key = "line=payment_in_lieu_of_taxes"
+labels = ["PAYMENT IN LIEU OF TAXES"]
+parent = "line=total_revenue"
+until = "2020-08-31"
+[[row.edition_labels]]
+label = "MISCELLANEOUS NON TAX REVENUES"
+editions = ["40c027681797fb2ffbddc7afb7d0ad83db62d52ee82013d54a6909424ebd05b3"]
+
+[[row]]
+key = "line=heading|tax=school_income"
+kind = "heading"
+labels = ["SCHOOL INCOME TAX"]
+until = "2015-11-30"
+[[row]]
+key = "cohort=current|tax=school_income"
+labels = ["CURRENT YEAR"]
+parent = "line=total|tax=school_income"
+within = "line=heading|tax=school_income"
+until = "2015-11-30"
+[[row]]
+key = "cohort=prior|tax=school_income"
+labels = ["PRIOR YEARS"]
+parent = "line=total|tax=school_income"
+within = "line=heading|tax=school_income"
+until = "2015-11-30"
+[[row]]
+key = "cohort=current|tax=school_income"
+labels = ["SCHOOL INCOME TAX: CURRENT"]
+parent = "line=total|tax=school_income"
+since = "2015-12-01"
+[[row]]
+key = "cohort=prior|tax=school_income"
+labels = ["SCHOOL INCOME TAX: PRIOR"]
+parent = "line=total|tax=school_income"
+since = "2015-12-01"
+[[row]]
+key = "line=total|tax=school_income"
+kind = "subtotal"
+labels = ["TOTAL SCHOOL INCOME TAX"]
+parent = "line=total_revenue"
+
+[[row]]
+key = "line=heading|tax=use_and_occupancy"
+kind = "heading"
+labels = ["USE AND OCCUPANCY TAX COLLECTIONS"]
+until = "2015-11-30"
+[[row]]
+key = "cohort=current|tax=use_and_occupancy"
+labels = ["CURRENT YEAR"]
+parent = "line=total|tax=use_and_occupancy"
+within = "line=heading|tax=use_and_occupancy"
+until = "2015-11-30"
+[[row]]
+key = "cohort=prior|tax=use_and_occupancy"
+labels = ["PRIOR YEARS"]
+parent = "line=total|tax=use_and_occupancy"
+within = "line=heading|tax=use_and_occupancy"
+until = "2015-11-30"
+[[row]]
+key = "cohort=current|tax=use_and_occupancy"
+labels = ["USE AND OCCUPANCY TAX: CURRENT"]
+parent = "line=total|tax=use_and_occupancy"
+since = "2015-12-01"
+[[row]]
+key = "cohort=prior|tax=use_and_occupancy"
+labels = ["USE AND OCCUPANCY TAX: PRIOR"]
+parent = "line=total|tax=use_and_occupancy"
+since = "2015-12-01"
+[[row]]
+key = "line=total|tax=use_and_occupancy"
+kind = "subtotal"
+labels = ["TOTAL USE AND OCCUPANCY TAX", "TOTAL USE AND OCCUPANCY TAX COLLECTIONS"]
+parent = "line=total_revenue"
+
+# The settlements line prints dashes in every report that has it. The total under it says the
+# tax's total again with the settlements, so it adds into nothing (MSCH-Q22).
+[[row]]
+key = "line=bank_settlements|tax=use_and_occupancy"
+labels = ["BANK USE & OCCUPANCY SETTLEMENTS"]
+parent = "line=total_revenue"
+until = "2015-11-30"
+[[row]]
+key = "line=total_with_settlements|tax=use_and_occupancy"
+kind = "subtotal"
+labels = ["TOTAL U&O TAX COLLECTIONS & SETTLEMENTS"]
+until = "2015-11-30"
+
+[[row]]
+key = "line=heading|tax=liquor_sales"
+kind = "heading"
+labels = ["LIQUOR SALES TAX"]
+until = "2015-11-30"
+[[row]]
+key = "cohort=current|tax=liquor_sales"
+labels = ["CURRENT YEAR"]
+parent = "line=total|tax=liquor_sales"
+within = "line=heading|tax=liquor_sales"
+until = "2015-11-30"
+[[row]]
+key = "cohort=prior|tax=liquor_sales"
+labels = ["PRIOR YEARS"]
+parent = "line=total|tax=liquor_sales"
+within = "line=heading|tax=liquor_sales"
+until = "2015-11-30"
+[[row]]
+key = "cohort=current|tax=liquor_sales"
+labels = ["LIQUOR SALES TAX: CURRENT", "LIQUOR TAX: CURRENT"]
+parent = "line=total|tax=liquor_sales"
+since = "2015-12-01"
+[[row]]
+key = "cohort=prior|tax=liquor_sales"
+labels = ["LIQUOR SALES TAX: PRIOR", "LIQUOR TAX: PRIOR"]
+parent = "line=total|tax=liquor_sales"
+since = "2015-12-01"
+[[row]]
+key = "line=total|tax=liquor_sales"
+kind = "subtotal"
+labels = ["TOTAL LIQUOR SALES TAX", "TOTAL LIQUOR TAX"]
+parent = "line=total_revenue"
+
+[[row]]
+key = "line=miscellaneous_non_tax"
+labels = ["MISCELLANEOUS NON TAX", "OTHER NON TAX"]
+parent = "line=total_revenue"
+until = "2020-08-31"
+absent_editions = ["40c027681797fb2ffbddc7afb7d0ad83db62d52ee82013d54a6909424ebd05b3"]
+[[row]]
+key = "line=pilot_and_miscellaneous_non_tax"
+labels = ["MISCELLANEOUS NON TAX REVENUES"]
+parent = "line=total_revenue"
+since = "2020-09-01"
+
+[[row]]
+key = "line=total_revenue"
+kind = "total"
+labels = ["TOTAL REVENUE"]
