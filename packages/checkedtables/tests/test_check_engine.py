@@ -428,6 +428,16 @@ def test_a_children_sum_leaves_out_a_blank_child_of_a_sparse_column() -> None:
     assert blank_total.outcome is Outcome.MISSING_TOTAL
 
 
+def test_a_total_over_blank_children_alone_fails_unless_its_column_may_print_it_alone() -> None:
+    rows = sparse(table(root(n("5")), row("a", BLANK), row("b", BLANK)), "total")
+    assert only(CHILDREN, rows).outcome is Outcome.FAIL
+    alone = replace(CHILDREN, total_alone=("total",))
+    result = only(alone, rows)
+    assert (result.outcome, rows_of(result)) == (Outcome.MISSING_OPERAND, [key("a"), key("b")])
+    one = sparse(table(root(n("6")), row("a", n("5")), row("b", BLANK)), "total")
+    assert only(alone, one) == only(CHILDREN, one)
+
+
 def test_a_children_sum_adds_additive_and_component_children_and_no_memo() -> None:
     rows = table(
         root(n("5")),

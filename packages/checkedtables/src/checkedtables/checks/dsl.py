@@ -381,6 +381,10 @@ class ChildrenSum:
         The allowance, or None for the default of its `CheckSet`.
     severity : Severity
         Whether a failure blocks the gate.
+    total_alone : tuple[str, ...]
+        The sparse columns where a page prints some totals and none of their parts, as the City's
+        monthly statement prints a budget for a tax and none for its two lines (MCITY-Q32). There a
+        total over children that are all blank misses its operands. In any other column it fails.
     """
 
     id: str
@@ -389,6 +393,7 @@ class ChildrenSum:
     na_excluded: tuple[RowKey, ...] = ()
     tolerance: Tolerance | None = None
     severity: Severity = Severity.BLOCK
+    total_alone: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

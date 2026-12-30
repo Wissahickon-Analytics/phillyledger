@@ -1125,6 +1125,7 @@ class ChildrenSum:
     na_excluded: tuple[RowKey, ...] = ()
     tolerance: Tolerance | None = None
     severity: Severity = Severity.BLOCK
+    total_alone: tuple[str, ...] = ()  # the sparse columns where a total may print over no part
 
 
 @dataclass(frozen=True, slots=True)
@@ -6467,7 +6468,9 @@ that passed in every edition. The owner promotes one by changing its severity in
    Under `PlusLines` the children of a row that this rule keeps stand for the row, and where it
    keeps none the row stands for itself (step 9, S9-C). A
    blank cell of a column its table declares sparse is dropped from a `RowSum`, a `ColumnSum`
-   and a `ChildrenSum` (step 8, S8-A and S8-D). `ChildrenSum` sums children whose additivity is
+   and a `ChildrenSum` (step 8, S8-A and S8-D). A `ChildrenSum` keeps its children in a column of
+   its `total_alone` when all are blank, so a total printed over no part misses its operands
+   and does not fail by its whole amount (MCITY-Q32; step 9, S9-D). `ChildrenSum` sums children whose additivity is
    `ADDITIVE` or `COMPONENT`; `AdditiveRows` selects `ADDITIVE` only.
 4. `FirstPresent` resolves once per table: the first listed column the table printed. Its last
    column must be required, so it always resolves. A table that prints none of them gives the
