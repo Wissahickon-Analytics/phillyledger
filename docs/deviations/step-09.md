@@ -310,3 +310,9 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   BUDGET ESTIMATE, as the other reports of the year do, so its 15 cells are published as `budget`.
   The old release files them with the current estimates. The column's total is 954,413,000, and May
   2016 prints 937,576,000. A choice of the build. Design section 5.3.
+- **The hotel fund and the beverage tax each have one key** (December 30, 2026, S9-E). The key of each
+  changed with its form, so 54 figures of the fund and 23 of the tax were canonical under two keys. The
+  56 reports of February 2020 to September 2024 now give HOTEL TAX the key `line=total_hotel_fund`, and
+  the 18 of July 2016 to December 2017 give the beverage tax `line=total|tax=beverage`. No value, kind,
+  parent or check changes. `test_a_line_has_one_key_in_every_report_that_prints_it` in
+  `tests/test_collections_city.py`. Design section 5.3.

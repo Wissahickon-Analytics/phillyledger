@@ -5812,6 +5812,11 @@ What the module shows (step 9, S9-D, from a run over the 143 saved reports):
   fits neither row or both stays alone, so it is an orphan finding. The rule has no distance limit.
 - `opens_known_row` opens a page at its first line whose label is a row's, or the start of one. Page
   2 of April 2016 opens with a label cut at the width of its column (MCITY-Q21).
+- The hotel fund and the beverage tax each have one key in every report, with a `[[row]]` for each
+  form. The fund is `line=total_hotel_fund` under TOTAL TAX to January 2020, under HOTEL TAX alone
+  from February 2020 to September 2024, and under TOTAL HOTEL FUND after (MCITY-Q28). The tax is
+  `line=total|tax=beverage`, on one line to December 2017 and as the total of two lines after. In
+  the two forms with one line the row keeps the kind of a line, since nothing adds into it.
 - TOTAL GENERAL FUND AND PICA prints over no list of its parts, so
   `lines_add_to_general_fund_and_pica` holds it to every line above that adds into it. `PlusLines`
   takes the lines of a block, or its subtotal in a column that the lines leave blank.

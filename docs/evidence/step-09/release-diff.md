@@ -1,8 +1,8 @@
 # What the release of step 9 adds
 
 The dry run of `datadesk release 2026.12.31` on top of release `2026.12.30`, on December 30, 2026, at
-`8852039`. The diff's sha is
-`97dbba0496c3dd40cb7b78a97e028e441c83da67a182279e59a343a8e67604dc`.
+`70065c9`. The diff's sha is
+`18f4d7ee70f660a239262567eeb6e85622f72a7c8d6fcfaf06a5c09bda2cd8cc`.
 
 | Dataset | Editions | Added rows |
 | --- | --- | --- |

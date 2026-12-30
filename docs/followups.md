@@ -1618,8 +1618,8 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     second correction could add a minus back. Design section 16.4 lets a correction only drop one.
     `reading_for` refuses two corrections of one cell as `duplicate_reading`, so no row is affected.
 - **What the pull requests of step 9 leave** (December 30, 2026, S9-B to S9-E). S9-E checked those of
-  the three lower layers against the merged code of step 9. The last four are its own, from the review
-  of pull request 148.
+  the three lower layers against the merged code of step 9. Its own are the last six, four from the
+  review of pull request 148 and then two from the last read of the whole step.
   - `collections_period` refuses a caption whose year is on a line of its own, "MONTH OF DECEMBER"
     over "2014", as `period_unreadable`. The dossier lists that form, and none of the 292 saved reports
     prints it.
@@ -1668,7 +1668,8 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     six June closes of each table print the two headings apart.
   - `docs/evidence/dossiers/MCITY.md`, lines A12 and A13, holds two counts of the 143 inventoried
     reports that no longer hold. The percent fails on 78 of 8,138 rows and not 79 of 8,139, and the
-    change in the year to date on 653 of 8,882 cells and not 645 of 8,880.
+    change in the year to date on 653 of 8,885 cells and not 645 of 8,880. MCITY-Q57 counts 9,174 and
+    8,790 cells, and the run now compares 9,205 and 8,828.
   - The comparisons with the old release accept a wrong amount in a cell that an `old_runs_together`
     line settles, when its digits stand in the old text in the same order. With the 7 of `7, 500,000`
     dropped in November 2016, both School comparisons pass at 500,000. The resolved file gives the
@@ -1682,3 +1683,8 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     SCAL YEAR TO DATE 2027` would be published. No saved report prints it.
   - No test fails when the dataset's note about amounts that a footnote puts elsewhere (MSCH-Q46) is
     taken out of `data/catalog.toml`.
+  - The generated note `_NULL_NOTE` of `core/release/plan.py` says that a reviewer could not read three
+    City cells with confidence. They are the percents that page 2 of July 2021 prints in the dollar
+    column `remaining` (MCITY-Q64), and the page prints them clearly.
+  - No published note counts the rows with no value whose cell prints a dash or an N/A. There are 8,609
+    in the City's dataset and 799 in the School's.
