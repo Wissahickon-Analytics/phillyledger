@@ -32,3 +32,11 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   `COLLECTIONS_MONTHS` names both, a new misprint is refused, and `match_month` had no other
   user and is gone. `confirm_period` confirms 285 of the 286 PDFs that the old repo holds, and
   refuses its December 2015 School file, which is December 2014's. Design section 3.2.
+- **The inventories hold the months that the check counts, in the columns of the QCMR's** (December
+  30, 2026, S9-B). The plan asked for the later months too, for the old copy's sha256 and size beside
+  the City's, and for a mark on each month whose bytes differ. The seven later files are in the index
+  alone. The City's file is not the old repo's copy in nine months: City March and June 2018, June
+  2021 and June 2023, and School January and June 2021, June and December 2022 and June 2023. Fact 3
+  found seven of them by size, and the City gives no size for the two of 2018. Its March 2018 has 8
+  pages where the old copy has 4. `checked` is blank, as in `bib.tsv`, since the owner fills it. Read
+  back from the bucket, all 292 files have their indexed sha256. `tests/test_archive_inventory.py`.
