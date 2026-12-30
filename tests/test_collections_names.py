@@ -183,12 +183,13 @@ def differences(name: str, built: Table, used: Counter[str]) -> Iterator[Differe
     moved = {line["old"]: line for line in of_edition("old_column", name)}
     headings = {line["prints"]: line for line in of_edition("old_heading_row", name)}
     pages = {row.page for row in built.rows}
-    old = [row for row in old_rows()[name] if int(row["page"]) in pages]
+    replaced = of_edition("file_replaced", name)
+    old = [row for row in old_rows()[name] if replaced or int(row["page"]) in pages]
     for row in [row for row in old if row["label"] in headings]:
         used[headings[row["label"]]["id"]] += 1
         old.remove(row)
     new = [row for row in built.rows if row.kind is not RowKind.HEADING]
-    assert [row.page for row in new] == [int(row["page"]) for row in old], name
+    assert replaced or [row.page for row in new] == [int(row["page"]) for row in old], name
     for mine, theirs in zip(new, old, strict=True):
         word = normalize_label(mine.label.text).split()[0]
         assert word in normalize_label(theirs["label"]).split(), (name, mine.key, theirs["label"])
@@ -201,6 +202,9 @@ def differences(name: str, built: Table, used: Counter[str]) -> Iterator[Differe
             elif role in moved:
                 column = moved[role]["columns"]
                 used[moved[role]["id"]] += 1
+            elif replaced and not set(COLUMNS[role]) & set(printed):
+                yield Difference(name, str(mine.key), role, "", text)
+                continue
             else:
                 (column,) = [each for each in COLUMNS[role] if each in printed]
             assert column not in values, (name, mine.key, column)
@@ -214,7 +218,7 @@ def differences(name: str, built: Table, used: Counter[str]) -> Iterator[Differe
 
 
 def resolve(difference: Difference, used: Counter[str]) -> None:
-    lines = [
+    lines = of_edition("file_replaced", difference.edition) or [
         line
         for line in resolved()
         if holds(line["editions"], difference.edition)

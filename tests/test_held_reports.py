@@ -12,6 +12,7 @@ import pytest
 from packages.datadesk.tests.fixtures.p1 import ALL_RUNS, P1Run
 from packages.datadesk.tests.shell.fakes import DictCache, DictStore
 from packages.datadesk.tests.shell.test_glyphs_command import ENVIRON
+from tests.test_collections_names import differences, old_rows, resolve, resolved
 from tests.test_fy2007_pages import FY2007
 from tests.test_personal_services_checks import (
     CITYWIDE_FAILURES,
@@ -43,10 +44,10 @@ from tests.test_registry_data import REPO, versions
 from checkedtables.checks.engine import Outcome, Result, run_checks
 from checkedtables.checks.report import render_text
 from checkedtables.refs import Sha256
-from checkedtables.table import Finding, Severity
+from checkedtables.table import Finding, Severity, Table
 from checkedtables.text import normalize_label
 from checkedtables.words import Document
-from datadesk.core.checks.run import check_all
+from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.context import Failed, Parsed, RepoSnapshot
 from datadesk.core.domain import DocumentVersion, EditionKey, Period
 from datadesk.core.fetch import confirm_period, pdf_key
@@ -54,7 +55,7 @@ from datadesk.core.glyphs import CodedFont, propose_names
 from datadesk.core.ocr import OcrPage, ocr_pages
 from datadesk.core.parse_plan import ParseJob, ocr_word_key, parse_context, run_parse_job
 from datadesk.core.records import GlyphNames, records_for
-from datadesk.core.tables import qcmr_personal_services
+from datadesk.core.tables import collections_city, qcmr_personal_services
 from datadesk.core.tables.qcmr_positions import TABLE, parse
 from datadesk.shell import cli
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
@@ -66,6 +67,9 @@ from datadesk.shell.run_parse import decode_ocr, merged_document
 from datadesk.shell.settings import MissingSettings, load_settings
 
 HELD_PDFS = "DATADESK_HELD_PDFS"
+HELD_CITY_PDFS = "DATADESK_HELD_CITY_PDFS"
+LAST_INVENTORIED_CITY = "collections_city:2026-05-31:none"
+OLD_CITY_CELLS = REPO / "docs/evidence/step-09/city-old-cells.tsv"
 EVERY = ("2007-09-30", "2026-09-30")
 # S8-H: how Table O-3 of each scan parses from Textract's words and the records, as its rows and
 # the count of each finding. Every scan builds its table. A reading or a blank note clears the
@@ -489,3 +493,95 @@ def test_the_cover_of_september_2026_prints_its_period() -> None:
     unread = confirm_period("qcmr", reader.page1_text(pdf), SEPTEMBER, ())
     assert isinstance(unread, Finding)
     assert unread.code == "period_unreadable"
+
+
+@cache
+def held_city_reports() -> dict[str, CheckedEdition]:
+    folder = os.environ.get(HELD_CITY_PDFS)
+    if not folder:
+        pytest.skip(f"set {HELD_CITY_PDFS} to the folder of the City's archived collections")
+    pdfs = {
+        Sha256(sha256(data).hexdigest()): data
+        for data in (path.read_bytes() for path in Path(folder).glob("*.pdf"))
+    }
+    reader = PdfPlumberReader()
+    parsed = []
+    for version in versions().values():
+        if version.edition.series == collections_city.TABLE:
+            job = ParseJob(version.sha256, collections_city.TABLE, ())
+            words = reader.words(pdfs[version.sha256], version.sha256, ())
+            parsed.append(run_parse_job(job, words, parse_context(job, repo())))
+    checked = check_all(parsed, repo())
+    return {
+        each.version.edition.id(): each
+        for each in checked
+        if each.dataset == collections_city.TABLE
+    }
+
+
+def city_table(edition: CheckedEdition) -> Table:
+    (document,) = edition.parsed
+    (table,) = document.tables
+    return table
+
+
+def test_each_inventoried_city_edition_parses() -> None:
+    reports = held_city_reports()
+    inventoried = [name for name in reports if name <= LAST_INVENTORIED_CITY]
+    assert (len(inventoried), len(reports)) == (143, 147)
+    for name, edition in reports.items():
+        (document,) = edition.parsed
+        assert isinstance(document.result, Parsed), (name, document.result)
+        assert [f for f in document.result.findings if f.severity is Severity.BLOCK] == [], name
+
+
+def test_each_of_the_96_old_cells_fails_its_sum_and_its_record_is_used() -> None:
+    header, *lines = (
+        line.split("\t") for line in OLD_CITY_CELLS.read_text(encoding="utf-8").splitlines()
+    )
+    cells = [dict(zip(header, line, strict=True)) for line in lines]
+    assert len(cells) == 96
+    reports = {
+        each.version.edition.period.end.isoformat()[:7]: each
+        for each in held_city_reports().values()
+    }
+    records = set()
+    for cell in cells:
+        edition = reports[cell["month"]]
+        labels = {row.key: row.label.norm for row in city_table(edition).rows}
+        ((_, record),) = [
+            (failure, record)
+            for failure, record in edition.gate.covered
+            if failure.key.check_id == cell["sum"]
+            and failure.key.column == cell["column"]
+            and failure.total.page == int(cell["page"])
+            and failure.residual == Decimal(cell["residual"])
+            and labels[failure.total.row].startswith(normalize_label(cell["row"]))
+        ]
+        records.add(record)
+    assert len(records) == 74
+    for name, edition in held_city_reports().items():
+        assert (edition.gate.unused, edition.gate.double_covered) == ((), ()), name
+
+
+def test_every_cell_of_the_held_city_reports_matches_the_old_release() -> None:
+    used: Counter[str] = Counter()
+    compared = {
+        name: city_table(edition)
+        for name, edition in held_city_reports().items()
+        if name in old_rows()
+    }
+    assert len(compared) == 143
+    for name, table in compared.items():
+        for difference in differences(name, table, used):
+            resolve(difference, used)
+    assert used == {line["id"]: int(line["cells"]) for line in resolved()}
+
+
+def test_each_held_city_report_passes_its_gate() -> None:
+    blocked = {
+        name: render_text(edition.report, edition.gate)
+        for name, edition in held_city_reports().items()
+        if not edition.gate.passed
+    }
+    assert blocked == {}, blocked

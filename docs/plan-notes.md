@@ -440,21 +440,6 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     it is added. December 2022 prints PCT over TO MEET CURRENT ESTIMATE, and August, September and
     October 2026 print FY2027 ADAPTED BUDGET.
   - `core/release/plan.py::_null_notes` writes no manifest note for a dash or an N/A row.
-- **What part 1 of S9-D leaves for part 2** (December 30, 2026). Part 1 was built on the saved
-  copies, and no index line of the City's series exists yet.
-  - Tests that read the archive: `test_each_inventoried_city_edition_parses`,
-    `test_each_of_the_96_old_cells_fails_its_sum_and_its_record_is_used`, the count of each line of
-    `docs/evidence/resolved/collections_city.tsv` over the 143 reports, and
-    `test_the_city_inventory_holds_143_months_each_indexed_once`.
-  - Clause C4, the one `DashRule` of August 2026. No copy is saved.
-  - The acknowledgments: the 74 that `datadesk acks migrate` proposes, and one for each of the 130
-    other failures, after `gpt-6.3-astra` checks each page.
-  - The shas of the five records files, and of the `edition_labels` line of June 2025, are those of
-    the saved copies. Compare them with the City's current files. The saved June 2021 and June 2023
-    are not current, and nothing is pinned on them.
-  - `test_two_columns_of_one_table_never_share_a_description` of `tests/test_table_catalog.py` reads
-    the indexed editions, so its list of eras gains `ordinary` and `june_close` of
-    `collections_city` there.
 - **The step 5 follow-ups that belong to a later step, for the plans of steps 6, 7, 8, 9, 10
   and 13** (November 28, 2026, the step 5 cleanup). 31 of the 58 items kept in
   `docs/followups.md`, under "Follow-ups after step 5", name a later step's plan. Each step's

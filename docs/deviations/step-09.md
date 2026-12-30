@@ -181,3 +181,18 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   ends in May 2026. The 79 rows of its four pages in `docs/evidence/labeled/collections_cells.tsv`
   are the words of `pdftotext -bbox-layout`, set in columns by a script, so a second reader of the
   text layer and not pdfplumber gives them.
+- **125 acknowledgments cover the City's failures** (December 30, 2026, S9-D). 58 of the 147 reports
+  print a total or an increase that does not add. 73 old records are re-keyed as they are, and the
+  record of June 2021 covers all eight failures of its report (decision 70). 131 failures had no
+  record. One acknowledgment for each of their 51 reports, `collections-city-<month>-other-sums`,
+  says what the page prints and by how much it misses. A script wrote them, with each residual
+  from the check's own result. `gpt-6.3-astra` had read each number from the page images alone.
+  The kind of March 2018 is `source_typo`, because its beverage total is blank for last year's year
+  to date. The kind of the others is `source_arithmetic`. Design section 8.4.
+- **A held test compares 143 City reports with the old release** (December 30, 2026, S9-D).
+  `test_every_cell_of_the_held_city_reports_matches_the_old_release` in `tests/test_held_reports.py`
+  holds the count of each line of `docs/evidence/resolved/collections_city.tsv`. The old release read
+  the first June reports of 2018, 2021 and 2023, and the City has replaced them, with other values
+  and columns. Their rows are the same, and the new rule `file_replaced` settles the 1,843 cells
+  that differ. March 2018 was replaced too, and no value of it differs. The held tests of the City
+  read the folder that `DATADESK_HELD_CITY_PDFS` names. Plan clause P1.
