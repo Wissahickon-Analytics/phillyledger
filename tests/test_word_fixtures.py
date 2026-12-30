@@ -32,8 +32,12 @@ from datadesk.shell.gather import ACKS_PATH, CATALOG_PATH, RECORDS_PATH, REGISTR
 
 REPO = Path(__file__).parents[1]
 FIXTURES = REPO / FIXTURE_FOLDER
-HELD_PDFS = "DATADESK_HELD_PDFS"
-HELD_BIB_PDFS = "DATADESK_HELD_BIB_PDFS"
+HELD_PDFS = {
+    "qcmr": "DATADESK_HELD_PDFS",
+    "bib": "DATADESK_HELD_BIB_PDFS",
+    "collections_city": "DATADESK_HELD_CITY_PDFS",
+    "collections_school": "DATADESK_HELD_SCHOOL_PDFS",
+}
 # Fact 7 of docs/plans/step-07.md: the P-1 pages of these 20 editions draw their glyphs a quarter
 # turn round, and the reader reads them upright.
 SIDEWAYS = ("2014-03-31", "2015-06-30"), ("2015-12-31", "2019-03-31")
@@ -118,13 +122,14 @@ def sideways_pages() -> list[tuple[str, int, int]]:
     return [page for page in older_grid_pages() if within(page[0], SIDEWAYS)]
 
 
-def test_each_word_fixture_regenerates_byte_identical(tmp_path: Path) -> None:
-    folders = [os.environ.get(name) for name in (HELD_PDFS, HELD_BIB_PDFS)]
-    if not all(folders):
-        pytest.skip(f"set {HELD_PDFS} and {HELD_BIB_PDFS} to folders of the archived PDFs")
-    held_bytes = [
-        path.read_bytes() for folder in folders for path in sorted(Path(str(folder)).glob("*.pdf"))
-    ]
+@pytest.mark.parametrize(("series", "variable"), HELD_PDFS.items(), ids=HELD_PDFS)
+def test_each_word_fixture_regenerates_byte_identical(
+    tmp_path: Path, series: str, variable: str
+) -> None:
+    saved = os.environ.get(variable)
+    if not saved:
+        pytest.skip(f"set {variable} to a folder of the archived PDFs of {series}")
+    held_bytes = [path.read_bytes() for path in sorted(Path(saved).glob("*.pdf"))]
     pdfs = {Sha256(sha256(data).hexdigest()): data for data in held_bytes}
     root = tmp_path / "checkout"
     for path in (CATALOG_PATH, INDEX_PATH):
@@ -132,7 +137,9 @@ def test_each_word_fixture_regenerates_byte_identical(tmp_path: Path) -> None:
         shutil.copyfile(REPO / path, root / path)
     for folder in (REGISTRY_PATH, ROWS_PATH, RECORDS_PATH, ACKS_PATH):
         shutil.copytree(REPO / folder, root / folder)
-    held = {**held_text_fixtures(), **held_bib_text_fixtures()}
+    held = {"qcmr": held_text_fixtures(), "bib": held_bib_text_fixtures()}.get(
+        series, held_fixtures(series)
+    )
     pages: dict[Sha256, list[int]] = defaultdict(list)
     for name in held:
         module = fixture(name.removesuffix(".py"))
