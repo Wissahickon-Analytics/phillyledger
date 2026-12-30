@@ -16,7 +16,7 @@ from tests.test_registry_data import REPO
 from checkedtables.cells import Amount, Cell
 from checkedtables.checks.dsl import CellsEqual, FileCellSel
 from checkedtables.table import Finding, Severity, Table
-from checkedtables.words import Document
+from checkedtables.words import Document, Word
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.checks.series import cross_edition_checks
 from datadesk.core.context import ParseContext, ParsedDocument, RepoSnapshot
@@ -72,6 +72,29 @@ def parsed_with(series: str, end: date, repo: RepoSnapshot) -> ParsedDocument:
 @cache
 def parsed(series: str, end: date) -> ParsedDocument:
     return parsed_with(series, end, snapshot())
+
+
+def turned(series: str, end: date, headings: tuple[str, str]) -> ParsedDocument:
+    page, *others = document(series, end).pages
+
+    def printed(heading: str) -> tuple[Word, ...]:
+        runs = (page.words[at : at + len(heading.split())] for at in range(len(page.words)))
+        return next(run for run in runs if " ".join(word.text for word in run) == heading)
+
+    def middle(heading: tuple[Word, ...]) -> float:
+        return (heading[0].box.x0 + heading[-1].box.x1) / 2
+
+    left, right = map(printed, headings)
+    by = middle(right) - middle(left)
+    moves = {word.ref: by for word in left} | {word.ref: -by for word in right}
+
+    def moved(word: Word) -> Word:
+        x = moves.get(word.ref, 0)
+        return replace(word, box=replace(word.box, x0=word.box.x0 + x, x1=word.box.x1 + x))
+
+    pages = (replace(page, words=tuple(map(moved, page.words))), *others)
+    each = job(series, end)
+    return run_parse_job(each, Document(version(series, end).sha256, pages), context(series, end))
 
 
 @cache

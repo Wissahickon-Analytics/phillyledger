@@ -5857,6 +5857,10 @@ saved reports whose text layer is whole and whose file is the City's current one
   other page does. It holds the digits that the pages draw, but prints an amount as several words,
   welds it to the percent beside it or paints a label twice (MSCH-Q49, MSCH-Q25). So each column
   of the table declares `Pieces.JOIN`, which the City's columns do not.
+- `whole_captions` mends the words of a caption that the text layer cuts or welds. Six reports cut
+  one of three words, `D ATE`, `INCREA SE` and `Fi nal`, and two weld a year to the next caption,
+  as `2016BUDGET` (MSCH-Q49). The words are a closed list, so a cut that it lacks is published as
+  the text layer has it, and one in FISCAL YEAR TO DATE is BLOCK `heading_mismatch`.
 - One `DashRule` makes the month of the miscellaneous line zero in August 2026. The row prints a
   dash, (68,436) for the year before and an increase of 68,436 (MSCH-Q24).
 

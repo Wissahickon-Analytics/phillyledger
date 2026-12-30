@@ -33,6 +33,11 @@ PILOT = "line=payment_in_lieu_of_taxes"
 MISCELLANEOUS = "line=miscellaneous_non_tax"
 BOTH = "line=pilot_and_miscellaneous_non_tax"
 WHOLE = [end for end in PAGES if end != NOVEMBER_2015]
+TAIL = {
+    "increase": "INCREASE (DECREASE)",
+    "remaining": "NECESSARY TO MEET CURRENT ESTIMATE",
+    "pct": "PCT CURR ESTIM COLL.",
+}
 
 
 def printed_rows(end: date) -> int:
@@ -59,6 +64,119 @@ def test_a_page_with_no_total_revenue_gives_the_rows_it_prints() -> None:
         "missing_row",
         "dangling_parent",
     }
+
+
+@pytest.mark.parametrize(
+    ("end", "captions"),
+    [
+        (
+            JULY_2014,
+            {
+                "prior_year_final": "JULY, 2013 TO JUNE, 2014 PRELIM",
+                "budget": "FY2015 BUDGET ESTIMATE",
+                "month": "MONTH OF JULY 2014",
+                "month_prior": "MONTH OF JULY 2013",
+                "month_increase": "INCREASE (DECREASE)",
+                "fytd": "FISCAL YEAR TO DATE 2015",
+                "fytd_prior": "FISCAL YEAR TO DATE 2014",
+                **TAIL,
+            },
+        ),
+        (
+            date(2016, 11, 30),
+            {
+                "prior_year_final": "JULY, 2015 TO JUNE, 2016 FINAL",
+                "budget": "FY2017 BUDGET ESTIMATE",
+                "month": "MONTH OF NOVEMBER, 2016 2016",
+                "month_prior": "MONTH OF NOVEMBER, 2016 2015",
+                "month_increase": "INCREASE (DECREASE)",
+                "fytd": "FISCAL YEAR TO DATE 2017",
+                "fytd_prior": "FISCAL YEAR TO DATE 2016",
+                **TAIL,
+            },
+        ),
+        (
+            date(2017, 5, 31),
+            {
+                "prior_year_final": "JULY, 2015 TO JUNE, 2016 FINAL",
+                "budget": "FY2017 BUDGET ESTIMATE",
+                "current_estimate": "May 2017 CURRENT ESTIMATES",
+                "month": "MONTH OF MAY, 2017 2017",
+                "month_prior": "MONTH OF MAY, 2017 2016",
+                "month_increase": "INCREASE (DECREASE)",
+                "fytd": "FISCAL YEAR TO DATE 2017",
+                "fytd_prior": "FISCAL YEAR TO DATE 2016",
+                **TAIL,
+            },
+        ),
+        (
+            date(2022, 12, 31),
+            {
+                "prior_year_final": "JULY, 2021 TO JUNE, 2022",
+                "budget": "FY2023 ORIGINAL BUDGET",
+                "revised_budget": "FY2023 REVISED BUDGET",
+                "month": "MONTH OF DECEMBER 2023",
+                "month_prior": "MONTH OF DECEMBER 2022",
+                "month_increase": "INCREASE (DECREASE)",
+                "fytd": "FISCAL YEAR TO DATE 2023",
+                "fytd_prior": "FISCAL YEAR TO DATE 2022",
+                **TAIL,
+                "pct": "PCT TO MEET CURRENT ESTIMATE",
+            },
+        ),
+        (
+            JUNE_2025,
+            {
+                "budget": "FY2025 ORIGINAL BUDGET",
+                "revised_budget": "FY2025 REVISED BUDGET",
+                "month": "MONTH OF JUNE 2025",
+                "month_prior": "MONTH OF JUNE 2024",
+                "fytd_pre_accrual": "FISCAL YEAR TO DATE 2025",
+                "fytd_prior_pre_accrual": "FISCAL YEAR TO DATE 2024",
+                "net_accrual": "NET ACCRUALS 2025",
+                "net_accrual_prior": "NET ACCRUALS 2024",
+                "fytd": "FISCAL YEAR TO DATE (WITH ACCRUALS) 2025",
+                "fytd_prior": "FISCAL YEAR TO DATE (WITH ACCRUALS) 2024",
+                **TAIL,
+            },
+        ),
+    ],
+    ids=["to_november_2015", "cut_words", "welded_words", "pct_to_meet", "june_close"],
+)
+def test_each_column_is_published_under_the_whole_caption_that_is_printed_over_it(
+    end: date, captions: dict[str, str]
+) -> None:
+    assert {each.name: each.caption for each in table(end).columns if each.printed} == captions
+
+
+@pytest.mark.parametrize(
+    ("end", "headings", "found"),
+    [
+        (
+            AUGUST_2026,
+            ("MONTH OF AUGUST", "FISCAL YEAR TO DATE"),
+            {
+                "month": "heading_mismatch",
+                "month_prior": "heading_mismatch",
+                "fytd": "heading_mismatch",
+                "fytd_prior": "heading_mismatch",
+            },
+        ),
+        (
+            JUNE_2025,
+            ("FISCAL YEAR TO DATE", "FISCAL YEAR TO DATE (WITH ACCRUALS)"),
+            {TABLE: "columns_out_of_order"},
+        ),
+    ],
+    ids=["month_and_year_to_date", "before_and_after_accruals"],
+)
+def test_a_page_that_prints_two_headings_the_other_way_round_is_blocked(
+    end: date, headings: tuple[str, str], found: dict[str, str]
+) -> None:
+    result = reports.turned(TABLE, end, headings).result
+    assert isinstance(result, Parsed | Failed), result
+    blocked = blocking(result.findings)
+    assert {each.subject.split(":")[1]: each.code for each in blocked} == found
 
 
 def test_june_2020_keys_the_misprinted_label_to_pilot() -> None:

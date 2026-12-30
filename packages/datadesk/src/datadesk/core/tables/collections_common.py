@@ -45,6 +45,9 @@ from datadesk.core.vocab import How, Kind, Quantity, Version, Window
 STACKED_LABELS = Period(date(2014, 7, 1), date(2015, 11, 30))
 _FISCAL_MONTHS_FROM = date(2021, 7, 1)
 _PRINTED_YEAR = compile(r"20\d\d|2,0\d\d")
+# MSCH-Q49: the text layer of six School reports cuts these words, and the page draws them whole.
+_CUT_WORDS = compile(r"\b(D ATE|INCREA SE|Fi nal)\b")
+_WELDED_YEAR = compile(r"20\d\d[A-Z]+")
 _YEARS_BACK = (
     ("month", 0),
     ("month_prior", 1),
@@ -278,7 +281,8 @@ def whole_captions(cut: CutPages) -> CutPages:
     of years share the heading over them, so August 2026 gives ``MONTH OF AUGUST 2027`` and
     ``FISCAL YEAR TO DATE 2027``. October 2018 prints a date there and no month heading. Each
     word goes to the lane that holds its middle, and one left of every lane, as ``JULY,`` is, to
-    the first. A page that prints no caption keeps none.
+    the first. A word that the text layer cuts or welds to the next column's is published as the
+    page draws it (MSCH-Q49). A page that prints no caption keeps none.
     """
     pages = tuple(
         replace(page, binding=replace(page.binding, captions=_whole_captions(page)))
@@ -412,12 +416,14 @@ def _whole_captions(page: CutPage) -> tuple[tuple[str, str], ...]:
         after = (name for name, lane in reversed(lanes.items()) if lane.x0 < middle)
         return next(after, next(iter(lanes)))
 
-    def over(columns: Sequence[str], printed: Sequence[Line]) -> list[str]:
-        words = (word for line in printed for word in line.words)
-        return [word.text for word in words if column_under(word) in columns]
+    def over(columns: Sequence[str], printed: Sequence[Sequence[Word]]) -> list[str]:
+        return [word.text for line in printed for word in line if column_under(word) in columns]
 
     first = next(at for at, line in enumerate(page.header) if "NECESSARY" in line.text)
-    lines = page.header[first:]
+    lines = [
+        [part for word in line.words for part in _cut_after_year(word)]
+        for line in page.header[first:]
+    ]
     dated = (
         at
         for at, line in enumerate(lines)
@@ -428,8 +434,24 @@ def _whole_captions(page: CutPage) -> tuple[tuple[str, str], ...]:
     for name in lanes:
         together = next((pair for pair in _PAIRS if name in pair), (name,))
         words = (*over(together, lines[:years]), *over((name,), (lines[years],)))
-        captions.append((name, " ".join(words)))
+        whole = _CUT_WORDS.sub(lambda cut: cut[0].replace(" ", ""), " ".join(words))
+        captions.append((name, whole))
     return tuple(captions)
+
+
+def _cut_after_year(word: Word) -> tuple[Word, ...]:
+    """Cut the year that ends one column's caption off the word of the next column welded to it.
+
+    May 2016 and May 2017 of the School print ``2015BUDGET`` and ``2016BUDGET`` (MSCH-Q49). Each
+    part takes the share of the box that its characters do.
+    """
+    if _WELDED_YEAR.fullmatch(word.text) is None:
+        return (word,)
+    cut = word.box.x0 + (word.box.x1 - word.box.x0) * 4 / len(word.text)
+    return (
+        replace(word, text=word.text[:4], box=replace(word.box, x1=cut)),
+        replace(word, text=word.text[4:], box=replace(word.box, x0=cut)),
+    )
 
 
 def _with_rows(cut: CutPages, rows: Sequence[KeyedRow]) -> CutPages:

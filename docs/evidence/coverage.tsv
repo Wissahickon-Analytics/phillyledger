@@ -236,7 +236,7 @@ MSCH-Q45	datadesk.core.tables.collections_school.checks_for	Both budgets are pub
 MSCH-Q46	DATA:SourceCatalog	The amounts are published as printed, under the line that prints them, and a note of the dataset says which.
 MSCH-Q47	DATA:Era	The budget's caption takes AD[AO]PTED.
 MSCH-Q48	DATA:Era	The percent's caption takes PCT TO MEET CURRENT ESTIMATE too.
-MSCH-Q49	checkedtables.lex.lex_cell	A column that declares Pieces.JOIN reads the words as one number. split_numeric_runs cuts the welds, and lanes_from_extents keeps touching columns apart.
+MSCH-Q49	checkedtables.lex.lex_cell	A column that declares Pieces.JOIN reads the words as one number. split_numeric_runs cuts the welds, lanes_from_extents keeps touching columns apart, and whole_captions mends the words of the captions.
 MSCH-Q50	datadesk.core.tables.collections_school.checks_for	remaining_budget blocks on the four lines, so an acknowledgment must cover them.
 QCASH-Q01	checkedtables.pages.find_runs	Header band predicate after NBSP collapse.
 QCASH-Q02	checkedtables.pages.find_runs	Longest contiguous run; ties are a finding.

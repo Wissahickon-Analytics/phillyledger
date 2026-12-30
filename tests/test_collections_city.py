@@ -7,7 +7,6 @@ from packages.datadesk.tests.core.editions import checked_of
 from tests import collections_reports as reports
 from tests.collections_reports import blocking, pages_of, snapshot
 from tests.test_collections_common import cleaned
-from tests.test_p1_pages import fixture_page
 from tests.test_positions_release import rows_of
 
 from checkedtables.cells import Blank, Dash
@@ -15,12 +14,11 @@ from checkedtables.checks.dsl import CheckSet, ChildrenSum, ColumnSum
 from checkedtables.checks.engine import FailureKey, Outcome
 from checkedtables.lines import group_lines
 from checkedtables.table import RowKind, Severity
-from checkedtables.words import Document, Word
 from datadesk.core.checks.run import CheckedEdition
 from datadesk.core.checks.series import compare_editions
 from datadesk.core.context import Failed, Parsed
 from datadesk.core.domain import EditionKey
-from datadesk.core.parse_plan import ParseJob, parse_context, run_parse_job
+from datadesk.core.parse_plan import ParseJob, parse_context
 from datadesk.core.periods import month_ending
 from datadesk.core.tables.collections_city import TABLE, checks_for
 from datadesk.core.tables.collections_common import opens_known_row
@@ -234,31 +232,11 @@ def test_each_column_is_published_under_the_whole_caption_that_is_printed_over_i
 def test_a_page_that_prints_two_headings_the_other_way_round_is_blocked(
     end: date, headings: tuple[str, str], found: dict[str, str]
 ) -> None:
-    page, *others = (fixture_page(f"{TABLE}_{end:%Y_%m_%d}_p{number}") for number in PAGES[end])
-
-    def printed(heading: str) -> tuple[Word, ...]:
-        runs = (page.words[at : at + len(heading.split())] for at in range(len(page.words)))
-        return next(run for run in runs if " ".join(word.text for word in run) == heading)
-
-    def middle(heading: tuple[Word, ...]) -> float:
-        return (heading[0].box.x0 + heading[-1].box.x1) / 2
-
-    left, right = map(printed, headings)
-    by = middle(right) - middle(left)
-    moves = {word.ref: by for word in left} | {word.ref: -by for word in right}
-
-    def moved(word: Word) -> Word:
-        x = moves.get(word.ref, 0)
-        return replace(word, box=replace(word.box, x0=word.box.x0 + x, x1=word.box.x1 + x))
-
-    turned = replace(page, words=tuple(map(moved, page.words)))
-    job = ParseJob(page.doc_sha256, TABLE, ())
-    doc = Document(page.doc_sha256, (turned, *others))
-    result = run_parse_job(job, doc, parse_context(job, snapshot())).result
+    result = reports.turned(TABLE, end, headings).result
     assert isinstance(result, Parsed | Failed), result
     blocked = blocking(result.findings)
     assert {each.subject.split(":")[1]: each.code for each in blocked} == found
-    assert {each.page for each in blocked} == {page.number}
+    assert {each.page for each in blocked} == {PAGES[end][0]}
 
 
 def test_a_column_that_the_report_does_not_print_gives_no_release_row() -> None:
