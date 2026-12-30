@@ -2644,7 +2644,10 @@ def match_rows(raws: Sequence[RawRow], schema: RowSchema) -> RowMatch: ...
     # matched. A line of footnote marks alone, with no label and no value, has no candidate,
     # so it never takes the empty label of an unlabeled row (step 8, S8-A, F031). Exactly one
     # candidate or a Finding. A label-only row with no candidate joins
-    # the next row of its page when that gives exactly one candidate (a wrapped label).
+    # the next row of its page when that gives exactly one candidate (a wrapped label). A row
+    # matched as the start of a label takes the next line of its page when that line ends the
+    # label and one of the two prints no value (F026). A spreadsheet error under a number of the
+    # row is no value there, and the join drops it (MCITY-Q59).
     # Parent: the RowDef's parent, else the schema root; the root row itself has none.
     # BLOCK unknown_row (no candidate) and ambiguous_row (two or more), named by the printed
     # label; WARN truncated_label for a prefix match, quoting the full label. After the walk:

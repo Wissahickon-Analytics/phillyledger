@@ -142,11 +142,10 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   holds each column of the era. `to_release_rows` raised `ValueError` for one that no page of the
   edition prints, so no City edition could be released. It now passes over it.
   `test_a_column_that_the_report_does_not_print_gives_no_release_row`. Design section 3.2.
-- **Records that the plan does not list** (December 30, 2026, S9-D). March 2016 has a `DROP_LINE`
-  note for `#REF!` under a wrapped label (page 2, MCITY-Q59). August 2019 has two HEADER_MISPRINT
-  notes for its years. July 2021 has three null readings, for the percents that page 2 prints in the
-  dollar column `remaining` (MCITY-Q64). A reading may not move a decimal point, so those cells are
-  published with no value. Design section 5.3.
+- **Records that the plan does not list** (December 30, 2026, S9-D). August 2019 has two
+  HEADER_MISPRINT notes for its years. July 2021 has three null readings, for the percents that
+  page 2 prints in the dollar column `remaining` (MCITY-Q64). A reading may not move a decimal
+  point, so those cells are published with no value. Design section 5.3.
 - **An unknown heading closes the block, and a wrapped label takes its last line** (December 30,
   2026, S9-D, F025 and F026). A label with no value that the schema lacks closes every open block in
   `match_rows`, so no row under it takes the key of the block above (MSCH-Q18). A row matched as the
@@ -196,3 +195,10 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   and columns. Their rows are the same, and the new rule `file_replaced` settles the 1,843 cells
   that differ. March 2018 was replaced too, and no value of it differs. The held tests of the City
   read the folder that `DATADESK_HELD_CITY_PDFS` names. Plan clause P1.
+- **A spreadsheet error gives way to the number above it** (December 30, 2026, S9-D). Page 2 of
+  March 2016 prints `#REF!` under 408,491,218, on the last line of a label that wraps (MCITY-Q59).
+  A `DROP_LINE` note took the whole line out, so the label was published without NET PROFITS TAX.
+  `match_rows` now drops the error where its line ends the label of the row above, and the note is
+  gone. Over the 147 reports this changes that one label and no value. The other 11 errors of the
+  City stand alone in their cells and stay.
+  `test_a_wrapped_label_over_an_error_word_is_published_whole_beside_its_amount`. Design section 3.1.

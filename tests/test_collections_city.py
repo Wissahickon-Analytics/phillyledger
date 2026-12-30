@@ -200,12 +200,15 @@ def test_a_page_opens_at_a_label_cut_at_the_width_of_its_column() -> None:
     assert first.startswith("TOTAL PICA AND CITY EARNING 17,354,092 ")
 
 
-def test_the_error_word_under_a_wrapped_label_leaves_its_amount() -> None:
-    march = date(2016, 3, 31)
-    assert amount(march, f"line=less_pica|{TAXES}", "prior_year_final") == 408491218
-    result = parsed(march).result
-    assert isinstance(result, Parsed), result
-    assert "collections_city_2016_03_31_less_pica_ref_error" in result.used
+def test_a_wrapped_label_over_an_error_word_is_published_whole_beside_its_amount() -> None:
+    march = checked(date(2016, 3, 31))
+    (row,) = [
+        row
+        for row in rows_of(march)
+        if (row.row_key, row.column) == (f"line=less_pica|{TAXES}", "prior_year_final")
+    ]
+    assert row.label_printed == "LESS: TOTAL PICA WAGE, EARNINGS AND NET PROFITS TAX"
+    assert (row.printed, row.value) == ("408,491,218", 408491218)
 
 
 def test_a_column_that_the_report_does_not_print_gives_no_release_row() -> None:

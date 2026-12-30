@@ -287,6 +287,35 @@ def test_a_line_that_does_not_end_a_prefix_or_prints_its_own_values_stays_a_row(
         assert [f.code for f in result.findings] == ["truncated_label", "unknown_row"]
 
 
+def test_a_spreadsheet_error_under_a_number_gives_way_where_its_line_ends_the_label() -> None:
+    defs = schema(item(PARKS_AND_ZOO, "Parks and Zoo"), truncation=Truncation.UNIQUE_PREFIX)
+    result = matched(defs, full("Parks and"), values("Zoo", "#REF!", "", "#VALUE!"))
+    assert keys(result) == [PARKS_AND_ZOO, ROOT]
+    assert result.findings == ()
+    assert result.rows[0].label.text == "Parks and Zoo"
+    assert result.rows[0].raw.cells == matched(defs, full("Parks and"), "Zoo").rows[0].raw.cells
+
+
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [
+        (full("Parks and"), values("Aviary", "#REF!")),
+        (full("Parks and"), values("Zoo", "N/A")),
+        (full("Parks and"), values("Zoo", "#REF!", "3")),
+        (values("Parks and", "", "3"), values("Zoo", "#REF!")),
+        (values("Parks and", "-", "3"), values("Zoo", "#REF!")),
+    ],
+    ids=["ends_no_label", "no_error", "a_number_too", "under_a_blank", "under_a_dash"],
+)
+def test_a_spreadsheet_error_that_gives_way_to_no_number_stays_on_its_line(
+    first: str, second: str
+) -> None:
+    defs = schema(item(PARKS_AND_ZOO, "Parks and Zoo"), truncation=Truncation.UNIQUE_PREFIX)
+    result = matched(defs, first, second)
+    assert keys(result) == [PARKS_AND_ZOO, ROOT]
+    assert [f.code for f in result.findings] == ["truncated_label", "unknown_row"]
+
+
 def test_an_unlabeled_row_matches_only_the_valued_line_right_after_the_row_it_follows() -> None:
     appropriation = RowKey.of(line="current_year_appropriation")
     defs = schema(

@@ -189,7 +189,7 @@ MCITY-Q53	datadesk.core.fetch.confirm_period	A printed range that contradicts th
 MCITY-Q56	datadesk.core.watch.plan_watch	A 404 listing page for the current year is "not yet published", not a gap.
 MCITY-Q57	datadesk.core.checks.series.cross_edition_checks	same_subject_agrees compares prior-year columns with last year's own edition at WARN.
 MCITY-Q58	datadesk.core.registry.resolve	Collection lines are schema rows; tax links resolve or are listed as unknown.
-MCITY-Q59	checkedtables.lex.lex_cell	#DIV/0!, #VALUE! and #REF! are value words that lex NotApplicable with their text kept (decision 15).
+MCITY-Q59	checkedtables.lex.lex_cell	#DIV/0!, #VALUE! and #REF! are value words that lex NotApplicable with their text kept (decision 15). On the last line of a wrapped label one gives way to the number above it (checkedtables.rows.match_rows).
 MCITY-Q60	checkedtables.columns.lanes_from_extents	The numbers of a column join into one span wherever they overlap. A dash or an N/A widens a span and makes none.
 MCITY-Q61	checkedtables.pipeline.cut_pages	Uncaptioned.CONTINUE binds a page with no caption to the columns of the page before it when its lanes are as many and end where that page's do. A page with no row is a WARN.
 MCITY-Q62	datadesk.core.tables.collections_common.lift_label_words	split_welds cuts the joined word, and lift_label_words gives the label each word of a cell that is no value word.

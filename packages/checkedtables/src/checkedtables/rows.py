@@ -1,13 +1,13 @@
 """Match a table's rows to its declared row schema, and report stray words."""
 
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from typing import assert_never
 
 from checkedtables.kinds import Presence
 from checkedtables.labels import Label
-from checkedtables.lines import Line, _value_words
+from checkedtables.lines import _SPREADSHEET_ERRORS, Line, _value_words
 from checkedtables.refs import Sha256
 from checkedtables.table import Finding, RowKey, RowKind, Severity
 from checkedtables.text import normalize_label, parse_label, squash
@@ -281,8 +281,9 @@ def match_rows(raws: Sequence[RawRow], schema: RowSchema) -> RowMatch:
     row of its page when the joined label has exactly one candidate, as a label that wraps. A row
     matched as the start of a label takes the next line of its page when that line is the end of
     the label and one of the two prints no value, as TOTAL U&O TAX COLLECTIONS & over SETTLEMENTS
-    (MSCH-Q22, F026). Page widths may cut the first line short too (MCITY-Q21). No row is ever
-    guessed.
+    (MSCH-Q22, F026). A spreadsheet error under a number of the row is no value of that next
+    line, and the join drops it (MCITY-Q59). Page widths may cut the first line short too
+    (MCITY-Q21). No row is ever guessed.
 
     Parameters
     ----------
@@ -332,6 +333,7 @@ def match_rows(raws: Sequence[RawRow], schema: RowSchema) -> RowMatch:
                 first = label
                 index += 1
         elif after is not None and truncated:
+            after = _without_errors_under(raw, after)
             ended = _ended_by(raw, label, after, found, forms)
             if len(ended) == 1:
                 raw, found = join_rows(raw, after), ended
@@ -472,6 +474,29 @@ def _ended_by(
             and len(label.norm) + len(end) <= len(norm)
             for norm in forms[row.key]
         )
+    )
+
+
+def _without_errors_under(row: RawRow, line: RawRow) -> RawRow:
+    """Return the line under a row without each spreadsheet error that is under a number of it.
+
+    Page 2 of the City's March 2016 prints ``#REF!`` under 408,491,218, on the last line of a
+    label that wraps (MCITY-Q59).
+    """
+
+    def has_number(words: Sequence[Word]) -> bool:
+        return any(glyph.isdigit() for word in words for glyph in word.text)
+
+    def is_error(words: Sequence[Word]) -> bool:
+        return all(word.text in _SPREADSHEET_ERRORS for word in words)
+
+    cells = zip(row.cells, line.cells, strict=True)
+    return replace(
+        line,
+        cells=tuple(
+            (name, () if has_number(above) and is_error(words) else words)
+            for (_, above), (name, words) in cells
+        ),
     )
 
 

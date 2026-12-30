@@ -19,7 +19,8 @@ _MARKS = "*\u2020\u2021\xa7#`\u2070\xb9\xb2\xb3\u2074-\u2079"
 _VALUE_GLYPHS = r"\d,.$%()\-\u2212\u2013\u2014"
 _MARK_WORD = compile(f"[{_MARKS}]+")
 _FOOTNOTE = compile(f"[0-9][{_MARKS}]*")
-_NOT_APPLICABLE = ("N/A", "NA", "#DIV/0!", "#VALUE!", "#REF!")
+_SPREADSHEET_ERRORS = ("#DIV/0!", "#VALUE!", "#REF!")
+_NOT_APPLICABLE = ("N/A", "NA", *_SPREADSHEET_ERRORS)
 _VALUE_WORD = compile(
     rf"{'|'.join(_NOT_APPLICABLE)}|-|--|\u2013|\u2014|"
     rf"[{_VALUE_GLYPHS}]*\d[{_VALUE_GLYPHS}]*[{_MARKS}]*"
