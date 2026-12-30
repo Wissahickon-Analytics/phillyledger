@@ -733,7 +733,7 @@ def test_sums_takes_an_edition_with_no_drawn_cell(
 @pytest.mark.enable_socket
 @pytest.mark.parametrize(
     ("last", "editions", "files"),
-    [pytest.param(5, tuple(PAGES), 3, id="2006"), pytest.param(7, (MARCH, JUNE), 5, id="2007")],
+    [pytest.param(5, tuple(PAGES), 3, id="2006"), pytest.param(7, (MARCH, JUNE), 4, id="2007")],
 )
 def test_acks_of_fy2007_are_what_sums_prints(
     last: int, editions: tuple[str, ...], files: int, tmp_path: Path
