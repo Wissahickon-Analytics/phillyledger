@@ -393,7 +393,7 @@ labels = ["INTEREST EARNINGS", "INTEREST INCOME"]
 parent = "block=local_non_tax|line=total"
 [[row]]
 key = "block=local_non_tax|line=all_other"
-labels = ["ALL OTHER LOCAL NON-TAXES", "ALL OTHER LOCAL NON TAXES"]
+labels = ["ALL OTHER LOCAL NON-TAXES"]
 parent = "block=local_non_tax|line=total"
 until = "2020-01-31"
 [[row]]
