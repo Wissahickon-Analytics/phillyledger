@@ -37,7 +37,13 @@ from datadesk.core.measures import (
     Stated,
 )
 from datadesk.core.periods import fiscal_year_of
-from datadesk.core.records import EditionNote, NoteKind, blank_cells, drop_noted_lines
+from datadesk.core.records import (
+    EditionNote,
+    NoteKind,
+    blank_cells,
+    declared_run,
+    drop_noted_lines,
+)
 from datadesk.core.vocab import How, Kind, Quantity, Version, Window
 
 # To November 2015 both statements print each row's label on the line above its amounts (MCITY-Q20,
@@ -101,7 +107,7 @@ def read_statement(
     """
     schema = ctx.schema(table)
     pages: list[PageLines] = []
-    used: set[str] = set()
+    _, used = declared_run(ctx.table_pages, table)
     for page in doc.pages:
         cleaned = split_welds(dedupe_overprint(page))
         lines, dropped = drop_noted_lines(group_lines(cleaned), ctx.notes, page.number)

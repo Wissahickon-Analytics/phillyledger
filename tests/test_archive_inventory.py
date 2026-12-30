@@ -379,22 +379,30 @@ def test_with_no_envelope_the_cash_and_o2_tables_of_the_30_scans_wait_on_their_2
     assert len(missing) == 60 + 120 + 371
 
 
-def test_with_p1_and_the_bib_responses_archived_p1_parses_and_the_491_new_pages_are_missing() -> (
+def pages_outside_the_qcmr(repo: RepoSnapshot) -> set[OcrPage]:
+    pages = {
+        page
+        for version in repo.index.versions
+        if version.edition.series != "qcmr"
+        for page in ocr_pages(records_for(repo.records, version.sha256, version.edition.period))
+    }
+    series = {version.sha256: version.edition.series for version in repo.index.versions}
+    counts = Counter(series[page.doc_sha256] for page in pages)
+    assert counts == {"bib": 39, "collections_school": 11}
+    return pages
+
+
+def test_with_p1_and_the_other_series_archived_p1_parses_and_the_491_new_pages_are_missing() -> (
     None
 ):
     repo = scan_repo()
     scans = scan_editions()
     p1 = p1_pages(repo)
-    bib = {
-        page
-        for version in repo.index.versions
-        if version.edition.series == "bib"
-        for page in ocr_pages(records_for(repo.records, version.sha256, version.edition.period))
-    }
+    others = pages_outside_the_qcmr(repo)
     archived = frozenset(page.key for pages in p1.values() for page in pages) | {
-        page.key for page in bib
+        page.key for page in others
     }
-    assert (sum(len(pages) for pages in p1.values()), len(bib), len(archived)) == (60, 39, 99)
+    assert (sum(len(pages) for pages in p1.values()), len(archived)) == (60, 60 + 50)
     plan = plan_parse(ParseSnapshot(repo.index, repo.records, frozenset(), "tool", archived))
     jobs = {
         (scans[job.doc_sha256], job.table): job.word_keys
@@ -443,7 +451,7 @@ def test_with_no_envelope_the_o3_table_of_each_scan_waits_on_its_own_371_pages()
     assert sum(len(pages) for pages in o3.values()) == 371
 
 
-def test_with_the_219_paid_responses_archived_only_the_371_o3_pages_are_missing() -> None:
+def test_with_the_230_paid_responses_archived_only_the_371_o3_pages_are_missing() -> None:
     repo = scan_repo()
     scans = scan_editions()
     paid = {
@@ -456,14 +464,9 @@ def test_with_the_219_paid_responses_archived_only_the_371_o3_pages_are_missing(
             )
         )
     }
-    bib = {
-        page
-        for version in repo.index.versions
-        if version.edition.series == "bib"
-        for page in ocr_pages(records_for(repo.records, version.sha256, version.edition.period))
-    }
-    archived = frozenset(page.key for page in paid | bib)
-    assert (len(paid), len(bib), len(archived)) == (60 + 120, 39, 219)
+    others = pages_outside_the_qcmr(repo)
+    archived = frozenset(page.key for page in paid | others)
+    assert (len(paid), len(archived)) == (60 + 120, 230)
     plan = plan_parse(ParseSnapshot(repo.index, repo.records, frozenset(), "tool", archived))
     missing = [(page.doc_sha256, page.number, page.turn) for page in plan.ocr_missing]
     assert len(missing) == len(set(missing)) == 371

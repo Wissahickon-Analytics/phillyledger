@@ -1,0 +1,15 @@
+[[word_source]]
+id = "collections_school_2017_06_30_ocr"
+doc_sha256 = "7131c2bb3a07e8649250d28e4422e1b176a4539e63d17036af1388e03c1598a8"
+pages = []
+source = "ocr"
+reason = "The one page draws each amount clean, and its text layer joins amounts, as (9,462,441)5,053,518 of real estate's prior years. So its words come from OCR (docs/plans/step-09.md, fact 15)."
+
+[[table_pages]]
+id = "collections_school_2017_06_30_statement"
+doc_sha256 = "7131c2bb3a07e8649250d28e4422e1b176a4539e63d17036af1388e03c1598a8"
+table = "collections_school"
+first = 1
+last = 1
+turn = 0
+reason = "OCR reads the pages that a record names. Page 1 prints the whole statement of June 2017 upright, as the S9-E build read on the drawn page on December 30, 2026 (docs/plans/step-09.md, fact 15)."

@@ -1,0 +1,15 @@
+[[word_source]]
+id = "collections_school_2016_04_30_ocr"
+doc_sha256 = "bcf95b1bf19ee1423b915409ecef9f19e290db86c6539b01be006f8b060c40d2"
+pages = []
+source = "ocr"
+reason = "The one page draws each amount clean, and its text layer splits amounts, as 597,7 31,111, and paints the line of USE AND OCCUPANCY TAX: PRIOR twice. So its words come from OCR (docs/plans/step-09.md, fact 15)."
+
+[[table_pages]]
+id = "collections_school_2016_04_30_statement"
+doc_sha256 = "bcf95b1bf19ee1423b915409ecef9f19e290db86c6539b01be006f8b060c40d2"
+table = "collections_school"
+first = 1
+last = 1
+turn = 0
+reason = "OCR reads the pages that a record names. Page 1 prints the whole statement of April 2016 upright, as the S9-E build read on the drawn page on December 30, 2026 (docs/plans/step-09.md, fact 15)."
