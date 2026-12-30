@@ -35,7 +35,7 @@ class OpenCell:
 
 @dataclass(frozen=True, slots=True)
 class TooMany:
-    """A row with a failing result and more combinations than `MOST_TOGETHER`, so none was tried.
+    """A row whose open cells allow more combinations than `MOST_TOGETHER`, so none was tried.
 
     A read with three open glyphs allows 1,000 values, and a set of a few such cells more
     combinations than the machine holds. The bound chooses nothing: the decision stops.
@@ -73,18 +73,14 @@ def choose_together(
     Returns
     -------
     JointChoice, TooMany or None
-        None when no result fails with the values that stand, however many combinations the cells
-        allow. None too when two combinations share the fewest, or when no combination leaves fewer
-        failing. `TooMany` before a combination of any cell is tried.
+        None when two combinations share the fewest, or when no combination leaves fewer failing
+        than the values that stand. `TooMany` before a combination of any cell is tried.
     """
     reading: dict[tuple[int, ...], list[Result]] = {}
     for result in results:
         read = cells_read(result)
         if group := tuple(place for place, cell in enumerate(row) if cell.at in read):
             reading.setdefault(group, []).append(result)
-    before = failing(result for own in reading.values() for result in own)
-    if not before:
-        return None
     linked = _linked(len(row), reading)
     for places in linked:
         combined = 1
@@ -92,6 +88,9 @@ def choose_together(
             combined *= len(row[place].values)
         if combined > MOST_TOGETHER:
             return TooMany(row[0].at[1], combined)
+    before = failing(result for own in reading.values() for result in own)
+    if not before:
+        return None
     taken: dict[int, Decimal] = {}
     after: list[str] = []
     for places in linked:

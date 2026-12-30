@@ -1026,5 +1026,5 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   `is_canonical`. What a later session needs to know:
   - `release_with_2007` of `tests/test_qcmr_release_plan.py` is the plan of today, and
     `before_the_reports_of_2007` takes the two reports out of a plan that a pinned file is held to.
-  - P1 compares every FY2007 edition with the old release, and no rule kind says that ours lacks a
-    cell (`docs/deviations/step-08.md`, entry 269).
+  - P1 compares every FY2007 edition with the old release, and the rule kind `ours_lacks` is gone
+    (`docs/deviations/step-08.md`, entry 269).

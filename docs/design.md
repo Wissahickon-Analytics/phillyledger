@@ -4649,10 +4649,9 @@ envelope of a declared page. No image goes in git.
 the last batch, and of the second with the third: a `[[panel]]` under the id of the null reading it
 replaces, or under a new id for a cell with no record, and a null `[[reading]]` for a cell with no
 candidate and no record. A cell that has the owner's own record gets none, and the Zoning Board's
-cell of decision 57 gets none once its record is a person's (section 16.6). When a row with a
-failing result has one set of linked open cells with more combinations than `MOST_TOGETHER`, a
-million, `decide` names the row and the count, prints no record and exits 1. Neither command writes
-a file.
+cell of decision 57 gets none once its record is a person's (section 16.6). When one set of
+linked open cells of a row has more combinations than `MOST_TOGETHER`, a million, `decide` names the
+row and the count, prints no record and exits 1. Neither command writes a file.
 Both parse and check every edition first, since any may print a figure of the batch, so they read
 the bucket too. Each stops and names every reader whose reads are missing.
 
@@ -6452,8 +6451,8 @@ panel rule gives where it is not the old release's (decision 52). The rules are 
 names its table, its editions, rows and columns as patterns. A rule's kind is one of thirteen. Four
 say where the cells are: `same_report` (the old edition is another archived report, so its keys move
 there), `subtotal_filed_below` (the old release files a printed subtotal under the row below it),
-`old_lacks` and `old_mark`. No rule says that ours lacks a cell of the old release. Four say when
-the cells are: `opening_dated_before`, `prior_year_filed_current`, `cutoff_moved` (the old release
+`old_lacks` and `old_mark` (the old release holds a bare mark, and ours no cell). Four say when the
+cells are: `opening_dated_before`, `prior_year_filed_current`, `cutoff_moved` (the old release
 dates an actual month a projection) and `projection_dated_actual` (it dates a projected month
 actual). Five say how the old text reads: `decimal_mark`, `zero_letter`, `backtick`, `old_glyph` and
 `old_no_number`. A rule still checks each cell it covers. A moved key must agree where it lands, a
@@ -8591,12 +8590,10 @@ unpublished (decision 59), so no batch of the checkout holds a cell of it.
   record stands while its sum reads the numbers that it was written on and none of them is
   `uncertain`.
 
-`choose_together` tries no combination for a row with no failing result, however many its cells
-allow, since none could leave fewer. In any other row it tries no set of linked cells with more than
-`MOST_TOGETHER` combinations, a million. It returns `TooMany` with the row and the count, and the
-decision stops with no record. The bound picks nothing, and no choice under it changes. The largest
-set that `datadesk panel decide` meets in FY2008 Q2 has 4,080, in the Free Library's row of Table
-O-2.
+`choose_together` tries no set of linked cells with more than `MOST_TOGETHER` combinations, a million.
+It returns `TooMany` with the row and the count, and the decision stops with no record. The bound
+picks nothing, and no choice under it changes. The largest set that `datadesk panel decide` meets in
+FY2008 Q2 has 4,080, in the Free Library's row of Table O-2.
 
 The clauses left four things open. The plan settles them so, and each goes on the page that he
 approves.

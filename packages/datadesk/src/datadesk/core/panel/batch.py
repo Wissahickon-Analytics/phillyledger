@@ -142,8 +142,8 @@ def decide_batch(
     Returns
     -------
     DecidedBatch or TooMany
-        `TooMany` when a row with a failing result has more combinations than a joint choice tries,
-        so no record of the batch is decided.
+        `TooMany` when a row has more combinations than a joint choice tries, so no record of the
+        batch is decided.
 
     Raises
     ------

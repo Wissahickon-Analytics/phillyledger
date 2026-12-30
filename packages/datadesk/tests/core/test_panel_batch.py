@@ -561,23 +561,20 @@ def linked(*counts: int) -> list[OpenCell]:
 def test_a_row_with_more_combinations_than_the_bound_stops_the_decision(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    fails = edition({"police": row_of("10", "3", "5")})
-    adopted = {"adopted": "10", "projection": "6", "projection_vs_adopted": "5"}
-    fails_apart = edition({"police": row_of("10", "3", "7") | adopted})
-    alone = OpenCell((TableId(O2), key("police"), "adopted"), (Decimal(10), Decimal(11)))
+    fails, holds = (edition({"police": row_of("10", "3", variance)}) for variance in ("5", "7"))
     with monkeypatch.context() as patched:
         patched.setattr(joint, "run_checks", no_check)
-        for own, row, combinations in (
-            (fails, linked(101, 101, 101), 1_030_301),
-            (fails, linked(101, 9_901, 1), 1_000_001),
-            (fails_apart, [alone, *linked(101, 101, 101)], 1_030_301),
+        for own, counts, combinations in (
+            (fails, (101, 101, 101), 1_030_301),
+            (fails, (101, 9_901, 1), 1_000_001),
+            (holds, (101, 101, 101), 1_030_301),
         ):
-            stopped = choose_together(sums_of(own), own.report.results, row)
+            stopped = choose_together(sums_of(own), own.report.results, linked(*counts))
             assert stopped == TooMany(key("police"), combinations)
         with pytest.raises(AssertionError, match="a check ran"):
             choose_together(sums_of(fails), fails.report.results, linked(100, 100, 100))
     unread = edition({"police": row_of("t", "t", "t")})
-    cells = {batch_cell("police", column): split("1??", "900") for column in IN_PRINT}
+    cells = {batch_cell("police", column): split("1??", "200") for column in IN_PRINT}
     assert batch.decide_batch(unread, cells, READS_ALONE) == TooMany(key("police"), 1_030_301)
     unread = edition({"police": row_of("10", "t", "t")})
     monkeypatch.setattr(joint, "MOST_TOGETHER", 3)
@@ -585,13 +582,12 @@ def test_a_row_with_more_combinations_than_the_bound_stops_the_decision(
     assert stopped == TooMany(key("police"), 4)
 
 
-@pytest.mark.parametrize("count", [100, 101])
-def test_a_row_with_no_failing_result_keeps_its_values_whatever_its_combinations(
-    count: int, monkeypatch: pytest.MonkeyPatch
+def test_a_row_whose_sum_holds_keeps_its_values_within_the_bound(
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     own = edition({"police": row_of("10", "3", "7")})
     monkeypatch.setattr(joint, "run_checks", no_check)
-    assert choose_together(sums_of(own), own.report.results, linked(count, count, count)) is None
+    assert choose_together(sums_of(own), own.report.results, linked(100, 100, 100)) is None
 
 
 def test_a_cell_elsewhere_that_the_mended_sum_reads_gets_its_grade_back() -> None:

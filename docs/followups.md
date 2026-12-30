@@ -1556,7 +1556,7 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     240 removes released rows, so a plan must list them first. Closed by decision 64 and
     `fy2007-q34/a2-counts`: a withheld record names the 240, and
     `docs/evidence/fy2013-counts/removed.tsv` lists them.
-- **What the review of the two reports of 2007 leaves** (December 29, 2026, pull request 139,
+- **What the review of the two reports of 2007 leaves** (December 29, 2026, pull requests 139 to 144,
   `docs/plans/fy2007.md`).
   - `test_no_code_design_section_or_coverage_row_names_a_compared_source` holds phrases of the retired
     comparison, and one deleted sentence of `core/fetch.py`, "A record that compares OCR with another
@@ -1583,3 +1583,14 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     in 277 of those the older row is not.
   - QCASH-Q22 and QCASH-Q23 say that the annual wage tax of June 30, 2007 prints 1,185.9. The panel
     reads 1,165.9, `uncertain`, and so does the planner (`docs/plan-notes.md`, "The FY2007 reports").
+  - `release_with_2007` of `tests/test_qcmr_release_plan.py` plans with the catalog of the day before
+    decision 64, so `test_release_adds_the_listed_editions` passes when the withheld record of FY2013
+    takes June 2007's rows of Table P-1 out too (pull request 144, rule 2, clause 13). The review and
+    the root each planned the release with today's catalog, and all 9,550 rows are there.
+  - `test_batch_5_is_the_second_pass` and `test_batch_7_is_the_second_pass` compare the cells with
+    their other reports left out, so a line of `batch_cells.tsv` that lost them passes (pull request
+    144, rule 2, clause 8). The review compared the 379 cells of batch 7 with the reports, and none
+    differs.
+  - `start_from_reads` takes a value that all the reads it is given agree on, and does not ask for six.
+    With three reads of `2.0` it gives 2.0. The shell refuses a cell with a read missing, and each cell
+    of the committed batches has all six.

@@ -2592,15 +2592,12 @@ The plan is `docs/plans/fy2007.md`, piece 5b of `docs/queue.md`.
      (`test_an_example_leaves_its_first_word_to_a_digit_that_has_no_other`). Where the old choice
      gave six words, the new one gives the same six. Section 16.6.
 
-262. **Three repairs of the panel's code, made before a record of batch 6.** None changes a clause.
+262. **Two repairs of the panel's code, made before a record of batch 6.** Neither changes a clause.
      `beside` cut a table to the columns that a result reads. A blank accrual is no operand, and a
      check of a row gives no result once a column that it names is gone. So a cash row with a blank
      accrual was never tried against `budget_adds_total_and_accruals`, though clause 5 asks for every
      result that reads the cell. It now keeps every column
-     (`test_each_kind_of_result_is_found_again_in_tables_cut_to_the_cells_it_reads`).
-     `choose_together` stopped on a row past the bound with no failing result, which has nothing to
-     mend. It now looks for one first
-     (`test_a_row_with_no_failing_result_keeps_its_values_whatever_its_combinations`). `second_pass`
+     (`test_each_kind_of_result_is_found_again_in_tables_cut_to_the_cells_it_reads`). `second_pass`
      gave no cell when no open sum had an unread operand, so class 100 `ytd_variance` of Behavioral
      Health in Table O-3 of June 30, 2007 would have had no reader. It now also gives each cell of
      `rule_cells` that no batch holds
@@ -2661,8 +2658,8 @@ The plan is `docs/plans/fy2007.md`, piece 5b of `docs/queue.md`.
      6,612 and 812. Each pair is the other way round from the reports after them. The totals add up as
      printed, so no check fails. A note of the dataset gives the numbers. Section 4.5.
 
-269. **P1 compares the cash of the two reports of 2007 with the old release, and no rule says that ours
-     lacks a cell.** The four `ours_lacks` rules named the two reports alone. Their gates pass, so the
+269. **P1 compares the cash of the two reports of 2007 with the old release, and the rule kind
+     `ours_lacks` is gone.** Its four rules named the two reports alone. Their gates pass, so the
      rules, the kind and its two tests are gone, and a cell that only the old release holds now needs
      a line. Of the 1,151 cash cells that the old release holds, 1,131 have its number. In ten of the
      other 20 it takes a text with no point as whole millions, as 338 for 33.8. In nine it has another
