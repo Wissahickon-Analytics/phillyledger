@@ -53,17 +53,19 @@ def _money(name: str, caption: str, presence: Presence = Presence.REQUIRED) -> C
 _PRIOR_YEAR_FINAL = _money(
     "prior_year_final", r"TO (JUNE, ?)?20\d\d|20\d\d 20\d\d FINAL", Presence.OPTIONAL
 )
-# MSCH-Q47: the reports of FY2027 print ADAPTED for ADOPTED.
-_BUDGET = r"FY20\d\d (ORIGINAL |AD[AO]PTED )?([\d/]+ ?)?BUDGET"
+# MSCH-Q47: the reports of FY2027 print ADAPTED for ADOPTED. MSCH-Q49: September and October 2016
+# cut the left of the B, which OCR reads as a semicolon.
+_BUDGET = r"FY20\d\d (ORIGINAL |AD[AO]PTED )?([\d/]+ ?)?[B;]UDGET"
 _REVISED = "REVISED BUDGET"
 _MONTHS = (_money("month", _YEAR), _money("month_prior", _YEAR))
 _TAIL = (
     _money("increase", r"INCREASE \(DECREASE\)"),
     _money("remaining", r"TO MEET (\(DECREASE\) )?CURRENT ESTIMATE"),
-    # MSCH-Q48: December 2022 prints PCT over TO MEET CURRENT ESTIMATE.
+    # MSCH-Q48: December 2022 prints PCT over TO MEET CURRENT ESTIMATE. MSCH-Q49: February, May and
+    # June 2017 cut the foot of COLL., which OCR reads as COLL and COLI.
     ColumnSpec(
         "pct",
-        r"ESTIM COLL\.|PCT TO MEET CURRENT ESTIMATE",
+        r"ESTIM COL[LI]|PCT TO MEET CURRENT ESTIMATE",
         ValueKind.PERCENT,
         NumberFormat(decimals=None, percent=PercentSign.OPTIONAL),
     ),
