@@ -11,6 +11,7 @@ from datadesk.core.catalog import (
     Capture,
     DatasetSpec,
     ListingShape,
+    Mistitled,
     SourceCatalog,
     SourceEntry,
     Withheld,
@@ -70,6 +71,11 @@ PARKS = (
     "Recreation in the 2010-06-30 edition, and no page prints a note."
 )
 
+DECEMBER_2014_REASON = (
+    "The City's pages of FY2015 and FY2016 both list this file as December 2015 School District "
+    "revenue collections, and its page 1 prints MONTH OF DECEMBER under FY2015, which is December "
+    "2014. Neither page lists a report of December 2015."
+)
 OTHER_FUNDS_OF_2025 = (
     "The report prints these counts under Fiscal Year 2026 Year End Actual, and each differs "
     "from the count of June 30, 2026 that the 2026-06-30 edition prints. In 30 of these 32 "
@@ -106,7 +112,7 @@ def catalog() -> SourceCatalog:
     return loaded
 
 
-def test_the_catalog_loads_with_its_qcmr_and_bib_entries() -> None:
+def test_the_catalog_loads_with_its_four_sources() -> None:
     assert catalog().entries == (
         SourceEntry(
             id="qcmr",
@@ -141,6 +147,32 @@ def test_the_catalog_loads_with_its_qcmr_and_bib_entries() -> None:
             listing_url="https://api.phila.gov/phila/document-finder/v1/151831",
             category="Budget in Brief",
             first_period_end=date(2009, 6, 30),
+        ),
+        SourceEntry(
+            id="collections_city",
+            series="collections_city",
+            shape=ListingShape.PHILA_DOCUMENTS,
+            listing_url="https://www.phila.gov/documents/"
+            "fy-{fiscal_year}-city-monthly-revenue-collections/",
+            category="",
+            first_period_end=date(2014, 7, 31),
+        ),
+        SourceEntry(
+            id="collections_school",
+            series="collections_school",
+            shape=ListingShape.PHILA_DOCUMENTS,
+            listing_url="https://www.phila.gov/documents/"
+            "fy-{fiscal_year}-school-district-monthly-revenue-collections/",
+            category="",
+            first_period_end=date(2014, 7, 31),
+            mistitled=(
+                Mistitled(
+                    url="https://www.phila.gov/media/20151216101254/"
+                    "School-District-Monthly-Revenue-Collections-FY-2015-December.pdf",
+                    period_end=date(2014, 12, 31),
+                    reason=DECEMBER_2014_REASON,
+                ),
+            ),
         ),
     )
 

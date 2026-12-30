@@ -26,6 +26,27 @@ listing_url = "https://api.phila.gov/phila/document-finder/v1/151831"
 category = "Budget in Brief"
 first_period_end = 2009-06-30
 
+[[source]]
+id = "collections_city"
+series = "collections_city"
+shape = "phila_documents"
+listing_url = "https://www.phila.gov/documents/fy-{fiscal_year}-city-monthly-revenue-collections/"
+category = ""
+first_period_end = 2014-07-31
+
+[[source]]
+id = "collections_school"
+series = "collections_school"
+shape = "phila_documents"
+listing_url = "https://www.phila.gov/documents/fy-{fiscal_year}-school-district-monthly-revenue-collections/"
+category = ""
+first_period_end = 2014-07-31
+
+[[source.mistitled]]
+url = "https://www.phila.gov/media/20151216101254/School-District-Monthly-Revenue-Collections-FY-2015-December.pdf"
+period_end = 2014-12-31
+reason = "The City's pages of FY2015 and FY2016 both list this file as December 2015 School District revenue collections, and its page 1 prints MONTH OF DECEMBER under FY2015, which is December 2014. Neither page lists a report of December 2015."
+
 [[dataset]]
 id = "qcmr_positions"
 tables = ["qcmr_positions"]

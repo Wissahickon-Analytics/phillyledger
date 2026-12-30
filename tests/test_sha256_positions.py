@@ -38,7 +38,7 @@ POSITIONS: tuple[tuple[Any, str, object], ...] = (
     (illegible_pages, "sha", Sha256),
     (Listing, "html_sha256", Sha256),
     (ListedLink, "skip_reason", SkipReason | None),
-    (FetchRun, "listing_sha256", Sha256),
+    (FetchRun, "listing_sha256s", tuple[Sha256, ...]),
     (put_immutable, "sha", Sha256),
 )
 
