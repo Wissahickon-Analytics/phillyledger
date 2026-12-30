@@ -6,6 +6,7 @@ from hypothesis import example, given
 from hypothesis import strategies as st
 from packages.checkedtables.tests.step_2_rule import step_2_rule_lines
 
+from checkedtables.columns import lanes_from_values
 from checkedtables.kinds import SourceKind
 from checkedtables.lines import Line, PageLines, group_lines, has_values, lines_text, page_lines
 from checkedtables.refs import Box, Sha256, WordRef
@@ -372,6 +373,19 @@ def test_value_words_end_a_row_with_values() -> None:
         assert has_values(line(f"Taxes {value}")), value
     for text in ("Total", "$", "%", "()", "N/A.", "na", "TAX434,605,553", "*242", "1o4.o"):
         assert not has_values(line(f"Taxes {text}")), text
+
+
+def test_a_dollar_word_between_amounts_keeps_the_run() -> None:
+    # F015
+    for text, ends in (
+        ("Parks   120   $ 30", [66.0, 108.0]),
+        ("Parks   120 $   30", [66.0, 108.0]),
+        ("Parks   $   120 $   30   4.5%", [90.0, 132.0, 174.0]),
+    ):
+        lanes = lanes_from_values((line(text),))
+        assert [lane.x1 for lane in lanes] == ends, text
+    assert lanes_from_values((line("Parks   $   120"),))[0].x0 == 48.0
+    assert not has_values(line("Parks 120 $"))
 
 
 def test_a_spreadsheet_error_ends_a_row_with_a_value() -> None:

@@ -184,6 +184,26 @@ def test_a_breakdown_after_its_parent_block_closes_is_an_unknown_row() -> None:
     ]
 
 
+def test_a_row_bound_to_its_block_matches_only_there() -> None:
+    # BSALES-Q26, F030
+    block, child, sector = dept("Services"), breakdown("Services", "other"), dept("Other")
+    defs = schema(
+        RowDef(block, RowKind.SUBTOTAL, ("Services",)),
+        RowDef(child, RowKind.BREAKDOWN, ("Other",), parent=block, within=block),
+        item(PARKS, "Parks"),
+        item(sector, "Other"),
+    )
+    lines = [full(label) for label in ("Services", "Other", "Parks", "Other")]
+    result = matched(defs, *lines)
+    assert result.findings == ()
+    assert keys(result) == [block, child, PARKS, sector, ROOT]
+    unparted = matched(defs, *(lines[0], lines[1], lines[3], lines[2]))
+    assert [(finding.code, finding.subject) for finding in unparted.findings] == [
+        ("duplicate_row", f"aaaaaaaa:staff:{child}"),
+        ("missing_row", f"aaaaaaaa:staff:{sector}"),
+    ]
+
+
 def test_an_unknown_row_inside_a_block_leaves_the_block_open() -> None:
     defs = schema(*parents_with_breakdowns()[6:])
     result = matched(defs, full("Police - Total"), full("Zoo"), full("Civilian"), full("Uniform"))

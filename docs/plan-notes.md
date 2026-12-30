@@ -402,7 +402,8 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   million apart, on a shift of one point.
   A `$` word between the amounts ends the run of value words, so only the rightmost columns seed
   lanes (realty transfer `2013_03.pdf` page 1 and `2020_06.pdf` page 2). `lanes_from_extents` reads
-  the same runs, so it does not help there.
+  the same runs, so it does not help there. Closed by S10-C: a `$` before a value opens that
+  value's cell, and the run goes on (F015).
   The built page of VAL row 36, `1 37,332,523` with a blank Budget, still cuts into Budget 1 and
   Actual 37,332,523 with no finding.
 - **What S9-C leaves for S9-D and S9-E** (December 30, 2026, from a run over the 285 saved files).
