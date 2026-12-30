@@ -1617,8 +1617,9 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - That exception also takes the opposite number when a cell already holds a correction to it, so a
     second correction could add a minus back. Design section 16.4 lets a correction only drop one.
     `reading_for` refuses two corrections of one cell as `duplicate_reading`, so no row is affected.
-- **What the pull requests under the School's collections table leave** (December 30, 2026, S9-B, S9-C
-  and S9-D). S9-E checked each against the merged code of step 9.
+- **What the pull requests of step 9 leave** (December 30, 2026, S9-B to S9-E). S9-E checked those of
+  the three lower layers against the merged code of step 9. The last four are its own, from the review
+  of pull request 148.
   - `collections_period` refuses a caption whose year is on a line of its own, "MONTH OF DECEMBER"
     over "2014", as `period_unreadable`. The dossier lists that form, and none of the 292 saved reports
     prints it.
@@ -1668,3 +1669,16 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - `docs/evidence/dossiers/MCITY.md`, lines A12 and A13, holds two counts of the 143 inventoried
     reports that no longer hold. The percent fails on 78 of 8,138 rows and not 79 of 8,139, and the
     change in the year to date on 653 of 8,882 cells and not 645 of 8,880.
+  - The comparisons with the old release accept a wrong amount in a cell that an `old_runs_together`
+    line settles, when its digits stand in the old text in the same order. With the 7 of `7, 500,000`
+    dropped in November 2016, both School comparisons pass at 500,000. The resolved file gives the
+    7,500,000 of the page.
+  - They also pass when the current and the prior row of a tax change places in
+    `data/rows/collections_school.toml`. They pair the rows in page order and compare words of the
+    labels, and never the row's key with the old `entity_qualifier`. The review compared all 2,094 pairs,
+    and each has the cohort that the old release gives it.
+  - A cut inside FISCAL passes the heading check. Design section 5.3 says that a cut in FISCAL YEAR TO
+    DATE is BLOCK `heading_mismatch`, but `caption_year_findings` looks for YEAR TO DATE alone, so `FI
+    SCAL YEAR TO DATE 2027` would be published. No saved report prints it.
+  - No test fails when the dataset's note about amounts that a footnote puts elsewhere (MSCH-Q46) is
+    taken out of `data/catalog.toml`.
