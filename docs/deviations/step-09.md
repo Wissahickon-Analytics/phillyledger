@@ -171,4 +171,13 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   pair, and page 3 of January 2020 prints 72,743,517 and 48,801,405 for the second, so each has a
   key of its own. A choice of the build.
   Design section 7.1.
-
+- **The dash rule of August 2026 feeds 24 sums and frees no gate** (December 30, 2026, S9-D). The
+  page prints 31 dashes in the two month columns, the two year-to-date columns and the increase.
+  Without the rule the gate still passes, and 24 blocking sums miss a part: 19 of
+  `parts_add_to_totals` and 5 of `fytd_increase`. With it all 24 pass. Three budgets stay without a
+  sum in either case, because the page prints them at the total alone. Each of the 31 dashes is in a
+  sum that passes. `test_august_2026_without_its_dash_rule` lists the 24. Plan clause C4.
+- **The labeled cells of August 2026 come from poppler** (December 30, 2026, S9-D). The old release
+  ends in May 2026. The 79 rows of its four pages in `docs/evidence/labeled/collections_cells.tsv`
+  are the words of `pdftotext -bbox-layout`, set in columns by a script, so a second reader of the
+  text layer and not pdfplumber gives them.

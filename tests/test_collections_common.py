@@ -169,13 +169,13 @@ def test_each_fixture_page_cuts_the_cells_of_its_labeled_file(series: str, end: 
     assert unread == []
 
 
-def test_the_labeled_file_holds_the_rows_of_the_48_fixture_pages_alone() -> None:
+def test_the_labeled_file_holds_the_rows_of_the_52_fixture_pages_alone() -> None:
     held = {
         (f"{series}:{end}:none", str(page))
         for (series, end), pages in fixture_pages().items()
         for page in pages
     }
-    assert len(held) == 48
+    assert len(held) == 52
     assert held - {(row["edition"], row["page"]) for row in labeled()} == {
         ("collections_city:2022-09-30:none", "3")
     }

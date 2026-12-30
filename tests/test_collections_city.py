@@ -10,9 +10,9 @@ from tests.test_collections_common import cleaned, fixture_pages
 from tests.test_p1_pages import fixture_page
 from tests.test_positions_release import rows_of
 
-from checkedtables.cells import Amount, Blank, Cell
+from checkedtables.cells import Amount, Blank, Cell, Dash
 from checkedtables.checks.dsl import CellsEqual, CheckSet, ChildrenSum, ColumnSum, FileCellSel
-from checkedtables.checks.engine import Outcome
+from checkedtables.checks.engine import FailureKey, Outcome
 from checkedtables.lines import group_lines
 from checkedtables.table import Finding, RowKind, Severity, Table
 from checkedtables.words import Document
@@ -27,7 +27,15 @@ from datadesk.core.tables.collections_common import opens_known_row
 
 PAGES = {end: pages for (series, end), pages in fixture_pages().items() if series == TABLE}
 FEBRUARY_2016, JULY_2024 = date(2016, 2, 29), date(2024, 7, 31)
-WHOLE = {FEBRUARY_2016: 80, JULY_2024: 92}
+AUGUST_2026 = date(2026, 8, 31)
+WHOLE = {FEBRUARY_2016: 80, JULY_2024: 92, AUGUST_2026: 94}
+AUGUST_RULE = "collections_city_2026_08_31_months"
+DASHED = ("month", "month_prior", "fytd", "fytd_prior", "increase")
+BUDGET_AT_TOTAL_ALONE = {
+    "line=total|tax=business_income_receipts",
+    "block=other_taxes|line=total|tax=beverage",
+    "block=local_non_tax|line=total",
+}
 HEADING_NOT_HELD = date(2020, 1, 31)
 DEDICATED = "block=dedicated_funds|"
 TAXES = "tax=wage_earnings_net_profits"
@@ -46,12 +54,16 @@ def snapshot() -> RepoSnapshot:
     return replace(repo(), index=index)
 
 
-@cache
-def parsed(end: date) -> ParsedDocument:
+def parsed_with(end: date, repo: RepoSnapshot) -> ParsedDocument:
     pages = tuple(fixture_page(f"{TABLE}_{end:%Y_%m_%d}_p{number}") for number in PAGES[end])
     doc = Document(version(end).sha256, pages)
     job = ParseJob(doc.sha256, TABLE, ())
-    return run_parse_job(job, doc, parse_context(job, snapshot()))
+    return run_parse_job(job, doc, parse_context(job, repo))
+
+
+@cache
+def parsed(end: date) -> ParsedDocument:
+    return parsed_with(end, snapshot())
 
 
 @cache
@@ -293,3 +305,60 @@ def test_a_check_is_declared_only_in_the_reports_that_print_what_it_reads(
 ) -> None:
     some = {"remaining_parking", "july_month_is_fytd", "accruals", "accruals_prior"}
     assert {check.id for check in checks_for(era, month_ending(end)).checks} & some == declared
+
+
+def outcomes(edition: CheckedEdition) -> dict[FailureKey, Outcome]:
+    return {
+        result.key: result.outcome
+        for result in edition.report.results
+        if result.severity is Severity.BLOCK
+    }
+
+
+def unevaluated(edition: CheckedEdition) -> set[tuple[str, str, str | None]]:
+    return {
+        (key.check_id, str(key.row), key.column)
+        for key, outcome in outcomes(edition).items()
+        if outcome is Outcome.MISSING_OPERAND
+    }
+
+
+def test_august_2026_passes_with_its_one_dash_rule() -> None:
+    august = checked(AUGUST_2026)
+    assert august.gate.passed, august.gate
+    assert august.report.failures() == ()
+    result = parsed(AUGUST_2026).result
+    assert isinstance(result, Parsed) and result.used == {AUGUST_RULE}
+    dashes = [
+        (column.name, cell.rule_id)
+        for row in table(AUGUST_2026).rows
+        for column, cell in zip(table(AUGUST_2026).columns, row.cells, strict=True)
+        if isinstance(cell, Dash)
+    ]
+    assert len(dashes) == 31
+    assert set(dashes) == {(column, AUGUST_RULE) for column in DASHED}
+    assert unevaluated(august) == {
+        ("parts_add_to_totals", row, "budget") for row in BUDGET_AT_TOTAL_ALONE
+    }
+
+
+def test_august_2026_without_its_dash_rule() -> None:
+    records = snapshot().records
+    files = tuple(replace(file, dash_rules=()) for file in records.files)
+    bare = replace(snapshot(), records=replace(records, files=files))
+    (august,) = checked_of([parsed_with(AUGUST_2026, bare)], bare)
+    totals = [f"line=total|scope=pica|tax={tax}" for tax in ("wage", "earnings", "net_profits")]
+    lines = [f"block=local_non_tax|line={line}" for line in ("private_sources", "sale_of_assets")]
+    lines += [f"block=local_non_tax|line={line}" for line in ("streets", "sheriff")]
+    fed = {("parts_add_to_totals", row, column) for row in totals for column in DASHED}
+    fed |= {("parts_add_to_totals", "block=local_non_tax|line=total", c) for c in DASHED[:4]}
+    fed |= {
+        ("fytd_increase", row, "increase")
+        for row in (*lines, f"{DEDICATED}line=acute_care_hospital_assessment")
+    }
+    assert len(fed) == 24
+    assert unevaluated(august) == unevaluated(checked(AUGUST_2026)) | fed
+    ruled = {
+        (k.check_id, str(k.row), k.column): o for k, o in outcomes(checked(AUGUST_2026)).items()
+    }
+    assert {ruled[each] for each in fed} == {Outcome.PASS}

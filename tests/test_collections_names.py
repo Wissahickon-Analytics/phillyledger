@@ -248,7 +248,11 @@ def test_the_baseline_is_the_pinned_old_release() -> None:
 def test_every_cell_of_the_table_matches_the_old_release() -> None:
     used: Counter[str] = Counter()
     built = [
-        end for end in PAGES if end != HEADING_NOT_HELD and isinstance(parsed(end).result, Parsed)
+        end
+        for end in PAGES
+        if end != HEADING_NOT_HELD
+        and edition(end) in old_rows()
+        and isinstance(parsed(end).result, Parsed)
     ]
     assert len(built) == 16
     for end in built:
