@@ -1,5 +1,6 @@
 from collections import Counter
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 from functools import cache
@@ -13,7 +14,7 @@ from tests.test_qcmr_personal_services import checked_fixtures as personal_servi
 
 from checkedtables.checks.dsl import CellsEqual, FileCellSel
 from checkedtables.checks.engine import Outcome
-from checkedtables.table import RowKey, Severity
+from checkedtables.table import RowKey, Severity, TableId
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.checks.series import (
     RELATION,
@@ -179,6 +180,27 @@ def test_the_44_rows_with_no_row_of_their_key_in_the_june_before_are_not_compare
         ]
     assert len(lacking) == 44
     assert compared.isdisjoint(lacking)
+
+
+def test_tables_of_one_series_are_compared_though_each_edition_names_its_own(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    tables = [
+        (d.version, replace(t, id=TableId(t.id.name, (("year", d.version.edition.id()),))))
+        for each in p1_20()
+        for d in each.parsed
+        for t in d.tables
+    ]
+    assert cross_edition_checks("qcmr_positions", tables, notes()).checks == ()
+    monkeypatch.setattr("datadesk.core.checks.series.series_of", lambda table: TableId(table.name))
+    checks = cross_edition_checks("qcmr_positions", tables, notes()).checks
+    assert len(checks) == 5_949
+    named = {version.sha256: table.id for version, table in tables}
+    for check in checks:
+        assert isinstance(check, CellsEqual)
+        for cell in (*check.left, *check.right):
+            assert isinstance(cell, FileCellSel)
+            assert cell.table == named[cell.doc_sha256]
 
 
 def test_the_cross_edition_checks_are_cells_equal_of_two_files_at_warn() -> None:

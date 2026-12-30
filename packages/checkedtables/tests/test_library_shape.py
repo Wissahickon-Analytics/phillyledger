@@ -612,7 +612,11 @@ def test_closed_lists_are_pinned() -> None:
         "transactions",
         "accounts",
     ]
-    assert [p.value for p in VintagePolicy] == ["all_vintages"]
+    assert [p.value for p in VintagePolicy] == [
+        "all_vintages",
+        "newest_covering",
+        "current_column",
+    ]
     assert [p.value for p in Proof] == ["arithmetic", "ocr_arithmetic", "acknowledged", "unchecked"]
     assert [b.value for b in BoundBy] == ["caption", "position", "declared"]
     assert [s.value for s in EntityStatus] == ["linked", "unknown", "none"]

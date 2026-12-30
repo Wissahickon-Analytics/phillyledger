@@ -188,6 +188,38 @@ def test_a_failed_parse_blocks_its_own_gate_whatever_its_findings_name(
     assert not checked.gate.passed
 
 
+def no_tables(held: tuple[int, ...], titled: frozenset[int] | None) -> list[tuple[str, int | None]]:
+    sha = Sha256("a" * 64)
+    parsed = parsed_of(sha, TABLE, frozenset())
+    assert isinstance(parsed.result, Parsed)
+    (cut,) = parsed.result.cuts
+    tables = tuple(
+        replace(each, id=TableId(TABLE, (("page", str(page)),)), pages=(page,))
+        for each in parsed.result.tables
+        for page in held
+    )
+    result = replace(parsed.result, tables=tables, cuts=tuple(cut for _ in tables))
+    with pytest.MonkeyPatch.context() as monkeypatch:
+        fake = replace(entry(TABLE), printed_on=None if titled is None else lambda _: titled)
+        monkeypatch.setattr("datadesk.core.checks.run.entry", lambda _: fake)
+        (checked,) = check_all([replace(parsed, result=result)], REPO)
+    return [(f.subject, f.page) for f in checked.gate.findings if f.code == "no_table"]
+
+
+def test_a_parse_with_no_table_blocks_unless_its_entry_reads_titles_and_no_page_names_it() -> None:
+    assert no_tables((), None) == [(f"aaaaaaaa:{TABLE}", None)]
+    assert no_tables((), frozenset()) == []
+    assert no_tables((), frozenset({2})) == [(f"aaaaaaaa:{TABLE}", 2)]
+
+
+def test_a_page_whose_title_names_a_table_that_no_parsed_table_holds_blocks() -> None:
+    assert no_tables((1, 2), frozenset({1, 2})) == []
+    assert no_tables((1,), frozenset({1, 2, 3})) == [
+        (f"aaaaaaaa:{TABLE}", 2),
+        (f"aaaaaaaa:{TABLE}", 3),
+    ]
+
+
 def test_a_checked_edition_refuses_a_parse_of_another_version() -> None:
     (june,) = check_all([failed(Sha256("a" * 64), JUNE)], REPO)
     september = failed(Sha256("b" * 64), SEPTEMBER)

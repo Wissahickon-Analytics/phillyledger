@@ -36,3 +36,29 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   what page 1 prints, read from the drawn page.
   `test_the_scanned_wage_report_needs_the_record_that_gives_it_to_ocr` in `core/test_fetch.py`. Design
   section 6.3.
+- **A `$` opens the cell of the value after it** (December 30, 2026, S10-C, F015). The plan says a
+  `$` between two amounts ends no run. That alone put the `$` of `75 $ 3,035,468` in the cell of
+  the 75, since the two stand closer than the line is high, as 1,496 `$` of realty transfer and
+  207 of sales do. So a `$` also starts a new cell, and the next value joins it however far off it
+  stands. The 878 parses of the ten released tables are equal with the old rule and the new one.
+  `test_a_dollar_word_between_amounts_keeps_the_run` in
+  `packages/checkedtables/tests/test_lines.py`. Design section 3.1.
+- **The row bound to the innermost open block wins its label** (December 30, 2026, S10-C, F030).
+  `RowDef` keeps its fields. `within` already bound a part to its block, and what was missing is
+  that the sector of the same name must not match inside it. Before this such a line always
+  blocked as `ambiguous_row`, so no released row can change.
+  `test_a_row_bound_to_its_block_matches_only_there` in
+  `packages/checkedtables/tests/test_rows.py`. Design section 3.1.
+- **Two policies choose one edition for a whole period** (December 30, 2026, S10-C). The rule of
+  section 6.4 did not say whether a line that the chosen report lacks may come from another. It may
+  not, so a year's lines and their total come from one report. `CURRENT_COLUMN` needs to know which
+  column is a report's own, and the sales file of FY2010 to FY2014 binds five reports in one
+  edition, so the edition's period cannot say. A table's own columns are those of the latest year
+  it prints in the window. `select_canonical` takes `listed_at` and `series_of` as parameters with
+  defaults, so no existing test changed. `test_tax_vintages.py`. Design sections 2.2, 3.2 and 6.4.
+- **A table may be missing from a file, and may change its id between editions** (December 30, 2026,
+  S10-C). `TableEntry.printed_on` and `TableEntry.series_id`, both None for every released table.
+  `test_a_page_whose_title_names_a_table_that_no_parsed_table_holds_blocks` in
+  `packages/datadesk/tests/core/test_check_run.py` and
+  `test_tables_of_one_series_are_compared_though_each_edition_names_its_own` in
+  `test_series_checks.py`. Design sections 2.2 and 3.2.

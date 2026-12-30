@@ -1987,6 +1987,12 @@ class TableEntry:
         # decision 46: 0 for Table O-2, Table O-3 (S8-H, a choice of the build) and the four
         # cash tables, whose numbers under the floor keep their values until a check pins
         # each; None keeps every such word for a reading
+    printed_on: Callable[[Document], frozenset[int]] | None = None
+        # step 10 (S10-C): the pages of a file whose titles name the table, for a table that
+        # some files of its series lack; None for a table that every file prints
+    series_id: Callable[[TableId], TableId] | None = None
+        # step 10 (S10-C): the table's lines across editions, for a table whose instance holds
+        # its year, or that takes another name in another form; None where the id names them
 
 
 TABLES: tuple[TableEntry, ...] = (
@@ -1999,6 +2005,7 @@ TABLES: tuple[TableEntry, ...] = (
 
 
 def entry(name: str) -> TableEntry: ...       # linear search; KeyError names the table
+def series_of(table: TableId) -> TableId: ...    # its entry's series_id of it, or the id itself
 ```
 
 `TABLES` is a tuple literal. Importing the module runs no code beyond building it. There is no
@@ -2123,8 +2130,8 @@ What this makes impossible:
 # datadesk/core/vintage.py
 class VintagePolicy(StrEnum):
     ALL_VINTAGES = "all_vintages"          # QCMR, collections, BiB, supplemental, QSMR
-    # step 10 adds NEWEST_COVERING (BIRT, wage residency) and CURRENT_COLUMN (sales, RTT,
-    # wage by industry), with the datasets that use them
+    NEWEST_COVERING = "newest_covering"    # BIRT, wage residency (step 10, S10-C)
+    CURRENT_COLUMN = "current_column"      # sales, RTT, wage by industry (step 10, S10-C)
 ```
 
 ```python
@@ -2339,10 +2346,12 @@ def lanes_from_values(body: Sequence[Line]) -> tuple[Lane, ...]: ...
     # has_values. As built:
     # cluster right edges of the cells of value words. A value word is a numeric word with no
     # non-numeric word to its right on its line but mark words, so "Class 100 Total" never
-    # seeds a lane. A cell is a run of words, each closer than the line's median word height
+    # seeds a lane. A "$" with a value word right of it ends no such row either (step 10,
+    # S10-C, F015). A cell is a run of words, each closer than the line's median word height
     # to the word on its left, that holds a value word and no other word with a letter. A
     # value word opens a new run when the open run holds one, unless it is a raised digit
-    # after the word before it, which lex_cell reads as a mark. So two amounts that stand
+    # after the word before it, which lex_cell reads as a mark. A "$" always opens a new run,
+    # and the value word after it joins that run however far it stands. So two amounts that stand
     # close are two cells, and "$ 2.8 1" with a raised mark is one (VAL-Q28). A mark
     # beside a label is in the label's run and seeds no lane (QPOS-Q11). The "(1)" after
     # "Human Services" in Table P-1 stands at most 2.06 points off, and a label ends at least
@@ -2659,7 +2668,9 @@ def match_rows(raws: Sequence[RawRow], schema: RowSchema) -> RowMatch: ...
     # matches by norm,
     # then squash, then (with Truncation.UNIQUE_PREFIX, for a label that is not empty) a
     # prefix of a norm; the first stage with candidates decides, so an exact match always
-    # beats a prefix. `within` must be on the stack. `follows` must be the row just before,
+    # beats a prefix. `within` must be on the stack, and of one stage's candidates those bound
+    # to the innermost open block win (step 10, S10-C, F030): Other Services is a part inside
+    # Professional Services and a sector outside it. `follows` must be the row just before,
     # matched. A line of footnote marks alone, with no label and no value, has no candidate,
     # so it never takes the empty label of an unlabeled row (step 8, S8-A, F031). Exactly one
     # candidate or a Finding. A label-only row with no candidate joins
@@ -3724,8 +3735,9 @@ def decode_parse_result(data: bytes) -> ParseResult: ...    # dropped (section 1
 def cross_edition_checks(dataset: str, tables: Sequence[tuple[DocumentVersion, Table]],
                          notes: Sequence[EditionNote]) -> CheckSet: ...
     # WARN severity. Two relations. One is generic, same_subject_agrees: two editions that print
-    # the same (table, instance, row key, Subject) of an actual, an adopted budget or a proposed
-    # budget should print the same value (section 6.4). Each later edition's Amount is a CellsEqual of
+    # the same (series_of the table, row key, Subject) of an actual, an adopted budget or a proposed
+    # budget should print the same value (section 6.4), and each cell keeps its own table's id
+    # (step 10, S10-C). Each later edition's Amount is a CellsEqual of
     # FileCellSel cells against the earliest edition that prints the subject, within the later
     # table's declared rounding. It covers prior columns against earlier editions, the adopted
     # budget across a year's quarters, and Q4 against the next FY-1 actual. `notes` gives the
@@ -3780,7 +3792,10 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     # scope its file's sha. A
     # Failed parse adds the BLOCK finding parse_failed and a parse that gave no table the BLOCK
     # finding no_table, each with the subject "<sha8>:<table>" of the document's own file, so
-    # a Failed or empty parse never passes, whatever file its own findings name. The gate
+    # a Failed or empty parse never passes, whatever file its own findings name. Where the
+    # table's entry gives printed_on, no_table is instead one finding for each page whose title
+    # names the table and that no parsed table holds, so a file with no such page passes
+    # without the table (step 10, S10-C). The gate
     # matches the acknowledgments of each AcksFile of repo.acks whose dataset and stem are the
     # edition's, and none other, so an acknowledgment of a Failed parse is unused and stops it
     # (S7-G). A check set that names no table of the edition, and holds a check other than a
@@ -3880,6 +3895,8 @@ def select_canonical(
     policy: VintagePolicy,
     rows: Sequence[ReleaseRow],
     repeats: Mapping[tuple[str, str, str], str],
+    listed_at: Mapping[str, str] = {},                     # upload stamp by edition id
+    series_of: Callable[[TableId], TableId] = <itself>,    # tables.catalog.series_of
 ) -> tuple[ReleaseRow, ...]: ...
     # every row, in the order given, with is_canonical set. ALL_VINTAGES groups the stated rows
     # by (table, instance, row key, window, subject_key), never by column name, and marks the
@@ -3891,7 +3908,10 @@ def select_canonical(
     # with measure_for from the measures of every table that an edition of `checked` parsed,
     # passed or not, so a kept row finds its cell by the fields it publishes. ValueError for
     # two rows of one group whose editions end on one day, or two rows of one edition where
-    # neither repeats the other
+    # neither repeats the other. Step 10, S10-C: NEWEST_COVERING and CURRENT_COLUMN choose one
+    # edition for every line of a (series_of the table, window, period end), as section 6.4
+    # says, and plan_release gives listed_at from `checked`. ValueError where two editions rank
+    # alike or the chosen one prints a subject twice, KeyError for an edition with no stamp
 
 
 # datadesk/core/tables/<table>.py: the interface every table module has (section 5)
@@ -6361,8 +6381,14 @@ prints the same period. `select_canonical` sets `is_canonical` per dataset polic
 | Policy | Rule for `is_canonical` | Datasets |
 |---|---|---|
 | `ALL_VINTAGES` | the newest edition, by its period end, that prints this (table, instance, row key, window, `subject_key`); every derived row | QCMR four tables, collections City and School, Budget in Brief, supplemental, QSMR |
-| `NEWEST_COVERING` (step 10) | the newest version by upload stamp whose coverage holds the year | BIRT (BSALES-Q01, Q03), wage residency (WAGE-Q49, Q55) |
-| `CURRENT_COLUMN` (step 10) | the edition whose own window is the period; if none, the newest edition that prints it | sales (BSALES-Q13: FY2019 from FY2020's prior column), RTT (RTT-Q48), wage by industry (WAGE-Q47) |
+| `NEWEST_COVERING` | of the editions that print the table's lines for this window and period, every line of the one with the latest upload stamp; every derived row | BIRT (BSALES-Q01, Q03), wage residency (WAGE-Q49, Q55) |
+| `CURRENT_COLUMN` | every line of the table whose own column is this window and period; if none, of the newest edition, by its period end, that prints it; every derived row | sales (BSALES-Q13: FY2019 from FY2020's prior column), RTT (RTT-Q48), wage by industry (WAGE-Q47) |
+
+The last two choose one edition for a whole year or month and never row by row, so the lines that
+make a total come from the report that prints the total (step 10, S10-C). A line that only a later
+report prints for that year stays uncanonical, and it publishes. `TableEntry.series_id` names a
+table's lines across editions. A table's own columns are those of the latest year that it prints in
+the window, so each page of a file that binds five sales reports has its own.
 
 The canonical row is computed once, in code, by the policy that the dataset's `DatasetSpec`
 names. No canonical edition is typed again as data (BSALES-Q05 is gone). Stated rows are grouped
@@ -7292,7 +7318,8 @@ def test_closed_lists_are_pinned() -> None:
                                            "authorizations_merged", "cash", "budget_basis",
                                            "accruals", "not_accrued", "vouchers_payable",
                                            "mergers", "transactions", "accounts"]
-    assert [p.value for p in VintagePolicy] == ["all_vintages"]
+    assert [p.value for p in VintagePolicy] == ["all_vintages", "newest_covering",
+                                                "current_column"]
     assert [p.value for p in Proof] == ["arithmetic", "ocr_arithmetic", "acknowledged",
                                         "unchecked"]
     assert [b.value for b in BoundBy] == ["caption", "position", "declared"]
@@ -7437,7 +7464,7 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `core/ocr.py` | `OcrPage`, `ocr_pages`, `ocr_envelope`, `textract_to_document` and their constants | 90 |
 | `core/codec.py` | encode and decode `Document`; `render_fixture` | 220 |
 | `core/parse_plan.py` | `WordKey`, `word_key`, `ocr_word_key`, `WordJob`, `text_layer_job`, `ParseJob`, `ParseSnapshot`, `ParsePlan`, `plan_parse`, `CONFIDENCE_FLOOR`, `parse_context`, `run_parse_job` | 215 |
-| `core/vintage.py` | `VintagePolicy`, `subject_key`, `select_canonical` by `Subject` | 100 |
+| `core/vintage.py` | `VintagePolicy`, `subject_key`, `select_canonical` by `Subject` or by one edition for a period | 100 |
 | `core/checks/series.py` | `cross_edition_checks`, `same_subject_agrees`, `compare_editions`, `fixed_cells` | 200 |
 | `core/checks/run.py` | `CheckedEdition`, `checks_for_document`, `declared_checks`, `unsure_cells`, `Tried`, `tried_at`, `with_cells`, `proven_alone`, `refused_panel_readings`, `uncertain_cells`, `refused_acknowledgments`, `check_all`: checks, coverage, provenance, one gate per edition | 150 |
 | `core/acks_migrate.py` | `LegacyAck`, `Rekeyed`, `Unmatched`, `Unchecked`, `propose_rekey` for the 215 old records, `render_acks`, `render_migration` | 140 |
@@ -7458,7 +7485,7 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `core/release/diff.py` | `ReleaseKey`, `RowState`, `RowChange`, `RowDiff`, `diff_rows`, `key_of` | 150 |
 | `core/release/plan.py` | `PreviousRelease`, `ReleaseInputs`, `PointerAbsent`, `PointerAt`, `PointerMove`, `ReleaseFile`, `ReleasePlan`, `ReleasePlanned`, `ReleaseBlocked`, `plan_release`, `PanelNotes`, `Approval`, `approval_problem`, per-edition withholding | 210 |
 | `core/articles.py` | `ArticleFigure` records and `recompute_figures` against a pinned release (section 18) | 80 |
-| `core/tables/catalog.py` | `TableEntry`, `TABLES`, `entry` | 90 |
+| `core/tables/catalog.py` | `TableEntry`, `TABLES`, `entry`, `series_of` | 90 |
 | `core/tables/common.py` | what tables of several families share: `link_departments` | 59 |
 | `core/tables/qcmr_common.py` | QCMR band test and quarter helpers | 60 |
 | `core/tables/qcmr_cash.py` | cash page 1 grids, `split_grids`, `month_kind`, `find_balance_page`, page 2 | 225 |
