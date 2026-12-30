@@ -440,6 +440,28 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     it is added. December 2022 prints PCT over TO MEET CURRENT ESTIMATE, and August, September and
     October 2026 print FY2027 ADAPTED BUDGET.
   - `core/release/plan.py::_null_notes` writes no manifest note for a dash or an N/A row.
+- **What part 1 of S9-E leaves for part 2** (December 30, 2026). Part 1 was built on 126 saved
+  copies of the School reports.
+  - Tests that read the archive: `test_each_inventoried_school_edition_parses`,
+    `test_the_school_inventory_holds_142_months_each_indexed_once`, the count of each line of
+    `docs/evidence/resolved/collections_school.tsv` over the 142 reports (the counts there are of
+    the 126), and `test_every_edition_of_every_dataset_releases`.
+  - The sha of the two January 2020 notes, and the June 2020 sha that `collections_school.toml`
+    names twice, are those of the saved copies. No CI fixture holds January 2020, so its two notes
+    are proved by the run over the saved files alone.
+  - The 11 pages of fact 15. Ten do not parse. February 2016 does: every sum holds, its text lines
+    agree with the drawn page, and its fault is one label printed twice. Look at it before its page
+    is paid for.
+  - In June and September 2016 the damage is in one label, `USE AND OCCUPANCY TAX TAX: C` and
+    `USE AND OCCUPANCY TAX TAX: PRIOR`, and their amounts cut with no finding. An `edition_labels`
+    line for each would match them without OCR.
+  - The saved January 2021 stops with two `heading_mismatch` and December 2022 with
+    `columns_out_of_order`. The saved June 2021, June 2022 and June 2023 parse, and every sum holds.
+    None of the five is the City's current file.
+  - The `DashRule` of August 2026. `PlusIfPrinted` already leaves a dash of the miscellaneous line
+    out of its sum, so the rule changes the published cell and not the sum.
+  - `test_two_columns_of_one_table_never_share_a_description` gains `ordinary` and `june_close` of
+    `collections_school`, as it does the City's.
 - **The step 5 follow-ups that belong to a later step, for the plans of steps 6, 7, 8, 9, 10
   and 13** (November 28, 2026, the step 5 cleanup). 31 of the 58 items kept in
   `docs/followups.md`, under "Follow-ups after step 5", name a later step's plan. Each step's

@@ -201,35 +201,39 @@ MSCH-Q02	datadesk.core.listings.parse_listing	Month and year come from the listi
 MSCH-Q03	datadesk.core.fetch.confirm_period	The printed title decides the month; the listing cannot misdate a file.
 MSCH-Q04	datadesk.core.fetch.confirm_period	Same title rules as City.
 MSCH-Q05	datadesk.core.fetch.confirm_period	The MONTH OF before FISCAL YEAR TO DATE names the month, so narrative text above or below it is not read.
-MSCH-Q07	datadesk.core.tables.collections_school.parse	One page, one table.
+MSCH-Q07	datadesk.core.tables.collections_common.read_statement	One table is cut from every page of the report.
 MSCH-Q08	checkedtables.columns.bind_columns	Month and FYTD increase columns bound by caption.
 MSCH-Q09	checkedtables.columns.bind_columns	Revised and prior-year final are optional ColumnSpecs.
 MSCH-Q10	checkedtables.columns.bind_columns	Revised column bound by caption when printed.
 MSCH-Q11	checkedtables.columns.choose_era	Caption-year basis checked by edition date, as for City.
-MSCH-Q12	checkedtables.columns.choose_era	Caption signatures decide; a 2024 caption change fails era choice until declared.
+MSCH-Q12	checkedtables.columns.bind_columns	The current estimate is an optional ColumnSpec bound by caption, and budget_columns leaves it out from July to December.
 MSCH-Q13	checkedtables.columns.choose_era	CLOSE era by "NET ACCRUALS".
 MSCH-Q16	checkedtables.rows.match_rows	Bare cohort rows match only inside their tax block; furniture is a schema drop pattern.
-MSCH-Q17	DATA:RowSchema	Fused parent-cohort labels are alternate cohort labels.
 MSCH-Q18	checkedtables.rows.match_rows	Unknown labels are findings; a cohort row can never attach to the previous tax.
 MSCH-Q19	checkedtables.rows.Truncation	Clipped cohort suffixes match by unique prefix or fail.
 MSCH-Q20	checkedtables.text.squash	Squashed form matches the spaced label.
 MSCH-Q21	checkedtables.rows.Truncation	Clipped totals match by unique prefix or fail.
-MSCH-Q22	checkedtables.rows.match_rows	Wrapped two-line total joined only when the joined label matches.
-MSCH-Q23	datadesk.core.rowschemas.schema_for	The PILOT RowDef carries the June 2020 label bound to that sha, and the misc RowDef lists that sha in absent_editions, so it is neither required nor ambiguous.
-MSCH-Q24	DATA:DashRule	DashRule meaning zero for misc non-tax cells where reviewed.
+MSCH-Q22	datadesk.core.tables.collections_school.checks_for	match_rows joins the two lines of the label. settlements_add_to_use_and_occupancy holds the second total to the first and the settlements, and the row adds into nothing.
+MSCH-Q23	datadesk.core.rowschemas.schema_for	The PILOT RowDef carries the June 2020 label bound to that sha, and the misc RowDef lists that sha in absent_editions, so it is neither required nor ambiguous. That the row holds both lines is not in its key.
+MSCH-Q24	datadesk.core.tables.collections_school.checks_for	PlusIfPrinted leaves a line that prints a dash out of the sum of TOTAL REVENUE. The dash gives no value.
 MSCH-Q25	DATA:ReviewedReading	ReviewedReading with reading=null accepts the unreadable cells; they publish null.
 MSCH-Q26	DATA:WordSourcePlan	OCR source for 2016-11 page 1; else a ReviewedReading marks the cells unreadable.
 MSCH-Q29	checkedtables.lex.lex_cell	A fused lane lexes Unreadable and blocks until reviewed.
-MSCH-Q30	datadesk.core.tables.collections_common.attach_stacked_labels	Same join as City, inside the School STACKED_LABELS window only; the bounds are confirmed on the first run.
-MSCH-Q32	checkedtables.checks.dsl.FirstPresent	FirstPresent(("revised_budget", "budget")) picks revised when the column is printed, even if the cell is unusable; that gives MISSING_OPERAND.
+MSCH-Q30	datadesk.core.tables.collections_common.attach_stacked_labels	Same join as City, inside the one STACKED_LABELS window. The 17 reports to November 2015 stack their labels and no later one does.
+MSCH-Q32	checkedtables.checks.dsl.FirstPresent	FirstPresent(budget_columns(end)) picks the revised budget when the column is printed, even if the cell is unusable; that gives MISSING_OPERAND.
 MSCH-Q33	checkedtables.checks.engine.run_checks	Ratio checks need numeric operands; result proves only the percent cell.
 MSCH-Q34	checkedtables.lex.lex_cell	Parentheses and leading minus both lex to negative.
 MSCH-Q35	checkedtables.rows.match_rows	School schema is its own table scope.
-MSCH-Q36	DATA:MeasureSpec	MeasureSpec value_year offset -2 on prior-year final.
+MSCH-Q36	DATA:MeasureSpec	prior_year_final and each prior-year column are stated a year back.
 MSCH-Q38	datadesk.core.watch.plan_watch	Last link per month wins; earlier versions stay superseded.
 MSCH-Q39	checkedtables.lex.lex_cell	As MCITY-Q59.
 MSCH-Q40	datadesk.core.tables.collections_common.lift_label_words	As MCITY-Q62.
 MSCH-Q41	datadesk.core.tables.collections_common.join_displaced_cells	As MCITY-Q63.
+MSCH-Q42	DATA:EditionNote	Two HEADER_MISPRINT notes give the year of each month column.
+MSCH-Q43	datadesk.core.tables.collections_school.parse	The five columns that print blanks are Density.SPARSE, and each is in the sum of TOTAL REVENUE.
+MSCH-Q44	datadesk.core.tables.collections_school.checks_for	lines_add_to_total_revenue leaves remaining out, and remaining_budget holds the printed cell.
+MSCH-Q45	datadesk.core.tables.collections_school.checks_for	Both budgets are published as printed. The sum of TOTAL REVENUE and the percent hold with them.
+MSCH-Q46	NOT_HANDLED	The amounts are published as printed, under the line that prints them, and no footnote is.
 QCASH-Q01	checkedtables.pages.find_runs	Header band predicate after NBSP collapse.
 QCASH-Q02	checkedtables.pages.find_runs	Longest contiguous run; ties are a finding.
 QCASH-Q03	datadesk.core.listings.parse_listing	Infographic titles skipped; revisions handled in plan_watch.

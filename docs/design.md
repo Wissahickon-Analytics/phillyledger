@@ -3836,6 +3836,9 @@ def checks_for(era: str, period: Period) -> CheckSet: ...
 
 
 # datadesk/core/tables/collections_common.py
+STACKED_LABELS: Period    # July 2014 to November 2015 (MCITY-Q20, MSCH-Q30)
+def read_statement(table: str, eras: tuple[Era, ...], doc: Document,
+                   ctx: ParseContext) -> ParseResult: ...    # step 9 (S9-E): parse of both (5.3)
 def dedupe_overprint(page: Page) -> Page: ...           # removes words, never creates them (5.3)
 def split_welds(page: Page) -> Page: ...                # step 9 (S9-C), as the next one: the parts
                                                         # split_numeric_runs gives of each word
@@ -5632,15 +5635,53 @@ What the module shows:
 ### 5.3 Monthly City collections
 
 Closed schema with blocks, optional columns, a June close era, caption-year checks, overprint
-and stacked labels, and era-dependent checks. The block below leaves out the imports, the row
-keys, which the names say, and the docstrings.
+and stacked labels, and era-dependent checks. One function reads this statement and the School
+District's (step 9, S9-E). The blocks below leave out the imports, the row keys, which the names
+say, and the docstrings.
+
+```python
+# datadesk/core/tables/collections_common.py
+def read_statement(table: str, eras: tuple[Era, ...], doc: Document,
+                   ctx: ParseContext) -> ParseResult:
+    schema = ctx.schema(table)
+    pages: list[PageLines] = []
+    used: set[str] = set()
+    for page in doc.pages:
+        cleaned = split_welds(dedupe_overprint(page))                          # MCITY-Q18, Q62
+        lines, dropped = drop_noted_lines(group_lines(cleaned), ctx.notes, page.number)
+        pages.append(PageLines(page.number, page.source.kind, lines))
+        used |= dropped
+    layout = Layout(table, eras, BodyRule(opens_known_row(schema), None, schema.drop),
+                    lanes=lanes_from_extents, uncaptioned=Uncaptioned.CONTINUE)    # MCITY-Q60, Q61
+    cut = cut_pages(layout, pages, ctx.period.end)
+    if isinstance(cut, Finding):
+        return Failed((cut,))
+    cut = whole_captions(cut)                                                       # MCITY-Q12
+    findings = list(cut.findings)
+    for page in cut.pages:
+        years, excused = caption_year_findings(page.binding, page.header, ctx.period, ctx.notes)
+        findings += years
+        used |= excused
+    raws = lift_label_words(cut.raws)
+    if STACKED_LABELS.holds(ctx.period.end):
+        raws = attach_stacked_labels(raws)
+    raws = join_displaced_cells(raws)                                              # MCITY-Q63
+    matched = match_rows(raws, schema)
+    joined = _with_rows(cut, matched.rows)      # the rows as joined, whose lines lane_box reads
+    built = assemble(TableId(table), joined, matched.rows, ctx.cell_records)
+    findings += (*orphan_findings(raws), *stray_findings(raws), *matched.findings, *built.findings)
+    if built.table is None:
+        return Failed(tuple(sorted(findings)))
+    blanks, noted = blank_cells(built.table, ctx.notes)
+    return Parsed((built.table,), (joined,), tuple(sorted((*findings, *blanks))),
+                  built.used | used | noted)
+```
 
 ```python
 # datadesk/core/tables/collections_city.py
 """The City's monthly collections: one statement of the General Fund and the dedicated funds."""
 
 TABLE = "collections_city"
-STACKED_LABELS = Period(date(2014, 7, 1), date(2015, 11, 30))   # MCITY-Q20: this window only
 PARKING_MOVED = date(2023, 7, 31)                               # MCITY-Q27
 _PARKING_YEAR_BEFORE = Period(date(2023, 7, 1), date(2024, 6, 30))
 _YEAR = r"20\d\d|2,0\d\d"
@@ -5676,38 +5717,7 @@ measures = money_measures
 
 
 def parse(doc: Document, ctx: ParseContext) -> ParseResult:
-    schema = ctx.schema(TABLE)
-    pages: list[PageLines] = []
-    used: set[str] = set()
-    for page in doc.pages:
-        cleaned = split_welds(dedupe_overprint(page))                          # MCITY-Q18, Q62
-        lines, dropped = drop_noted_lines(group_lines(cleaned), ctx.notes, page.number)
-        pages.append(PageLines(page.number, page.source.kind, lines))
-        used |= dropped
-    layout = Layout(TABLE, ERAS, BodyRule(opens_known_row(schema), None, schema.drop),
-                    lanes=lanes_from_extents, uncaptioned=Uncaptioned.CONTINUE)    # MCITY-Q60, Q61
-    cut = cut_pages(layout, pages, ctx.period.end)
-    if isinstance(cut, Finding):
-        return Failed((cut,))
-    cut = whole_captions(cut)                                                       # MCITY-Q12
-    findings = list(cut.findings)
-    for page in cut.pages:
-        years, excused = caption_year_findings(page.binding, page.header, ctx.period, ctx.notes)
-        findings += years
-        used |= excused
-    raws = lift_label_words(cut.raws)
-    if STACKED_LABELS.holds(ctx.period.end):
-        raws = attach_stacked_labels(raws)
-    raws = join_displaced_cells(raws)                                              # MCITY-Q63
-    matched = match_rows(raws, schema)
-    joined = _with_rows(cut, matched.rows)      # the rows as joined, whose lines lane_box reads
-    built = assemble(TableId(TABLE), joined, matched.rows, ctx.cell_records)
-    findings += (*orphan_findings(raws), *stray_findings(raws), *matched.findings, *built.findings)
-    if built.table is None:
-        return Failed(tuple(sorted(findings)))
-    blanks, noted = blank_cells(built.table, ctx.notes)
-    return Parsed((built.table,), (joined,), tuple(sorted((*findings, *blanks))),
-                  built.used | used | noted)
+    return read_statement(TABLE, ERAS, doc, ctx)
 
 
 _AT_TOTALS_ALONE = ("prior_year_final", "budget", "current_estimate", "revised_budget")
@@ -5802,6 +5812,30 @@ What the module shows (step 9, S9-D, from a run over the 143 saved reports):
   above them. The two sums leave the column out there, and `fytd_increase` holds each increase.
 - The 74 old records name 97 failures of these sums, among them the 96 cells of
   `docs/evidence/step-09/city-old-cells.tsv`.
+
+**The School District's table** (step 9, S9-E). `collections_school.py` has the same interface and
+its own columns, rows and checks, declared from its pages. Its counts are from a run over the 126
+saved reports whose text layer is whole and whose file is the City's current one.
+
+- It prints two increases, so the ordinary era has `month_increase`, dated by the month, beside
+  `increase`, dated by the year to date. The close prints one increase, between the years to date.
+- A tax is a heading over CURRENT YEAR and PRIOR YEARS to November 2015, and each line names its
+  tax from December 2015. A line has one key in both forms, so the rows file holds two definitions
+  of the key, each with its span.
+- A column is dense but for five: `prior_year_final`, the two months and the two accruals. Pages
+  print blanks there and nowhere else (MSCH-Q43).
+- `years_add_to_tax_total` holds each tax's total in every dollar column.
+  `lines_add_to_total_revenue` adds the four totals and the other lines, in each column but
+  `remaining`. The miscellaneous line has no budget and prints N/A there, and TOTAL REVENUE takes
+  its collections off all the same (MSCH-Q44). A line that prints a dash is left out of that sum
+  (`PlusIfPrinted`, MSCH-Q24), or 417 of its 1,042 results would have a missing operand.
+- The second Use and Occupancy total, with the settlements, says the first again. It has a check of
+  its own and adds into nothing (MSCH-Q22).
+- Every row check is BLOCK, `remaining_budget` and `percent_collected` too, since each holds on
+  every row that prints its operands.
+- June 2020 prints one line where the months beside it print two. The line has the key of the
+  payment in lieu of taxes, and it holds the other line's 4,619 too (MSCH-Q23). From September 2020
+  the one line has a key of its own, `line=pilot_and_miscellaneous_non_tax`.
 
 ### 5.4 Budget in Brief cross-table check
 
@@ -6298,7 +6332,7 @@ spellings (change 11).
 | QCMR O-3 | closed, by period, root `line=total_general_fund`, each section a block of a heading and its metric rows (`block_schema`) | `section`, `metric` (positions, class_100, overtime), with `line` for a sub-block under its department's `section` that the registry does not name, and for the total | department (names and aliases scoped to the table) |
 | QCMR cash | closed, by period, with `within` blocks | `grid` (revenue, expense, lifecycle, balances), `line`, `memo` | tax concept (link only) |
 | Collections City | closed, with blocks | `block` (other taxes, local non-tax, governmental, dedicated funds), `tax` or `line`, `scope` (city, pica, city_and_pica) for the wage, earnings and net profits taxes, `cohort` (current, prior), `line=total` for a tax's total | tax concept (link only) |
-| Collections School | closed, with blocks | `tax`, `cohort` | none; School entities are table-local (MSCH-Q35) |
+| Collections School | closed, with blocks to November 2015 | `tax` with `cohort` (current, prior) or `line=total`, `line` for the other lines and the total | none; School entities are table-local (MSCH-Q35) |
 | Wage industry and residency | closed | `industry`, `sub_industry`, `line` | none (ENT-Q51) |
 | BIRT | closed | `sector`, `sub_sector`, `line` | none |
 | Sales | closed, by period | `sector`, `store_type`, `line` | none |
@@ -7342,7 +7376,7 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `core/tables/qcmr_obligations.py` | O-2 | 120 |
 | `core/tables/qcmr_personal_services.py` | O-3, `block_schema` and the typed reader of notes | 170 |
 | `core/tables/qcmr_positions.py` | P-1 (section 5.1) | 90 |
-| `core/tables/collections_common.py` | `dedupe_overprint`, `split_welds`, `lift_label_words`, `attach_stacked_labels`, `join_displaced_cells`, `orphan_findings`, `whole_captions`, `caption_year_findings`, `money_measures` | 170 |
+| `core/tables/collections_common.py` | `read_statement`, `dedupe_overprint`, `split_welds`, `lift_label_words`, `attach_stacked_labels`, `join_displaced_cells`, `orphan_findings`, `whole_captions`, `caption_year_findings`, `money_measures` | 170 |
 | `core/tables/collections_city.py` | City (section 5.3) | 130 |
 | `core/tables/collections_school.py` | School | 120 |
 | `core/tables/wage_industry.py` | wage by industry, `period_kind` | 130 |
@@ -8920,8 +8954,6 @@ here with the section that answers it.
 | Occurrence keys in list tables are positional among equal names | Accepted for CF-3 only, with acknowledgments refused on them and key changes gated by `--accept-diff`. |
 | A 2023 CF-3 name that starts with a 4 to 8 digit token loses it to `line_no` | The printed label keeps every word; the key is affected. Narrow the prefix by era if the corpus shows such names. |
 | SUPOP-Q46 comparison with budget books | Budget detail stays in gov-budget-data (section 13). |
-| June close column order (City and School) | MCITY section 3 does not list it left to right; confirm on one June page before the first City release. |
-| School stacked-label window | MSCH-Q30 gives "2014_07 to about 2015"; the window is a guess until the first run. |
 | QSMR era boundaries, VOID position, OF-3 margin numbers | From two editions read through a summarising fetch; placeholders until the corpus is held. |
 | QSMR P-1 FY2016 extracts scrambled (QSMR-Q13) | It depends on OCR quality. No design choice settles it. |
 | Percent change, share and annual growth columns cannot be checked | None of the six check relations expresses them; `Ratio` covers only one column over another. These columns publish as `unchecked`: 25 of the 272 declared columns, in wage by industry (4), the residency summary (8), sales (5), RTT (6) and Budget in Brief (2). A seventh relation in the kit would be a reviewed kit change. |

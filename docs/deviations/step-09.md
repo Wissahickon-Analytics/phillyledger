@@ -213,3 +213,32 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   and `October 31,2018 FY 2019 2018` is published.
   `test_a_page_that_prints_two_headings_the_other_way_round_is_blocked`. Design sections 3.2 and
   5.3.
+- **One function reads both statements** (December 30, 2026, S9-E). The School page has the City
+  page's faults and needs the City's steps in the City's order, so the body of the City's `parse` is
+  now `read_statement` of `collections_common`, and each table's `parse` is one call. The City's
+  tests pass unchanged. Design sections 3.2 and 5.3.
+- **A row's key may have one definition for each span** (December 30, 2026, S9-E). To November 2015
+  a School tax is a heading over CURRENT YEAR and PRIOR YEARS, and later each line names its tax.
+  One `[[row]]` cannot say both, since `within` would name a heading that later pages lack.
+  `load_row_schema` now refuses a repeated key only where one edition is in both spans.
+  `test_one_key_may_have_a_definition_in_each_of_two_spans` and
+  `test_one_key_with_two_definitions_on_one_day_is_refused` in `shell/test_load_rows.py`. Design
+  section 3.2.
+- **The School's revenue sum leaves out one column and each dash** (December 30, 2026, S9-E). MSCH
+  sections 5 and 11 declare it in every money column. In `remaining` it is off in 30 of the 126
+  reports by what the miscellaneous line collected, as page 2 of September 2014 and page 1 of
+  January 2020 show, so the page does not make that total from its lines (MSCH-Q44). A dash in the
+  other lines is left out by `PlusIfPrinted`. The sum holds in all 1,042 results.
+  `test_the_sums_hold_every_dollar_the_page_makes_from_its_lines`. Design section 5.3.
+- **The School's row checks block** (December 30, 2026, S9-E). The City's `remaining_budget` and
+  `percent_collected` warn. Over the 126 reports the School's hold on each of the 1,779 rows that
+  print their operands. Design section 5.3.
+- **June 2020's line holds two lines** (December 30, 2026, S9-E). Clause N3 keys it to the payment
+  in lieu of taxes, and it is. Its year to date is that line's 4,574,002 and the miscellaneous
+  line's 4,619, as page 1 of August 2020 prints both for the year (MSCH-Q23). From September 2020
+  one line prints for both and has a key of its own, `line=pilot_and_miscellaneous_non_tax`. The old
+  release files that line as miscellaneous revenue. Both are choices of the build. Design sections
+  5.3 and 7.1.
+- **Two gaps are closed** (December 30, 2026, S9-E). Section 17.3 listed the order of a close page's
+  columns and the School's stacked labels as unread. The saved pages show both. Design section
+  17.3.
