@@ -5754,7 +5754,7 @@ def checks_for(era: str, period: Period) -> CheckSet:
 What the module shows (step 9, S9-D, from a run over the 143 saved reports):
 
 - Eras are chosen by captions. `excludes` keeps the ordinary era from claiming a close page. The
-  optional columns bind only when their caption is printed (MCITY-Q14, Q15). The four June closes
+  optional columns bind only when their caption is printed (MCITY-Q14, Q15). The June closes
   that print accruals print each pair of years together: the two years to date in cash, the two
   accruals, then the two years to date with them.
 - Every column is `SPARSE`, since many lines print a budget alone or none, and a sum over the
@@ -5793,8 +5793,8 @@ What the module shows (step 9, S9-D, from a run over the 143 saved reports):
   that the edition prints counts for each row. A printed but unusable revised cell does not fall
   back; the check reports `MISSING_OPERAND`.
 - Remaining budget is BLOCK only on the Dedicated Parking row. On every other row it and percent
-  collected start at WARN. `remaining` fails on 7 rows of the 143 reports, and `pct` on 79 of 8,139,
-  47 of them in August 2021 (MCITY-Q65).
+  collected start at WARN. `remaining` fails on 7 rows of the 143 reports, and `pct` on
+  47 of August 2021 (MCITY-Q65).
 - N/A parking cells leave the operands of the two sums only from July 2023 and only for the two
   General Fund keys. Everywhere else N/A is a missing operand. Through June 2024 those lines print
   N/A for the increase over a printed year before, so no list of parts makes the increase of a total
@@ -6274,8 +6274,7 @@ where the earliest edition gives all 16, among 5,949 cells compared.
   editions, and supplemental prior actual against the previous edition's actual;
 - `month_is_the_change_in_the_year_to_date` holds a collections row's year to date to that of the
   month before and the month (MCITY A13), since it relates two subjects. `same_subject_agrees`
-  holds A15, and each July's own check A14 (step 9, S9-D). On the 143 saved City reports 645 of
-  8,880 cells differ;
+  holds A15, and each July's own check A14 (step 9, S9-D);
 - a list table's occurrence count per label between editions stays declared.
 
 No edition's report holds a cross-edition result, so none reaches a row's proof, a checks file or
@@ -6451,7 +6450,7 @@ Checks that start at WARN, because no corpus run has shown they hold (change 16)
 | Check | Table | Why WARN |
 |---|---|---|
 | `remaining_budget` outside Dedicated Parking | collections City | A11 is declared for Dedicated Parking only (MCITY section 5). It fails on 7 rows of the 143 saved reports (step 9, S9-D) |
-| `percent_collected` | collections City | A12 was never declared for the City. It fails on 79 of 8,139 rows, 47 of them of August 2021 (MCITY-Q65) |
+| `percent_collected` | collections City | A12 was never declared for the City. It fails on 47 rows of August 2021 (MCITY-Q65) |
 | `percent_collected` | supplemental revenues | never checked by the old code (SUPOP section 6) |
 | `parent_is_sub_blocks` | QCMR O-3 | a parent misses its sub-blocks in 30 of 3,369 sums of the 50 text editions (step 8, fact 21), and in 76 of 3,126 sums of the 25 scans that parse (S8-H) |
 | every cross-edition check | all | restatement is expected |
