@@ -1,10 +1,13 @@
 from dataclasses import replace
 from datetime import date
+from importlib.resources import files
 
 import pytest
 from packages.datadesk.tests.core.fixtures.bib_covers import COVERS
 from packages.datadesk.tests.core.fixtures.collections_captions import CAPTIONS
-from packages.datadesk.tests.core.test_titles import month
+from packages.datadesk.tests.core.fixtures.tax_captions import CAPTIONS as TAX_CAPTIONS
+from packages.datadesk.tests.core.test_catalog import HELD
+from packages.datadesk.tests.core.test_titles import month, tax_edition
 
 from checkedtables.kinds import SourceKind
 from checkedtables.refs import Sha256
@@ -29,6 +32,7 @@ from datadesk.core.fetch import (
 from datadesk.core.index import render_index
 from datadesk.core.records import EditionNote, NoteKind, RecordsFile, RepoRecords, WordSourcePlan
 from datadesk.core.watch import FetchRequest
+from datadesk.shell.loaders.records import load_records
 
 Q1_PERIOD = Period(date(2021, 7, 1), date(2021, 9, 30))
 Q2_PERIOD = Period(date(2021, 10, 1), date(2021, 12, 31))
@@ -57,6 +61,7 @@ Q2_REQUEST = FetchRequest(
 )
 Q1 = DocumentVersion(Q1_SHA, FY2022_Q1, "20211116102946", (Q1_URL,), Q1_TITLE, Q1_PERIOD, None)
 NO_RECORDS = RepoRecords(())
+WAGE_RECORDS = files("datadesk") / "data" / "records" / "wage_industry"
 SCAN_SHA = Sha256("27abb15278d16ba05605d62eb6b14f8e38646d6039382f6b9b9b8382938f1182")
 FY2008_Q2 = EditionKey("qcmr", Period(date(2007, 10, 1), date(2007, 12, 31)))
 SCAN_URL = f"{MEDIA}/20210305120000/qcmr-200712.pdf"
@@ -326,9 +331,9 @@ def test_confirm_period_puts_the_refusal_in_the_finding_code_as_plain_text(
 
 
 def test_a_series_with_no_period_reader_is_unsupported() -> None:
-    wage = month("wage_industry", 2021, 9)
-    result = confirm_period("wage_industry", "MONTH OF SEPTEMBER\nFY 2022", wage, ())
-    assert finding_code(result, wage) == "period_unsupported"
+    supplement = month("qsmr", 2021, 9)
+    result = confirm_period("qsmr", "MONTH OF SEPTEMBER\nFY 2022", supplement, ())
+    assert finding_code(result, supplement) == "period_unsupported"
 
 
 @pytest.mark.parametrize(("series", "year", "number"), CAPTIONS)
@@ -389,6 +394,34 @@ def test_collections_period_refuses_a_page_whose_month_it_cannot_read(
     page1: str, code: str
 ) -> None:
     assert collections_period(page1) is PeriodRefusal(code)
+
+
+@pytest.mark.parametrize(("series", "end"), TAX_CAPTIONS)
+def test_confirm_period_returns_the_period_that_a_tax_page_prints(series: str, end: str) -> None:
+    edition = tax_edition(series, end)
+    page1 = TAX_CAPTIONS[series, end]
+    assert confirm_period(series, page1, edition, ()) == edition.period
+    later = tax_edition(series, f"{int(end[:4]) + 1}{end[4:]}")
+    assert finding_code(confirm_period(series, page1, later, ()), later) == "period_mismatch"
+
+
+@pytest.mark.parametrize(
+    ("series", "page1"),
+    [
+        *(
+            pytest.param(series, "", id=f"{series}_empty")
+            for series in sorted({key[0] for key in TAX_CAPTIONS})
+        ),
+        pytest.param("wage_industry", "Wage Tax by Industry FYTD 2024", id="a_year_and_no_month"),
+        pytest.param("rtt", "Realty Transfer Tax Table 2025", id="a_word_that_is_no_month"),
+        pytest.param("birt_sector", "Tax Year 2022", id="a_caption_that_is_no_period"),
+        pytest.param("wage_residency", "Collections of 2020 and 2019", id="years_alone"),
+    ],
+)
+def test_a_tax_page_that_prints_no_period_is_unreadable(series: str, page1: str) -> None:
+    edition = tax_edition(series, "2025-06-30")
+    result = confirm_period(series, page1, edition, ())
+    assert finding_code(result, edition) == "period_unreadable"
 
 
 def ok(request: FetchRequest, sha: Sha256, page1: str | None = Q1_COVER) -> Fetched:
@@ -635,6 +668,22 @@ def test_a_sha_that_no_word_source_gives_to_ocr_whole_still_needs_its_cover(
     assert written(plan) == ((), (), ())
 
 
+def test_the_scanned_wage_report_needs_the_record_that_gives_it_to_ocr() -> None:
+    scan = Sha256("6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0")
+    december = tax_edition("wage_industry", "2023-12-31")
+    url = f"{MEDIA}/20230616104707/Wage-Tax-industry-report-July-to-December.pdf"
+    title = "July to December FY2024 Wage Taxes"
+    request = FetchRequest(december, url, title, "20230616104707", "new")
+    refused = plan_fetch([ok(request, scan, "")], EMPTY, (), NO_RECORDS)
+    assert refused.rejections == (Rejection(request, PeriodRefusal.UNREADABLE),)
+    text = (WAGE_RECORDS / f"{december.stem()}.toml").read_text(encoding="utf-8")
+    records = load_records([(f"wage_industry/{december.stem()}.toml", text)], EMPTY, frozenset())
+    assert isinstance(records, RepoRecords), records
+    plan = plan_fetch([ok(request, scan, "")], EMPTY, (), records)
+    line = DocumentVersion(scan, december, "20230616104707", (url,), title, None, None)
+    assert (plan.index_add, plan.rejections) == ((line,), ())
+
+
 def test_the_line_of_a_capture_says_it_came_from_the_wayback() -> None:
     capture = replace(SCAN_REQUEST, via=Via.WAYBACK)
     (added,) = plan_fetch([ok(capture, SCAN_SHA, "")], EMPTY, (), SCANS).index_add
@@ -643,8 +692,43 @@ def test_the_line_of_a_capture_says_it_came_from_the_wayback() -> None:
     assert listed.via is Via.PUBLISHER
 
 
-WAGE = month("wage_industry", 2021, 9)
-WAGE_REQUEST = FetchRequest(WAGE, Q1_URL, "Wage tax", "20211116102946", "new")
+QSMR_REQUEST = FetchRequest(
+    month("qsmr", 2021, 9), Q1_URL, "School report", "20211116102946", "new"
+)
+JUNE_2024 = tax_edition("wage_industry", "2024-06-30")
+HELD_REQUEST = FetchRequest(JUNE_2024, HELD.address, HELD.title, HELD.listed_at, "new", Via.MANUAL)
+JULY_TO_JUNE = TAX_CAPTIONS["wage_industry", "2024-06-30"]
+
+
+def test_a_held_copy_is_indexed_as_manual_with_no_address() -> None:
+    plan = plan_fetch([ok(HELD_REQUEST, HELD.sha256, JULY_TO_JUNE)], EMPTY, (), NO_RECORDS)
+    line = DocumentVersion(
+        HELD.sha256,
+        JUNE_2024,
+        "20250211140116",
+        (),
+        "July to June FY2024 Wage Taxes",
+        JUNE_2024.period,
+        None,
+        Via.MANUAL,
+    )
+    assert (plan.index_add, plan.rejections) == ((line,), ())
+    assert plan.store == (StoreObject(HELD.sha256, pdf_key(HELD.sha256)),)
+    assert f"- wage_industry:2024-06-30:none {HELD.sha256}\n" in plan.pull_request.body
+    again = plan_fetch([ok(HELD_REQUEST, HELD.sha256)], ArchiveIndex((line,)), (), NO_RECORDS)
+    assert (again.rejections, written(again)) == ((), ((), (), ()))
+
+
+def test_held_bytes_of_another_sha_are_refused_whatever_their_page_prints() -> None:
+    plan = plan_fetch([ok(HELD_REQUEST, Q1_SHA, JULY_TO_JUNE)], EMPTY, (), NO_RECORDS)
+    assert plan.rejections == (Rejection(HELD_REQUEST, Refusal.HELD_SHA_DIFFERS),)
+    assert written(plan) == ((), (), ())
+
+
+def test_a_held_copy_still_has_to_print_its_period() -> None:
+    other = TAX_CAPTIONS["wage_industry", "2021-12-31"]
+    plan = plan_fetch([ok(HELD_REQUEST, HELD.sha256, other)], EMPTY, (), NO_RECORDS)
+    assert plan.rejections == (Rejection(HELD_REQUEST, Refusal.PERIOD_MISMATCH),)
 
 
 REASONS = [
@@ -663,7 +747,8 @@ REASONS = [
         "listed_before_current",
     ),
     ([ok(Q1_REQUEST, Q1_SHA, Q2_COVER)], EMPTY, Refusal.PERIOD_MISMATCH, "period_mismatch"),
-    ([ok(WAGE_REQUEST, Q1_SHA)], EMPTY, Refusal.PERIOD_UNSUPPORTED, "period_unsupported"),
+    ([ok(QSMR_REQUEST, Q1_SHA)], EMPTY, Refusal.PERIOD_UNSUPPORTED, "period_unsupported"),
+    ([ok(HELD_REQUEST, Q1_SHA)], EMPTY, Refusal.HELD_SHA_DIFFERS, "held_sha_differs"),
     ([ok(Q1_REQUEST, Q1_SHA, "")], EMPTY, PeriodRefusal.UNREADABLE, "period_unreadable"),
 ]
 

@@ -87,6 +87,7 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
         "qcmr": 34,
         "bib": 8,
         "collections": 7,
+        "wage": 1,
     }
     assert (ACKS_FILE, text(ACKS_FILE)) in texts(ACKS_PATH)
     assert repo.acks == load_acks(texts(ACKS_PATH), repo.index)

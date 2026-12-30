@@ -11,6 +11,7 @@ from typing import assert_never
 from checkedtables.kinds import SourceKind
 from checkedtables.refs import Sha256
 from checkedtables.table import Finding, Severity
+from datadesk.core.catalog import HELD, held_address
 from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
 from datadesk.core.index import add_versions, render_index
 from datadesk.core.periods import MONTHS, QUARTER_ENDS, fiscal_period
@@ -36,6 +37,17 @@ COLLECTIONS_DAY = compile(r"(?m)^\s*([A-Za-z]+)\s+\d{1,2},\s*\d{4}\s*$")
 COLLECTIONS_YEAR = compile(r"\bFY\s*([1-9]\d{3})(?!\d)")
 # MCITY-Q06: the City's September 2016 and the School District's September 2017.
 COLLECTIONS_MONTHS = MappingProxyType({**MONTHS, "septmeber": 9, "sept": 9})
+# WAGE-Q14: a column of a tax page is headed "Jan 2014", "Mar-21", "Jul - Sep 2021" or "June 2022".
+TAX_MONTH = compile(r"\b([A-Za-z]+)(?:\s+([1-9]\d{3})|-(\d{2}))(?!\d)")
+TAX_MONTHS = MappingProxyType({**MONTHS, **{name[:3]: month for name, month in MONTHS.items()}})
+# WAGE-Q34: a year to date is titled "Wage Tax by Industry - July - December" over "FYTD 2023".
+TAX_YEAR_TO_DATE = compile(r"-\s*July\s*-\s*([A-Za-z]+)\b")
+TAX_FYTD = compile(r"\bFYTD\s+([1-9]\d{3})(?!\d)")
+# BSALES-Q17: page 1 of a BIRT report prints "Period: 12/31/2017 Period: 12/31/2016".
+BIRT_YEAR = compile(r"\bPeriod:\s*12/31/([1-9]\d{3})(?!\d)")
+RESIDENCY_YEARS = compile(
+    r"(?i)\bCalendar\s+Years\s+([1-9]\d{3})\s+(?:and|through)\s+([1-9]\d{3})(?!\d)"
+)
 _STORE_KEY = compile(r"pdf/([0-9a-f]{2})/\1[0-9a-f]{62}\.pdf")
 
 
@@ -132,6 +144,8 @@ class Refusal(StrEnum):
         Page 1 prints another period, and no PRINTED_PERIOD note clears it (QOBL-Q06).
     PERIOD_UNSUPPORTED
         The series has no period reader.
+    HELD_SHA_DIFFERS
+        The bytes are not the held copy that the catalog names by its sha256.
     VERSIONS_OUT_OF_ORDER, SUPERSEDES_OUTSIDE_EDITION, TWO_CURRENT_VERSIONS, BROKEN_CHAIN
         The index with the new line breaks that rule of `index_problem`, as `add_versions`
         reports it.
@@ -142,6 +156,7 @@ class Refusal(StrEnum):
     LISTED_BEFORE_CURRENT = "listed_before_current"
     PERIOD_MISMATCH = "period_mismatch"
     PERIOD_UNSUPPORTED = "period_unsupported"
+    HELD_SHA_DIFFERS = "held_sha_differs"
     VERSIONS_OUT_OF_ORDER = "versions_out_of_order"
     SUPERSEDES_OUTSIDE_EDITION = "supersedes_outside_edition"
     TWO_CURRENT_VERSIONS = "two_current_versions"
@@ -195,12 +210,13 @@ def qcmr_period(page1_text: str) -> Period | PeriodRefusal:
 
 
 def bib_period(page1_text: str) -> Period | PeriodRefusal:
-    """Read the fiscal year that a Budget in Brief book's page 1 prints.
+    """Read the fiscal year that page 1 of a Budget in Brief book or a sales tax report prints.
 
     The cover prints "FOR FISCAL YEAR <YYYY>". Page 1 of the FY2010 book is a contents page
     that prints "Fiscal 2010 Operating Budget". Every "FISCAL YEAR <YYYY>" and "Fiscal <YYYY>"
     phrase of page 1 is read, in any case, and all of them must give one year. A scan's page 1
-    has no word (BIB-Q36).
+    has no word (BIB-Q36). A sales tax page prints "Fiscal Year <YYYY> Collections", and the
+    first page of a file of several years is the newest (BSALES-Q11).
 
     Returns
     -------
@@ -250,12 +266,80 @@ def collections_period(page1_text: str) -> Period | PeriodRefusal:
     return fiscal_period(basis, int(year), (month, month))
 
 
+def tax_month_period(page1_text: str) -> Period | PeriodRefusal:
+    """Read the month that a wage or a realty transfer tax report runs through.
+
+    Page 1 heads a column for the report's own period and one for the same period of each earlier
+    year, so the latest month it prints is the report's. A year to date prints fiscal years and no
+    month in those headings, and its title names its last month.
+
+    Returns
+    -------
+    Period | PeriodRefusal
+        The month, from its first day to its last, or `PeriodRefusal.UNREADABLE` for a page that
+        prints none.
+    """
+    years = [int(year) for year in TAX_FYTD.findall(page1_text)]
+    if years:
+        title = TAX_YEAR_TO_DATE.search(page1_text)
+        month = TAX_MONTHS.get(title[1].casefold()) if title else None
+        if month is None:
+            return PeriodRefusal.UNREADABLE
+        return fiscal_period(Window.FISCAL_YTD, max(years), (month, month))
+    ends = [
+        (int(year or f"20{short}"), TAX_MONTHS[name.casefold()])
+        for name, year, short in TAX_MONTH.findall(page1_text)
+        if name.casefold() in TAX_MONTHS
+    ]
+    if not ends:
+        return PeriodRefusal.UNREADABLE
+    year, month = max(ends)
+    return fiscal_period(Window.MONTH, year, (month, month))
+
+
+def birt_period(page1_text: str) -> Period | PeriodRefusal:
+    """Read the newest tax year that page 1 of a BIRT report prints, from its "Period:" line.
+
+    The Tax Year caption under that line is wrong on two pages, and is not read (BSALES-Q18).
+
+    Returns
+    -------
+    Period | PeriodRefusal
+        January 1 to December 31, or `PeriodRefusal.UNREADABLE` for a page with no such line.
+    """
+    return _newest_year(BIRT_YEAR.findall(page1_text))
+
+
+def residency_period(page1_text: str) -> Period | PeriodRefusal:
+    """Read the newest calendar year in the title of page 1 of a wage tax report by residency.
+
+    The title prints "Calendar Years 2020 and 2019" or "Calendar Years 2019 through 2021".
+
+    Returns
+    -------
+    Period | PeriodRefusal
+        January 1 to December 31, or `PeriodRefusal.UNREADABLE` for a page with no such title.
+    """
+    return _newest_year([year for pair in RESIDENCY_YEARS.findall(page1_text) for year in pair])
+
+
+def _newest_year(years: Sequence[str]) -> Period | PeriodRefusal:
+    if not years:
+        return PeriodRefusal.UNREADABLE
+    return fiscal_period(Window.CALENDAR_YEAR, int(max(years)), (1, 12))
+
+
 PERIOD_READERS: MappingProxyType[str, Callable[[str], Period | PeriodRefusal]] = MappingProxyType(
     {
         "qcmr": qcmr_period,
         "bib": bib_period,
         "collections_city": collections_period,
         "collections_school": collections_period,
+        "wage_industry": tax_month_period,
+        "rtt": tax_month_period,
+        "wage_residency": residency_period,
+        "birt_sector": birt_period,
+        "sales_sector": bib_period,
     }
 )
 
@@ -307,13 +391,14 @@ def plan_fetch(
     A working index starts as `index` and grows after each added line, so two requests in one
     batch see each other. The first rule that fits a fetch decides it.
 
-    1. A status other than 200 is refused as "http_<status>".
+    1. A status other than 200 is refused as "http_<status>", and bytes for a held copy whose
+       sha is not the copy's as held_sha_differs.
     2. A sha indexed under another edition is refused as content_alias (MSCH-Q01).
     3. A sha indexed under the request's edition that is not its current version is refused as
        superseded_sha_relisted. With bytes A, then B, then A again, B stays current.
     4. The current sha at a URL its line holds adds nothing.
     5. The current sha at a new URL stores nothing and adds the URL to its line, which keeps the
-       later listed_at.
+       later listed_at. A held copy has no URL to add.
     6. A new sha must pass `confirm_period`, with the notes on that sha, unless the records
        file of the request's edition holds a word source that gives the sha to OCR on every
        page. Such a scan has no cover a reader can read, so its line holds no printed period
@@ -354,6 +439,10 @@ def _decide(
     edition = request.edition
     if fetch.status != 200 or fetch.sha256 is None:
         return Rejection(request, HttpFailure(fetch.status))
+    copy = request.url.startswith(HELD)
+    if copy and request.url != held_address(fetch.sha256):
+        return Rejection(request, Refusal.HELD_SHA_DIFFERS)
+    urls = () if copy else (request.url,)
     held = index.by_sha(fetch.sha256)
     current = index.current(edition)
     if held is not None:
@@ -361,9 +450,9 @@ def _decide(
             return Rejection(request, Refusal.CONTENT_ALIAS)
         if held != current:
             return Rejection(request, Refusal.SUPERSEDED_SHA_RELISTED)
-        if request.url in held.urls:
+        if set(urls) <= set(held.urls):
             return None
-        return replace(held, urls=(request.url,), listed_at=request.listed_at)
+        return replace(held, urls=urls, listed_at=request.listed_at)
     own_notes = [note for note in notes if note.doc_sha256 == fetch.sha256]
     period = (
         None
@@ -378,7 +467,7 @@ def _decide(
         sha256=fetch.sha256,
         edition=edition,
         listed_at=request.listed_at,
-        urls=(request.url,),
+        urls=urls,
         title=request.title,
         printed_period=period,
         supersedes=None if current is None else current.sha256,
@@ -428,7 +517,7 @@ def _code(reason: HttpFailure | PeriodRefusal | Refusal) -> str:
 
 
 def _body(added: Sequence[DocumentVersion], rejections: Sequence[Rejection]) -> str:
-    lines = [f"{v.edition.id()} {v.sha256} {' '.join(v.urls)}" for v in added]
+    lines = [" ".join((v.edition.id(), v.sha256, *v.urls)) for v in added]
     refused = [f"{r.request.edition.id()} {r.request.url} {_code(r.reason)}" for r in rejections]
     return f"{_section('Index lines added', lines)}\n{_section('Rejected', refused)}"
 

@@ -4,10 +4,12 @@ from datetime import date
 import pytest
 from packages.datadesk.tests.core.fixtures.collections_pages import DECEMBER_2014_URL
 
+from checkedtables.refs import Sha256
 from checkedtables.table import RowKey
 from datadesk.core.catalog import (
     Capture,
     DatasetSpec,
+    Held,
     ListingShape,
     Mistitled,
     SourceCatalog,
@@ -38,6 +40,30 @@ SCHOOL = SourceEntry(
     category="",
     first_period_end=date(2014, 7, 31),
     mistitled=(MISTITLED,),
+)
+REUSED = "https://www.phila.gov/media/20250211140116/Wage-Tax-industry-report-July-to-June.pdf"
+HELD = Held(
+    period_end=date(2024, 6, 30),
+    sha256=Sha256("0caf83faa00d9db3b6a41a20d9afac7a92d9ac4b31f317d14c463a0ef8f6c3a8"),
+    title="July to June FY2024 Wage Taxes",
+    listed_at="20250211140116",
+    reason="The address now serves the report of June 2026.",
+)
+WAGE = SourceEntry(
+    id="wage_industry",
+    series="wage_industry",
+    shape=ListingShape.PHILA_DOCUMENTS,
+    listing_url="https://www.phila.gov/documents/2023-wage-tax-by-industry/",
+    category="",
+    first_period_end=date(2014, 1, 31),
+    mistitled=(
+        Mistitled(REUSED, date(2026, 6, 30), "Two pages list the file, and it prints June 2026."),
+    ),
+    held=(HELD,),
+    other_listing_urls=(
+        "https://www.phila.gov/documents/2024-wage-tax-by-industry/",
+        "https://www.phila.gov/documents/2026-wage-tax-by-industry/",
+    ),
 )
 SEPTEMBER = EditionKey("qcmr", Period(date(2023, 7, 1), date(2023, 9, 30)))
 JUNE_2009 = EditionKey("qcmr", Period(date(2009, 4, 1), date(2009, 6, 30)))
@@ -138,6 +164,28 @@ def test_a_capture_refuses_what_the_watch_could_not_request(
         replace(CAPTURE, **change)
 
 
+def test_a_capture_and_a_held_copy_of_a_monthly_series_are_each_the_edition_of_a_month() -> None:
+    june = EditionKey("wage_industry", Period(date(2024, 6, 1), date(2024, 6, 30)))
+    assert HELD.edition("wage_industry") == june
+    assert replace(CAPTURE, period_end=date(2024, 6, 30)).edition("wage_industry") == june
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        pytest.param({"period_end": date(2024, 6, 29)}, "month", id="a_day_that_ends_no_month"),
+        pytest.param({"title": ""}, "title", id="no_title"),
+        pytest.param({"listed_at": "2025-02-11"}, "stamp", id="a_date_that_is_no_stamp"),
+        pytest.param({"reason": ""}, "reason", id="no_reason"),
+    ],
+)
+def test_a_held_copy_with_no_month_title_stamp_or_reason_is_refused(
+    change: dict[str, object], message: str
+) -> None:
+    with pytest.raises(ValueError, match=message):
+        replace(HELD, **change)
+
+
 @pytest.mark.parametrize(
     ("today", "last"),
     [
@@ -154,6 +202,13 @@ def test_a_source_has_one_page_for_each_fiscal_year_from_its_first_edition(
         for year in range(2015, last + 1)
     )
     assert QCMR.listing_urls(today) == (QCMR.listing_url,)
+
+
+def test_a_source_that_names_each_of_its_pages_has_those_pages_and_no_other() -> None:
+    assert WAGE.listing_urls(date(2030, 1, 1)) == tuple(
+        f"https://www.phila.gov/documents/{year}-wage-tax-by-industry/"
+        for year in (2023, 2024, 2026)
+    )
 
 
 def test_a_mistitled_file_is_the_edition_of_the_month_it_prints() -> None:

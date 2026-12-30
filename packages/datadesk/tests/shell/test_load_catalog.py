@@ -2,7 +2,15 @@ from dataclasses import replace
 
 import pytest
 from packages.datadesk.tests.core.fixtures.collections_pages import DECEMBER_2014_URL
-from packages.datadesk.tests.core.test_catalog import CAPTURE, POSITIONS, QCMR, SCHOOL
+from packages.datadesk.tests.core.test_catalog import (
+    CAPTURE,
+    HELD,
+    POSITIONS,
+    QCMR,
+    REUSED,
+    SCHOOL,
+    WAGE,
+)
 
 from checkedtables.table import Severity
 from datadesk.core.catalog import SourceCatalog
@@ -38,6 +46,28 @@ first_period_end = 2014-07-31
 url = "{DECEMBER_2014_URL}"
 period_end = 2014-12-31
 reason = "Two pages title the report of December 2014 as December 2015."
+"""
+WAGE_TEXT = f"""
+[[source]]
+id = "wage_industry"
+series = "wage_industry"
+shape = "phila_documents"
+listing_url = "{WAGE.listing_url}"
+other_listing_urls = {list(WAGE.other_listing_urls)}
+category = ""
+first_period_end = 2014-01-31
+
+[[source.mistitled]]
+url = "{REUSED}"
+period_end = 2026-06-30
+reason = "Two pages list the file, and it prints June 2026."
+
+[[source.held]]
+period_end = 2024-06-30
+sha256 = "{HELD.sha256}"
+title = "July to June FY2024 Wage Taxes"
+listed_at = "20250211140116"
+reason = "The address now serves the report of June 2026."
 """
 POSITIONS_TEXT = """
 [[dataset]]
@@ -82,6 +112,10 @@ def test_load_catalog_reads_the_captures_of_a_source() -> None:
 
 def test_load_catalog_reads_the_mistitled_files_of_a_source() -> None:
     assert load_catalog(SCHOOL_TEXT) == SourceCatalog((SCHOOL,))
+
+
+def test_load_catalog_reads_the_pages_and_the_held_copies_of_a_source() -> None:
+    assert load_catalog(WAGE_TEXT) == SourceCatalog((WAGE,))
 
 
 def test_the_empty_text_is_the_empty_catalog() -> None:
@@ -151,6 +185,16 @@ def test_the_empty_text_is_the_empty_catalog() -> None:
             SCHOOL_TEXT.replace("2014-12-31", "2014-12-30"),
             [("catalog_bad_value", "collections_school")],
             id="a_mistitled_file_of_a_day_that_ends_no_month",
+        ),
+        pytest.param(
+            WAGE_TEXT.replace(HELD.sha256, HELD.sha256[:-1]),
+            [("catalog_bad_value", "wage_industry")],
+            id="a_held_copy_with_a_sha_cut_short",
+        ),
+        pytest.param(
+            WAGE_TEXT.replace("2024-06-30", "2024-06-29"),
+            [("catalog_bad_value", "wage_industry")],
+            id="a_held_copy_of_a_day_that_ends_no_month",
         ),
         pytest.param(
             QCMR_TEXT + QCMR_TEXT,

@@ -1,9 +1,12 @@
 from collections.abc import Callable, Mapping
+from hashlib import sha256
 from pathlib import Path
 
 import pytest
 from packages.datadesk.tests.shell.fakes import FakeHttp
 
+from checkedtables.refs import Sha256
+from datadesk.core.catalog import held_address
 from datadesk.shell.adapters.http_saved import SavedFolderError, SavedHttp
 from datadesk.shell.ports import Http, HttpResponse
 
@@ -103,6 +106,20 @@ def test_saved_http_refuses_a_folder_it_cannot_trust(
     (folder / "responses.tsv").write_text(text)
     with pytest.raises(SavedFolderError):
         SavedHttp(folder)
+
+
+def test_a_saved_folder_answers_the_address_of_a_held_copy_with_the_file_of_its_sha(
+    tmp_path: Path,
+) -> None:
+    folder = write_folder(
+        tmp_path / "saved",
+        [(FEED_URL, "feed.json")],
+        {"feed.json": b"[]", "copy.pdf": BODIES[REPORT_URL]},
+    )
+    copy = held_address(Sha256(sha256(BODIES[REPORT_URL]).hexdigest()))
+    assert SavedHttp(folder).get(copy) == HttpResponse(200, BODIES[REPORT_URL])
+    (folder / "copy.pdf").write_bytes(b"other bytes")
+    assert SavedHttp(folder).get(copy) == HttpResponse(404, b"")
 
 
 def test_saved_http_refuses_a_folder_with_no_responses_file(tmp_path: Path) -> None:

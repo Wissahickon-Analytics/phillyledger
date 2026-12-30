@@ -15,7 +15,15 @@ from packages.datadesk.tests.core.fixtures.collections_pages import (
     row,
 )
 from packages.datadesk.tests.core.fixtures.qcmr_feed import FEED
-from packages.datadesk.tests.core.test_catalog import CAPTURE, JUNE_2009, SCHOOL
+from packages.datadesk.tests.core.fixtures.wage_pages import WAGE_2024
+from packages.datadesk.tests.core.test_catalog import (
+    CAPTURE,
+    HELD,
+    JUNE_2009,
+    REUSED,
+    SCHOOL,
+    WAGE,
+)
 from packages.datadesk.tests.core.test_titles import (
     BIB_FEED,
     BIB_SOURCE,
@@ -297,3 +305,43 @@ def test_a_capture_is_asked_for_once_when_its_source_has_two_pages() -> None:
     assert isinstance(listing, Listing), listing
     watch = plan_watch(SourceCatalog((source,)), [listing, listing], EMPTY, TODAY)
     assert watch == plan(source=source)
+
+
+def wage_plan(index: ArchiveIndex = EMPTY, source: SourceEntry = WAGE) -> WatchPlan:
+    _, old, new = source.listing_urls(TODAY)
+    pages = {old: WAGE_2024, new: page(row(REUSED, "July to June FY2026 Wage Taxes"))}
+    listings = [parse_listing(source, url, html) for url, html in pages.items()]
+    read = [listing for listing in listings if isinstance(listing, Listing)]
+    assert read == listings
+    return plan_watch(SourceCatalog((source,)), read, index, TODAY)
+
+
+def test_the_newer_of_two_titles_of_a_reused_address_is_asked_for_once() -> None:
+    june = month("wage_industry", 2026, 6)
+    assert [request for request in wage_plan().fetch if request.url == REUSED] == [
+        FetchRequest(
+            june, REUSED, "July to June FY2026 Wage Taxes", "20250211140116", "new", Via.PUBLISHER
+        )
+    ]
+
+
+def test_a_held_copy_is_asked_for_by_its_sha_until_its_edition_has_a_version() -> None:
+    june = month("wage_industry", 2024, 6)
+    (request,) = [request for request in wage_plan().fetch if request.edition == june]
+    assert request == FetchRequest(
+        june, f"sha256:{HELD.sha256}", HELD.title, "20250211140116", "new", Via.MANUAL
+    )
+    again = wage_plan(indexed(request)).fetch
+    assert again == tuple(each for each in wage_plan().fetch if each != request)
+
+
+def test_a_tax_title_that_names_no_period_gives_a_finding() -> None:
+    url = f"{MEDIA}/20240101000000/form.pdf"
+    listing = parse_listing(WAGE, WAGE.listing_url, page(row(url, "Wage Tax reconciliation form")))
+    assert isinstance(listing, Listing), listing
+    (finding,) = plan_watch(SourceCatalog((WAGE,)), [listing], EMPTY, TODAY).findings
+    assert (finding.severity, finding.code, finding.subject) == (
+        Severity.WARN,
+        "names_no_period",
+        url,
+    )

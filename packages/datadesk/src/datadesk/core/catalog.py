@@ -7,6 +7,7 @@ from datetime import date
 from enum import StrEnum
 from re import compile, escape
 
+from checkedtables.refs import Sha256
 from checkedtables.table import RowKey
 from datadesk.core.domain import EditionKey
 from datadesk.core.periods import fiscal_year_of, month_ending, quarter_ending
@@ -14,7 +15,9 @@ from datadesk.core.vintage import VintagePolicy
 
 WAYBACK = "https://web.archive.org/web/"
 YEAR_MARK = "{fiscal_year}"
+HELD = "sha256:"
 _CAPTURE = compile(rf"{escape(WAYBACK)}\d{{14}}id_/https?://\S+")
+_STAMP = compile(r"\d{14}")
 
 
 class ListingShape(StrEnum):
@@ -35,15 +38,14 @@ class Capture:
     Attributes
     ----------
     period_end : date
-        The last day of the quarter the report covers. Its edition runs from the first day of
-        that quarter.
+        The last day of the period the report covers, which must end a quarter.
     url : str
         The capture's address, ``https://web.archive.org/web/<stamp>id_/<the file's address>``,
         where the stamp is the capture's 14 digits and ``id_`` asks for the bytes as captured.
     title : str
         The title the index line carries, since no listing gives one.
     found_on : str
-        The address of the page that links the file, as the Wayback Machine captured it.
+        The address of the page that links the file: the publisher's, or a capture of it.
 
     Raises
     ------
@@ -73,8 +75,8 @@ class Capture:
         return self.url.removeprefix(WAYBACK)[:14]
 
     def edition(self, series: str) -> EditionKey:
-        """Return the edition of the series whose quarter ends on `period_end`."""
-        return EditionKey(series, quarter_ending(self.period_end))
+        """Return the edition of the series that ends on `period_end`."""
+        return _edition(series, self.period_end)
 
 
 @dataclass(frozen=True, slots=True)
@@ -112,8 +114,71 @@ class Mistitled:
             raise ValueError("a mistitled file needs a reason")
 
     def edition(self, series: str) -> EditionKey:
-        """Return the edition of the series whose month ends on `period_end`."""
-        return EditionKey(series, month_ending(self.period_end))
+        """Return the edition of the series that ends on `period_end`."""
+        return _edition(series, self.period_end)
+
+
+@dataclass(frozen=True, slots=True)
+class Held:
+    """A report that no known address serves, as a copy that the saved folder holds by its sha256.
+
+    The City put the wage report of June 2026 at the address of its report of June 2024, and the
+    archive has no other address of the older file (WAGE-Q10). A `Capture` needs an address of the
+    bytes, so here their sha256 names them.
+
+    Attributes
+    ----------
+    period_end : date
+        The last day of the month the report runs through.
+    sha256 : Sha256
+        The copy's sha256. `plan_fetch` refuses any other bytes.
+    title : str
+        The publisher's title for the report, which the index line carries.
+    listed_at : str
+        The 14-digit upload stamp under which the publisher listed the report.
+    reason : str
+        What is known of the copy, and of the address that no longer serves it.
+
+    Raises
+    ------
+    ValueError
+        When `period_end` ends no month, `listed_at` is no stamp, or `title` or `reason` is empty.
+    """
+
+    period_end: date
+    sha256: Sha256
+    title: str
+    listed_at: str
+    reason: str
+
+    def __post_init__(self) -> None:
+        """Refuse a day that ends no month, a stamp of another form, and empty text."""
+        month_ending(self.period_end)
+        if _STAMP.fullmatch(self.listed_at) is None:
+            raise ValueError(f"{self.listed_at!r} is not a stamp of 14 digits")
+        if not self.title:
+            raise ValueError("a held copy needs a title")
+        if not self.reason:
+            raise ValueError("a held copy needs a reason")
+
+    @property
+    def address(self) -> str:
+        """What a fetch asks for in place of a URL, as `held_address` writes it."""
+        return held_address(self.sha256)
+
+    def edition(self, series: str) -> EditionKey:
+        """Return the edition of the series that ends on `period_end`."""
+        return _edition(series, self.period_end)
+
+
+def held_address(sha: Sha256) -> str:
+    """Return the name under which a fetch asks for the held copy with this sha256."""
+    return f"{HELD}{sha}"
+
+
+def _edition(series: str, end: date) -> EditionKey:
+    """Return the edition that ends on a day: a quarter of the QCMR, or a month of any other."""
+    return EditionKey(series, quarter_ending(end) if series == "qcmr" else month_ending(end))
 
 
 @dataclass(frozen=True, slots=True)
@@ -127,6 +192,9 @@ class SourceEntry:
     listing_url
         The address of the listing page. An address that holds `YEAR_MARK` is a page for each
         fiscal year, and `listing_urls` gives them.
+    other_listing_urls
+        The addresses of the later pages of a source that has several and names each, oldest
+        first. The slugs of the tax pages follow no one form (RTT-Q01).
     category
         For a document-finder listing, the category whose documents are read, and empty for any
         other shape.
@@ -136,6 +204,8 @@ class SourceEntry:
         The reports of its series that the listing lacks, each a Wayback capture.
     mistitled
         The listed files whose title names the wrong month.
+    held
+        The reports of its series that no known address serves, each a copy named by its sha256.
     """
 
     id: str
@@ -146,15 +216,17 @@ class SourceEntry:
     first_period_end: date
     captures: tuple[Capture, ...] = ()
     mistitled: tuple[Mistitled, ...] = ()
+    held: tuple[Held, ...] = ()
+    other_listing_urls: tuple[str, ...] = ()
 
     def listing_urls(self, today: date) -> tuple[str, ...]:
-        """Return the address of each listing page, in fiscal-year order.
+        """Return the address of each listing page, oldest first.
 
         A source with `YEAR_MARK` in its address has one page for each fiscal year, from the year
-        of `first_period_end` to the year of `today`. Any other source has one page.
+        of `first_period_end` to the year of `today`. Any other source has the pages it names.
         """
         if YEAR_MARK not in self.listing_url:
-            return (self.listing_url,)
+            return (self.listing_url, *self.other_listing_urls)
         years = range(fiscal_year_of(self.first_period_end), fiscal_year_of(today) + 1)
         return tuple(self.listing_url.replace(YEAR_MARK, str(year)) for year in years)
 

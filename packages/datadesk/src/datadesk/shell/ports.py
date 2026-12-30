@@ -36,7 +36,8 @@ class Http(Protocol):
     def get(self, url: str) -> HttpResponse:
         """Return the status and body that `url` answers with.
 
-        A failure to get any answer raises EffectError.
+        `url` may be a `held_address`, which only a saved folder answers with a copy. A failure to
+        get any answer raises EffectError.
         """
         ...
 

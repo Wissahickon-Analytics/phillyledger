@@ -94,7 +94,7 @@ class DocumentVersion:
         upload stamp in the URL's path, the latest of the stamps at which each of `urls` joined
         the line.
     urls
-        Every URL that served these bytes, on the canonical host.
+        Every URL that served these bytes, on the canonical host. A copy held by hand has none.
     title
         The listing's title for the file, as printed.
     printed_period
