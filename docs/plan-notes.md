@@ -440,18 +440,17 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     it is added. December 2022 prints PCT over TO MEET CURRENT ESTIMATE, and August, September and
     October 2026 print FY2027 ADAPTED BUDGET.
   - `core/release/plan.py::_null_notes` writes no manifest note for a dash or an N/A row.
-- **What S9-E still needs after the paid OCR run** (December 30, 2026). The 134 School reports that
-  read their text layer parse with no finding that blocks, and the other 11 wait for their envelopes.
-  - `test_each_inventoried_school_edition_parses` fails for those 11 alone until the run.
-  - Two pages draw the labels of the Use and Occupancy tax cut. June 2016 shows a sliver of the C and
-    of the P after `USE AND OCCUPANCY TAX:`, and its text layer has both letters. May 2018 shows the
-    upper half of the three labels. OCR may read them wrong, and an `edition_labels` line can name
-    what it reads.
-  - The count of each line of `docs/evidence/resolved/collections_school.tsv` over the 142 reports.
-    The counts there are of the 126, but that of December 2022.
-  - The old release's June 2021, June 2022 and June 2023 are other reports, in the ordinary form
-    with no accruals. The comparison stops on them, since the close prints no month's increase.
-  - `test_every_edition_of_every_dataset_releases`.
+- **What S9-E still needs** (December 30, 2026). All 145 School reports parse, and the gates of 134
+  pass. The other 11 are the reports that read OCR.
+  - 34 numbers of `TOTAL REVENUE` and of two totals of February 2017 wait for the panel's rule. OCR
+    read 26 with a confidence under 95, and 8 with points for commas.
+  - 61 dashes. OCR read 56 with a confidence under 95 and no word for 5. No record can accept a dash
+    and the panel's candidates are numbers, so the rule for them is a call.
+  - The acknowledgment of the four lines of May 2018 (MSCH-Q50).
+  - Until then `test_each_inventoried_school_edition_parses` and
+    `test_every_cell_of_the_school_reports_matches_the_old_release` fail for those 11 alone.
+  - `test_every_edition_of_every_dataset_releases` counts the City's 147 reports too, so it needs the
+    rebase on S9-D.
   - `test_two_columns_of_one_table_never_share_a_description` fails here until the rebase on S9-D
     brings the City's two eras. The School's are in it.
 - **The step 5 follow-ups that belong to a later step, for the plans of steps 6, 7, 8, 9, 10

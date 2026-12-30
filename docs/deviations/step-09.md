@@ -258,3 +258,22 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   no other number. December 2022 has 16, resolved as `file_replaced` in
   `docs/evidence/resolved/collections_school.tsv`: what is left and the percent now read the
   revised budget (MSCH-Q48). The three Junes are now closes with accruals.
+- **The 11 scans key the lines that their pages cut** (December 30, 2026, S9-E). Two captions take
+  what OCR reads of BUDGET and COLL., and five edition labels name what it reads of the Use and
+  Occupancy lines (MSCH-Q49). June 2016 cuts both lines after `TAX:`, so the prior line now matches
+  only within the current one, which prints just above it in every report. All 145 reports parse,
+  and the six Use and Occupancy sums of April and November 2016 pass with no acknowledgment.
+  `test_each_inventoried_school_edition_parses` and
+  `test_the_use_and_occupancy_sums_of_april_and_november_2016_need_no_acknowledgment`.
+- **The comparison reads every cell of the old School release** (December 30, 2026, S9-E). The old
+  release holds 21,272 cells of 142 reports. The three replaced Junes joined the comparison: 240
+  cells print another number, and the close prints no column for 84, which the new rule
+  `column_gone` counts. The old release ran 16 cells of April and November 2016 and of May and June
+  2017 together with a second print or the column beside them, and 77,500,000 is one of them, where
+  the page prints a budget of 7,500,000 for November 2016. `number_in` took the first of two numbers
+  in one text, which hid two of the 16, and it now takes neither.
+  `test_every_cell_of_the_school_reports_matches_the_old_release`.
+- **June 2016's one budget column is the budget** (December 30, 2026, S9-E). The page prints FY2016
+  BUDGET ESTIMATE, as the other reports of the year do, so its 15 cells are published as `budget`.
+  The old release files them with the current estimates. The column's total is 954,413,000, and May
+  2016 prints 937,576,000. A choice of the build. Design section 5.3.
