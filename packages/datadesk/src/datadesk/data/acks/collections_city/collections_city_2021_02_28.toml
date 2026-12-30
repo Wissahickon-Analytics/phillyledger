@@ -1,7 +1,7 @@
 [[acknowledgment]]
 id = "collections-city-2021-02-total-general-fund-and-pica"
 kind = "source_arithmetic"
-reason = "Publisher spreadsheet formula defect. Printed category evidence sums to 3,162,973,117 in the prior-year fiscal-year-to-date column, while the source parent prints 3,162,973,061, a 56-dollar shortfall."
+reason = "Publisher spreadsheet formula defect. Printed category evidence sums to 3,162,973,117 in the fiscal-year-to-date column, while the source parent prints 3,162,973,061, a 56-dollar shortfall."
 reviewed_by = "S9-D"
 reviewed_on = 2026-12-30
 
