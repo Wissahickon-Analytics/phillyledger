@@ -80,7 +80,6 @@ def _money(name: str, caption: str, presence: Presence = Presence.REQUIRED) -> C
     )
 
 
-# Each pattern is matched on the first line of its caption (F042).
 _LEAD = (
     _money(
         "prior_year_final",
@@ -224,8 +223,6 @@ _GENERAL_FUND_PARKING = (
 _DEDICATED_PARKING = (RowKey.of(block="dedicated_funds", tax="parking_lot"),)
 # MCITY-Q32: some years print these amounts at a tax's total and none on its lines.
 _AT_TOTALS_ALONE = ("prior_year_final", "budget", "current_estimate", "revised_budget")
-# The lowest subtotal of each block between the GENERAL FUND heading and the total, and each line
-# in no block. `PlusLines` takes the lines under a subtotal where they print a value.
 _GFP_BLOCKS = (
     RowKey.of(line="total", tax="real_estate"),
     *_totals("city"),
@@ -253,8 +250,9 @@ def checks_for(era: str, period: Period) -> CheckSet:
 
     A total is the sum of its parts to the dollar and rounding. The statement prints TOTAL GENERAL
     FUND AND PICA over no list of its parts, so that total is held to every line above it that adds
-    into it (MCITY A8, call 5 of ``docs/plans/step-09.md``). The lines take PICA's share from its
-    own lines and never from a LESS row. The City's total of the three taxes is the gross line less
+    into it (MCITY A8, call 8 of ``docs/plans/step-09.md``). A block adds by its lines, or by its
+    lowest subtotal in a column that the lines leave blank. PICA's share comes from its own lines
+    and never from a LESS row. The City's total of the three taxes is the gross line less
     PICA's part, as the page prints them one under the other (A4). From July 2023 to June 2024 the
     two parking lines print no increase over a printed year before, so no list of parts makes the
     increase of a total that holds them, and `fytd_increase` alone holds that column.

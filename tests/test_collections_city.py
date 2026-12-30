@@ -28,8 +28,7 @@ from datadesk.core.tables.collections_common import opens_known_row
 PAGES = {end: pages for (series, end), pages in fixture_pages().items() if series == TABLE}
 FEBRUARY_2016, JULY_2024 = date(2016, 2, 29), date(2024, 7, 31)
 WHOLE = {FEBRUARY_2016: 80, JULY_2024: 92}
-# The block heading of its one page prints on the page before, which no fixture holds.
-JANUARY_2020 = date(2020, 1, 31)
+HEADING_NOT_HELD = date(2020, 1, 31)
 DEDICATED = "block=dedicated_funds|"
 TAXES = "tax=wage_earnings_net_profits"
 
@@ -83,7 +82,7 @@ def blocking(findings: Sequence[Finding]) -> list[Finding]:
     return [finding for finding in findings if finding.severity is Severity.BLOCK]
 
 
-@pytest.mark.parametrize("end", [each for each in PAGES if each != JANUARY_2020], ids=str)
+@pytest.mark.parametrize("end", [each for each in PAGES if each != HEADING_NOT_HELD], ids=str)
 def test_each_city_fixture_parses(end: date) -> None:
     result = parsed(end).result
     assert isinstance(result, Parsed | Failed), result

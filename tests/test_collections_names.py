@@ -14,7 +14,7 @@ from typing import Any, NamedTuple
 import pyarrow.parquet as pq
 import pytest
 from pyarrow import BufferReader
-from tests.test_collections_city import JANUARY_2020, PAGES, parsed, table
+from tests.test_collections_city import HEADING_NOT_HELD, PAGES, parsed, table
 from tests.test_positions_names import ARCHIVE, MANIFEST_SHA256, OLD_RELEASE, unique
 
 from checkedtables.cells import Amount, Blank, Cell, Dash, NotApplicable, Unreadable
@@ -28,7 +28,6 @@ REPO = Path(__file__).parents[1]
 BASELINE = REPO / "docs/evidence/baseline/collections_city_2026.08.02.tsv"
 RESOLVED = REPO / "docs/evidence/resolved/collections_city.tsv"
 OLD_CELLS, OLD_ROWS, OLD_EDITIONS = 95_380, 10_587, 143
-# The old release gives a column whose caption it could not read no role, only its place.
 UNKNOWN = ("column_1", "column_2")
 COLUMNS = {
     "prior_year_final": ("prior_year_final",),
@@ -248,7 +247,9 @@ def test_the_baseline_is_the_pinned_old_release() -> None:
 
 def test_every_cell_of_the_table_matches_the_old_release() -> None:
     used: Counter[str] = Counter()
-    built = [end for end in PAGES if end != JANUARY_2020 and isinstance(parsed(end).result, Parsed)]
+    built = [
+        end for end in PAGES if end != HEADING_NOT_HELD and isinstance(parsed(end).result, Parsed)
+    ]
     assert len(built) == 16
     for end in built:
         for difference in differences(edition(end), table(end), used):
