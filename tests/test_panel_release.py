@@ -491,7 +491,7 @@ def test_the_counts_of_the_note_are_the_checkout_s() -> None:
     assert notes.proven == GradeCount(len(left), sum(left.values()), len(left))
     fy2008 = [each for each in scored_cells(PANEL) if each.score.edition in FY2008]
     assert notes.scored == count_grade(fy2008, THRESHOLDS, Grade.UNCERTAIN)
-    assert (notes.scored, notes.proven) == (GradeCount(103, 88, 103), GradeCount(311, 264, 311))
+    assert (notes.scored, notes.proven) == (GradeCount(103, 88, 103), GradeCount(316, 266, 316))
 
 
 @pytest.mark.parametrize("fault", ["another_pick", "a_missing_file"])
@@ -858,7 +858,7 @@ def test_the_files_of_2006_end_with_the_records_of_the_rule() -> None:
 @pytest.mark.enable_socket
 def test_fy2007_records_are_what_decide_prints() -> None:
     printed = decide_command(held_deps(), repo(), REPO)
-    assert_the_files_end_with(printed, {MARCH: 883, JUNE: 1_481})
+    assert_the_files_end_with(printed, {MARCH: 896, JUNE: 1_510})
 
 
 def assert_the_next_batch_is_the_second_pass(first: int, records: int) -> None:

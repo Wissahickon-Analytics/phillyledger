@@ -2417,9 +2417,9 @@ page = 23
 box = [409.87, 136.04, 413.57, 140.82]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance misses an operand beside an unsure cell and ytd_variance of dept=phl_dept_auditing_city_controllers_office in ytd_variance fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance passes beside an unsure cell and ytd_variance of dept=phl_dept_auditing_city_controllers_office in ytd_variance passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_auditing_city_controllers_office_adopted"
@@ -2599,7 +2599,7 @@ seen = "217,035"
 reading = "217085"
 grade = "uncertain"
 others = ["217035", "217086"]
-reason = "The panel rule reads 217085 and grades it uncertain. The reads are astra 217,08[56] and 217,085, sol 217,086 and 217,085, opus 217,0[38]5 and 217,0[38]5, OCR 217,035 and the classifier's votes 2:9|1:9|7:9|0:9|8:9|5:9. With 217085, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of dept=phl_dept_l_and_i_board_of_l_and_i_review in ytd_variance passes beside an unsure cell. With 217035, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of dept=phl_dept_l_and_i_board_of_l_and_i_review in ytd_variance fails beside an unsure cell. With 217086, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of dept=phl_dept_l_and_i_board_of_l_and_i_review in ytd_variance fails beside an unsure cell."
+reason = "The panel rule reads 217085 and grades it uncertain. The reads are astra 217,08[56] and 217,085, sol 217,086 and 217,085, opus 217,0[38]5 and 217,0[38]5, OCR 217,035 and the classifier's votes 2:9|1:9|7:9|0:9|8:9|5:9. With 217085, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of dept=phl_dept_l_and_i_board_of_l_and_i_review in ytd_variance passes. With 217035, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of dept=phl_dept_l_and_i_board_of_l_and_i_review in ytd_variance fails. With 217086, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of dept=phl_dept_l_and_i_board_of_l_and_i_review in ytd_variance fails."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_l_and_i_board_of_l_and_i_review_ytd_variance"
@@ -2609,9 +2609,9 @@ page = 23
 box = [409.90, 150.55, 413.99, 155.59]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance misses an operand beside an unsure cell and ytd_variance of dept=phl_dept_l_and_i_board_of_l_and_i_review in ytd_variance fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance passes beside an unsure cell and ytd_variance of dept=phl_dept_l_and_i_board_of_l_and_i_review in ytd_variance passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_l_and_i_board_of_l_and_i_review_projection"
@@ -2623,7 +2623,7 @@ seen = "217,095"
 reading = "217085"
 grade = "uncertain"
 others = ["217095", "217086", "217096"]
-reason = "The panel rule reads 217085 and grades it uncertain. The reads are astra 217,085 and 217,085, sol 217,096 and 217,086, opus 217,0[89][56] and 217,0[89]5, OCR 217,095 and the classifier's votes 2:9|1:9|7:9|0:9|8:5,9:4|5:9. With 217085, departments_add_up of line=total_general_fund in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_l_and_i_board_of_l_and_i_review in projection_vs_adopted passes beside an unsure cell and projection_vs_target of dept=phl_dept_l_and_i_board_of_l_and_i_review in projection_vs_target passes beside an unsure cell. With 217095, departments_add_up of line=total_general_fund in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_l_and_i_board_of_l_and_i_review in projection_vs_adopted fails beside an unsure cell and projection_vs_target of dept=phl_dept_l_and_i_board_of_l_and_i_review in projection_vs_target fails beside an unsure cell. With 217086, departments_add_up of line=total_general_fund in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_l_and_i_board_of_l_and_i_review in projection_vs_adopted fails beside an unsure cell and projection_vs_target of dept=phl_dept_l_and_i_board_of_l_and_i_review in projection_vs_target fails beside an unsure cell. With 217096, departments_add_up of line=total_general_fund in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_l_and_i_board_of_l_and_i_review in projection_vs_adopted fails beside an unsure cell and projection_vs_target of dept=phl_dept_l_and_i_board_of_l_and_i_review in projection_vs_target fails beside an unsure cell."
+reason = "The panel rule reads 217085 and grades it uncertain. The reads are astra 217,085 and 217,085, sol 217,096 and 217,086, opus 217,0[89][56] and 217,0[89]5, OCR 217,095 and the classifier's votes 2:9|1:9|7:9|0:9|8:5,9:4|5:9. With 217085, departments_add_up of line=total_general_fund in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_l_and_i_board_of_l_and_i_review in projection_vs_adopted passes beside an unsure cell and projection_vs_target of dept=phl_dept_l_and_i_board_of_l_and_i_review in projection_vs_target passes. With 217095, departments_add_up of line=total_general_fund in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_l_and_i_board_of_l_and_i_review in projection_vs_adopted fails beside an unsure cell and projection_vs_target of dept=phl_dept_l_and_i_board_of_l_and_i_review in projection_vs_target fails. With 217086, departments_add_up of line=total_general_fund in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_l_and_i_board_of_l_and_i_review in projection_vs_adopted fails beside an unsure cell and projection_vs_target of dept=phl_dept_l_and_i_board_of_l_and_i_review in projection_vs_target fails. With 217096, departments_add_up of line=total_general_fund in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_l_and_i_board_of_l_and_i_review in projection_vs_adopted fails beside an unsure cell and projection_vs_target of dept=phl_dept_l_and_i_board_of_l_and_i_review in projection_vs_target fails."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_l_and_i_board_of_l_and_i_review_projection_vs_adopted"
@@ -2645,9 +2645,9 @@ page = 23
 box = [661.48, 152.02, 665.46, 157.07]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target misses an operand beside an unsure cell and projection_vs_target of dept=phl_dept_l_and_i_board_of_l_and_i_review in projection_vs_target fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target passes beside an unsure cell and projection_vs_target of dept=phl_dept_l_and_i_board_of_l_and_i_review in projection_vs_target passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_board_of_revision_of_taxes_prior_actual"
@@ -2695,7 +2695,7 @@ seen = "9,694,239"
 reading = "9594239"
 grade = "uncertain"
 others = ["9894239", "9694239"]
-reason = "The panel rule reads 9594239 and grades it uncertain. The reads are astra 9,[56]94,239 and 9,694,239, sol 9,594,239 and 9,[68]94,239, opus 9,594,239 and 9,594,239, OCR 9,694,239 and the classifier's votes 9:8,0:1|5:8,8:1|9:8,0:1|4:9|2:9|3:9|9:9. With 9594239, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_board_of_revision_of_taxes in projection_vs_target passes beside an unsure cell. With 9894239, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_board_of_revision_of_taxes in projection_vs_target fails beside an unsure cell. With 9694239, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_board_of_revision_of_taxes in projection_vs_target fails beside an unsure cell."
+reason = "The panel rule reads 9594239 and grades it uncertain. The reads are astra 9,[56]94,239 and 9,694,239, sol 9,594,239 and 9,[68]94,239, opus 9,594,239 and 9,594,239, OCR 9,694,239 and the classifier's votes 9:8,0:1|5:8,8:1|9:8,0:1|4:9|2:9|3:9|9:9. With 9594239, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_board_of_revision_of_taxes in projection_vs_target passes. With 9894239, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_board_of_revision_of_taxes in projection_vs_target fails. With 9694239, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_board_of_revision_of_taxes in projection_vs_target fails."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_board_of_revision_of_taxes_projection_vs_adopted"
@@ -2717,9 +2717,9 @@ page = 23
 box = [661.92, 159.40, 665.65, 164.42]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target misses an operand beside an unsure cell and projection_vs_target of dept=phl_dept_board_of_revision_of_taxes in projection_vs_target fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target passes beside an unsure cell and projection_vs_target of dept=phl_dept_board_of_revision_of_taxes in projection_vs_target passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_camp_william_penn_adopted"
@@ -2921,9 +2921,9 @@ page = 23
 box = [661.91, 181.34, 665.71, 186.39]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target misses an operand beside an unsure cell and projection_vs_target of dept=phl_dept_city_commissioners_election_board in projection_vs_target fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target passes beside an unsure cell and projection_vs_target of dept=phl_dept_city_commissioners_election_board in projection_vs_target passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_city_council_prior_actual"
@@ -2969,9 +2969,9 @@ page = 23
 box = [410.38, 186.98, 414.18, 191.73]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance misses an operand beside an unsure cell and ytd_variance of dept=phl_dept_city_council in ytd_variance fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance passes beside an unsure cell and ytd_variance of dept=phl_dept_city_council in ytd_variance passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_city_council_adopted"
@@ -3437,9 +3437,9 @@ page = 23
 box = [410.45, 237.76, 414.41, 242.61]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance misses an operand beside an unsure cell and ytd_variance of dept=phl_dept_clerk_of_quarter_sessions in ytd_variance fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance passes beside an unsure cell and ytd_variance of dept=phl_dept_clerk_of_quarter_sessions in ytd_variance passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_clerk_of_quarter_sessions_adopted"
@@ -3497,9 +3497,9 @@ page = 23
 box = [662.40, 239.60, 665.72, 244.63]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target misses an operand beside an unsure cell and projection_vs_target of dept=phl_dept_clerk_of_quarter_sessions in projection_vs_target fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target passes beside an unsure cell and projection_vs_target of dept=phl_dept_clerk_of_quarter_sessions in projection_vs_target passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_finance_community_college_subsidy_prior_actual"
@@ -3595,7 +3595,7 @@ seen = "31,199,538"
 reading = "31199538"
 grade = "uncertain"
 others = ["31199638"]
-reason = "The panel rule reads 31199538 and grades it uncertain. The reads are astra 31,199,638 and 31,199,638, sol 31,199,638 and 31,199,638, opus 31,199,[56]38 and 31,199,[65]38, OCR 31,199,538 and the classifier's votes 3:9|1:9|1:9|9:9|9:9|5:9|3:9|8:9. With 31199538, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_commerce_convention_center_subsidy in ytd_variance passes. With 31199638, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_commerce_convention_center_subsidy in ytd_variance fails."
+reason = "The panel rule reads 31199538 and grades it uncertain. The reads are astra 31,199,638 and 31,199,638, sol 31,199,638 and 31,199,638, opus 31,199,[56]38 and 31,199,[65]38, OCR 31,199,538 and the classifier's votes 3:9|1:9|1:9|9:9|9:9|5:9|3:9|8:9. With 31199538, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_commerce_convention_center_subsidy in ytd_variance passes beside an unsure cell. With 31199638, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_commerce_convention_center_subsidy in ytd_variance fails beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_commerce_convention_center_subsidy_ytd_variance"
@@ -3607,7 +3607,7 @@ seen = "o"
 reading = "0"
 grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR o and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance misses an operand beside an unsure cell and ytd_variance of dept=phl_dept_commerce_convention_center_subsidy in ytd_variance passes beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR o and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance misses an operand beside an unsure cell and ytd_variance of dept=phl_dept_commerce_convention_center_subsidy in ytd_variance misses an operand beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_commerce_convention_center_subsidy_adopted"
@@ -3809,9 +3809,9 @@ page = 23
 box = [410.58, 265.77, 414.53, 270.49]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance misses an operand beside an unsure cell and ytd_variance of dept=phl_dept_fairmount_park in ytd_variance fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance passes beside an unsure cell and ytd_variance of dept=phl_dept_fairmount_park in ytd_variance passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_fairmount_park_adopted"
@@ -3869,9 +3869,9 @@ page = 23
 box = [662.06, 267.32, 665.80, 272.20]
 seen = "o"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR o and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target passes beside an unsure cell and projection_vs_target of dept=phl_dept_fairmount_park in projection_vs_target fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR o and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target passes beside an unsure cell and projection_vs_target of dept=phl_dept_fairmount_park in projection_vs_target passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_finance_ytd_target"
@@ -3979,7 +3979,7 @@ seen = "35,000,000"
 reading = "35000000"
 grade = "uncertain"
 others = ["36000000"]
-reason = "The panel rule reads 35000000 and grades it uncertain. The reads are astra 36,000,000 and 36,000,000, sol 36,000,000 and 36,000,000, opus 3[56],000,000 and 3[56],000,000, OCR 35,000,000 and the classifier's votes 3:9|5:9|0:9|0:9|0:9|0:9|0:9|0:9. With 35000000, departments_add_up of line=total_general_fund in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_school_district_contribution in projection_vs_adopted passes beside an unsure cell and projection_vs_target of dept=phl_dept_finance_school_district_contribution in projection_vs_target passes. With 36000000, departments_add_up of line=total_general_fund in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_school_district_contribution in projection_vs_adopted fails beside an unsure cell and projection_vs_target of dept=phl_dept_finance_school_district_contribution in projection_vs_target fails."
+reason = "The panel rule reads 35000000 and grades it uncertain. The reads are astra 36,000,000 and 36,000,000, sol 36,000,000 and 36,000,000, opus 3[56],000,000 and 3[56],000,000, OCR 35,000,000 and the classifier's votes 3:9|5:9|0:9|0:9|0:9|0:9|0:9|0:9. With 35000000, departments_add_up of line=total_general_fund in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_school_district_contribution in projection_vs_adopted passes beside an unsure cell and projection_vs_target of dept=phl_dept_finance_school_district_contribution in projection_vs_target passes beside an unsure cell. With 36000000, departments_add_up of line=total_general_fund in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_school_district_contribution in projection_vs_adopted fails beside an unsure cell and projection_vs_target of dept=phl_dept_finance_school_district_contribution in projection_vs_target fails beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_finance_school_district_contribution_projection_vs_adopted"
@@ -4003,7 +4003,7 @@ seen = "0"
 reading = "0"
 grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target misses an operand beside an unsure cell and projection_vs_target of dept=phl_dept_finance_school_district_contribution in projection_vs_target passes beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target misses an operand beside an unsure cell and projection_vs_target of dept=phl_dept_finance_school_district_contribution in projection_vs_target misses an operand beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_finance_employee_benefits_prior_actual"
@@ -4253,9 +4253,9 @@ page = 23
 box = [528.68, 302.83, 559.95, 308.78]
 seen = "64,288,940"
 reading = "64288940"
-grade = "uncertain"
+grade = "proven"
 others = ["64286940", "64280940", "64289940", "84286940", "64286040", "84280940", "84288940", "84289940", "64280040", "64288040", "64289040", "84286040", "84280040", "84288040", "84289040", "64268940"]
-reason = "The panel rule reads 64288940 and grades it uncertain. The reads are astra 64,288,940 and 64,288,940, sol 64,288,940 and 64,288,940, opus 64,288,940 and 64,2[68]8,940, OCR 64,288,940 and the classifier's votes 6:5,8:3,5:1|4:9|2:9|8:9|6:3,8:2,0:2,9:2|9:6,0:3|4:9|0:9. With 64288940, components_add_up of dept=phl_dept_finance_employee_benefits in projection passes beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_adopted passes beside an unsure cell and projection_vs_target of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_target passes beside an unsure cell. With 64286940, components_add_up of dept=phl_dept_finance_employee_benefits in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_adopted fails beside an unsure cell and projection_vs_target of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_target fails beside an unsure cell. With 64280940, components_add_up of dept=phl_dept_finance_employee_benefits in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_adopted fails beside an unsure cell and projection_vs_target of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_target fails beside an unsure cell. With 64289940, components_add_up of dept=phl_dept_finance_employee_benefits in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_adopted fails beside an unsure cell and projection_vs_target of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_target fails beside an unsure cell. With 84286940, components_add_up of dept=phl_dept_finance_employee_benefits in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_adopted fails beside an unsure cell and projection_vs_target of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_target fails beside an unsure cell. With 64286040, components_add_up of dept=phl_dept_finance_employee_benefits in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_adopted fails beside an unsure cell and projection_vs_target of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_target fails beside an unsure cell. With 84280940, components_add_up of dept=phl_dept_finance_employee_benefits in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_adopted fails beside an unsure cell and projection_vs_target of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_target fails beside an unsure cell. With 84288940, components_add_up of dept=phl_dept_finance_employee_benefits in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_adopted fails beside an unsure cell and projection_vs_target of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_target fails beside an unsure cell. With 84289940, components_add_up of dept=phl_dept_finance_employee_benefits in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_adopted fails beside an unsure cell and projection_vs_target of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_target fails beside an unsure cell. With 64280040, components_add_up of dept=phl_dept_finance_employee_benefits in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_adopted fails beside an unsure cell and projection_vs_target of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_target fails beside an unsure cell. With 64288040, components_add_up of dept=phl_dept_finance_employee_benefits in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_adopted fails beside an unsure cell and projection_vs_target of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_target fails beside an unsure cell. With 64289040, components_add_up of dept=phl_dept_finance_employee_benefits in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_adopted fails beside an unsure cell and projection_vs_target of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_target fails beside an unsure cell. With 84286040, components_add_up of dept=phl_dept_finance_employee_benefits in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_adopted fails beside an unsure cell and projection_vs_target of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_target fails beside an unsure cell. With 84280040, components_add_up of dept=phl_dept_finance_employee_benefits in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_adopted fails beside an unsure cell and projection_vs_target of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_target fails beside an unsure cell. With 84288040, components_add_up of dept=phl_dept_finance_employee_benefits in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_adopted fails beside an unsure cell and projection_vs_target of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_target fails beside an unsure cell. With 84289040, components_add_up of dept=phl_dept_finance_employee_benefits in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_adopted fails beside an unsure cell and projection_vs_target of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_target fails beside an unsure cell. With 64268940, components_add_up of dept=phl_dept_finance_employee_benefits in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_adopted fails beside an unsure cell and projection_vs_target of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_target fails beside an unsure cell."
+reason = "The panel rule reads 64288940 and grades it proven. The reads are astra 64,288,940 and 64,288,940, sol 64,288,940 and 64,288,940, opus 64,288,940 and 64,2[68]8,940, OCR 64,288,940 and the classifier's votes 6:5,8:3,5:1|4:9|2:9|8:9|6:3,8:2,0:2,9:2|9:6,0:3|4:9|0:9. With 64288940, components_add_up of dept=phl_dept_finance_employee_benefits in projection passes beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_adopted passes and projection_vs_target of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_target passes beside an unsure cell. With 64286940, components_add_up of dept=phl_dept_finance_employee_benefits in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_adopted fails and projection_vs_target of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_target fails beside an unsure cell. With 64280940, components_add_up of dept=phl_dept_finance_employee_benefits in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_adopted fails and projection_vs_target of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_target fails beside an unsure cell. With 64289940, components_add_up of dept=phl_dept_finance_employee_benefits in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_adopted fails and projection_vs_target of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_target fails beside an unsure cell. With 84286940, components_add_up of dept=phl_dept_finance_employee_benefits in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_adopted fails and projection_vs_target of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_target fails beside an unsure cell. With 64286040, components_add_up of dept=phl_dept_finance_employee_benefits in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_adopted fails and projection_vs_target of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_target fails beside an unsure cell. With 84280940, components_add_up of dept=phl_dept_finance_employee_benefits in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_adopted fails and projection_vs_target of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_target fails beside an unsure cell. With 84288940, components_add_up of dept=phl_dept_finance_employee_benefits in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_adopted fails and projection_vs_target of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_target fails beside an unsure cell. With 84289940, components_add_up of dept=phl_dept_finance_employee_benefits in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_adopted fails and projection_vs_target of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_target fails beside an unsure cell. With 64280040, components_add_up of dept=phl_dept_finance_employee_benefits in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_adopted fails and projection_vs_target of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_target fails beside an unsure cell. With 64288040, components_add_up of dept=phl_dept_finance_employee_benefits in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_adopted fails and projection_vs_target of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_target fails beside an unsure cell. With 64289040, components_add_up of dept=phl_dept_finance_employee_benefits in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_adopted fails and projection_vs_target of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_target fails beside an unsure cell. With 84286040, components_add_up of dept=phl_dept_finance_employee_benefits in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_adopted fails and projection_vs_target of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_target fails beside an unsure cell. With 84280040, components_add_up of dept=phl_dept_finance_employee_benefits in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_adopted fails and projection_vs_target of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_target fails beside an unsure cell. With 84288040, components_add_up of dept=phl_dept_finance_employee_benefits in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_adopted fails and projection_vs_target of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_target fails beside an unsure cell. With 84289040, components_add_up of dept=phl_dept_finance_employee_benefits in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_adopted fails and projection_vs_target of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_target fails beside an unsure cell. With 64268940, components_add_up of dept=phl_dept_finance_employee_benefits in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_adopted fails and projection_vs_target of dept=phl_dept_finance_employee_benefits|line=fica in projection_vs_target fails beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_finance_employee_benefits_fica_projection_vs_target"
@@ -4985,9 +4985,9 @@ page = 23
 box = [662.36, 376.43, 666.17, 381.48]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target misses an operand beside an unsure cell and projection_vs_target of dept=phl_dept_fire in projection_vs_target fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target passes beside an unsure cell and projection_vs_target of dept=phl_dept_fire in projection_vs_target passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_first_judicial_district_prior_actual"
@@ -5275,7 +5275,7 @@ seen = "46,073,836"
 reading = "46073836"
 grade = "uncertain"
 others = ["46073036", "45073036", "46073636", "45073836", "46073038", "46073838", "48073836", "46073835", "45073038", "45073838", "48073636", "48073838", "46073635", "48073835", "48073635"]
-reason = "The panel rule reads 46073836 and grades it uncertain. The reads are astra 48,073,83[56] and 46,073,835, sol 48,073,836 and 48,073,83[68], opus 4[68],073,[68]3[56] and 4[68],073,83[68], OCR 46,073,836 and the classifier's votes 4:9|6:6,5:2,0:1|0:9|7:9|3:9|0:5,8:4|3:9|6:7,8:2. With 46073836, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target passes. With 46073036, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target fails. With 45073036, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target fails. With 46073636, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target fails. With 45073836, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target fails. With 46073038, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target fails. With 46073838, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target fails. With 48073836, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target fails. With 46073835, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target fails. With 45073038, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target fails. With 45073838, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target fails. With 48073636, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target fails. With 48073838, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target fails. With 46073635, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target fails. With 48073835, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target fails. With 48073635, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target fails."
+reason = "The panel rule reads 46073836 and grades it uncertain. The reads are astra 48,073,83[56] and 46,073,835, sol 48,073,836 and 48,073,83[68], opus 4[68],073,[68]3[56] and 4[68],073,83[68], OCR 46,073,836 and the classifier's votes 4:9|6:6,5:2,0:1|0:9|7:9|3:9|0:5,8:4|3:9|6:7,8:2. With 46073836, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target passes beside an unsure cell. With 46073036, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target fails beside an unsure cell. With 45073036, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target fails beside an unsure cell. With 46073636, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target fails beside an unsure cell. With 45073836, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target fails beside an unsure cell. With 46073038, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target fails beside an unsure cell. With 46073838, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target fails beside an unsure cell. With 48073836, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target fails beside an unsure cell. With 46073835, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target fails beside an unsure cell. With 45073038, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target fails beside an unsure cell. With 45073838, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target fails beside an unsure cell. With 48073636, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target fails beside an unsure cell. With 48073838, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target fails beside an unsure cell. With 46073635, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target fails beside an unsure cell. With 48073835, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target fails beside an unsure cell. With 48073635, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target fails beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_fleet_management_projection_vs_target"
@@ -5287,7 +5287,7 @@ seen = "o"
 reading = "0"
 grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR o and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target misses an operand beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target passes beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR o and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target misses an operand beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target misses an operand beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_fleet_vehicle_lease_purchase_ytd_target"
@@ -5335,7 +5335,7 @@ seen = "12,000,000"
 reading = "12600000"
 grade = "uncertain"
 others = ["12000000", "12000003"]
-reason = "The panel rule reads 12600000 and grades it uncertain. The reads are astra 12,000,000 and 12,000,00[03], sol 12,000,000 and 12,000,000, opus 12,[06]00,000 and 12,[06]00,000, OCR 12,000,000 and the classifier's votes 1:9|2:9|6:6,0:3|0:9|0:9|0:9|0:9|0:9. With 12600000, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_vehicle_lease_purchase in projection_vs_target passes beside an unsure cell. With 12000000, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_vehicle_lease_purchase in projection_vs_target fails beside an unsure cell. With 12000003, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_vehicle_lease_purchase in projection_vs_target fails beside an unsure cell."
+reason = "The panel rule reads 12600000 and grades it uncertain. The reads are astra 12,000,000 and 12,000,00[03], sol 12,000,000 and 12,000,000, opus 12,[06]00,000 and 12,[06]00,000, OCR 12,000,000 and the classifier's votes 1:9|2:9|6:6,0:3|0:9|0:9|0:9|0:9|0:9. With 12600000, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_vehicle_lease_purchase in projection_vs_target passes. With 12000000, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_vehicle_lease_purchase in projection_vs_target fails. With 12000003, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_vehicle_lease_purchase in projection_vs_target fails."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_fleet_vehicle_lease_purchase_projection_vs_adopted"
@@ -5357,9 +5357,9 @@ page = 23
 box = [661.87, 426.74, 665.75, 431.81]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target misses an operand beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_vehicle_lease_purchase in projection_vs_target fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target passes beside an unsure cell and projection_vs_target of dept=phl_dept_fleet_vehicle_lease_purchase in projection_vs_target passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_free_library_prior_actual"
@@ -5405,9 +5405,9 @@ page = 23
 box = [410.57, 432.76, 414.63, 437.84]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance misses an operand beside an unsure cell and ytd_variance of dept=phl_dept_free_library in ytd_variance fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance passes beside an unsure cell and ytd_variance of dept=phl_dept_free_library in ytd_variance passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_free_library_adopted"
@@ -5503,7 +5503,7 @@ seen = "26,000"
 reading = "25000"
 grade = "uncertain"
 others = ["26000", "28000"]
-reason = "The panel rule reads 25000 and grades it uncertain. The reads are astra 26,000 and 2[68],000, sol 26,000 and 26,000, opus 2[56],000 and 2[68],000, OCR 26,000 and the classifier's votes 2:9|8:6,5:2,6:1|0:9|0:9|0:9. With 25000, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of dept=phl_dept_finance_hero_scholarship_awards in ytd_variance passes beside an unsure cell. With 26000, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell, ytd_variance of dept=phl_dept_finance_hero_scholarship_awards in ytd_variance fails beside an unsure cell, qcmr:2008-03-31:none prints it and qcmr:2008-06-30:none prints it. With 28000, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell, ytd_variance of dept=phl_dept_finance_hero_scholarship_awards in ytd_variance fails beside an unsure cell and qcmr:2007-09-30:none prints it."
+reason = "The panel rule reads 25000 and grades it uncertain. The reads are astra 26,000 and 2[68],000, sol 26,000 and 26,000, opus 2[56],000 and 2[68],000, OCR 26,000 and the classifier's votes 2:9|8:6,5:2,6:1|0:9|0:9|0:9. With 25000, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of dept=phl_dept_finance_hero_scholarship_awards in ytd_variance passes. With 26000, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell, ytd_variance of dept=phl_dept_finance_hero_scholarship_awards in ytd_variance fails, qcmr:2008-03-31:none prints it and qcmr:2008-06-30:none prints it. With 28000, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell, ytd_variance of dept=phl_dept_finance_hero_scholarship_awards in ytd_variance fails and qcmr:2007-09-30:none prints it."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_finance_hero_scholarship_awards_ytd_variance"
@@ -5513,9 +5513,9 @@ page = 23
 box = [410.61, 447.44, 414.54, 452.37]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance misses an operand beside an unsure cell and ytd_variance of dept=phl_dept_finance_hero_scholarship_awards in ytd_variance fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance passes beside an unsure cell and ytd_variance of dept=phl_dept_finance_hero_scholarship_awards in ytd_variance passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_human_relations_commission_ytd_target"
@@ -5549,9 +5549,9 @@ page = 23
 box = [410.53, 454.61, 414.55, 459.68]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance misses an operand beside an unsure cell and ytd_variance of dept=phl_dept_human_relations_commission in ytd_variance fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance passes beside an unsure cell and ytd_variance of dept=phl_dept_human_relations_commission in ytd_variance passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_human_relations_commission_adopted"
@@ -5609,9 +5609,9 @@ page = 23
 box = [661.80, 455.99, 665.56, 461.05]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target misses an operand beside an unsure cell and projection_vs_target of dept=phl_dept_human_relations_commission in projection_vs_target fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target passes beside an unsure cell and projection_vs_target of dept=phl_dept_human_relations_commission in projection_vs_target passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_human_services_ytd_target"
@@ -5719,7 +5719,7 @@ seen = "12,557,638"
 reading = "12567838"
 grade = "agreed"
 others = ["12587835", "12587838", "12557835", "12567835", "12557838", "12587638", "12567638", "12557638", "12587630", "12557636", "12567630", "12567636", "12657638", "12657630"]
-reason = "The panel rule reads 12567838 and grades it agreed. The reads are astra 12,657,63[08] and 12,567,63[08], sol 12,567,638 and 12,587,63[08], opus 12,5[56]7,63[68] and 12,5[56]7,63[8], OCR 12,557,638 and the classifier's votes 1:9|2:9|5:9|8:5,5:2,6:2|7:9|8:8,0:1|3:9|5:5,8:4. With 12567838, components_add_up of dept=phl_dept_human_services in prior_actual passes beside an unsure cell, qcmr:2006-09-30:none prints it, qcmr:2006-12-31:none prints it and qcmr:2007-03-31:none prints it. With 12587835, components_add_up of dept=phl_dept_human_services in prior_actual fails beside an unsure cell. With 12587838, components_add_up of dept=phl_dept_human_services in prior_actual fails beside an unsure cell. With 12557835, components_add_up of dept=phl_dept_human_services in prior_actual fails beside an unsure cell. With 12567835, components_add_up of dept=phl_dept_human_services in prior_actual fails beside an unsure cell. With 12557838, components_add_up of dept=phl_dept_human_services in prior_actual fails beside an unsure cell. With 12587638, components_add_up of dept=phl_dept_human_services in prior_actual fails beside an unsure cell. With 12567638, components_add_up of dept=phl_dept_human_services in prior_actual fails beside an unsure cell. With 12557638, components_add_up of dept=phl_dept_human_services in prior_actual fails beside an unsure cell. With 12587630, components_add_up of dept=phl_dept_human_services in prior_actual fails beside an unsure cell. With 12557636, components_add_up of dept=phl_dept_human_services in prior_actual fails beside an unsure cell. With 12567630, components_add_up of dept=phl_dept_human_services in prior_actual fails beside an unsure cell. With 12567636, components_add_up of dept=phl_dept_human_services in prior_actual fails beside an unsure cell. With 12657638, components_add_up of dept=phl_dept_human_services in prior_actual fails beside an unsure cell. With 12657630, components_add_up of dept=phl_dept_human_services in prior_actual fails beside an unsure cell."
+reason = "The panel rule reads 12567838 and grades it agreed. The reads are astra 12,657,63[08] and 12,567,63[08], sol 12,567,638 and 12,587,63[08], opus 12,5[56]7,63[68] and 12,5[56]7,63[8], OCR 12,557,638 and the classifier's votes 1:9|2:9|5:9|8:5,5:2,6:2|7:9|8:8,0:1|3:9|5:5,8:4. With 12567838, components_add_up of dept=phl_dept_human_services in prior_actual misses an operand beside an unsure cell, qcmr:2006-09-30:none prints it, qcmr:2006-12-31:none prints it and qcmr:2007-03-31:none prints it. With 12587835, components_add_up of dept=phl_dept_human_services in prior_actual misses an operand beside an unsure cell. With 12587838, components_add_up of dept=phl_dept_human_services in prior_actual misses an operand beside an unsure cell. With 12557835, components_add_up of dept=phl_dept_human_services in prior_actual misses an operand beside an unsure cell. With 12567835, components_add_up of dept=phl_dept_human_services in prior_actual misses an operand beside an unsure cell. With 12557838, components_add_up of dept=phl_dept_human_services in prior_actual misses an operand beside an unsure cell. With 12587638, components_add_up of dept=phl_dept_human_services in prior_actual misses an operand beside an unsure cell. With 12567638, components_add_up of dept=phl_dept_human_services in prior_actual misses an operand beside an unsure cell. With 12557638, components_add_up of dept=phl_dept_human_services in prior_actual misses an operand beside an unsure cell. With 12587630, components_add_up of dept=phl_dept_human_services in prior_actual misses an operand beside an unsure cell. With 12557636, components_add_up of dept=phl_dept_human_services in prior_actual misses an operand beside an unsure cell. With 12567630, components_add_up of dept=phl_dept_human_services in prior_actual misses an operand beside an unsure cell. With 12567636, components_add_up of dept=phl_dept_human_services in prior_actual misses an operand beside an unsure cell. With 12657638, components_add_up of dept=phl_dept_human_services in prior_actual misses an operand beside an unsure cell. With 12657630, components_add_up of dept=phl_dept_human_services in prior_actual misses an operand beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_human_services_administration_and_management_ytd_target"
@@ -5851,7 +5851,7 @@ seen = "115,539,493"
 reading = "115539493"
 grade = "agreed"
 others = []
-reason = "The panel rule reads 115539493 and grades it agreed. The reads are astra 115,539,493 and 115,539,493, sol 115,539,493 and 115,539,493, opus 115,539,493 and 115,539,493, OCR 115,539,493 and the classifier's votes 1:9|1:9|5:9|5:9|3:9|9:9|4:9|9:9|3:9. With 115539493, components_add_up of dept=phl_dept_human_services in prior_actual passes beside an unsure cell, qcmr:2006-12-31:none prints it and qcmr:2007-03-31:none prints it."
+reason = "The panel rule reads 115539493 and grades it agreed. The reads are astra 115,539,493 and 115,539,493, sol 115,539,493 and 115,539,493, opus 115,539,493 and 115,539,493, OCR 115,539,493 and the classifier's votes 1:9|1:9|5:9|5:9|3:9|9:9|4:9|9:9|3:9. With 115539493, components_add_up of dept=phl_dept_human_services in prior_actual misses an operand beside an unsure cell, qcmr:2006-12-31:none prints it and qcmr:2007-03-31:none prints it."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_human_services_juvenile_justice_services_ytd_target"
@@ -5911,7 +5911,7 @@ seen = "333,407,556"
 reading = "333407556"
 grade = "agreed"
 others = ["333407558"]
-reason = "The panel rule reads 333407556 and grades it agreed. The reads are astra 333,407,55[68] and 333,407,558, sol 333,407,558 and 333,407,558, opus 333,407,556 and 333,407,556, OCR 333,407,556 and the classifier's votes 3:9|3:9|3:9|4:9|0:9|7:9|5:9|5:9|6:5,8:3,5:1. With 333407556, components_add_up of dept=phl_dept_human_services in prior_actual passes beside an unsure cell, qcmr:2006-09-30:none prints it, qcmr:2006-12-31:none prints it and qcmr:2007-03-31:none prints it. With 333407558, components_add_up of dept=phl_dept_human_services in prior_actual fails beside an unsure cell."
+reason = "The panel rule reads 333407556 and grades it agreed. The reads are astra 333,407,55[68] and 333,407,558, sol 333,407,558 and 333,407,558, opus 333,407,556 and 333,407,556, OCR 333,407,556 and the classifier's votes 3:9|3:9|3:9|4:9|0:9|7:9|5:9|5:9|6:5,8:3,5:1. With 333407556, components_add_up of dept=phl_dept_human_services in prior_actual misses an operand beside an unsure cell, qcmr:2006-09-30:none prints it, qcmr:2006-12-31:none prints it and qcmr:2007-03-31:none prints it. With 333407558, components_add_up of dept=phl_dept_human_services in prior_actual misses an operand beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_human_services_children_and_youth_child_welfare_ytd_target"
@@ -5995,7 +5995,7 @@ seen = "92,578,361"
 reading = "92578361"
 grade = "agreed"
 others = ["92578351", "97578351", "97578361"]
-reason = "The panel rule reads 92578361 and grades it agreed. The reads are astra 92,578,361 and 92,578,361, sol 92,578,361 and 92,578,361, opus 92,578,361 and 92,578,361, OCR 92,578,361 and the classifier's votes 9:9|2:5,7:3,3:1|5:9|7:9|8:8,0:1|3:9|5:5,6:4|1:9. With 92578361, components_add_up of dept=phl_dept_human_services in prior_actual passes beside an unsure cell, qcmr:2006-12-31:none prints it and qcmr:2007-03-31:none prints it. With 92578351, components_add_up of dept=phl_dept_human_services in prior_actual fails beside an unsure cell. With 97578351, components_add_up of dept=phl_dept_human_services in prior_actual fails beside an unsure cell. With 97578361, components_add_up of dept=phl_dept_human_services in prior_actual fails beside an unsure cell."
+reason = "The panel rule reads 92578361 and grades it agreed. The reads are astra 92,578,361 and 92,578,361, sol 92,578,361 and 92,578,361, opus 92,578,361 and 92,578,361, OCR 92,578,361 and the classifier's votes 9:9|2:5,7:3,3:1|5:9|7:9|8:8,0:1|3:9|5:5,6:4|1:9. With 92578361, components_add_up of dept=phl_dept_human_services in prior_actual misses an operand beside an unsure cell, qcmr:2006-12-31:none prints it and qcmr:2007-03-31:none prints it. With 92578351, components_add_up of dept=phl_dept_human_services in prior_actual misses an operand beside an unsure cell. With 97578351, components_add_up of dept=phl_dept_human_services in prior_actual misses an operand beside an unsure cell. With 97578361, components_add_up of dept=phl_dept_human_services in prior_actual misses an operand beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_human_services_community_based_prevention_services_ytd_target"
@@ -6101,9 +6101,9 @@ page = 24
 box = [410.64, 122.02, 414.28, 126.66]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance misses an operand beside an unsure cell and ytd_variance of dept=phl_finance_indemnities in ytd_variance fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance passes beside an unsure cell and ytd_variance of dept=phl_finance_indemnities in ytd_variance passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_phl_finance_indemnities_adopted"
@@ -6185,9 +6185,9 @@ page = 24
 box = [410.79, 128.98, 414.35, 133.68]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance misses an operand beside an unsure cell and ytd_variance of dept=phl_dept_office_of_innovation_and_technology in ytd_variance fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance passes beside an unsure cell and ytd_variance of dept=phl_dept_office_of_innovation_and_technology in ytd_variance passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_office_of_innovation_and_technology_adopted"
@@ -6281,9 +6281,9 @@ page = 24
 box = [410.87, 136.30, 414.74, 141.06]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance misses an operand beside an unsure cell and ytd_variance of dept=phl_dept_labor_mayors_office_of in ytd_variance fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance passes beside an unsure cell and ytd_variance of dept=phl_dept_labor_mayors_office_of in ytd_variance passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_labor_mayors_office_of_adopted"
@@ -6307,7 +6307,7 @@ seen = "586,285"
 reading = "586265"
 grade = "uncertain"
 others = ["585265", "556265", "586285", "566265", "555265", "585285", "556285", "566285", "555285", "538285", "638285"]
-reason = "The panel rule reads 586265 and grades it uncertain. The reads are astra [56]38,285 and 538,285, sol 586,285 and 586,285, opus 5[86]6,2[86]5 and 5[86]6,2[86]5, OCR 586,285 and the classifier's votes 5:9|8:6,5:2,6:1|6:5,5:3,8:1|2:9|6:7,8:2|5:9. With 586265, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_labor_mayors_office_of in projection_vs_target passes beside an unsure cell. With 585265, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_labor_mayors_office_of in projection_vs_target fails beside an unsure cell. With 556265, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_labor_mayors_office_of in projection_vs_target fails beside an unsure cell. With 586285, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_labor_mayors_office_of in projection_vs_target fails beside an unsure cell. With 566265, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_labor_mayors_office_of in projection_vs_target fails beside an unsure cell. With 555265, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_labor_mayors_office_of in projection_vs_target fails beside an unsure cell. With 585285, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_labor_mayors_office_of in projection_vs_target fails beside an unsure cell. With 556285, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_labor_mayors_office_of in projection_vs_target fails beside an unsure cell. With 566285, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_labor_mayors_office_of in projection_vs_target fails beside an unsure cell. With 555285, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_labor_mayors_office_of in projection_vs_target fails beside an unsure cell. With 538285, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_labor_mayors_office_of in projection_vs_target fails beside an unsure cell. With 638285, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_labor_mayors_office_of in projection_vs_target fails beside an unsure cell."
+reason = "The panel rule reads 586265 and grades it uncertain. The reads are astra [56]38,285 and 538,285, sol 586,285 and 586,285, opus 5[86]6,2[86]5 and 5[86]6,2[86]5, OCR 586,285 and the classifier's votes 5:9|8:6,5:2,6:1|6:5,5:3,8:1|2:9|6:7,8:2|5:9. With 586265, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_labor_mayors_office_of in projection_vs_target passes. With 585265, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_labor_mayors_office_of in projection_vs_target fails. With 556265, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_labor_mayors_office_of in projection_vs_target fails. With 586285, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_labor_mayors_office_of in projection_vs_target fails. With 566265, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_labor_mayors_office_of in projection_vs_target fails. With 555265, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_labor_mayors_office_of in projection_vs_target fails. With 585285, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_labor_mayors_office_of in projection_vs_target fails. With 556285, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_labor_mayors_office_of in projection_vs_target fails. With 566285, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_labor_mayors_office_of in projection_vs_target fails. With 555285, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_labor_mayors_office_of in projection_vs_target fails. With 538285, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_labor_mayors_office_of in projection_vs_target fails. With 638285, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_labor_mayors_office_of in projection_vs_target fails."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_labor_mayors_office_of_projection_vs_adopted"
@@ -6329,9 +6329,9 @@ page = 24
 box = [660.56, 135.35, 664.10, 140.28]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target misses an operand beside an unsure cell and projection_vs_target of dept=phl_dept_labor_mayors_office_of in projection_vs_target fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target passes beside an unsure cell and projection_vs_target of dept=phl_dept_labor_mayors_office_of in projection_vs_target passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_law_prior_actual"
@@ -6377,9 +6377,9 @@ page = 24
 box = [411.06, 143.57, 414.80, 148.50]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance misses an operand beside an unsure cell and ytd_variance of dept=phl_dept_law in ytd_variance fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance passes beside an unsure cell and ytd_variance of dept=phl_dept_law in ytd_variance passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_managing_director_legal_services_ytd_target"
@@ -6605,9 +6605,9 @@ page = 24
 box = [661.32, 164.46, 665.05, 169.35]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target misses an operand beside an unsure cell and projection_vs_target of dept=phl_dept_licenses_and_inspections_demolition in projection_vs_target fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target passes beside an unsure cell and projection_vs_target of dept=phl_dept_licenses_and_inspections_demolition in projection_vs_target passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_managing_directors_office_prior_actual"
@@ -6725,9 +6725,9 @@ page = 24
 box = [411.54, 179.63, 415.40, 184.50]
 seen = "o"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR o and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance misses an operand beside an unsure cell and ytd_variance of dept=phl_dept_mayors_office in ytd_variance fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR o and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance passes beside an unsure cell and ytd_variance of dept=phl_dept_mayors_office in ytd_variance passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_mayors_office_target"
@@ -6905,9 +6905,9 @@ page = 24
 box = [411.80, 201.60, 415.45, 206.16]
 seen = "o"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR o and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance misses an operand beside an unsure cell and ytd_variance of dept=phl_dept_mural_arts_program in ytd_variance fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR o and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance passes beside an unsure cell and ytd_variance of dept=phl_dept_mural_arts_program in ytd_variance passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_mural_arts_program_adopted"
@@ -6965,9 +6965,9 @@ page = 24
 box = [661.82, 200.69, 665.39, 205.63]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target misses an operand beside an unsure cell and projection_vs_target of dept=phl_dept_mural_arts_program in projection_vs_target fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target passes beside an unsure cell and projection_vs_target of dept=phl_dept_mural_arts_program in projection_vs_target passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_office_of_behavioral_health_and_intellectual_dis_prior_actual"
@@ -7013,9 +7013,9 @@ page = 24
 box = [411.78, 208.83, 415.58, 213.38]
 seen = "o"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR o and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance misses an operand beside an unsure cell and ytd_variance of dept=phl_dept_office_of_behavioral_health_and_intellectual_dis in ytd_variance fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR o and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance passes beside an unsure cell and ytd_variance of dept=phl_dept_office_of_behavioral_health_and_intellectual_dis in ytd_variance passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_office_of_behavioral_health_and_intellectual_dis_projection"
@@ -7027,7 +7027,7 @@ seen = "14,229,681"
 reading = "14229661"
 grade = "uncertain"
 others = ["14229881", "14229681", "14229861"]
-reason = "The panel rule reads 14229661 and grades it uncertain. The reads are astra 14,229,[68]81 and 14,229,[68]81, sol 14,229,681 and 14,229,681, opus 14,229,6[68]1 and 14,229,[68][68]1, OCR 14,229,681 and the classifier's votes 1:9|4:9|2:9|2:9|9:8,0:1|8:5,6:4|8:5,6:4|1:9. With 14229661, departments_add_up of line=total_general_fund in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_office_of_behavioral_health_and_intellectual_dis in projection_vs_adopted passes and projection_vs_target of dept=phl_dept_office_of_behavioral_health_and_intellectual_dis in projection_vs_target passes. With 14229881, departments_add_up of line=total_general_fund in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_office_of_behavioral_health_and_intellectual_dis in projection_vs_adopted fails and projection_vs_target of dept=phl_dept_office_of_behavioral_health_and_intellectual_dis in projection_vs_target fails. With 14229681, departments_add_up of line=total_general_fund in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_office_of_behavioral_health_and_intellectual_dis in projection_vs_adopted fails and projection_vs_target of dept=phl_dept_office_of_behavioral_health_and_intellectual_dis in projection_vs_target fails. With 14229861, departments_add_up of line=total_general_fund in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_office_of_behavioral_health_and_intellectual_dis in projection_vs_adopted fails and projection_vs_target of dept=phl_dept_office_of_behavioral_health_and_intellectual_dis in projection_vs_target fails."
+reason = "The panel rule reads 14229661 and grades it uncertain. The reads are astra 14,229,[68]81 and 14,229,[68]81, sol 14,229,681 and 14,229,681, opus 14,229,6[68]1 and 14,229,[68][68]1, OCR 14,229,681 and the classifier's votes 1:9|4:9|2:9|2:9|9:8,0:1|8:5,6:4|8:5,6:4|1:9. With 14229661, departments_add_up of line=total_general_fund in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_office_of_behavioral_health_and_intellectual_dis in projection_vs_adopted passes beside an unsure cell and projection_vs_target of dept=phl_dept_office_of_behavioral_health_and_intellectual_dis in projection_vs_target passes. With 14229881, departments_add_up of line=total_general_fund in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_office_of_behavioral_health_and_intellectual_dis in projection_vs_adopted fails beside an unsure cell and projection_vs_target of dept=phl_dept_office_of_behavioral_health_and_intellectual_dis in projection_vs_target fails. With 14229681, departments_add_up of line=total_general_fund in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_office_of_behavioral_health_and_intellectual_dis in projection_vs_adopted fails beside an unsure cell and projection_vs_target of dept=phl_dept_office_of_behavioral_health_and_intellectual_dis in projection_vs_target fails. With 14229861, departments_add_up of line=total_general_fund in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_office_of_behavioral_health_and_intellectual_dis in projection_vs_adopted fails beside an unsure cell and projection_vs_target of dept=phl_dept_office_of_behavioral_health_and_intellectual_dis in projection_vs_target fails."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_office_of_behavioral_health_and_intellectual_dis_projection_vs_target"
@@ -7039,7 +7039,7 @@ seen = "o"
 reading = "0"
 grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR o and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target misses an operand beside an unsure cell and projection_vs_target of dept=phl_dept_office_of_behavioral_health_and_intellectual_dis in projection_vs_target passes beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR o and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target passes beside an unsure cell and projection_vs_target of dept=phl_dept_office_of_behavioral_health_and_intellectual_dis in projection_vs_target passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_office_of_housing_and_community_development_projection"
@@ -7133,9 +7133,9 @@ page = 24
 box = [662.01, 222.30, 665.61, 227.25]
 seen = "o"
 reading = "0"
-grade = "proven"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR o and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target misses an operand beside an unsure cell and projection_vs_target of dept=phl_dept_office_of_homeless_services in projection_vs_target passes."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR o and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target misses an operand beside an unsure cell and projection_vs_target of dept=phl_dept_office_of_homeless_services in projection_vs_target misses an operand."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_office_of_human_resources_ytd_target"
@@ -7169,9 +7169,9 @@ page = 24
 box = [411.96, 230.52, 415.80, 235.21]
 seen = "o"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR o and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance misses an operand beside an unsure cell and ytd_variance of dept=phl_dept_office_of_human_resources in ytd_variance fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR o and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance passes beside an unsure cell and ytd_variance of dept=phl_dept_office_of_human_resources in ytd_variance passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_office_of_human_resources_target"
@@ -7183,7 +7183,7 @@ seen = "4,980,040"
 reading = "4960040"
 grade = "uncertain"
 others = ["4980040", "4880040"]
-reason = "The panel rule reads 4960040 and grades it uncertain. The reads are astra 4,980,040 and 4,980,040, sol 4,980,040 and 4,880,040, opus 4,9[68]0,040 and 4,9[86]0,040, OCR 4,980,040 and the classifier's votes 4:9|9:7,8:1,0:1|8:7,6:2|0:9|0:9|4:9|0:9. With 4960040, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_office_of_human_resources in projection_vs_target passes. With 4980040, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_office_of_human_resources in projection_vs_target fails. With 4880040, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_office_of_human_resources in projection_vs_target fails."
+reason = "The panel rule reads 4960040 and grades it uncertain. The reads are astra 4,980,040 and 4,980,040, sol 4,980,040 and 4,880,040, opus 4,9[68]0,040 and 4,9[86]0,040, OCR 4,980,040 and the classifier's votes 4:9|9:7,8:1,0:1|8:7,6:2|0:9|0:9|4:9|0:9. With 4960040, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_office_of_human_resources in projection_vs_target passes beside an unsure cell. With 4980040, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_office_of_human_resources in projection_vs_target fails beside an unsure cell. With 4880040, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_office_of_human_resources in projection_vs_target fails beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_police_ytd_target"
@@ -7217,9 +7217,9 @@ page = 24
 box = [412.08, 237.72, 415.83, 242.42]
 seen = "o"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR o and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance misses an operand beside an unsure cell and ytd_variance of dept=phl_dept_police in ytd_variance fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR o and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance passes beside an unsure cell and ytd_variance of dept=phl_dept_police in ytd_variance passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_police_target"
@@ -7313,9 +7313,9 @@ page = 24
 box = [412.11, 244.74, 415.92, 249.59]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance misses an operand beside an unsure cell and ytd_variance of dept=phl_dept_prisons in ytd_variance fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance passes beside an unsure cell and ytd_variance of dept=phl_dept_prisons in ytd_variance passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_prisons_adopted"
@@ -7507,7 +7507,7 @@ seen = "114.352.744"
 reading = "114352744"
 grade = "uncertain"
 others = ["114382744", "114362744"]
-reason = "The panel rule reads 114352744 and grades it uncertain. The reads are astra 114,382,744 and 114,382,744, sol 114,382,744 and 114,362,744, opus 114,3[58]2,744 and 114,3[58]2,744, OCR 114.352.744 and no read of the classifier. With 114352744, components_add_up of dept=phl_dept_public_health in ytd_target fails beside an unsure cell, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health in ytd_variance passes beside an unsure cell. With 114382744, components_add_up of dept=phl_dept_public_health in ytd_target fails beside an unsure cell, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health in ytd_variance fails beside an unsure cell. With 114362744, components_add_up of dept=phl_dept_public_health in ytd_target fails beside an unsure cell, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health in ytd_variance fails beside an unsure cell."
+reason = "The panel rule reads 114352744 and grades it uncertain. The reads are astra 114,382,744 and 114,382,744, sol 114,382,744 and 114,362,744, opus 114,3[58]2,744 and 114,3[58]2,744, OCR 114.352.744 and no read of the classifier. With 114352744, components_add_up of dept=phl_dept_public_health in ytd_target passes beside an unsure cell, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health in ytd_variance passes beside an unsure cell. With 114382744, components_add_up of dept=phl_dept_public_health in ytd_target fails beside an unsure cell, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health in ytd_variance fails beside an unsure cell. With 114362744, components_add_up of dept=phl_dept_public_health in ytd_target fails beside an unsure cell, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health in ytd_variance fails beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_public_health_ytd_variance"
@@ -7541,9 +7541,9 @@ page = 24
 box = [286.93, 266.72, 318.26, 272.75]
 seen = "44,716,872"
 reading = "44716872"
-grade = "uncertain"
+grade = "proven"
 others = ["44718872", "44715872"]
-reason = "The panel rule reads 44716872 and grades it uncertain. The reads are astra 44,716,872 and 44,718,872, sol 44,716,872 and 44,716,872, opus 44,71[68],872 and 44,71[65],872, OCR 44,716,872 and the classifier's votes 4:9|4:9|7:9|1:9|8:5,6:2,5:1,0:1|8:9|7:9|2:9. With 44716872, components_add_up of dept=phl_dept_public_health in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health|line=ambulatory_health_services in ytd_variance passes. With 44718872, components_add_up of dept=phl_dept_public_health in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health|line=ambulatory_health_services in ytd_variance fails. With 44715872, components_add_up of dept=phl_dept_public_health in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health|line=ambulatory_health_services in ytd_variance fails."
+reason = "The panel rule reads 44716872 and grades it proven. The reads are astra 44,716,872 and 44,718,872, sol 44,716,872 and 44,716,872, opus 44,71[68],872 and 44,71[65],872, OCR 44,716,872 and the classifier's votes 4:9|4:9|7:9|1:9|8:5,6:2,5:1,0:1|8:9|7:9|2:9. With 44716872, components_add_up of dept=phl_dept_public_health in ytd_target passes beside an unsure cell and ytd_variance of dept=phl_dept_public_health|line=ambulatory_health_services in ytd_variance passes. With 44718872, components_add_up of dept=phl_dept_public_health in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health|line=ambulatory_health_services in ytd_variance fails. With 44715872, components_add_up of dept=phl_dept_public_health in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health|line=ambulatory_health_services in ytd_variance fails."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_public_health_ambulatory_health_services_ytd_variance"
@@ -7565,9 +7565,9 @@ page = 24
 box = [481.16, 266.66, 512.57, 272.48]
 seen = "44,716,672"
 reading = "44716872"
-grade = "uncertain"
+grade = "proven"
 others = ["44710872", "44716672"]
-reason = "The panel rule reads 44716872 and grades it uncertain. The reads are astra 44,716,672 and 44,716,872, sol 44,716,872 and 44,716,872, opus 44,716,[68]72 and 44,716,[86]72, OCR 44,716,672 and the classifier's votes 4:9|4:9|7:9|1:9|0:5,6:2,8:1,5:1|8:8,6:1|7:9|2:9. With 44716872, components_add_up of dept=phl_dept_public_health in target passes beside an unsure cell and projection_vs_target of dept=phl_dept_public_health|line=ambulatory_health_services in projection_vs_target passes beside an unsure cell. With 44710872, components_add_up of dept=phl_dept_public_health in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_public_health|line=ambulatory_health_services in projection_vs_target fails beside an unsure cell. With 44716672, components_add_up of dept=phl_dept_public_health in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_public_health|line=ambulatory_health_services in projection_vs_target fails beside an unsure cell."
+reason = "The panel rule reads 44716872 and grades it proven. The reads are astra 44,716,672 and 44,716,872, sol 44,716,872 and 44,716,872, opus 44,716,[68]72 and 44,716,[86]72, OCR 44,716,672 and the classifier's votes 4:9|4:9|7:9|1:9|0:5,6:2,8:1,5:1|8:8,6:1|7:9|2:9. With 44716872, components_add_up of dept=phl_dept_public_health in target passes beside an unsure cell and projection_vs_target of dept=phl_dept_public_health|line=ambulatory_health_services in projection_vs_target passes. With 44710872, components_add_up of dept=phl_dept_public_health in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_public_health|line=ambulatory_health_services in projection_vs_target fails. With 44716672, components_add_up of dept=phl_dept_public_health in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_public_health|line=ambulatory_health_services in projection_vs_target fails."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_public_health_ambulatory_health_services_projection_vs_target"
@@ -7577,9 +7577,9 @@ page = 24
 box = [661.86, 266.46, 665.47, 270.74]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, components_add_up of dept=phl_dept_public_health in projection_vs_target passes beside an unsure cell and projection_vs_target of dept=phl_dept_public_health|line=ambulatory_health_services in projection_vs_target fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, components_add_up of dept=phl_dept_public_health in projection_vs_target passes beside an unsure cell and projection_vs_target of dept=phl_dept_public_health|line=ambulatory_health_services in projection_vs_target passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_public_health_phila_nursing_home_prior_actual"
@@ -7673,9 +7673,9 @@ page = 24
 box = [411.63, 288.99, 415.64, 293.80]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "proven"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, components_add_up of dept=phl_dept_public_health in ytd_variance passes and ytd_variance of dept=phl_dept_public_health|line=environmental_protection_services in ytd_variance fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, components_add_up of dept=phl_dept_public_health in ytd_variance passes and ytd_variance of dept=phl_dept_public_health|line=environmental_protection_services in ytd_variance passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_public_health_environmental_protection_services_target"
@@ -7721,9 +7721,9 @@ page = 24
 box = [290.52, 295.94, 318.47, 301.89]
 seen = "8,369,698"
 reading = "8369698"
-grade = "uncertain"
+grade = "proven"
 others = ["6369698", "8369098", "8389698", "6369098", "6389698", "8369699", "8389098", "6369699", "6389098"]
-reason = "The panel rule reads 8369698 and grades it uncertain. The reads are astra 8,369,699 and 8,369,698, sol 8,369,698 and 8,369,698, opus [68],369,69[89] and [68],369,69[89], OCR 8,369,698 and the classifier's votes 8:6,6:3|3:9|6:7,8:2|9:9|6:7,0:2|9:9|8:9. With 8369698, components_add_up of dept=phl_dept_public_health in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health|line=administration_and_support_svcs in ytd_variance passes. With 6369698, components_add_up of dept=phl_dept_public_health in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health|line=administration_and_support_svcs in ytd_variance fails. With 8369098, components_add_up of dept=phl_dept_public_health in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health|line=administration_and_support_svcs in ytd_variance fails. With 8389698, components_add_up of dept=phl_dept_public_health in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health|line=administration_and_support_svcs in ytd_variance fails. With 6369098, components_add_up of dept=phl_dept_public_health in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health|line=administration_and_support_svcs in ytd_variance fails. With 6389698, components_add_up of dept=phl_dept_public_health in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health|line=administration_and_support_svcs in ytd_variance fails. With 8369699, components_add_up of dept=phl_dept_public_health in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health|line=administration_and_support_svcs in ytd_variance fails. With 8389098, components_add_up of dept=phl_dept_public_health in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health|line=administration_and_support_svcs in ytd_variance fails. With 6369699, components_add_up of dept=phl_dept_public_health in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health|line=administration_and_support_svcs in ytd_variance fails. With 6389098, components_add_up of dept=phl_dept_public_health in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health|line=administration_and_support_svcs in ytd_variance fails."
+reason = "The panel rule reads 8369698 and grades it proven. The reads are astra 8,369,699 and 8,369,698, sol 8,369,698 and 8,369,698, opus [68],369,69[89] and [68],369,69[89], OCR 8,369,698 and the classifier's votes 8:6,6:3|3:9|6:7,8:2|9:9|6:7,0:2|9:9|8:9. With 8369698, components_add_up of dept=phl_dept_public_health in ytd_target passes beside an unsure cell and ytd_variance of dept=phl_dept_public_health|line=administration_and_support_svcs in ytd_variance passes. With 6369698, components_add_up of dept=phl_dept_public_health in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health|line=administration_and_support_svcs in ytd_variance fails. With 8369098, components_add_up of dept=phl_dept_public_health in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health|line=administration_and_support_svcs in ytd_variance fails. With 8389698, components_add_up of dept=phl_dept_public_health in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health|line=administration_and_support_svcs in ytd_variance fails. With 6369098, components_add_up of dept=phl_dept_public_health in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health|line=administration_and_support_svcs in ytd_variance fails. With 6389698, components_add_up of dept=phl_dept_public_health in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health|line=administration_and_support_svcs in ytd_variance fails. With 8369699, components_add_up of dept=phl_dept_public_health in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health|line=administration_and_support_svcs in ytd_variance fails. With 8389098, components_add_up of dept=phl_dept_public_health in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health|line=administration_and_support_svcs in ytd_variance fails. With 6369699, components_add_up of dept=phl_dept_public_health in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health|line=administration_and_support_svcs in ytd_variance fails. With 6389098, components_add_up of dept=phl_dept_public_health in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health|line=administration_and_support_svcs in ytd_variance fails."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_public_health_administration_and_support_svcs_ytd_variance"
@@ -7804,10 +7804,10 @@ table = "qcmr_obligations"
 page = 24
 box = [339.31, 303.22, 366.58, 308.86]
 seen = "3,740,098"
-reading = "3740098"
+reading = "3740096"
 grade = "uncertain"
-others = ["3740096", "3740095", "2740098", "2740095", "3743098", "3743096"]
-reason = "The panel rule reads 3740098 and grades it uncertain. The reads are astra 3,743,098 and 3,743,09[68], sol 3,740,096 and 3,740,096, opus 3,740,09[68] and 3,740,09[68], OCR 3,740,098 and the classifier's votes 3:7,2:2|7:9|4:9|0:8,9:1|0:9|9:9|8:5,5:3,6:1. With 3740098, components_add_up of dept=phl_dept_public_health in ytd_actual fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health|line=medical_examiners_office in ytd_variance passes. With 3740096, components_add_up of dept=phl_dept_public_health in ytd_actual passes beside an unsure cell and ytd_variance of dept=phl_dept_public_health|line=medical_examiners_office in ytd_variance fails. With 3740095, components_add_up of dept=phl_dept_public_health in ytd_actual fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health|line=medical_examiners_office in ytd_variance fails. With 2740098, components_add_up of dept=phl_dept_public_health in ytd_actual fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health|line=medical_examiners_office in ytd_variance fails. With 2740095, components_add_up of dept=phl_dept_public_health in ytd_actual fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health|line=medical_examiners_office in ytd_variance fails. With 3743098, components_add_up of dept=phl_dept_public_health in ytd_actual fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health|line=medical_examiners_office in ytd_variance fails. With 3743096, components_add_up of dept=phl_dept_public_health in ytd_actual fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health|line=medical_examiners_office in ytd_variance fails."
+others = ["2740095", "2740098", "3740095", "3740098", "3743096", "3743098"]
+reason = "The panel rule reads 3740096 and grades it uncertain. The reads are astra 3,743,098 and 3,743,09[68], sol 3,740,096 and 3,740,096, opus 3,740,09[68] and 3,740,09[68], OCR 3,740,098 and the classifier's votes 3:7,2:2|7:9|4:9|0:8,9:1|0:9|9:9|8:5,5:3,6:1. The open cells of dept=phl_dept_public_health|line=medical_examiners_office were chosen together: 3740096 in ytd_target, 3740096 in ytd_actual, 3740096 in target and 0 in projection_vs_target. No other combination of values that the reads allow leaves as few failing results. With the values that stood, components_add_up of dept=phl_dept_public_health in ytd_actual and components_add_up of dept=phl_dept_public_health in ytd_target fail. With these, none fails. The other candidates of this cell: 2740095, 2740098, 3740095, 3740098, 3743096 and 3743098."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_public_health_medical_examiners_office_ytd_variance"
@@ -7865,9 +7865,9 @@ page = 24
 box = [662.31, 302.56, 666.06, 307.41]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, components_add_up of dept=phl_dept_public_health in projection_vs_target passes beside an unsure cell and projection_vs_target of dept=phl_dept_public_health|line=medical_examiners_office in projection_vs_target fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, components_add_up of dept=phl_dept_public_health in projection_vs_target passes beside an unsure cell and projection_vs_target of dept=phl_dept_public_health|line=medical_examiners_office in projection_vs_target passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_public_health_infectious_disease_control_adopted"
@@ -8081,9 +8081,9 @@ page = 24
 box = [663.57, 324.12, 667.04, 328.88]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target misses an operand beside an unsure cell and projection_vs_target of dept=phl_dept_public_property_septa_subsidy in projection_vs_target fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target passes beside an unsure cell and projection_vs_target of dept=phl_dept_public_property_septa_subsidy in projection_vs_target passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_public_property_space_rentals_prior_actual"
@@ -8237,9 +8237,9 @@ page = 24
 box = [413.01, 339.57, 416.83, 344.51]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance misses an operand beside an unsure cell and ytd_variance of dept=phl_dept_public_property_telecommunications in ytd_variance fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance passes beside an unsure cell and ytd_variance of dept=phl_dept_public_property_telecommunications in ytd_variance passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_public_property_telecommunications_target"
@@ -8251,7 +8251,7 @@ seen = "13,583,000"
 reading = "13563000"
 grade = "uncertain"
 others = ["13583000", "13663000", "13683000"]
-reason = "The panel rule reads 13563000 and grades it uncertain. The reads are astra 13,683,000 and 13,683,000, sol 13,683,000 and 13,683,000, opus 13,[56][68]3,000 and 13,[56][68]3,000, OCR 13,583,000 and the classifier's votes 1:9|3:9|5:9|6:5,8:2,5:1,0:1|3:9|0:9|0:9|0:9. With 13563000, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_public_property_telecommunications in projection_vs_target passes beside an unsure cell. With 13583000, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_public_property_telecommunications in projection_vs_target fails beside an unsure cell. With 13663000, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_public_property_telecommunications in projection_vs_target fails beside an unsure cell. With 13683000, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_public_property_telecommunications in projection_vs_target fails beside an unsure cell."
+reason = "The panel rule reads 13563000 and grades it uncertain. The reads are astra 13,683,000 and 13,683,000, sol 13,683,000 and 13,683,000, opus 13,[56][68]3,000 and 13,[56][68]3,000, OCR 13,583,000 and the classifier's votes 1:9|3:9|5:9|6:5,8:2,5:1,0:1|3:9|0:9|0:9|0:9. With 13563000, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_public_property_telecommunications in projection_vs_target passes. With 13583000, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_public_property_telecommunications in projection_vs_target fails. With 13663000, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_public_property_telecommunications in projection_vs_target fails. With 13683000, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_public_property_telecommunications in projection_vs_target fails."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_public_property_telecommunications_projection_vs_target"
@@ -8261,9 +8261,9 @@ page = 24
 box = [663.67, 338.52, 667.30, 343.37]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target misses an operand beside an unsure cell and projection_vs_target of dept=phl_dept_public_property_telecommunications in projection_vs_target fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target passes beside an unsure cell and projection_vs_target of dept=phl_dept_public_property_telecommunications in projection_vs_target passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_public_property_utilities_prior_actual"
@@ -8333,9 +8333,9 @@ page = 24
 box = [413.19, 354.54, 416.89, 359.33]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance misses an operand beside an unsure cell and ytd_variance of dept=phl_dept_records in ytd_variance fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance passes beside an unsure cell and ytd_variance of dept=phl_dept_records in ytd_variance passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_records_adopted"
@@ -8441,9 +8441,9 @@ page = 24
 box = [413.20, 361.70, 416.92, 366.70]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance misses an operand beside an unsure cell and ytd_variance of dept=phl_dept_recreation in ytd_variance fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance passes beside an unsure cell and ytd_variance of dept=phl_dept_recreation in ytd_variance passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_recreation_adopted"
@@ -8500,10 +8500,10 @@ table = "qcmr_obligations"
 page = 24
 box = [345.62, 369.02, 368.29, 375.01]
 seen = "450,000"
-reading = "450000"
+reading = "480000"
 grade = "uncertain"
-others = ["480000", "460000"]
-reason = "The panel rule reads 450000 and grades it uncertain. The reads are astra 450,000 and 450,000, sol 460,000 and 460,000, opus 4[56]0,000 and 4[56]0,000, OCR 450,000 and the classifier's votes 4:9|8:9|0:9|0:9|0:9|0:9. With 450000, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of dept=phl_dept_finance_refunds in ytd_variance passes. With 480000, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of dept=phl_dept_finance_refunds in ytd_variance fails. With 460000, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of dept=phl_dept_finance_refunds in ytd_variance fails."
+others = ["450000", "460000"]
+reason = "The panel rule reads 480000 and grades it uncertain. The reads are astra 450,000 and 450,000, sol 460,000 and 460,000, opus 4[56]0,000 and 4[56]0,000, OCR 450,000 and the classifier's votes 4:9|8:9|0:9|0:9|0:9|0:9. With 480000, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of dept=phl_dept_finance_refunds in ytd_variance passes beside an unsure cell. With 450000, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of dept=phl_dept_finance_refunds in ytd_variance fails beside an unsure cell. With 460000, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of dept=phl_dept_finance_refunds in ytd_variance fails beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_finance_refunds_ytd_variance"
@@ -8515,7 +8515,7 @@ seen = "0"
 reading = "0"
 grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance misses an operand beside an unsure cell and ytd_variance of dept=phl_dept_finance_refunds in ytd_variance passes beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance misses an operand beside an unsure cell and ytd_variance of dept=phl_dept_finance_refunds in ytd_variance misses an operand beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_register_of_wills_prior_actual"
@@ -8561,9 +8561,9 @@ page = 24
 box = [413.28, 376.73, 417.01, 381.35]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance misses an operand beside an unsure cell and ytd_variance of dept=phl_dept_register_of_wills in ytd_variance fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance passes beside an unsure cell and ytd_variance of dept=phl_dept_register_of_wills in ytd_variance passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_register_of_wills_adopted"
@@ -8657,9 +8657,9 @@ page = 24
 box = [413.20, 384.01, 417.11, 388.68]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance misses an operand beside an unsure cell and ytd_variance of dept=phl_dept_revenue in ytd_variance fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance passes beside an unsure cell and ytd_variance of dept=phl_dept_revenue in ytd_variance passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_revenue_target"
@@ -8705,9 +8705,9 @@ page = 24
 box = [664.19, 382.68, 667.78, 387.58]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target passes beside an unsure cell and projection_vs_target of dept=phl_dept_revenue in projection_vs_target fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target misses an operand beside an unsure cell and projection_vs_target of dept=phl_dept_revenue in projection_vs_target misses an operand."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_sheriff_projection_vs_adopted"
@@ -8719,7 +8719,7 @@ seen = "(982,201)"
 reading = "-982261"
 grade = "uncertain"
 others = ["-982281", "-982201", "-992281", "-992261"]
-reason = "The panel rule reads -982261 and grades it uncertain. The reads are astra (992,281) and (992,281), sol (982,281) and (982,281), opus (9[89]2,2[86]1) and (9[89]2,2[68]1), OCR (982,201) and the classifier's votes 9:8,8:1|8:8,5:1|2:9|2:9|8:5,6:3,0:1|1:9. With -982261, departments_add_up of line=total_general_fund in projection_vs_adopted fails beside an unsure cell and projection_vs_adopted of dept=phl_dept_sheriff in projection_vs_adopted passes. With -982281, departments_add_up of line=total_general_fund in projection_vs_adopted fails beside an unsure cell and projection_vs_adopted of dept=phl_dept_sheriff in projection_vs_adopted fails. With -982201, departments_add_up of line=total_general_fund in projection_vs_adopted fails beside an unsure cell and projection_vs_adopted of dept=phl_dept_sheriff in projection_vs_adopted fails. With -992281, departments_add_up of line=total_general_fund in projection_vs_adopted fails beside an unsure cell and projection_vs_adopted of dept=phl_dept_sheriff in projection_vs_adopted fails. With -992261, departments_add_up of line=total_general_fund in projection_vs_adopted fails beside an unsure cell and projection_vs_adopted of dept=phl_dept_sheriff in projection_vs_adopted fails."
+reason = "The panel rule reads -982261 and grades it uncertain. The reads are astra (992,281) and (992,281), sol (982,281) and (982,281), opus (9[89]2,2[86]1) and (9[89]2,2[68]1), OCR (982,201) and the classifier's votes 9:8,8:1|8:8,5:1|2:9|2:9|8:5,6:3,0:1|1:9. With -982261, departments_add_up of line=total_general_fund in projection_vs_adopted fails beside an unsure cell and projection_vs_adopted of dept=phl_dept_sheriff in projection_vs_adopted passes beside an unsure cell. With -982281, departments_add_up of line=total_general_fund in projection_vs_adopted fails beside an unsure cell and projection_vs_adopted of dept=phl_dept_sheriff in projection_vs_adopted fails beside an unsure cell. With -982201, departments_add_up of line=total_general_fund in projection_vs_adopted fails beside an unsure cell and projection_vs_adopted of dept=phl_dept_sheriff in projection_vs_adopted fails beside an unsure cell. With -992281, departments_add_up of line=total_general_fund in projection_vs_adopted fails beside an unsure cell and projection_vs_adopted of dept=phl_dept_sheriff in projection_vs_adopted fails beside an unsure cell. With -992261, departments_add_up of line=total_general_fund in projection_vs_adopted fails beside an unsure cell and projection_vs_adopted of dept=phl_dept_sheriff in projection_vs_adopted fails beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_sinking_fund_commission_prior_actual"
@@ -8765,9 +8765,9 @@ page = 24
 box = [413.43, 398.64, 417.21, 403.58]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance misses an operand beside an unsure cell and ytd_variance of dept=phl_dept_sinking_fund_commission in ytd_variance fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance passes beside an unsure cell and ytd_variance of dept=phl_dept_sinking_fund_commission in ytd_variance passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_sinking_fund_commission_adopted"
@@ -8825,9 +8825,9 @@ page = 24
 box = [664.46, 397.21, 667.95, 402.09]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target misses an operand beside an unsure cell and projection_vs_target of dept=phl_dept_sinking_fund_commission in projection_vs_target fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target passes beside an unsure cell and projection_vs_target of dept=phl_dept_sinking_fund_commission in projection_vs_target passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_streets_prior_actual"
@@ -9257,9 +9257,9 @@ page = 24
 box = [664.50, 456.07, 668.13, 460.91]
 seen = "0"
 reading = "0"
-grade = "uncertain"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it uncertain. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target misses an operand beside an unsure cell and projection_vs_target of dept=phl_dept_finance_witness_fees in projection_vs_target fails beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target passes beside an unsure cell and projection_vs_target of dept=phl_dept_finance_witness_fees in projection_vs_target passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_l_and_i_zoning_board_of_adjustment_target"
@@ -9271,7 +9271,7 @@ seen = "444,759"
 reading = "444759"
 grade = "uncertain"
 others = ["444789", "444709", "444769", "444700", "444780", "444750"]
-reason = "The panel rule reads 444759 and grades it uncertain. The reads are astra 444,769 and 444,7[68]9, sol 444,789 and 444,789, opus 444,7[568]9 and 444,7[56]9, OCR 444,759 and the classifier's votes 4:9|4:9|4:9|7:9|0:3,8:3,5:2,6:1|9:7,0:2. With 444759, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_l_and_i_zoning_board_of_adjustment in projection_vs_target passes. With 444789, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_l_and_i_zoning_board_of_adjustment in projection_vs_target fails. With 444709, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_l_and_i_zoning_board_of_adjustment in projection_vs_target fails. With 444769, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_l_and_i_zoning_board_of_adjustment in projection_vs_target fails. With 444700, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_l_and_i_zoning_board_of_adjustment in projection_vs_target fails. With 444780, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_l_and_i_zoning_board_of_adjustment in projection_vs_target fails. With 444750, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_l_and_i_zoning_board_of_adjustment in projection_vs_target fails."
+reason = "The panel rule reads 444759 and grades it uncertain. The reads are astra 444,769 and 444,7[68]9, sol 444,789 and 444,789, opus 444,7[568]9 and 444,7[56]9, OCR 444,759 and the classifier's votes 4:9|4:9|4:9|7:9|0:3,8:3,5:2,6:1|9:7,0:2. With 444759, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_l_and_i_zoning_board_of_adjustment in projection_vs_target passes beside an unsure cell. With 444789, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_l_and_i_zoning_board_of_adjustment in projection_vs_target fails beside an unsure cell. With 444709, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_l_and_i_zoning_board_of_adjustment in projection_vs_target fails beside an unsure cell. With 444769, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_l_and_i_zoning_board_of_adjustment in projection_vs_target fails beside an unsure cell. With 444700, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_l_and_i_zoning_board_of_adjustment in projection_vs_target fails beside an unsure cell. With 444780, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_l_and_i_zoning_board_of_adjustment in projection_vs_target fails beside an unsure cell. With 444750, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_l_and_i_zoning_board_of_adjustment in projection_vs_target fails beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_l_and_i_zoning_board_of_adjustment_projection_vs_target"
@@ -9283,7 +9283,7 @@ seen = "o"
 reading = "0"
 grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR o and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target misses an operand beside an unsure cell and projection_vs_target of dept=phl_dept_l_and_i_zoning_board_of_adjustment in projection_vs_target passes beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR o and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target misses an operand beside an unsure cell and projection_vs_target of dept=phl_dept_l_and_i_zoning_board_of_adjustment in projection_vs_target misses an operand beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_total_general_fund_prior_actual"
@@ -9343,7 +9343,7 @@ seen = "114,352,744"
 reading = "114352744"
 grade = "uncertain"
 others = ["114362744"]
-reason = "The scan's 114,352,744 is in doubt: no model reads it. The panel rule reads 114352744 and grades it uncertain. The reads are astra 114,362,744 and 114,362,744, sol 114,362,744 and 114,362,744, opus 114,3[56]2,744 and 114,3[56]2,744, OCR 114,352,744 and the classifier's votes 1:9|1:9|4:9|3:9|5:9|2:9|7:9|4:9|4:9. With 114352744, components_add_up of dept=phl_dept_public_health in ytd_actual fails beside an unsure cell, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health in ytd_variance passes beside an unsure cell. With 114362744, components_add_up of dept=phl_dept_public_health in ytd_actual fails beside an unsure cell, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health in ytd_variance fails beside an unsure cell."
+reason = "The scan's 114,352,744 is in doubt: no model reads it. The panel rule reads 114352744 and grades it uncertain. The reads are astra 114,362,744 and 114,362,744, sol 114,362,744 and 114,362,744, opus 114,3[56]2,744 and 114,3[56]2,744, OCR 114,352,744 and the classifier's votes 1:9|1:9|4:9|3:9|5:9|2:9|7:9|4:9|4:9. With 114352744, components_add_up of dept=phl_dept_public_health in ytd_actual passes beside an unsure cell, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health in ytd_variance passes beside an unsure cell. With 114362744, components_add_up of dept=phl_dept_public_health in ytd_actual fails beside an unsure cell, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health in ytd_variance fails beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_06_30_o2_finance_refunds_adopted"
@@ -9415,7 +9415,343 @@ seen = "3,723,912,853"
 reading = "3723912853"
 grade = "uncertain"
 others = ["3723912653", "3723912863", "3723912063", "3723912663", "3723012063"]
-reason = "The scan's 3,723,912,853 is in doubt: no model reads it. The panel rule reads 3723912853 and grades it uncertain. The reads are astra 3,723,012,063 and 3,723,912,063, sol 3,723,912,063 and 3,723,912,063, opus 3,723,912,[86][56]3 and 3,723,912,[68]53, OCR 3,723,912,853 and the classifier's votes 3:9|7:9|2:9|3:9|9:9|1:9|2:9|8:8,0:1|5:9|3:9. With 3723912853, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of line=total_general_fund in ytd_variance passes beside an unsure cell. With 3723912653, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of line=total_general_fund in ytd_variance fails beside an unsure cell. With 3723912863, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of line=total_general_fund in ytd_variance fails beside an unsure cell. With 3723912063, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of line=total_general_fund in ytd_variance fails beside an unsure cell. With 3723912663, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of line=total_general_fund in ytd_variance fails beside an unsure cell. With 3723012063, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of line=total_general_fund in ytd_variance fails beside an unsure cell."
+reason = "The scan's 3,723,912,853 is in doubt: no model reads it. The panel rule reads 3723912853 and grades it uncertain. The reads are astra 3,723,012,063 and 3,723,912,063, sol 3,723,912,063 and 3,723,912,063, opus 3,723,912,[86][56]3 and 3,723,912,[68]53, OCR 3,723,912,853 and the classifier's votes 3:9|7:9|2:9|3:9|9:9|1:9|2:9|8:8,0:1|5:9|3:9. With 3723912853, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of line=total_general_fund in ytd_variance passes. With 3723912653, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of line=total_general_fund in ytd_variance fails. With 3723912863, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of line=total_general_fund in ytd_variance fails. With 3723912063, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of line=total_general_fund in ytd_variance fails. With 3723912663, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of line=total_general_fund in ytd_variance fails. With 3723012063, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of line=total_general_fund in ytd_variance fails."
+
+[[panel]]
+id = "qcmr_2007_06_30_o2_public_health_medical_examiners_office_ytd_target"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_obligations"
+page = 24
+box = [290.77, 303.17, 318.41, 308.94]
+seen = "3,740,098"
+reading = "3740096"
+grade = "uncertain"
+others = ["3740098", "7740096", "7740098"]
+reason = "The scan's 3,740,098 is in doubt: the open cells of its row leave fewer results failing with another number. The panel rule reads 3740096 and grades it uncertain. The reads are astra 3,740,098 and 3,740,098, sol 3,740,098 and 3,740,098, opus 3,740,09[86] and 3,740,09[68], OCR 3,740,098 and the classifier's votes 3:5,7:2,9:1,2:1|7:9|4:9|0:9|0:9|9:9|8:5,6:4. The open cells of dept=phl_dept_public_health|line=medical_examiners_office were chosen together: 3740096 in ytd_target, 3740096 in ytd_actual, 3740096 in target and 0 in projection_vs_target. No other combination of values that the reads allow leaves as few failing results. With the values that stood, components_add_up of dept=phl_dept_public_health in ytd_actual and components_add_up of dept=phl_dept_public_health in ytd_target fail. With these, none fails. The other candidates of this cell: 3740098, 7740096 and 7740098."
+
+[[panel]]
+id = "qcmr_2007_06_30_o2_law_adopted"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_obligations"
+page = 24
+box = [432.50, 143.18, 462.90, 149.05]
+seen = "15,155,824"
+reading = "15155824"
+grade = "uncertain"
+others = ["15158824", "16158824", "16155824", "15188824", "15185824", "16188824", "15168824", "16185824", "15165824", "16168824", "16165824", "16158924"]
+reason = "The scan's 15,155,824 is in doubt: no model reads it. The panel rule reads 15155824 and grades it uncertain. The reads are astra 16,158,924 and 16,1[56]8,824, sol 16,168,824 and 16,168,824, opus 1[56],1[56][58],[68]24 and 1[56],1[56][58],824, OCR 15,155,824 and the classifier's votes 1:9|5:5,6:3,8:1|1:9|5:6,8:3|8:5,5:4|8:8,6:1|2:9|4:9. With 15155824, departments_add_up of line=total_general_fund in adopted fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_law in projection_vs_adopted passes beside an unsure cell, qcmr:2006-09-30:none prints it, qcmr:2006-12-31:none prints it and qcmr:2007-03-31:none prints it. With 15158824, departments_add_up of line=total_general_fund in adopted fails beside an unsure cell and projection_vs_adopted of dept=phl_dept_law in projection_vs_adopted fails beside an unsure cell. With 16158824, departments_add_up of line=total_general_fund in adopted fails beside an unsure cell and projection_vs_adopted of dept=phl_dept_law in projection_vs_adopted fails beside an unsure cell. With 16155824, departments_add_up of line=total_general_fund in adopted fails beside an unsure cell and projection_vs_adopted of dept=phl_dept_law in projection_vs_adopted fails beside an unsure cell. With 15188824, departments_add_up of line=total_general_fund in adopted fails beside an unsure cell and projection_vs_adopted of dept=phl_dept_law in projection_vs_adopted fails beside an unsure cell. With 15185824, departments_add_up of line=total_general_fund in adopted fails beside an unsure cell and projection_vs_adopted of dept=phl_dept_law in projection_vs_adopted fails beside an unsure cell. With 16188824, departments_add_up of line=total_general_fund in adopted fails beside an unsure cell and projection_vs_adopted of dept=phl_dept_law in projection_vs_adopted fails beside an unsure cell. With 15168824, departments_add_up of line=total_general_fund in adopted fails beside an unsure cell and projection_vs_adopted of dept=phl_dept_law in projection_vs_adopted fails beside an unsure cell. With 16185824, departments_add_up of line=total_general_fund in adopted fails beside an unsure cell and projection_vs_adopted of dept=phl_dept_law in projection_vs_adopted fails beside an unsure cell. With 15165824, departments_add_up of line=total_general_fund in adopted fails beside an unsure cell and projection_vs_adopted of dept=phl_dept_law in projection_vs_adopted fails beside an unsure cell. With 16168824, departments_add_up of line=total_general_fund in adopted fails beside an unsure cell and projection_vs_adopted of dept=phl_dept_law in projection_vs_adopted fails beside an unsure cell. With 16165824, departments_add_up of line=total_general_fund in adopted fails beside an unsure cell and projection_vs_adopted of dept=phl_dept_law in projection_vs_adopted fails beside an unsure cell. With 16158924, departments_add_up of line=total_general_fund in adopted fails beside an unsure cell and projection_vs_adopted of dept=phl_dept_law in projection_vs_adopted fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2007_06_30_o2_commerce_convention_center_subsidy_prior_actual"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_obligations"
+page = 23
+box = [237.50, 250.64, 268.12, 256.46]
+seen = "38,604,007"
+reading = "38604007"
+grade = "uncertain"
+others = ["38804007", "35604007", "30604007", "30804007"]
+reason = "The scan's 38,604,007 is in doubt: no model reads it. The panel rule reads 38604007 and grades it uncertain. The reads are astra 38,804,007 and 38,804,007, sol 30,604,007 and 30,804,007, opus 3[85],604,007 and 3[85],604,007, OCR 38,604,007 and the classifier's votes 3:9|8:9|6:5,8:4|0:9|4:9|0:9|0:9|7:9. With 38604007, departments_add_up of line=total_general_fund in prior_actual fails beside an unsure cell, qcmr:2006-12-31:none prints it and qcmr:2007-03-31:none prints it. With 38804007, departments_add_up of line=total_general_fund in prior_actual fails beside an unsure cell. With 35604007, departments_add_up of line=total_general_fund in prior_actual fails beside an unsure cell. With 30604007, departments_add_up of line=total_general_fund in prior_actual fails beside an unsure cell. With 30804007, departments_add_up of line=total_general_fund in prior_actual fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2007_06_30_o2_human_services_prior_actual"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_obligations"
+page = 23
+box = [234.51, 461.19, 268.46, 467.33]
+seen = "556,565,273"
+reading = "556565273"
+grade = "uncertain"
+others = ["556585273", "558585273", "558565273", "559565273", "566565273", "568565273"]
+reason = "The scan's 556,565,273 is in doubt: no model reads it. The panel rule reads 556565273 and grades it uncertain. The reads are astra 55[89],565,273 and 558,565,273, sol 568,565,273 and 568,565,273, opus 5[56][68],565,273 and 55[68],565,273, OCR 556,565,273 and the classifier's votes 5:9|5:9|6:6,8:3|5:9|8:7,6:2|5:8,8:1|2:9|7:9|3:9. With 556565273, components_add_up of dept=phl_dept_human_services in prior_actual passes, departments_add_up of line=total_general_fund in prior_actual fails beside an unsure cell, qcmr:2006-09-30:none prints it, qcmr:2006-12-31:none prints it and qcmr:2007-03-31:none prints it. With 556585273, components_add_up of dept=phl_dept_human_services in prior_actual fails and departments_add_up of line=total_general_fund in prior_actual fails beside an unsure cell. With 558585273, components_add_up of dept=phl_dept_human_services in prior_actual fails and departments_add_up of line=total_general_fund in prior_actual fails beside an unsure cell. With 558565273, components_add_up of dept=phl_dept_human_services in prior_actual fails and departments_add_up of line=total_general_fund in prior_actual fails beside an unsure cell. With 559565273, components_add_up of dept=phl_dept_human_services in prior_actual fails and departments_add_up of line=total_general_fund in prior_actual fails beside an unsure cell. With 566565273, components_add_up of dept=phl_dept_human_services in prior_actual fails and departments_add_up of line=total_general_fund in prior_actual fails beside an unsure cell. With 568565273, components_add_up of dept=phl_dept_human_services in prior_actual fails and departments_add_up of line=total_general_fund in prior_actual fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2007_06_30_o2_mayors_office_scholarships_prior_actual"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_obligations"
+page = 24
+box = [247.35, 194.02, 269.38, 199.87]
+seen = "199,375"
+reading = "199375"
+grade = "uncertain"
+others = ["199378", "199376", "109376"]
+reason = "The scan's 199,375 is in doubt: no model reads it. The panel rule reads 199375 and grades it uncertain. The reads are astra 199,376 and 199,376, sol 109,376 and 109,376, opus 199,37[568] and 199,37[56], OCR 199,375 and the classifier's votes 1:9|9:9|9:9|3:9|7:9|5:5,8:4. With 199375, departments_add_up of line=total_general_fund in prior_actual fails beside an unsure cell, qcmr:2006-09-30:none prints it, qcmr:2006-12-31:none prints it and qcmr:2007-03-31:none prints it. With 199378, departments_add_up of line=total_general_fund in prior_actual fails beside an unsure cell. With 199376, departments_add_up of line=total_general_fund in prior_actual fails beside an unsure cell. With 109376, departments_add_up of line=total_general_fund in prior_actual fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2007_06_30_o2_l_and_i_zoning_board_of_adjustment_prior_actual"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_obligations"
+page = 24
+box = [248.27, 465.05, 270.78, 470.76]
+seen = "413,687"
+reading = "413687"
+grade = "uncertain"
+others = ["413667", "413867", "413067", "413657", "413607", "413887", "413057", "413087", "413857", "413007", "413807"]
+reason = "The scan's 413,687 is in doubt: no model reads it. The panel rule reads 413687 and grades it uncertain. The reads are astra 413,[68]07 and 413,607, sol 413,607 and 413,007, opus 413,[68]87 and 413,[68][68]7, OCR 413,687 and the classifier's votes 4:8,6:1|1:9|3:9|6:3,8:2,0:2,9:1,5:1|6:3,8:2,5:2,9:1,0:1|7:9. With 413687, departments_add_up of line=total_general_fund in prior_actual fails beside an unsure cell, qcmr:2006-09-30:none prints it, qcmr:2006-12-31:none prints it and qcmr:2007-03-31:none prints it. With 413667, departments_add_up of line=total_general_fund in prior_actual fails beside an unsure cell. With 413867, departments_add_up of line=total_general_fund in prior_actual fails beside an unsure cell. With 413067, departments_add_up of line=total_general_fund in prior_actual fails beside an unsure cell. With 413657, departments_add_up of line=total_general_fund in prior_actual fails beside an unsure cell. With 413607, departments_add_up of line=total_general_fund in prior_actual fails beside an unsure cell. With 413887, departments_add_up of line=total_general_fund in prior_actual fails beside an unsure cell. With 413057, departments_add_up of line=total_general_fund in prior_actual fails beside an unsure cell. With 413087, departments_add_up of line=total_general_fund in prior_actual fails beside an unsure cell. With 413857, departments_add_up of line=total_general_fund in prior_actual fails beside an unsure cell. With 413007, departments_add_up of line=total_general_fund in prior_actual fails beside an unsure cell. With 413807, departments_add_up of line=total_general_fund in prior_actual fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2007_06_30_o2_fleet_management_projection"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_obligations"
+page = 23
+box = [529.65, 418.98, 560.75, 425.03]
+seen = "46,073,836"
+reading = "46073836"
+grade = "uncertain"
+others = ["48073836", "46073636", "48073636", "48073838"]
+reason = "The scan's 46,073,836 is in doubt: no model reads it. The panel rule reads 46073836 and grades it uncertain. The reads are astra 48,073,83[68] and 48,073,836, sol 48,073,836 and 48,073,836, opus 4[86],073,[86]36 and 4[86],073,[86]36, OCR 46,073,836 and the classifier's votes 4:9|6:6,8:3|0:9|7:9|3:9|8:6,6:2,0:1|3:9|6:8,9:1. With 46073836, departments_add_up of line=total_general_fund in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_fleet_management in projection_vs_adopted passes and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target passes beside an unsure cell. With 48073836, departments_add_up of line=total_general_fund in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_fleet_management in projection_vs_adopted fails and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target fails beside an unsure cell. With 46073636, departments_add_up of line=total_general_fund in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_fleet_management in projection_vs_adopted fails and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target fails beside an unsure cell. With 48073636, departments_add_up of line=total_general_fund in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_fleet_management in projection_vs_adopted fails and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target fails beside an unsure cell. With 48073838, departments_add_up of line=total_general_fund in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_fleet_management in projection_vs_adopted fails and projection_vs_target of dept=phl_dept_fleet_management in projection_vs_target fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2007_06_30_o2_law_projection"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_obligations"
+page = 24
+box = [529.60, 143.19, 559.15, 149.18]
+seen = "15,021,011"
+reading = "15021011"
+grade = "uncertain"
+others = ["16021011"]
+reason = "The scan's 15,021,011 is in doubt: no model reads it. The panel rule reads 15021011 and grades it uncertain. The reads are astra 16,021,011 and 16,021,011, sol 16,021,011 and 16,021,011, opus 1[56],021,011 and 1[56],021,011, OCR 15,021,011 and the classifier's votes 1:9|5:9|0:9|2:9|1:9|0:9|1:9|1:9. With 15021011, departments_add_up of line=total_general_fund in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_law in projection_vs_adopted passes beside an unsure cell and projection_vs_target of dept=phl_dept_law in projection_vs_target passes beside an unsure cell. With 16021011, departments_add_up of line=total_general_fund in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_law in projection_vs_adopted fails beside an unsure cell and projection_vs_target of dept=phl_dept_law in projection_vs_target fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2007_06_30_o2_office_of_human_resources_projection"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_obligations"
+page = 24
+box = [533.57, 230.03, 561.04, 235.89]
+seen = "4,960,040"
+reading = "4960040"
+grade = "uncertain"
+others = ["4980040"]
+reason = "The scan's 4,960,040 is in doubt: the open cells of its row leave fewer results failing with another number. The panel rule reads 4960040 and grades it uncertain. The reads are astra 4,960,040 and 4,960,040, sol 4,980,040 and 4,980,040, opus 4,960,040 and 4,960,040, OCR 4,960,040 and the classifier's votes 4:9|9:9|6:5,8:4|0:9|0:9|4:9|0:9. With 4960040, departments_add_up of line=total_general_fund in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_office_of_human_resources in projection_vs_adopted passes beside an unsure cell and projection_vs_target of dept=phl_dept_office_of_human_resources in projection_vs_target passes beside an unsure cell. With 4980040, departments_add_up of line=total_general_fund in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_office_of_human_resources in projection_vs_adopted fails beside an unsure cell and projection_vs_target of dept=phl_dept_office_of_human_resources in projection_vs_target fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2007_06_30_o2_sheriff_projection"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_obligations"
+page = 24
+box = [532.24, 390.36, 562.33, 396.56]
+seen = "14,715,071"
+reading = "14715071"
+grade = "uncertain"
+others = ["14718071", "14716071"]
+reason = "The scan's 14,715,071 is in doubt: no model reads it. The panel rule reads 14715071 and grades it uncertain. The reads are astra 14,716,071 and 14,716,071, sol 14,716,071 and 14,716,071, opus 14,71[56],071 and 14,71[56],071, OCR 14,715,071 and the classifier's votes 1:9|4:9|7:9|1:9|8:6,5:3|0:9|7:9|1:9. With 14715071, departments_add_up of line=total_general_fund in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_sheriff in projection_vs_adopted passes beside an unsure cell and projection_vs_target of dept=phl_dept_sheriff in projection_vs_target passes. With 14718071, departments_add_up of line=total_general_fund in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_sheriff in projection_vs_adopted fails beside an unsure cell and projection_vs_target of dept=phl_dept_sheriff in projection_vs_target fails. With 14716071, departments_add_up of line=total_general_fund in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_sheriff in projection_vs_adopted fails beside an unsure cell and projection_vs_target of dept=phl_dept_sheriff in projection_vs_target fails."
+
+[[panel]]
+id = "qcmr_2007_06_30_o2_l_and_i_zoning_board_of_adjustment_projection"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_obligations"
+page = 24
+box = [540.62, 463.74, 562.89, 469.37]
+seen = "444,759"
+reading = "444759"
+grade = "uncertain"
+others = ["444789", "444769"]
+reason = "The scan's 444,759 is in doubt: no model reads it. The panel rule reads 444759 and grades it uncertain. The reads are astra 444,769 and 444,769, sol 444,769 and 444,789, opus 444,7[56]9 and 444,7[58]9, OCR 444,759 and the classifier's votes 4:9|4:9|4:9|7:9|5:7,8:2|9:9. With 444759, departments_add_up of line=total_general_fund in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_l_and_i_zoning_board_of_adjustment in projection_vs_adopted passes and projection_vs_target of dept=phl_dept_l_and_i_zoning_board_of_adjustment in projection_vs_target passes beside an unsure cell. With 444789, departments_add_up of line=total_general_fund in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_l_and_i_zoning_board_of_adjustment in projection_vs_adopted fails and projection_vs_target of dept=phl_dept_l_and_i_zoning_board_of_adjustment in projection_vs_target fails beside an unsure cell. With 444769, departments_add_up of line=total_general_fund in projection fails beside an unsure cell, projection_vs_adopted of dept=phl_dept_l_and_i_zoning_board_of_adjustment in projection_vs_adopted fails and projection_vs_target of dept=phl_dept_l_and_i_zoning_board_of_adjustment in projection_vs_target fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2007_06_30_o2_free_library_projection_vs_adopted"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_obligations"
+page = 23
+box = [597.56, 433.85, 617.02, 439.69]
+seen = "65,009"
+reading = "65009"
+grade = "uncertain"
+others = ["85009", "85008"]
+reason = "The scan's 65,009 is in doubt: no model reads it. The panel rule reads 65009 and grades it uncertain. The reads are astra 85,009 and [68]5,009, sol 85,008 and 85,009, opus [68]5,009 and [68]5,009, OCR 65,009 and the classifier's votes 6:9|5:9|0:9|0:9|9:9. With 65009, departments_add_up of line=total_general_fund in projection_vs_adopted fails beside an unsure cell and projection_vs_adopted of dept=phl_dept_free_library in projection_vs_adopted passes beside an unsure cell. With 85009, departments_add_up of line=total_general_fund in projection_vs_adopted fails beside an unsure cell and projection_vs_adopted of dept=phl_dept_free_library in projection_vs_adopted fails beside an unsure cell. With 85008, departments_add_up of line=total_general_fund in projection_vs_adopted fails beside an unsure cell and projection_vs_adopted of dept=phl_dept_free_library in projection_vs_adopted fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2007_06_30_o2_office_of_behavioral_health_and_intellectual_dis_projection_vs_adopted"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_obligations"
+page = 24
+box = [594.60, 207.92, 617.18, 213.70]
+seen = "245,075"
+reading = "245075"
+grade = "uncertain"
+others = ["248075", "246075", "245076", "246076"]
+reason = "The scan's 245,075 is in doubt: no model reads it. The panel rule reads 245075 and grades it uncertain. The reads are astra 246,076 and 246,076, sol 246,076 and 246,076, opus 24[56],075 and 24[56],07[56], OCR 245,075 and the classifier's votes 2:9|4:9|5:6,8:2,6:1|0:9|7:9|5:9. With 245075, departments_add_up of line=total_general_fund in projection_vs_adopted fails beside an unsure cell and projection_vs_adopted of dept=phl_dept_office_of_behavioral_health_and_intellectual_dis in projection_vs_adopted passes beside an unsure cell. With 248075, departments_add_up of line=total_general_fund in projection_vs_adopted fails beside an unsure cell and projection_vs_adopted of dept=phl_dept_office_of_behavioral_health_and_intellectual_dis in projection_vs_adopted fails beside an unsure cell. With 246075, departments_add_up of line=total_general_fund in projection_vs_adopted fails beside an unsure cell and projection_vs_adopted of dept=phl_dept_office_of_behavioral_health_and_intellectual_dis in projection_vs_adopted fails beside an unsure cell. With 245076, departments_add_up of line=total_general_fund in projection_vs_adopted fails beside an unsure cell and projection_vs_adopted of dept=phl_dept_office_of_behavioral_health_and_intellectual_dis in projection_vs_adopted fails beside an unsure cell. With 246076, departments_add_up of line=total_general_fund in projection_vs_adopted fails beside an unsure cell and projection_vs_adopted of dept=phl_dept_office_of_behavioral_health_and_intellectual_dis in projection_vs_adopted fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2007_06_30_o2_office_of_human_resources_projection_vs_adopted"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_obligations"
+page = 24
+box = [598.32, 229.69, 617.50, 235.72]
+seen = "50,101"
+reading = "50101"
+grade = "uncertain"
+others = ["60101"]
+reason = "The scan's 50,101 is in doubt: no model reads it. The panel rule reads 50101 and grades it uncertain. The reads are astra 60,101 and 60,101, sol 60,101 and 60,101, opus [56]0,101 and [56]0,101, OCR 50,101 and the classifier's votes 5:8,8:1|0:9|1:9|0:9|1:9. With 50101, departments_add_up of line=total_general_fund in projection_vs_adopted fails beside an unsure cell and projection_vs_adopted of dept=phl_dept_office_of_human_resources in projection_vs_adopted passes beside an unsure cell. With 60101, departments_add_up of line=total_general_fund in projection_vs_adopted fails beside an unsure cell and projection_vs_adopted of dept=phl_dept_office_of_human_resources in projection_vs_adopted fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2007_06_30_o2_total_general_fund_target"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_obligations"
+page = 24
+box = [474.99, 475.59, 514.65, 481.32]
+seen = "3,723,912,853"
+reading = "3723912853"
+grade = "uncertain"
+others = ["3723912053", "3723912863", "3723912063"]
+reason = "The scan's 3,723,912,853 is in doubt: no model reads it. The panel rule reads 3723912853 and grades it uncertain. The reads are astra 3,723,912,0[56]3 and 3,723,912,063, sol 3,723,912,063 and 3,723,912,063, opus 3,723,912,8[56]3 and 3,723,912,8[56]3, OCR 3,723,912,853 and the classifier's votes 3:9|7:9|2:9|3:7,8:1,2:1|9:6,0:2,8:1|1:9|2:9|6:4,8:2,5:2,0:1|5:6,6:2,8:1|3:5,2:3,8:1. With 3723912853, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of line=total_general_fund in projection_vs_target passes. With 3723912053, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of line=total_general_fund in projection_vs_target fails. With 3723912863, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of line=total_general_fund in projection_vs_target fails. With 3723912063, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of line=total_general_fund in projection_vs_target fails."
+
+[[panel]]
+id = "qcmr_2007_06_30_o2_finance_school_district_contribution_target"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_obligations"
+page = 23
+box = [480.74, 280.41, 511.65, 286.22]
+seen = "35,000,000"
+reading = "35000000"
+grade = "uncertain"
+others = ["36000000"]
+reason = "The scan's 35,000,000 is in doubt: no model reads it. The panel rule reads 35000000 and grades it uncertain. The reads are astra 36,000,000 and 36,000,000, sol 36,000,000 and 36,000,000, opus 3[56],000,000 and 3[56],000,000, OCR 35,000,000 and the classifier's votes 3:9|5:9|0:9|0:9|0:9|0:9|0:9|0:9. With 35000000, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_finance_school_district_contribution in projection_vs_target passes beside an unsure cell. With 36000000, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_finance_school_district_contribution in projection_vs_target fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2007_06_30_o2_law_target"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_obligations"
+page = 24
+box = [481.02, 143.10, 511.29, 149.09]
+seen = "15,021,011"
+reading = "15021011"
+grade = "uncertain"
+others = ["16021011"]
+reason = "The scan's 15,021,011 is in doubt: no model reads it. The panel rule reads 15021011 and grades it uncertain. The reads are astra 16,021,011 and 16,021,011, sol 16,021,011 and 16,021,011, opus 1[56],021,011 and 1[56],021,011, OCR 15,021,011 and the classifier's votes 1:9|5:9|0:9|2:9|1:9|0:9|1:9|1:9. With 15021011, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_law in projection_vs_target passes beside an unsure cell. With 16021011, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_law in projection_vs_target fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2007_06_30_o2_office_of_homeless_services_target"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_obligations"
+page = 24
+box = [481.74, 222.87, 513.10, 228.75]
+seen = "33,763,135"
+reading = "33763135"
+grade = "uncertain"
+others = ["33783135"]
+reason = "The scan's 33,763,135 is in doubt: no model reads it. The panel rule reads 33763135 and grades it uncertain. The reads are astra 33,783,135 and 33,783,135, sol 33,783,135 and 33,783,135, opus 33,7[68]3,135 and 33,7[68]3,135, OCR 33,763,135 and the classifier's votes 3:9|3:9|7:9|8:4,6:4,0:1|3:9|1:9|3:9|5:9. With 33763135, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_office_of_homeless_services in projection_vs_target passes. With 33783135, departments_add_up of line=total_general_fund in target fails beside an unsure cell and projection_vs_target of dept=phl_dept_office_of_homeless_services in projection_vs_target fails."
+
+[[panel]]
+id = "qcmr_2007_06_30_o2_commerce_convention_center_subsidy_ytd_actual"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_obligations"
+page = 23
+box = [334.75, 251.20, 365.72, 257.15]
+seen = "31,199,538"
+reading = "31199538"
+grade = "uncertain"
+others = ["31199638", "31198538", "31199535", "31198638", "31199635"]
+reason = "The scan's 31,199,538 is in doubt: no model reads it. The panel rule reads 31199538 and grades it uncertain. The reads are astra 31,198,638 and 31,198,538, sol 31,198,638 and 31,198,638, opus 31,199,[56]38 and 31,199,[56]3[85], OCR 31,199,538 and the classifier's votes 3:9|1:9|1:9|9:9|9:9|5:9|3:9|8:9. With 31199538, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell, ytd_variance of dept=phl_dept_commerce_convention_center_subsidy in ytd_variance passes beside an unsure cell, qcmr:2008-03-31:none prints it and qcmr:2008-06-30:none prints it. With 31199638, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of dept=phl_dept_commerce_convention_center_subsidy in ytd_variance fails beside an unsure cell. With 31198538, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of dept=phl_dept_commerce_convention_center_subsidy in ytd_variance fails beside an unsure cell. With 31199535, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of dept=phl_dept_commerce_convention_center_subsidy in ytd_variance fails beside an unsure cell. With 31198638, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of dept=phl_dept_commerce_convention_center_subsidy in ytd_variance fails beside an unsure cell. With 31199635, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of dept=phl_dept_commerce_convention_center_subsidy in ytd_variance fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2007_06_30_o2_finance_refunds_ytd_target"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_obligations"
+page = 24
+box = [296.94, 369.10, 319.91, 375.00]
+seen = "450,000"
+reading = "480000"
+grade = "uncertain"
+others = ["450000", "490000"]
+reason = "The scan's 450,000 is in doubt: no model reads it. The panel rule reads 480000 and grades it uncertain. The reads are astra 4[89]0,000 and 480,000, sol 480,000 and 480,000, opus 4[85]0,000 and 4[85]0,000, OCR 450,000 and the classifier's votes 4:9|8:7,5:2|0:9|0:9|0:9|0:9. With 480000, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_finance_refunds in ytd_variance passes beside an unsure cell. With 450000, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_finance_refunds in ytd_variance fails beside an unsure cell. With 490000, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_finance_refunds in ytd_variance fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2007_06_30_o2_sheriff_ytd_target"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_obligations"
+page = 24
+box = [289.01, 391.19, 319.53, 397.19]
+seen = "14,715,071"
+reading = "14715071"
+grade = "uncertain"
+others = ["14718071", "14716071"]
+reason = "The scan's 14,715,071 is in doubt: no model reads it. The panel rule reads 14715071 and grades it uncertain. The reads are astra 14,716,071 and 14,716,071, sol 14,716,071 and 14,71[56],071, opus 14,71[56],071 and 14,71[56],071, OCR 14,715,071 and the classifier's votes 1:9|4:9|7:9|1:9|5:6,8:2,6:1|0:9|7:9|1:9. With 14715071, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_sheriff in ytd_variance passes beside an unsure cell. With 14718071, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_sheriff in ytd_variance fails beside an unsure cell. With 14716071, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_sheriff in ytd_variance fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2007_06_30_o2_l_and_i_zoning_board_of_adjustment_ytd_target"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_obligations"
+page = 24
+box = [297.18, 464.98, 319.93, 470.60]
+seen = "444,759"
+reading = "444759"
+grade = "uncertain"
+others = ["444789", "414759", "444769", "414789"]
+reason = "The scan's 444,759 is in doubt: no model reads it. The panel rule reads 444759 and grades it uncertain. The reads are astra 444,789 and 444,789, sol 444,789 and 444,789, opus 444,7[85]9 and 444,7[86]9, OCR 444,759 and the classifier's votes 4:9|4:7,1:2|4:9|7:9|5:6,8:3|9:9. With 444759, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_l_and_i_zoning_board_of_adjustment in ytd_variance passes beside an unsure cell. With 444789, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_l_and_i_zoning_board_of_adjustment in ytd_variance fails beside an unsure cell. With 414759, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_l_and_i_zoning_board_of_adjustment in ytd_variance fails beside an unsure cell. With 444769, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_l_and_i_zoning_board_of_adjustment in ytd_variance fails beside an unsure cell. With 414789, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_l_and_i_zoning_board_of_adjustment in ytd_variance fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2007_06_30_o2_law_projection_vs_target"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_obligations"
+page = 24
+box = [660.70, 142.77, 664.13, 147.62]
+seen = "0"
+reading = "0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target misses an operand beside an unsure cell and projection_vs_target of dept=phl_dept_law in projection_vs_target misses an operand."
+
+[[panel]]
+id = "qcmr_2007_06_30_o2_sheriff_ytd_variance"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_obligations"
+page = 24
+box = [413.38, 391.19, 417.24, 395.96]
+seen = "0"
+reading = "0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance misses an operand beside an unsure cell and ytd_variance of dept=phl_dept_sheriff in ytd_variance misses an operand."
+
+[[panel]]
+id = "qcmr_2007_06_30_o2_sheriff_projection_vs_target"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_obligations"
+page = 24
+box = [664.30, 389.89, 667.89, 394.75]
+seen = "0"
+reading = "0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target misses an operand beside an unsure cell and projection_vs_target of dept=phl_dept_sheriff in projection_vs_target misses an operand."
+
+[[panel]]
+id = "qcmr_2007_06_30_o2_l_and_i_zoning_board_of_adjustment_ytd_variance"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_obligations"
+page = 24
+box = [413.41, 464.80, 417.24, 469.47]
+seen = "0"
+reading = "0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance misses an operand beside an unsure cell and ytd_variance of dept=phl_dept_l_and_i_zoning_board_of_adjustment in ytd_variance misses an operand."
+
+[[panel]]
+id = "qcmr_2007_06_30_o2_total_general_fund_ytd_variance"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_obligations"
+page = 24
+box = [413.19, 475.98, 417.26, 480.76]
+seen = "0"
+reading = "0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in ytd_variance misses an operand beside an unsure cell and ytd_variance of line=total_general_fund in ytd_variance misses an operand."
+
+[[panel]]
+id = "qcmr_2007_06_30_o2_total_general_fund_projection_vs_target"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_obligations"
+page = 24
+box = [664.51, 474.23, 668.43, 479.23]
+seen = "0"
+reading = "0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund in projection_vs_target misses an operand beside an unsure cell and projection_vs_target of line=total_general_fund in projection_vs_target misses an operand."
 
 [[panel]]
 id = "qcmr_2007_06_30_o3_atwater_kent_museum_positions_actual_fy2"
@@ -17549,9 +17885,9 @@ page = 31
 box = [379.39, 234.49, 408.03, 240.42]
 seen = "2,306,469"
 reading = "2306469"
-grade = "uncertain"
+grade = "proven"
 others = ["2306409", "2308469", "2308489", "2308468"]
-reason = "The scan's 2,306,469 is in doubt: no model reads it. The panel rule reads 2306469 and grades it uncertain. The reads are astra 2,308,489 and 2,308,489, sol 2,308,469 and 2,308,468, opus 2,30[68],469 and 2,30[68],469, OCR 2,306,469 and the classifier's votes 2:9|3:9|0:9|6:8,8:1|4:9|6:5,0:3,8:1|9:9. With 2306469, departments_add_up of line=total_general_fund|metric=class_100 in ytd_actual misses an operand beside an unsure cell and ytd_variance of metric=class_100|section=phl_dept_office_of_behavioral_health_and_intellectual_dis in ytd_variance passes beside an unsure cell. With 2306409, departments_add_up of line=total_general_fund|metric=class_100 in ytd_actual misses an operand beside an unsure cell and ytd_variance of metric=class_100|section=phl_dept_office_of_behavioral_health_and_intellectual_dis in ytd_variance fails beside an unsure cell. With 2308469, departments_add_up of line=total_general_fund|metric=class_100 in ytd_actual misses an operand beside an unsure cell and ytd_variance of metric=class_100|section=phl_dept_office_of_behavioral_health_and_intellectual_dis in ytd_variance fails beside an unsure cell. With 2308489, departments_add_up of line=total_general_fund|metric=class_100 in ytd_actual misses an operand beside an unsure cell and ytd_variance of metric=class_100|section=phl_dept_office_of_behavioral_health_and_intellectual_dis in ytd_variance fails beside an unsure cell. With 2308468, departments_add_up of line=total_general_fund|metric=class_100 in ytd_actual misses an operand beside an unsure cell and ytd_variance of metric=class_100|section=phl_dept_office_of_behavioral_health_and_intellectual_dis in ytd_variance fails beside an unsure cell."
+reason = "The scan's 2,306,469 is in doubt: no model reads it. The panel rule reads 2306469 and grades it proven. The reads are astra 2,308,489 and 2,308,489, sol 2,308,469 and 2,308,468, opus 2,30[68],469 and 2,30[68],469, OCR 2,306,469 and the classifier's votes 2:9|3:9|0:9|6:8,8:1|4:9|6:5,0:3,8:1|9:9. With 2306469, departments_add_up of line=total_general_fund|metric=class_100 in ytd_actual misses an operand beside an unsure cell and ytd_variance of metric=class_100|section=phl_dept_office_of_behavioral_health_and_intellectual_dis in ytd_variance passes. With 2306409, departments_add_up of line=total_general_fund|metric=class_100 in ytd_actual misses an operand beside an unsure cell and ytd_variance of metric=class_100|section=phl_dept_office_of_behavioral_health_and_intellectual_dis in ytd_variance fails. With 2308469, departments_add_up of line=total_general_fund|metric=class_100 in ytd_actual misses an operand beside an unsure cell and ytd_variance of metric=class_100|section=phl_dept_office_of_behavioral_health_and_intellectual_dis in ytd_variance fails. With 2308489, departments_add_up of line=total_general_fund|metric=class_100 in ytd_actual misses an operand beside an unsure cell and ytd_variance of metric=class_100|section=phl_dept_office_of_behavioral_health_and_intellectual_dis in ytd_variance fails. With 2308468, departments_add_up of line=total_general_fund|metric=class_100 in ytd_actual misses an operand beside an unsure cell and ytd_variance of metric=class_100|section=phl_dept_office_of_behavioral_health_and_intellectual_dis in ytd_variance fails."
 
 [[panel]]
 id = "qcmr_2007_06_30_o3_records_overtime_ytd_target"
@@ -17576,6 +17912,18 @@ reading = "3319726"
 grade = "agreed"
 others = ["3319720"]
 reason = "The scan's 3,319,720 is in doubt: qcmr:2006-09-30:none agrees with 3319726, which a read allows, qcmr:2006-12-31:none agrees with 3319726, which a read allows and qcmr:2007-03-31:none agrees with 3319726, which a read allows. The panel rule reads 3319726 and grades it agreed. The reads are astra 3,319,720 and 3,319,720, sol 3,319,726 and 3,319,726, opus 3,319,72[60] and 3,319,72[60], OCR 3,319,720 and the classifier's votes 3:9|3:9|1:9|9:9|7:9|2:9|0:9. With 3319726, departments_add_up of line=total_general_fund|metric=class_100 in adopted misses an operand beside an unsure cell, projection_vs_adopted of metric=class_100|section=phl_dept_register_of_wills in projection_vs_adopted passes beside an unsure cell, qcmr:2006-09-30:none prints it, qcmr:2006-12-31:none prints it and qcmr:2007-03-31:none prints it. With 3319720, departments_add_up of line=total_general_fund|metric=class_100 in adopted misses an operand beside an unsure cell and projection_vs_adopted of metric=class_100|section=phl_dept_register_of_wills in projection_vs_adopted fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2007_06_30_o3_office_of_behavioral_health_and_intellectual_dis_class_100_ytd_variance"
+doc_sha256 = "05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"
+table = "qcmr_personal_services"
+page = 31
+box = [451.32, 234.98, 455.24, 239.84]
+seen = "0"
+reading = "0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, departments_add_up of line=total_general_fund|metric=class_100 in ytd_variance misses an operand beside an unsure cell and ytd_variance of metric=class_100|section=phl_dept_office_of_behavioral_health_and_intellectual_dis in ytd_variance misses an operand."
 
 [[panel]]
 id = "qcmr_2007_06_30_p1_atwater_kent_museum_prior_other"

@@ -435,7 +435,7 @@ def test_undoing_a_batch_drawn_before_the_unread_places_drops_them() -> None:
         repo(),
         lambda each: isinstance(each, EditionNote) or each.doc_sha256 not in _ARCHIVED_FROM,
     )
-    stems = {each.edition.stem() for each in repo().index.versions if each.edition.id() in PAGES}
+    stems = {each.edition.stem() for each in repo().index.versions if each.edition.id() in FY2007}
     acks = tuple(file for file in repo().acks if file.stem not in stems)
     archived = tuple(v for v in repo().index.versions if v.edition.id() not in {MARCH, JUNE})
     before_batch_4 = replace(before_batch_4, acks=acks, index=ArchiveIndex(archived))
@@ -824,7 +824,7 @@ def test_the_fourth_batch_moves_no_record_of_fy2008_q1() -> None:
     ("number", "documents_of", "counts", "doubted"),
     [
         (4, documents_of_2006, {PanelReading: 611}, 0),
-        (6, documents_of_2007, {PanelReading: 2_363, ReviewedReading: 1}, 24),
+        (6, documents_of_2007, {PanelReading: 2_405, ReviewedReading: 1}, 66),
     ],
 )
 def test_a_cell_with_no_record_keeps_the_scans_value(
@@ -838,7 +838,7 @@ def test_a_cell_with_no_record_keeps_the_scans_value(
     assert Counter(type(each) for each in records) == counts
     own = [each for each in batch_cells() if each.cell.name.doc_sha256 in shas]
     ruled = {each.cell.name: one for each in own for one in records if record_reads(one, each.cell)}
-    kinds = {each.cell.name: each.kind for each in own if each.batch == number}
+    kinds = {each.cell.name: each.kind for each in own}
     of_the_rule = {name for name, kind in kinds.items() if kind is BatchKind.RULE}
     assert of_the_rule <= ruled.keys() <= kinds.keys()
     assert len(ruled.keys() - of_the_rule) == doubted
@@ -1230,7 +1230,7 @@ def test_the_lines_of_the_earlier_batches_are_unchanged(last: int, lines: dict[s
 
 def test_each_cell_has_two_reads_of_each_of_the_three_models() -> None:
     names = names_read()
-    assert len(names) == 603 + 812 + 43 + 862 + 3 + 2507
+    assert len(names) == 603 + 812 + 43 + 862 + 3 + 2507 + 379
     for reader, path in READS.items():
         reads = load_reads(reader, (PANEL / path).read_text(encoding="utf-8"), names)
         assert isinstance(reads, tuple), reads

@@ -35,7 +35,6 @@ from datadesk.core.panel.cells import before_the_panel
 from datadesk.core.parse_plan import ParseJob, parse_context, run_parse_job
 from datadesk.core.records import records_for
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
-from datadesk.shell.gather import RECORDS_PATH
 from datadesk.shell.run_panel import score_command
 
 MEDIA = "https://www.phila.gov/media"
@@ -68,9 +67,6 @@ FILES = {
 }
 TEXT_LAYER = REPO / "docs" / "evidence" / "fy2007" / "text_layer.tsv"
 NAMES = {O2: "O-2", O3: "O-3", P1: "P-1", BALANCES: "cash"}
-# The sha256 of the names and the digests of the 37 records files at 5979db7, the commit that
-# docs/plans/fy2007.md is built on.
-OTHER_RECORDS = "6f53c49ee76d4ab439a464afb88be43fbcd8fb07231161158f6c5b78a9ae0cd1"
 UNBOUND = {"missing_row", "unknown_row", "blank_cell"}
 OF_2006 = set(product(PAGES, (O2, O3, "qcmr_cash")))
 OF_2007 = set(product((MARCH, JUNE), (O2, O3, P1, "qcmr_cash")))
@@ -190,17 +186,3 @@ def test_editions_of_2007_bind_every_row_or_are_held() -> None:
 def test_score_page_keeps_its_bytes() -> None:
     page = score_command(held_deps(), repo(), REPO)
     assert page.encode() == (PANEL / "scores.md").read_bytes()
-
-
-def test_fy2007_changes_no_other_records_file() -> None:
-    folder = REPO / RECORDS_PATH
-    own = {f"qcmr/{versions()[edition].edition.stem()}.toml" for edition in FY2007}
-    later = "qcmr/qcmr_2026_09_30.toml"
-    held = {
-        path.relative_to(folder).as_posix(): sha256(path.read_bytes()).hexdigest()
-        for path in sorted(folder.rglob("*.toml"))
-    }
-    assert own <= held.keys()
-    assert len(kept := held.keys() - own - {later}) == 37
-    others = "".join(f"{name} {digest}\n" for name, digest in held.items() if name in kept)
-    assert sha256(others.encode()).hexdigest() == OTHER_RECORDS

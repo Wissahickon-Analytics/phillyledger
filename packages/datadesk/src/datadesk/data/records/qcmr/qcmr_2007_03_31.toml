@@ -5096,7 +5096,7 @@ seen = "7,400,354"
 reading = "7400364"
 grade = "proven"
 others = ["7400354", "7400384"]
-reason = "The panel rule reads 7400364 and grades it proven. The reads are astra 7,400,3[68]4 and 7,400,384, sol 7,400,384 and 7,400,354, opus 7,400,3[568]4 and 7,400,3[56]4, OCR 7,400,354 and the classifier's votes 7:9|4:9|0:9|0:8,9:1|3:9|6:4,5:3,8:2|4:9. With 7400364, components_add_up of dept=phl_dept_public_health in ytd_target passes and ytd_variance of dept=phl_dept_public_health|line=environmental_protection_services in ytd_variance passes. With 7400354, components_add_up of dept=phl_dept_public_health in ytd_target fails and ytd_variance of dept=phl_dept_public_health|line=environmental_protection_services in ytd_variance fails. With 7400384, components_add_up of dept=phl_dept_public_health in ytd_target fails and ytd_variance of dept=phl_dept_public_health|line=environmental_protection_services in ytd_variance fails."
+reason = "The panel rule reads 7400364 and grades it proven. The reads are astra 7,400,3[68]4 and 7,400,384, sol 7,400,384 and 7,400,354, opus 7,400,3[568]4 and 7,400,3[56]4, OCR 7,400,354 and the classifier's votes 7:9|4:9|0:9|0:8,9:1|3:9|6:4,5:3,8:2|4:9. With 7400364, components_add_up of dept=phl_dept_public_health in ytd_target misses an operand and ytd_variance of dept=phl_dept_public_health|line=environmental_protection_services in ytd_variance passes. With 7400354, components_add_up of dept=phl_dept_public_health in ytd_target misses an operand and ytd_variance of dept=phl_dept_public_health|line=environmental_protection_services in ytd_variance fails. With 7400384, components_add_up of dept=phl_dept_public_health in ytd_target misses an operand and ytd_variance of dept=phl_dept_public_health|line=environmental_protection_services in ytd_variance fails."
 
 [[panel]]
 id = "qcmr_2007_03_31_o2_public_health_administration_and_support_svcs_adopted"
@@ -5576,7 +5576,151 @@ seen = "10,165,819"
 reading = "10155819"
 grade = "uncertain"
 others = ["10155619", "10165819"]
-reason = "The scan's 10,165,819 is in doubt: ytd_variance of dept=phl_dept_office_of_innovation_and_technology in ytd_variance passes with 10155819, which a read allows. The panel rule reads 10155819 and grades it uncertain. The reads are astra 10,165,819 and 10,165,819, sol 10,165,819 and 10,165,819, opus 10,165,819 and 10,165,819, OCR 10,165,819 and the classifier's votes 1:9|0:9|1:9|5:8,6:1|5:9|8:7,6:2|1:9|9:9. With 10155819, departments_add_up of line=total_general_fund in ytd_actual passes beside an unsure cell and ytd_variance of dept=phl_dept_office_of_innovation_and_technology in ytd_variance fails beside an unsure cell. With 10155619, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of dept=phl_dept_office_of_innovation_and_technology in ytd_variance fails beside an unsure cell. With 10165819, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of dept=phl_dept_office_of_innovation_and_technology in ytd_variance fails beside an unsure cell."
+reason = "The scan's 10,165,819 is in doubt: ytd_variance of dept=phl_dept_office_of_innovation_and_technology in ytd_variance passes with 10155819, which a read allows. The panel rule reads 10155819 and grades it uncertain. The reads are astra 10,165,819 and 10,165,819, sol 10,165,819 and 10,165,819, opus 10,165,819 and 10,165,819, OCR 10,165,819 and the classifier's votes 1:9|0:9|1:9|5:8,6:1|5:9|8:7,6:2|1:9|9:9. With 10155819, departments_add_up of line=total_general_fund in ytd_actual passes beside an unsure cell and ytd_variance of dept=phl_dept_office_of_innovation_and_technology in ytd_variance passes beside an unsure cell. With 10155619, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of dept=phl_dept_office_of_innovation_and_technology in ytd_variance fails beside an unsure cell. With 10165819, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of dept=phl_dept_office_of_innovation_and_technology in ytd_variance fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2007_03_31_o2_camp_william_penn_ytd_target"
+doc_sha256 = "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb"
+table = "qcmr_obligations"
+page = 22
+box = [298.84, 160.29, 321.22, 166.27]
+seen = "224,562"
+reading = "224562"
+grade = "uncertain"
+others = ["224582"]
+reason = "The scan's 224,562 is in doubt: no model reads it. The panel rule reads 224562 and grades it uncertain. The reads are astra 224,582 and 224,582, sol 224,582 and 224,582, opus 224,5[68]2 and 224,5[68]2, OCR 224,562 and the classifier's votes 2:9|2:9|4:9|5:9|6:8,8:1|2:9. With 224562, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_camp_william_penn in ytd_variance passes. With 224582, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_camp_william_penn in ytd_variance fails."
+
+[[panel]]
+id = "qcmr_2007_03_31_o2_managing_directors_office_ytd_target"
+doc_sha256 = "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb"
+table = "qcmr_obligations"
+page = 23
+box = [296.65, 172.07, 327.39, 178.36]
+seen = "11,555,915"
+reading = "11555915"
+grade = "uncertain"
+others = ["11556915", "11855915", "11556916", "11856915", "11656915", "11566916", "11656916"]
+reason = "The scan's 11,555,915 is in doubt: no model reads it. The panel rule reads 11555915 and grades it uncertain. The reads are astra 11,556,91[56] and 11,[56]56,91[56], sol 11,556,915 and 11,566,916, opus 11,[58]5[56],915 and 11,[58]5[56],915, OCR 11,555,915 and the classifier's votes 1:9|1:9|5:9|5:9|5:9|9:9|1:9|5:9. With 11555915, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_managing_directors_office in ytd_variance passes. With 11556915, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_managing_directors_office in ytd_variance fails. With 11855915, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_managing_directors_office in ytd_variance fails. With 11556916, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_managing_directors_office in ytd_variance fails. With 11856915, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_managing_directors_office in ytd_variance fails. With 11656915, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_managing_directors_office in ytd_variance fails. With 11566916, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_managing_directors_office in ytd_variance fails. With 11656916, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_managing_directors_office in ytd_variance fails."
+
+[[panel]]
+id = "qcmr_2007_03_31_o2_public_health_ytd_target"
+doc_sha256 = "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb"
+table = "qcmr_obligations"
+page = 23
+box = [296.33, 261.80, 327.64, 268.22]
+seen = "97,132,870"
+reading = "97132870"
+grade = "uncertain"
+others = ["97132670", "87132870", "87132670"]
+reason = "The scan's 97,132,870 is in doubt: no model reads it. The panel rule reads 97132870 and grades it uncertain. The reads are astra 87,132,870 and [89]7,132,870, sol 87,132,670 and 87,132,670, opus [98]7,132,[68]70 and [98]7,132,[68]70, OCR 97,132,870 and the classifier's votes 9:9|7:9|1:9|3:9|2:9|8:8,6:1|7:9|0:9. With 97132870, components_add_up of dept=phl_dept_public_health in ytd_target passes beside an unsure cell, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health in ytd_variance passes. With 97132670, components_add_up of dept=phl_dept_public_health in ytd_target fails beside an unsure cell, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health in ytd_variance fails. With 87132870, components_add_up of dept=phl_dept_public_health in ytd_target fails beside an unsure cell, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health in ytd_variance fails. With 87132670, components_add_up of dept=phl_dept_public_health in ytd_target fails beside an unsure cell, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_health in ytd_variance fails."
+
+[[panel]]
+id = "qcmr_2007_03_31_o2_public_property_septa_subsidy_ytd_target"
+doc_sha256 = "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb"
+table = "qcmr_obligations"
+page = 23
+box = [296.35, 329.44, 327.49, 335.85]
+seen = "45,197,250"
+reading = "45197250"
+grade = "uncertain"
+others = ["45107250", "45187250"]
+reason = "The scan's 45,197,250 is in doubt: no model reads it. The panel rule reads 45197250 and grades it uncertain. The reads are astra 45,187,250 and 45,187,250, sol 45,187,250 and 45,187,250, opus 45,1[98]7,250 and 45,1[98]7,250, OCR 45,197,250 and the classifier's votes 4:9|5:9|1:9|9:6,0:3|7:9|2:9|5:9|0:9. With 45197250, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_property_septa_subsidy in ytd_variance passes beside an unsure cell. With 45107250, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_property_septa_subsidy in ytd_variance fails beside an unsure cell. With 45187250, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_public_property_septa_subsidy in ytd_variance fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2007_03_31_o2_records_ytd_target"
+doc_sha256 = "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb"
+table = "qcmr_obligations"
+page = 23
+box = [299.78, 359.14, 327.66, 365.30]
+seen = "6,591,598"
+reading = "6591598"
+grade = "uncertain"
+others = ["6591698", "8591698"]
+reason = "The scan's 6,591,598 is in doubt: no model reads it. The panel rule reads 6591598 and grades it uncertain. The reads are astra 8,591,698 and 8,591,698, sol 8,591,698 and 8,591,698, opus 6,591,[56]98 and 6,591,[56]98, OCR 6,591,598 and the classifier's votes 6:8,8:1|5:9|9:9|1:9|5:9|9:9|8:9. With 6591598, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_records in ytd_variance passes. With 6591698, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_records in ytd_variance fails. With 8591698, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_records in ytd_variance fails."
+
+[[panel]]
+id = "qcmr_2007_03_31_o2_register_of_wills_ytd_target"
+doc_sha256 = "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb"
+table = "qcmr_obligations"
+page = 23
+box = [299.92, 381.67, 327.51, 387.98]
+seen = "2,463,123"
+reading = "2463123"
+grade = "uncertain"
+others = ["2483123"]
+reason = "The scan's 2,463,123 is in doubt: the open cells of its row leave fewer results failing with another number. The panel rule reads 2463123 and grades it uncertain. The reads are astra 2,483,123 and 2,483,123, sol 2,483,123 and 2,483,123, opus 2,463,123 and 2,4[68]3,123, OCR 2,463,123 and the classifier's votes 2:9|4:9|8:8,5:1|3:9|1:9|2:9|3:9. With 2463123, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_register_of_wills in ytd_variance passes beside an unsure cell. With 2483123, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_register_of_wills in ytd_variance fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2007_03_31_o2_streets_ytd_target"
+doc_sha256 = "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb"
+table = "qcmr_obligations"
+page = 23
+box = [296.51, 412.50, 327.49, 418.69]
+seen = "28,664,893"
+reading = "28664893"
+grade = "uncertain"
+others = ["28664693", "26664893", "28864893", "26664693", "28684693", "28864693"]
+reason = "The scan's 28,664,893 is in doubt: no model reads it. The panel rule reads 28664893 and grades it uncertain. The reads are astra 28,684,693 and 28,684,693, sol 28,864,893 and 28,864,693, opus 2[86],664,[68]93 and 2[86],664,[68]93, OCR 28,664,893 and the classifier's votes 2:9|8:9|6:9|6:9|4:9|8:5,6:4|9:9|3:9. With 28664893, components_add_up of dept=phl_dept_streets in ytd_target passes, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_streets in ytd_variance passes. With 28664693, components_add_up of dept=phl_dept_streets in ytd_target fails, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_streets in ytd_variance fails. With 26664893, components_add_up of dept=phl_dept_streets in ytd_target fails, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_streets in ytd_variance fails. With 28864893, components_add_up of dept=phl_dept_streets in ytd_target fails, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_streets in ytd_variance fails. With 26664693, components_add_up of dept=phl_dept_streets in ytd_target fails, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_streets in ytd_variance fails. With 28684693, components_add_up of dept=phl_dept_streets in ytd_target fails, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_streets in ytd_variance fails. With 28864693, components_add_up of dept=phl_dept_streets in ytd_target fails, departments_add_up of line=total_general_fund in ytd_target fails beside an unsure cell and ytd_variance of dept=phl_dept_streets in ytd_variance fails."
+
+[[panel]]
+id = "qcmr_2007_03_31_o2_mayors_office_ytd_variance"
+doc_sha256 = "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb"
+table = "qcmr_obligations"
+page = 23
+box = [398.26, 179.31, 425.32, 185.91]
+seen = "(261,576)"
+reading = "-261576"
+grade = "uncertain"
+others = ["-261578", "-281576", "-281578"]
+reason = "The scan's (261,576) is in doubt: no model reads it. The panel rule reads -261576 and grades it uncertain. The reads are astra (281,578) and (2[68]1,57[68]), sol (281,578) and (281,578), opus (2[68]1,576) and (2[68]1,576), OCR (261,576) and the classifier's votes 2:9|6:9|1:9|5:9|7:9|6:8,0:1. With -261576, departments_add_up of line=total_general_fund in ytd_variance fails beside an unsure cell and ytd_variance of dept=phl_dept_mayors_office in ytd_variance passes. With -261578, departments_add_up of line=total_general_fund in ytd_variance passes beside an unsure cell and ytd_variance of dept=phl_dept_mayors_office in ytd_variance fails. With -281576, departments_add_up of line=total_general_fund in ytd_variance fails beside an unsure cell and ytd_variance of dept=phl_dept_mayors_office in ytd_variance fails. With -281578, departments_add_up of line=total_general_fund in ytd_variance fails beside an unsure cell and ytd_variance of dept=phl_dept_mayors_office in ytd_variance fails."
+
+[[panel]]
+id = "qcmr_2007_03_31_o2_office_of_homeless_services_ytd_variance"
+doc_sha256 = "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb"
+table = "qcmr_obligations"
+page = 23
+box = [393.21, 224.23, 425.42, 230.69]
+seen = "(2,740,158)"
+reading = "-2740158"
+grade = "uncertain"
+others = ["-2740168"]
+reason = "The scan's (2,740,158) is in doubt: no model reads it. The panel rule reads -2740158 and grades it uncertain. The reads are astra (2,740,168) and (2,740,168), sol (2,740,168) and (2,740,168), opus (2,740,1[56]8) and (2,740,1[56]8), OCR (2,740,158) and the classifier's votes 2:9|7:9|4:9|0:9|1:9|5:9|8:9. With -2740158, departments_add_up of line=total_general_fund in ytd_variance fails beside an unsure cell and ytd_variance of dept=phl_dept_office_of_homeless_services in ytd_variance passes. With -2740168, departments_add_up of line=total_general_fund in ytd_variance fails beside an unsure cell and ytd_variance of dept=phl_dept_office_of_homeless_services in ytd_variance fails."
+
+[[panel]]
+id = "qcmr_2007_03_31_o2_register_of_wills_ytd_variance"
+doc_sha256 = "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb"
+table = "qcmr_obligations"
+page = 23
+box = [405.57, 381.37, 425.74, 388.08]
+seen = "(8,189)"
+reading = "-8189"
+grade = "uncertain"
+others = ["-6189"]
+reason = "The scan's (8,189) is in doubt: no model reads it. The panel rule reads -8189 and grades it uncertain. The reads are astra (6,189) and (6,189), sol (6,189) and (6,189), opus ([68],189) and (6,189), OCR (8,189) and the classifier's votes 8:6,6:3|1:9|8:9|9:9. With -8189, departments_add_up of line=total_general_fund in ytd_variance fails beside an unsure cell and ytd_variance of dept=phl_dept_register_of_wills in ytd_variance passes beside an unsure cell. With -6189, departments_add_up of line=total_general_fund in ytd_variance fails beside an unsure cell and ytd_variance of dept=phl_dept_register_of_wills in ytd_variance fails beside an unsure cell."
+
+[[panel]]
+id = "qcmr_2007_03_31_o2_revenue_ytd_variance"
+doc_sha256 = "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb"
+table = "qcmr_obligations"
+page = 23
+box = [400.88, 389.16, 423.79, 395.58]
+seen = "902,326"
+reading = "902326"
+grade = "uncertain"
+others = ["902328"]
+reason = "The scan's 902,326 is in doubt: no model reads it. The panel rule reads 902326 and grades it uncertain. The reads are astra 902,328 and 902,328, sol 902,328 and 902,328, opus 902,328 and 902,328, OCR 902,326 and the classifier's votes 9:9|0:9|2:9|3:9|2:9|6:9. With 902326, departments_add_up of line=total_general_fund in ytd_variance fails beside an unsure cell and ytd_variance of dept=phl_dept_revenue in ytd_variance passes. With 902328, departments_add_up of line=total_general_fund in ytd_variance fails beside an unsure cell and ytd_variance of dept=phl_dept_revenue in ytd_variance fails."
+
+[[panel]]
+id = "qcmr_2007_03_31_o2_public_property_septa_subsidy_ytd_actual"
+doc_sha256 = "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb"
+table = "qcmr_obligations"
+page = 23
+box = [344.29, 329.36, 375.56, 335.74]
+seen = "20,041,958"
+reading = "20041958"
+grade = "uncertain"
+others = ["20041959"]
+reason = "The panel rule reads 20041958 and grades it uncertain. The reads are astra 20,041,95[89] and 20,041,958, sol 20,041,959 and 20,041,959, opus 20,041,95[89] and 20,041,95[89], OCR 20,041,958 and the classifier's votes 2:9|0:9|0:9|4:9|1:9|9:9|5:9|8:9. With 20041958, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of dept=phl_dept_public_property_septa_subsidy in ytd_variance misses an operand. With 20041959, departments_add_up of line=total_general_fund in ytd_actual fails beside an unsure cell and ytd_variance of dept=phl_dept_public_property_septa_subsidy in ytd_variance misses an operand."
 
 [[panel]]
 id = "qcmr_2007_03_31_o3_atwater_kent_museum_positions_actual_fy3"
@@ -9846,9 +9990,9 @@ page = 33
 box = [457.54, 189.39, 461.55, 194.51]
 seen = "0"
 reading = "0"
-grade = "proven"
+grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=overtime|section=phl_dept_recreation in ytd_variance passes and ytd_variance of line=stadium_complex|metric=overtime|section=phl_dept_recreation in ytd_variance passes beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, parent_is_sub_blocks of metric=overtime|section=phl_dept_recreation in ytd_variance misses an operand and ytd_variance of line=stadium_complex|metric=overtime|section=phl_dept_recreation in ytd_variance passes beside an unsure cell."
 
 [[panel]]
 id = "qcmr_2007_03_31_o3_recreation_stadium_complex_overtime_adopted"
@@ -10735,6 +10879,18 @@ reading = "36538"
 grade = "proven"
 others = ["30538", "38538"]
 reason = "The scan's 38,538 is in doubt: ytd_variance of metric=overtime|section=phl_dept_auditing_city_controllers_office in ytd_variance passes with 36538, which a read allows. The panel rule reads 36538 and grades it proven. The reads are astra 36,538 and 36,538, sol 38,538 and 38,538, opus 3[68],538 and 3[86],538, OCR 38,538 and the classifier's votes 3:9|0:4,8:3,6:2|5:9|3:9|8:8,6:1. With 36538, departments_add_up of line=total_general_fund|metric=overtime in ytd_target misses an operand beside an unsure cell and ytd_variance of metric=overtime|section=phl_dept_auditing_city_controllers_office in ytd_variance passes. With 30538, departments_add_up of line=total_general_fund|metric=overtime in ytd_target misses an operand beside an unsure cell and ytd_variance of metric=overtime|section=phl_dept_auditing_city_controllers_office in ytd_variance fails. With 38538, departments_add_up of line=total_general_fund|metric=overtime in ytd_target misses an operand beside an unsure cell and ytd_variance of metric=overtime|section=phl_dept_auditing_city_controllers_office in ytd_variance fails."
+
+[[panel]]
+id = "qcmr_2007_03_31_o3_recreation_overtime_ytd_variance"
+doc_sha256 = "b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb"
+table = "qcmr_personal_services"
+page = 32
+box = [443.22, 540.05, 466.59, 546.19]
+seen = "(17,266)"
+reading = "-17266"
+grade = "uncertain"
+others = ["-17268", "-17286", "-17288"]
+reason = "The scan's (17,266) is in doubt: no model reads it. The panel rule reads -17266 and grades it uncertain. The reads are astra (17,288) and (17,28[68]), sol (17,288) and (17,268), opus (17,2[68][68]) and (17,2[68][68]), OCR (17,266) and the classifier's votes 1:9|7:9|2:9|6:9|6:7,8:2. With -17266, departments_add_up of line=total_general_fund|metric=overtime in ytd_variance fails beside an unsure cell, parent_is_sub_blocks of metric=overtime|section=phl_dept_recreation in ytd_variance passes and ytd_variance of metric=overtime|section=phl_dept_recreation in ytd_variance passes. With -17268, departments_add_up of line=total_general_fund|metric=overtime in ytd_variance fails beside an unsure cell, parent_is_sub_blocks of metric=overtime|section=phl_dept_recreation in ytd_variance fails and ytd_variance of metric=overtime|section=phl_dept_recreation in ytd_variance fails. With -17286, departments_add_up of line=total_general_fund|metric=overtime in ytd_variance fails beside an unsure cell, parent_is_sub_blocks of metric=overtime|section=phl_dept_recreation in ytd_variance fails and ytd_variance of metric=overtime|section=phl_dept_recreation in ytd_variance fails. With -17288, departments_add_up of line=total_general_fund|metric=overtime in ytd_variance fails beside an unsure cell, parent_is_sub_blocks of metric=overtime|section=phl_dept_recreation in ytd_variance fails and ytd_variance of metric=overtime|section=phl_dept_recreation in ytd_variance fails."
 
 [[panel]]
 id = "qcmr_2007_03_31_p1_atwater_kent_museum_actual_other"
