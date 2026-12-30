@@ -11,6 +11,7 @@ breaks the rule of its dataclass is a finding of the acknowledgment.
 is the one reader of YAML.
 """
 
+from calendar import monthrange
 from collections import Counter
 from collections.abc import Sequence
 from datetime import date
@@ -276,6 +277,7 @@ class _OldEvidence(BaseModel):
     model_config = ConfigDict(strict=True, extra="ignore")
 
     pages: list[int]
+    document_id: str | None = None
 
 
 class _OldAck(BaseModel):
@@ -290,46 +292,65 @@ class _OldAck(BaseModel):
 
 
 class _OldLayout(BaseModel):
-    """One old layout, which names its document as "<dataset>_fy<yy>_q<n>"."""
+    """One old layout, which names one document, or many as a list or with a ``*`` or ``?``."""
 
     model_config = ConfigDict(strict=True, extra="ignore")
 
     id: str
-    document_id_pattern: str
+    document_id_pattern: str | list[str]
     acknowledge_totals: list[_OldAck] = []
 
     def legacy(self) -> tuple[LegacyAck, ...]:
         """Return each old record of the layout, with its edition read from its document id.
 
+        A layout of one document names it for each of its records. In a layout of many, the
+        evidence of each record names its own.
+
         Raises
         ------
         ValueError
-            When the layout holds a record and its document id names no fiscal quarter.
+            When a record's document id names no fiscal quarter and no month.
         """
-        if not self.acknowledge_totals:
-            return ()
-        named = _OLD_DOCUMENT.fullmatch(self.document_id_pattern)
-        if named is None:
-            raise ValueError(f"{self.document_id_pattern!r} names no fiscal quarter")
-        fiscal_year, quarter = 2000 + int(named["year"]), int(named["quarter"])
+        return tuple(self._record(old) for old in self.acknowledge_totals)
+
+    def _record(self, old: _OldAck) -> LegacyAck:
+        (evidence,) = old.evidence
+        pattern = self.document_id_pattern
+        whole = isinstance(pattern, str) and not {"*", "?", "["} & set(pattern)
+        dataset, end = _old_edition(str(pattern if whole else evidence.document_id))
+        return LegacyAck(
+            self.id,
+            dataset,
+            end,
+            old.label_pattern,
+            tuple(Decimal(str(residual)) for residual in old.expected_residuals),
+            old.reason,
+            tuple(evidence.pages),
+        )
+
+
+def _old_edition(document_id: str) -> tuple[str, date]:
+    """Return the dataset of an old document id and the last day of its period.
+
+    Raises
+    ------
+    ValueError
+        When the id is neither "<dataset>_fy<yy>_q<n>" nor "collections_monthly_<city or
+        school>_<yyyy>_<mm>".
+    """
+    if quarterly := _OLD_QUARTER.fullmatch(document_id):
+        year, quarter = 2000 + int(quarterly["year"]), int(quarterly["quarter"])
         ends = (
-            date(fiscal_year - 1, 9, 30),
-            date(fiscal_year - 1, 12, 31),
-            date(fiscal_year, 3, 31),
-            date(fiscal_year, 6, 30),
+            date(year - 1, 9, 30),
+            date(year - 1, 12, 31),
+            date(year, 3, 31),
+            date(year, 6, 30),
         )
-        return tuple(
-            LegacyAck(
-                self.id,
-                named["dataset"],
-                ends[quarter - 1],
-                old.label_pattern,
-                tuple(Decimal(str(residual)) for residual in old.expected_residuals),
-                old.reason,
-                tuple(old.evidence[0].pages),
-            )
-            for old in self.acknowledge_totals
-        )
+        return quarterly["dataset"], ends[quarter - 1]
+    if monthly := _OLD_MONTH.fullmatch(document_id):
+        year, month = int(monthly["year"]), int(monthly["month"])
+        return f"collections_{monthly['series']}", date(year, month, monthrange(year, month)[1])
+    raise ValueError(f"{document_id!r} names no fiscal quarter and no month")
 
 
 class _OldFile(BaseModel):
@@ -340,7 +361,10 @@ class _OldFile(BaseModel):
     layouts: list[_OldLayout]
 
 
-_OLD_DOCUMENT = compile(r"(?P<dataset>[a-z_]+)_fy(?P<year>[0-9]{2})_q(?P<quarter>[1-4])")
+_OLD_QUARTER = compile(r"(?P<dataset>[a-z_]+)_fy(?P<year>[0-9]{2})_q(?P<quarter>[1-4])")
+_OLD_MONTH = compile(
+    r"collections_monthly_(?P<series>city|school)_(?P<year>20[0-9]{2})_(?P<month>0[1-9]|1[0-2])"
+)
 _OLD_FILE = TypeAdapter(_OldFile)
 
 
@@ -348,8 +372,10 @@ def load_legacy_acks(text: str) -> tuple[LegacyAck, ...] | Refused:
     """Read the ``acknowledge_totals`` records of an old layout file of gov-budget-data.
 
     The file is YAML, such as ``config/layouts/qcmr-positions.yml``. Its anchors and aliases are
-    read as YAML reads them. A layout's document id, such as "qcmr_positions_fy08_q2", names the
-    dataset and the fiscal quarter, so FY2008 Q2 is the edition that ends 2007-12-31.
+    read as YAML reads them. A document id, such as "qcmr_positions_fy08_q2", names the dataset
+    and the fiscal quarter, so FY2008 Q2 is the edition that ends 2007-12-31. One of
+    ``collections-monthly.yml`` names a month, so "collections_monthly_city_2016_02" is the
+    edition of `collections_city` that ends 2016-02-29.
 
     Returns
     -------
@@ -357,7 +383,7 @@ def load_legacy_acks(text: str) -> tuple[LegacyAck, ...] | Refused:
         Each record, layout by layout, in file order. Or one BLOCK finding, with the subject
         "layouts": legacy_not_yaml for text that is not YAML, and else the first problem as
         pydantic reports it, which is legacy_missing_field, legacy_wrong_type or
-        legacy_bad_value, such as a document id that names no fiscal quarter.
+        legacy_bad_value, such as a document id that names no fiscal quarter and no month.
     """
     try:
         tree = safe_load(text)
