@@ -3304,7 +3304,8 @@ def unused_records(records: EditionRecords, used: frozenset[str]) -> tuple[Findi
     # used
 def drop_noted_lines(lines: Sequence[Line], notes: Sequence[EditionNote],
                      page: int) -> tuple[tuple[Line, ...], frozenset[str]]: ...
-    # removes a line whose text equals a DROP_LINE note's printed text on that page
+    # removes the one line whose whole text is a DROP_LINE note's printed text on that page, and
+    # gives the ids of the notes that did; a text on no line, or on two, removes nothing
 def illegible_pages(notes: Sequence[EditionNote], sha: Sha256,
                     run: Sequence[PageLines]) -> tuple[frozenset[int], frozenset[str]]: ...
     # the pages of the HEADER_ILLEGIBLE notes of this sha, and their ids. Step 7 (S7-E): a
