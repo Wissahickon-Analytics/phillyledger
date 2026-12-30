@@ -7,9 +7,22 @@ from typing import Any
 
 from hypothesis import given
 from hypothesis import strategies as st
+from packages.datadesk.tests.core.fixtures.collections_pages import (
+    DECEMBER_2014_URL,
+    DECEMBER_2015_TITLE,
+    MEDIA,
+    page,
+    row,
+)
 from packages.datadesk.tests.core.fixtures.qcmr_feed import FEED
-from packages.datadesk.tests.core.test_catalog import CAPTURE, JUNE_2009
-from packages.datadesk.tests.core.test_titles import BIB_FEED, BIB_SOURCE, FILE_NAME_ONLY, bib
+from packages.datadesk.tests.core.test_catalog import CAPTURE, JUNE_2009, SCHOOL
+from packages.datadesk.tests.core.test_titles import (
+    BIB_FEED,
+    BIB_SOURCE,
+    FILE_NAME_ONLY,
+    bib,
+    month,
+)
 
 from checkedtables.refs import Sha256
 from checkedtables.table import Severity
@@ -28,7 +41,6 @@ QCMR = SourceEntry(
 )
 TODAY = date(2026, 11, 24)
 EMPTY = ArchiveIndex(())
-MEDIA = "https://www.phila.gov/media"
 FY2021_Q4 = EditionKey("qcmr", Period(date(2021, 4, 1), date(2021, 6, 30)))
 FY2022_Q1 = EditionKey("qcmr", Period(date(2021, 7, 1), date(2021, 9, 30)))
 FY2025_Q4 = EditionKey("qcmr", Period(date(2025, 4, 1), date(2025, 6, 30)))
@@ -242,3 +254,46 @@ def test_plan_watch_requests_no_book_whose_year_or_stage_only_its_file_name_give
     documents = [{"title": title, "url": url} for title, url, _ in FILE_NAME_ONLY]
     watch = plan([{"title": "Budget in Brief", "documents": documents}], source=BIB_SOURCE)
     assert (watch.fetch, watch.findings) == ((), ())
+
+
+def school_plan(pages: dict[int, str], index: ArchiveIndex = EMPTY) -> WatchPlan:
+    listings = []
+    for year, html in pages.items():
+        url = SCHOOL.listing_url.replace("{fiscal_year}", str(year))
+        listing = parse_listing(SCHOOL, url, html)
+        assert isinstance(listing, Listing), listing
+        listings.append(listing)
+    return plan_watch(SourceCatalog((SCHOOL,)), listings, index, TODAY)
+
+
+def test_the_file_that_two_pages_title_december_2015_is_asked_for_once_as_december_2014() -> None:
+    both = page(row(DECEMBER_2014_URL, DECEMBER_2015_TITLE))
+    watch = school_plan({2015: both, 2016: both})
+    december = month("collections_school", 2014, 12)
+    request = FetchRequest(
+        december, DECEMBER_2014_URL, DECEMBER_2015_TITLE, "20151216101254", "new"
+    )
+    assert (watch.fetch, watch.findings) == ((request,), ())
+    assert school_plan({2015: both, 2016: both}, indexed(request)).fetch == ()
+
+
+def test_a_title_whose_year_its_page_contradicts_gives_a_finding_and_no_fetch() -> None:
+    url = f"{MEDIA}/20160115000000/report.pdf"
+    january = row(f"{MEDIA}/20160215000000/report.pdf", "January 2015")
+    watch = school_plan({2015: page(row(url, DECEMBER_2015_TITLE), january)})
+    assert [request.edition for request in watch.fetch] == [month("collections_school", 2015, 1)]
+    (finding,) = watch.findings
+    assert (finding.severity, finding.code, finding.subject) == (
+        Severity.WARN,
+        "not_a_month_of_its_page",
+        url,
+    )
+    assert DECEMBER_2015_TITLE in finding.message
+
+
+def test_a_capture_is_asked_for_once_when_its_source_has_two_pages() -> None:
+    source = replace(QCMR, first_period_end=date(2007, 9, 30), captures=(CAPTURE,))
+    listing = parse_listing(source, source.listing_url, dumps(FEED))
+    assert isinstance(listing, Listing), listing
+    watch = plan_watch(SourceCatalog((source,)), [listing, listing], EMPTY, TODAY)
+    assert watch == plan(source=source)

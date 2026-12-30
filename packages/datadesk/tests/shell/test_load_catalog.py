@@ -1,7 +1,8 @@
 from dataclasses import replace
 
 import pytest
-from packages.datadesk.tests.core.test_catalog import CAPTURE, POSITIONS, QCMR
+from packages.datadesk.tests.core.fixtures.collections_pages import DECEMBER_2014_URL
+from packages.datadesk.tests.core.test_catalog import CAPTURE, POSITIONS, QCMR, SCHOOL
 
 from checkedtables.table import Severity
 from datadesk.core.catalog import SourceCatalog
@@ -23,6 +24,20 @@ period_end = 2009-06-30
 url = "https://web.archive.org/web/20101001204248id_/http://www.phila.gov/pdfs/qcmr_081809.pdf"
 title = "Quarterly City Managers Report - June 30, 2009"
 found_on = "https://web.archive.org/web/20101223203003/http://www.phila.gov/finance/reports-Quarterly.html"
+"""
+SCHOOL_TEXT = f"""
+[[source]]
+id = "collections_school"
+series = "collections_school"
+shape = "phila_documents"
+listing_url = "{SCHOOL.listing_url}"
+category = ""
+first_period_end = 2014-07-31
+
+[[source.mistitled]]
+url = "{DECEMBER_2014_URL}"
+period_end = 2014-12-31
+reason = "Two pages title the report of December 2014 as December 2015."
 """
 POSITIONS_TEXT = """
 [[dataset]]
@@ -63,6 +78,10 @@ def test_load_catalog_reads_the_captures_of_a_source() -> None:
     assert load_catalog(QCMR_TEXT + CAPTURE_TEXT) == SourceCatalog(
         (replace(QCMR, captures=(CAPTURE,)),)
     )
+
+
+def test_load_catalog_reads_the_mistitled_files_of_a_source() -> None:
+    assert load_catalog(SCHOOL_TEXT) == SourceCatalog((SCHOOL,))
 
 
 def test_the_empty_text_is_the_empty_catalog() -> None:
@@ -127,6 +146,11 @@ def test_the_empty_text_is_the_empty_catalog() -> None:
             QCMR_TEXT + CAPTURE_TEXT.replace("2009-06-30", '"2009-06-30"'),
             [("catalog_wrong_type", "qcmr")],
             id="a_capture_date_written_as_a_string",
+        ),
+        pytest.param(
+            SCHOOL_TEXT.replace("2014-12-31", "2014-12-30"),
+            [("catalog_bad_value", "collections_school")],
+            id="a_mistitled_file_of_a_day_that_ends_no_month",
         ),
         pytest.param(
             QCMR_TEXT + QCMR_TEXT,

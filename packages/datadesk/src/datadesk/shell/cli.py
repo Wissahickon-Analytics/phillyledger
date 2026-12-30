@@ -25,6 +25,7 @@ from datadesk.core.acks_migrate import (
     propose_rekey,
     render_migration,
 )
+from datadesk.core.catalog import SourceEntry
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.checks.series import SeriesReport, compare_editions
 from datadesk.core.codec import render_fixture
@@ -52,6 +53,7 @@ from datadesk.shell.loaders.acks import load_legacy_acks
 from datadesk.shell.ports import (
     Deps,
     EffectError,
+    Http,
     IntegrityError,
     LocalCache,
     ObjectStore,
@@ -126,13 +128,13 @@ app.add_typer(panel, name="panel")
 
 @dataclass(frozen=True, slots=True)
 class FetchRun:
-    """What one fetch did: the listing's digest, the watch findings and the fetch plan.
+    """What one fetch did: the listing pages' digests, the watch findings and the fetch plan.
 
-    `listing_sha256` is the `Sha256` of the listing's text, and `findings` are the findings that
-    `plan_watch` returned.
+    `listing_sha256s` holds the `Sha256` of each listing page's text, in the order of
+    `SourceEntry.listing_urls`, and `findings` are the findings that `plan_watch` returned.
     """
 
-    listing_sha256: Sha256
+    listing_sha256s: tuple[Sha256, ...]
     findings: tuple[Finding, ...]
     plan: FetchPlan
 
@@ -190,7 +192,7 @@ class ReadingSheet:
 
 
 def fetch_command(deps: Deps, root: Path, source: str, today: date) -> FetchRun:
-    """Fetch the reports that a source's listing names, store them, and index them.
+    """Fetch the reports that a source's listing pages name, store them, and index them.
 
     `root` is the checkout. The files of the plan are written last, after every put, each to a
     temporary file with a fixed name in the same folder and then renamed, so a run that stops
@@ -200,8 +202,8 @@ def fetch_command(deps: Deps, root: Path, source: str, today: date) -> FetchRun:
     ------
     FetchStopped
         Before any report is fetched, for a checkout that cannot be read, a source the catalog
-        lacks, a listing that answers with a status other than 200 or is not UTF-8, and a
-        listing that `parse_listing` cannot read.
+        lacks, a listing page that answers with a status other than 200 or is not UTF-8, and one
+        that `parse_listing` cannot read.
     EffectError
         When a GET or a put fails on its third try, or when the PDF reader cannot read a
         report's page 1, which it tries once.
@@ -219,29 +221,34 @@ def fetch_command(deps: Deps, root: Path, source: str, today: date) -> FetchRun:
     if source not in (listed.id for listed in repo.catalog.entries):
         raise FetchStopped(f"the catalog has no source {source!r}")
     entry = repo.catalog.entry(source)
-    response = retried(partial(given(deps.http, "http").get, entry.listing_url))
-    if response.status != 200:
-        raise FetchStopped(f"the listing {entry.listing_url} answered {response.status}")
-    try:
-        text = response.text
-    except UnicodeDecodeError as error:
-        raise FetchStopped(f"the listing {entry.listing_url} is not UTF-8: {error}") from None
-    listing = parse_listing(entry, entry.listing_url, text)
-    match listing:
-        case Listing():
-            pass
-        case Finding():
-            raise FetchStopped(_findings("the listing cannot be read", (listing,)))
-        case _:
-            assert_never(listing)
-    watch = plan_watch(repo.catalog, [listing], repo.index, today)
+    http = given(deps.http, "http")
+    listings = [_read_listing(http, entry, url) for url in entry.listing_urls(today)]
+    watch = plan_watch(repo.catalog, listings, repo.index, today)
     plan = run_fetch(deps, watch, repo)
     for path, text in plan.pull_request.files:
         target = root / path
         written = target.with_name(f".{target.name}.tmp")
         written.write_text(text, encoding="utf-8", newline="")
         written.replace(target)
-    return FetchRun(listing.html_sha256, watch.findings, plan)
+    return FetchRun(tuple(listing.html_sha256 for listing in listings), watch.findings, plan)
+
+
+def _read_listing(http: Http, entry: SourceEntry, url: str) -> Listing:
+    response = retried(partial(http.get, url))
+    if response.status != 200:
+        raise FetchStopped(f"the listing {url} answered {response.status}")
+    try:
+        text = response.text
+    except UnicodeDecodeError as error:
+        raise FetchStopped(f"the listing {url} is not UTF-8: {error}") from None
+    listing = parse_listing(entry, url, text)
+    match listing:
+        case Listing():
+            return listing
+        case Finding():
+            raise FetchStopped(_findings("the listing cannot be read", (listing,)))
+        case _:
+            assert_never(listing)
 
 
 def fixture_command(
@@ -658,7 +665,7 @@ def fetch(
         deps = Deps(SavedHttp(saved), s3_store(settings), PdfPlumberReader(), cache, None, None)
         run = fetch_command(deps, root, source, today)
         lines = [
-            f"listing sha256 {run.listing_sha256}",
+            *(f"listing sha256 {sha}" for sha in run.listing_sha256s),
             *map(finding_line, run.findings),
             "",
             run.plan.pull_request.title,

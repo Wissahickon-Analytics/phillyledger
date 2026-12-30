@@ -1,3 +1,4 @@
+from calendar import monthrange
 from collections import Counter
 from dataclasses import dataclass
 from datetime import date
@@ -11,6 +12,7 @@ from datadesk.core.fetch import INDEX_PATH
 from datadesk.core.index import parse_index, render_index
 from datadesk.core.ocr import OcrPage, ocr_pages
 from datadesk.core.parse_plan import ParseSnapshot, ocr_word_key, plan_parse
+from datadesk.core.periods import month_ending
 from datadesk.core.records import TablePages, Turn, records_for
 from datadesk.shell.gather import gather_repo
 
@@ -29,6 +31,12 @@ EDITIONS = {
         if FIRST <= date(year, month, day) <= LAST
     )
 }
+MONTHS = [
+    month_ending(date(year, month, monthrange(year, month)[1]))
+    for year in range(2014, 2027)
+    for month in range(1, 13)
+    if (2014, 7) <= (year, month) <= (2026, 5)
+]
 CAPTURES = ["qcmr:2006-09-30:none", "qcmr:2009-06-30:none"]
 P1 = "qcmr_positions"
 O3 = "qcmr_personal_services"
@@ -90,8 +98,8 @@ SUFFIXES = {
 }
 
 
-def inventory() -> list[dict[str, str]]:
-    header, *lines = INVENTORY.read_text(encoding="utf-8").splitlines()
+def inventory(path: Path = INVENTORY) -> list[dict[str, str]]:
+    header, *lines = path.read_text(encoding="utf-8").splitlines()
     names = header.split("\t")
     return [dict(zip(names, line.split("\t"), strict=True)) for line in lines]
 
@@ -207,6 +215,26 @@ def test_each_inventory_pair_is_indexed_once() -> None:
     lines = Counter((version.edition, version.sha256) for version in indexed())
     assert len(pairs) == len(EDITIONS) == 81
     assert {pair: lines[pair] for pair in pairs} == dict.fromkeys(pairs, 1)
+
+
+def assert_each_month_is_indexed_once(series: str, months: list[Period]) -> None:
+    editions = [EditionKey(series, month) for month in months]
+    rows = inventory(INVENTORY.with_name(f"{series}.tsv"))
+    assert [row["edition"] for row in rows] == [edition.id() for edition in editions]
+    pairs = [(edition, Sha256(row["sha256"])) for edition, row in zip(editions, rows, strict=True)]
+    lines = Counter((version.edition, version.sha256) for version in indexed())
+    assert {pair: lines[pair] for pair in pairs} == dict.fromkeys(pairs, 1)
+
+
+def test_the_city_inventory_holds_143_months_each_indexed_once() -> None:
+    assert len(MONTHS) == 143
+    assert_each_month_is_indexed_once("collections_city", MONTHS)
+
+
+def test_the_school_inventory_holds_142_months_each_indexed_once() -> None:
+    months = [month for month in MONTHS if month.end != date(2015, 12, 31)]
+    assert len(months) == 142
+    assert_each_month_is_indexed_once("collections_school", months)
 
 
 def test_each_edition_is_indexed_under_its_inventory_sha() -> None:

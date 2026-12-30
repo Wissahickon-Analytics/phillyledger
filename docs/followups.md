@@ -1610,3 +1610,10 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - `caption_printed` holds a caption as OCR read it, as `label_printed` does: `FY os ACTUAL` on 102 rows
     of Table O-2 of June 30, 2007, and `Targot Budget` and `Targot Budget Plan` on 468 rows of Table O-3
     of March 31. The other choice is the caption that the parser matched.
+  - `test_a_correction_may_drop_the_minus_of_an_amount_and_change_nothing_else` corrects a cell that is
+    `Unreadable` until the correction, so it never reaches the sign check of `_renumbered` for an
+    `Amount`. It still passes when the exception that decision 69 added there is gone, and only
+    `test_the_owner_reads_the_speck_of_march_2007_as_no_minus` fails.
+  - That exception also takes the opposite number when a cell already holds a correction to it, so a
+    second correction could add a minus back. Design section 16.4 lets a correction only drop one.
+    `reading_for` refuses two corrections of one cell as `duplicate_reading`, so no row is affected.

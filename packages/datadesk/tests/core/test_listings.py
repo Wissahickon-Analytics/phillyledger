@@ -6,7 +6,20 @@ from json import dumps
 from typing import Any
 
 import pytest
+from packages.datadesk.tests.core.fixtures.collections_pages import (
+    DECEMBER_2014_URL,
+    DECEMBER_2015_TITLE,
+    JUNE_2016,
+    JUNE_2016_URL,
+    MEDIA,
+    OCTOBER_2026,
+    OCTOBER_2026_URL,
+    page,
+    row,
+)
 from packages.datadesk.tests.core.fixtures.qcmr_feed import FEED
+from packages.datadesk.tests.core.test_catalog import SCHOOL
+from packages.datadesk.tests.core.test_titles import month
 
 from checkedtables.refs import Sha256
 from checkedtables.table import Finding, Severity
@@ -134,27 +147,26 @@ def test_the_listing_names_its_source_its_url_and_the_digest_of_its_text() -> No
     )
 
 
-@pytest.mark.parametrize("shape", [ListingShape.PHILA_DOCUMENTS, ListingShape.MANUAL])
-def test_a_shape_with_no_parser_yet_is_a_finding(shape: ListingShape) -> None:
-    read = parse_listing(replace(QCMR, shape=shape), QCMR.listing_url, dumps(FEED))
+def test_a_shape_with_no_parser_yet_is_a_finding() -> None:
+    read = parse_listing(replace(QCMR, shape=ListingShape.MANUAL), QCMR.listing_url, dumps(FEED))
     assert isinstance(read, Finding)
     assert (read.severity, read.code, read.subject) == (
         Severity.BLOCK,
         "listing_unsupported",
         "qcmr",
     )
-    assert str(shape) in read.message
+    assert "manual" in read.message
 
 
 def test_a_series_with_no_title_rule_is_a_finding() -> None:
-    read = parse_listing(replace(QCMR, series="collections_city"), QCMR.listing_url, "[]")
+    read = parse_listing(replace(QCMR, series="wage_industry"), QCMR.listing_url, "[]")
     assert isinstance(read, Finding)
     assert (read.severity, read.code, read.subject) == (
         Severity.BLOCK,
         "listing_unsupported",
         "qcmr",
     )
-    assert "collections_city" in read.message
+    assert "wage_industry" in read.message
 
 
 def without_url(categories: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -251,3 +263,79 @@ def test_a_listed_link_has_an_edition_or_a_skip_reason() -> None:
         replace(link, skip_reason="infographic")
     with pytest.raises(ValueError, match="edition or a skip reason"):
         ListedLink(link.url, link.title, 0, None, None, link.listed_at)
+
+
+def school_page(fiscal_year: int, *rows: str) -> tuple[ListedLink, ...]:
+    url = SCHOOL.listing_url.replace("{fiscal_year}", str(fiscal_year))
+    read = parse_listing(SCHOOL, url, page(*rows))
+    assert isinstance(read, Listing), read
+    assert (read.source, read.url) == ("collections_school", url)
+    return read.links
+
+
+def test_a_document_page_lists_each_row_once_by_its_title() -> None:
+    (october,) = school_page(2027, OCTOBER_2026)
+    assert october == ListedLink(
+        OCTOBER_2026_URL,
+        "October 2026 School monthly revenue collections",
+        0,
+        month("collections_school", 2026, 10),
+        None,
+        "20261214095947",
+    )
+    (june,) = school_page(2016, JUNE_2016)
+    assert (june.url, june.title, june.edition) == (
+        JUNE_2016_URL,
+        "June 2016 School District revenue collections",
+        month("collections_school", 2016, 6),
+    )
+
+
+def test_the_month_comes_from_the_title_and_never_from_the_file_name() -> None:
+    july = f"{MEDIA}/20251001091550/School-District-revenue-collections-July-2026-report.pdf"
+    (link,) = school_page(2026, row(july, "July 2025 School monthly revenue collections"))
+    assert (link.url, link.edition) == (july, month("collections_school", 2025, 7))
+
+
+@pytest.mark.parametrize("fiscal_year", [2015, 2017])
+def test_a_title_whose_year_its_page_contradicts_names_no_edition(fiscal_year: int) -> None:
+    url = f"{MEDIA}/20160115000000/report.pdf"
+    (link,) = school_page(fiscal_year, row(url, DECEMBER_2015_TITLE))
+    assert (link.edition, link.skip_reason) == (None, SkipReason.NOT_A_MONTH_OF_ITS_PAGE)
+    (believed,) = school_page(2016, row(url, DECEMBER_2015_TITLE))
+    assert believed.edition == month("collections_school", 2015, 12)
+
+
+@pytest.mark.parametrize("fiscal_year", [2015, 2016])
+def test_a_file_the_catalog_names_mistitled_is_read_as_the_month_it_prints(
+    fiscal_year: int,
+) -> None:
+    (link,) = school_page(fiscal_year, row(DECEMBER_2014_URL, DECEMBER_2015_TITLE))
+    assert (link.title, link.edition) == (
+        DECEMBER_2015_TITLE,
+        month("collections_school", 2014, 12),
+    )
+
+
+@pytest.mark.parametrize(
+    ("html", "message"),
+    [
+        pytest.param(page(), "no document row", id="no_row"),
+        pytest.param(page(OCTOBER_2026, row(JUNE_2016_URL, " ")), "row 1", id="a_blank_title"),
+        pytest.param(page(row("", "June 2016")), "row 0", id="no_url"),
+        pytest.param(
+            page(row("https://www.phila.gov/media/report.pdf", "June 2016")),
+            "https://www.phila.gov/media/report.pdf",
+            id="a_url_with_no_upload_stamp",
+        ),
+    ],
+)
+def test_a_document_page_the_parser_cannot_read_is_a_finding(html: str, message: str) -> None:
+    read = parse_listing(SCHOOL, SCHOOL.listing_url, html)
+    assert isinstance(read, Finding)
+    assert (read.severity, read.code, read.subject) == (
+        Severity.BLOCK,
+        "listing_unreadable",
+        "collections_school",
+    )
+    assert message in read.message

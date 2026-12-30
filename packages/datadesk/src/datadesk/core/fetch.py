@@ -13,8 +13,9 @@ from checkedtables.refs import Sha256
 from checkedtables.table import Finding, Severity
 from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
 from datadesk.core.index import add_versions, render_index
-from datadesk.core.periods import MONTHS, QUARTER_ENDS
+from datadesk.core.periods import MONTHS, QUARTER_ENDS, fiscal_period
 from datadesk.core.records import EditionNote, NoteKind, RepoRecords
+from datadesk.core.vocab import Window
 from datadesk.core.watch import FetchRequest, PullRequestPlan
 
 INDEX_PATH = "packages/datadesk/src/datadesk/data/index.jsonl"
@@ -25,6 +26,16 @@ TITLE = "feat(datadesk): index fetched reports"
 # QOBL-Q02: a line break or U+00A0 may stand between any two of its words.
 PERIOD_ENDING = compile(r"(?i)\bPERIOD\s+ENDING\b(?:\s+(\w+)\s+(\d{1,2}),?\s+(\d{4})(?!\d))?")
 FISCAL_YEAR = compile(r"(?i)\bFISCAL\s+(?:YEAR\s+)?([1-9]\d{3})(?!\d)")
+# MCITY-Q05: page 1 prints "MONTH OF <MONTH>", and "October 31,2018" on one report of the City.
+# MCITY-Q07, MSCH-Q05: a sentence may name another month. Only the caption has FISCAL YEAR TO DATE
+# after it, past capitals, figures and marks, and only the City's date is a line of its own.
+COLLECTIONS_MONTH = compile(
+    r"\b(?i:MONTH\s+OF)\s+([A-Za-z]+)\b[^a-z\n]*\s+FISCAL\s+YEAR\s+TO\s+DATE\b"
+)
+COLLECTIONS_DAY = compile(r"(?m)^\s*([A-Za-z]+)\s+\d{1,2},\s*\d{4}\s*$")
+COLLECTIONS_YEAR = compile(r"\bFY\s*([1-9]\d{3})(?!\d)")
+# MCITY-Q06: the City's September 2016 and the School District's September 2017.
+COLLECTIONS_MONTHS = MappingProxyType({**MONTHS, "septmeber": 9, "sept": 9})
 _STORE_KEY = compile(r"pdf/([0-9a-f]{2})/\1[0-9a-f]{62}\.pdf")
 
 
@@ -206,8 +217,46 @@ def bib_period(page1_text: str) -> Period | PeriodRefusal:
     return Period(date(year - 1, 7, 1), date(year, 6, 30))
 
 
+def collections_period(page1_text: str) -> Period | PeriodRefusal:
+    """Read the calendar month that a monthly collections report prints, the City's or the School's.
+
+    The caption prints "MONTH OF <MONTH>" before FISCAL YEAR TO DATE, and the column of the budget
+    prints the fiscal year as "FY<YYYY>" (MCITY-Q04). A sentence above or below the caption may
+    name another month, and is not read (MCITY-Q07, MSCH-Q05). On a page with no caption a date on
+    a line of its own names the month. The City's March 2016 prints no fiscal year, and its
+    estimates are headed "March 2016", so a page with no FY label takes the calendar year printed
+    after its month's name.
+
+    Returns
+    -------
+    Period | PeriodRefusal
+        The month, from its first day to its last. `PeriodRefusal.UNREADABLE` for a page with no
+        caption or date, a word that names no month, or no year. `PeriodRefusal.AMBIGUOUS` for
+        two years.
+    """
+    caption = COLLECTIONS_MONTH.search(page1_text) or COLLECTIONS_DAY.search(page1_text)
+    month = COLLECTIONS_MONTHS.get(caption[1].casefold()) if caption else None
+    if caption is None or month is None:
+        return PeriodRefusal.UNREADABLE
+    basis, years = Window.FISCAL_YEAR, set(COLLECTIONS_YEAR.findall(page1_text))
+    if not years:
+        dated = compile(rf"(?i)\b{caption[1]}\s+([1-9]\d{{3}})(?!\d)")
+        basis, years = Window.MONTH, set(dated.findall(page1_text))
+    if not years:
+        return PeriodRefusal.UNREADABLE
+    if len(years) > 1:
+        return PeriodRefusal.AMBIGUOUS
+    (year,) = years
+    return fiscal_period(basis, int(year), (month, month))
+
+
 PERIOD_READERS: MappingProxyType[str, Callable[[str], Period | PeriodRefusal]] = MappingProxyType(
-    {"qcmr": qcmr_period, "bib": bib_period}
+    {
+        "qcmr": qcmr_period,
+        "bib": bib_period,
+        "collections_city": collections_period,
+        "collections_school": collections_period,
+    }
 )
 
 

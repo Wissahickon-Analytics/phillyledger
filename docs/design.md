@@ -2805,14 +2805,17 @@ def fiscal_period(kind: Window, label_year: int, months: tuple[int, int]) -> Per
     # fiscal year use July to June (RTT-Q41, WAGE-Q34). `months` is the first and the last
     # calendar month, both included, and the period runs from the first day of one to the
     # last day of the other; ValueError for a month outside 1 to 12 or a span that runs back
-def match_month(token: str) -> int | None: ...                # one-edit match, unique only
+def month_ending(end: date) -> Period: ...                    # 2014-12-31 -> 2014-12-01 to
+                                                              # 2014-12-31; ValueError for a day
+                                                              # that ends no month
 
 
 # datadesk/core/catalog.py
 # datadesk/data/catalog.toml holds one [[source]] table for each listing, with the fields of
-# SourceEntry and its [[source.capture]] tables, and one [[dataset]] table for each dataset, with
-# its [[dataset.withheld]] records. Later steps add the lag, the recheck interval, missing_ok and
-# slug exceptions.
+# SourceEntry and its [[source.capture]] and [[source.mistitled]] tables, and one [[dataset]] table
+# for each dataset, with its [[dataset.withheld]] records. Later steps add the lag, the recheck
+# interval, missing_ok and slug exceptions.
+YEAR_MARK = "{fiscal_year}"  # in a listing_url: the source has a page for each fiscal year
 class ListingShape(StrEnum):
     DOCUMENT_FINDER = "document_finder"
     PHILA_DOCUMENTS = "phila_documents"
@@ -2828,14 +2831,26 @@ class Capture:               # a report the listing lacks, as the Wayback Machin
     def stamp(self) -> str: ...                     # the 14 digits of the url
     def edition(self, series: str) -> EditionKey: ...   # the quarter_ending of period_end
 @dataclass(frozen=True, slots=True)
+class Mistitled:             # a listed file whose title names another month than its page 1 prints
+    url: str                 # on www.phila.gov; not empty
+    period_end: date         # the last day of the month page 1 prints; ValueError for a day that
+                             # ends none
+    reason: str              # what the title says and what page 1 prints; not empty
+    def edition(self, series: str) -> EditionKey: ...   # the month_ending of period_end
+@dataclass(frozen=True, slots=True)
 class SourceEntry:
     id: str                  # "qcmr"
     series: str              # the series of its editions, and the key of its title rule
     shape: ListingShape
-    listing_url: str
-    category: str            # document-finder: the category whose documents are read
+    listing_url: str         # may hold YEAR_MARK
+    category: str            # document-finder: the category whose documents are read; "" for any
+                             # other shape
     first_period_end: date   # an edition that ends earlier is never fetched
     captures: tuple[Capture, ...] = ()   # the qcmr source names FY2009 Q4 (decision 29)
+    mistitled: tuple[Mistitled, ...] = ()   # the School source names December 2014 (MSCH-Q01)
+    def listing_urls(self, today: date) -> tuple[str, ...]: ...
+        # one page for each fiscal year from first_period_end's to today's when listing_url holds
+        # YEAR_MARK, and otherwise the one listing_url
 @dataclass(frozen=True, slots=True)
 class Withheld:              # cells parsed and checked and never written (decision 23)
     rows: tuple[RowKey, ...]         # RowKey text in the file
@@ -2880,7 +2895,7 @@ class ListedLink:
     edition: EditionKey | None
     skip_reason: SkipReason | None   # what the title rule returned; a link has an edition or a
                                      # skip reason, never both or neither
-    listed_at: str         # from the shape's parser; document-finder: the upload stamp
+    listed_at: str         # from the shape's parser: the upload stamp in the URL
 @dataclass(frozen=True, slots=True)
 class Listing:
     source: str
@@ -2892,7 +2907,9 @@ def parse_listing(source: SourceEntry, url: str, html: str) -> Listing | Finding
     # phila_documents.parse or manual.parse (QSMR: URLs typed into the catalog, QSMR-Q01).
     # A shape parser returns the page's links as PageLink(title, url, listed_at), or a finding.
     # parse_listing reads each title with TITLE_RULES[source.series] and puts each URL on the
-    # canonical host. It matches the rule's result with one arm for EditionKey, one for
+    # canonical host. A link to a file that source.mistitled names takes that record's edition.
+    # Any other edition that ends outside the fiscal year in the page's URL, "/documents/fy-2016-",
+    # becomes SkipReason.NOT_A_MONTH_OF_ITS_PAGE. It matches the rule's result with one arm for EditionKey, one for
     # SkipReason and a last arm that calls assert_never. BLOCK findings: listing_unsupported for
     # a shape with no parser yet or a series with no title rule, listing_unreadable from the
     # shape parser.
@@ -2904,14 +2921,24 @@ def parse(source: SourceEntry, text: str) -> tuple[PageLink, ...] | Finding: ...
     # listed_at is the 14-digit upload stamp in the URL path. Text that is not JSON, no such
     # category, a document with no title or URL, and a URL with no stamp are listing_unreadable.
 
+# datadesk/core/listings/phila_documents.py
+def parse(source: SourceEntry, html: str) -> tuple[PageLink, ...] | Finding: ...
+    # one link for each <tr class="clickable-row">, in page order: its data-href, and the first
+    # text of its <span class="title"> with single spaces. The icon anchor of the row and the
+    # page's meta tags hold other /media/ links, and none of them is read. listed_at is the upload
+    # stamp. A page with no row, a row with no URL or title, and a URL with no stamp are
+    # listing_unreadable.
+
 # datadesk/core/listings/titles.py
 class SkipReason(StrEnum):           # why a link names no edition; pinned (section 11.4)
     INFOGRAPHIC = "infographic"
     UNRELATED = "unrelated"
     NOT_A_QUARTER_END = "not_a_quarter_end"
     UNSTAGED = "unstaged"            # a title that names no budget stage (BIB-Q04); bib_title
+    NOT_A_MONTH_OF_ITS_PAGE = "not_a_month_of_its_page"   # collections_title and parse_listing
 TITLE_RULES: MappingProxyType[str, Callable[[str], EditionKey | SkipReason]]   # series -> its rule:
-                                     # qcmr_title and bib_title
+                                     # qcmr_title, bib_title, and collections_title for
+                                     # collections_city and collections_school
 def qcmr_title(title: str) -> EditionKey | SkipReason: ...
     # "infographic" anywhere in the title: INFOGRAPHIC. "Quarterly City Managers Report" or
     # "Quarterly City Manager's Report", a hyphen or an en dash, then "<Word> <D>, <YYYY>" and
@@ -2930,6 +2957,10 @@ def bib_title(title: str) -> EditionKey | SkipReason: ...
     # for it. Any other title is UNRELATED, one that names both stages, two fiscal years or a
     # year of two digits included. Of the feed's 35 books, 19 adopted and 16 proposed, no
     # title lacks a stage.
+def collections_title(series: str, title: str) -> EditionKey | SkipReason: ...
+    # a title that opens with "<Month> <YYYY>" is the edition of that calendar month, whatever
+    # words follow. Any other title is NOT_A_MONTH_OF_ITS_PAGE. The URL is never read, since the
+    # School files of July and August 2025 are named 2026 (MSCH-Q02).
 
 
 # datadesk/core/watch.py
@@ -2980,8 +3011,8 @@ def plan_watch(catalog: SourceCatalog, listings: Sequence[Listing], index: Archi
     # version and "revision" when it has one. A URL that another edition holds is still requested.
     # plan_fetch rejects the bytes as content_alias when their sha is indexed under an edition other
     # than the request's, whatever URL served them. Each link skipped as
-    # SkipReason.NOT_A_QUARTER_END is a WARN finding with the code not_a_quarter_end. An earlier sha
-    # stays as a superseded version (plan_fetch). A capture of a listed source is requested, with
+    # NOT_A_QUARTER_END or NOT_A_MONTH_OF_ITS_PAGE is a WARN finding with the reason as its code. An
+    # earlier sha stays as a superseded version (plan_fetch). A capture of a listed source is requested, with
     # reason "new", its stamp as listed_at and Via.WAYBACK, when its edition is not dropped, has no
     # indexed version and has no kept link (step 7, S7-A). The requests are in edition order.
     # Step 3 builds the rules above, with the captures of step 7, and step 13 the rules below.
@@ -3046,7 +3077,9 @@ class PeriodRefusal(StrEnum):        # why a reader reads no period; pinned (sec
     AMBIGUOUS = "period_ambiguous"
     NOT_A_QUARTER_END = "period_not_a_quarter_end"
 PERIOD_READERS: MappingProxyType[str, Callable[[str], Period | PeriodRefusal]]   # series -> its reader:
-                                                                                # qcmr_period, bib_period
+                                                                                # qcmr_period, bib_period,
+                                                                                # and collections_period
+                                                                                # for both series
 def qcmr_period(page1_text: str) -> Period | PeriodRefusal: ...
     # finds every "PERIOD ENDING" caption on page 1 (QCASH-Q05, QOBL-Q04), in any case, with a
     # word boundary before PERIOD and after ENDING, and any run of whitespace between words,
@@ -3067,6 +3100,14 @@ def bib_period(page1_text: str) -> Period | PeriodRefusal: ...
     # Period(July 1 of YYYY - 1, June 30 of YYYY). NOT_A_QUARTER_END is never a book's. A
     # scan's page 1 has no word (BIB-Q36), so each of the five has a word source that skips
     # confirm_period (section 6.3).
+def collections_period(page1_text: str) -> Period | PeriodRefusal: ...
+    # the "MONTH OF <month>" that stands before FISCAL YEAR TO DATE names the month, so a sentence
+    # above or below that caption does not (MCITY-Q07, MSCH-Q05), and on a page without one a
+    # "<Month> <D>,<YYYY>" on a line of its own does (City, October 2018). The word is a key of
+    # MONTHS or one of two misprints listed beside the reader, SEPTMEBER and SEPT (MCITY-Q06). The
+    # one "FY<YYYY>" on the page dates it. City March 2016 prints none, so a page without one takes
+    # the year printed after the month's name (MCITY-Q04). No month or no year is UNREADABLE, and
+    # two years are AMBIGUOUS.
 def confirm_period(series: str, page1_text: str, expected: EditionKey,
                    notes: Sequence[EditionNote]) -> Period | Finding: ...
     # reads page 1 with PERIOD_READERS[series] and matches the result with one arm for
@@ -3081,9 +3122,8 @@ def confirm_period(series: str, page1_text: str, expected: EditionKey,
     # blank note, or one that quotes other words, clears nothing. The note's value is the printed
     # end in ISO form. Then the printed period is returned. Otherwise it is period_mismatch
     # (QOBL-Q06). No note clears a refusal. The caller passes only the notes of the sha at hand.
-    # Readers for later steps: "MONTH OF <month>" plus one "FY YYYY" (MCITY-Q04 to Q07), "Fiscal
-    # Year YYYY Collections" (BSALES-Q11), wage months and FY (WAGE-Q14), "Quarterly School Manager
-    # Report" and its period ending date (QSMR).
+    # Readers for later steps: "Fiscal Year YYYY Collections" (BSALES-Q11), wage months and FY
+    # (WAGE-Q14), "Quarterly School Manager Report" and its period ending date (QSMR).
 def plan_fetch(fetched: Sequence[Fetched], index: ArchiveIndex,
                notes: Sequence[EditionNote], records: RepoRecords) -> FetchPlan: ...
     # a fold over fetched in input order. A working index starts as index and grows by
@@ -4476,7 +4516,7 @@ def run_fetch(deps: Deps, plan: WatchPlan, repo: RepoSnapshot) -> FetchPlan:
 # datadesk/shell/cli.py (excerpt)
 @dataclass(frozen=True, slots=True)
 class FetchRun:
-    listing_sha256: Sha256
+    listing_sha256s: tuple[Sha256, ...]            # one for each listing page
     findings: tuple[Finding, ...]                  # plan_watch's findings
     plan: FetchPlan
 
@@ -4484,15 +4524,16 @@ class FetchRun:
 def fetch_command(deps: Deps, root: Path, source: str, today: date) -> FetchRun:
     repo = gather_repo(root)                       # findings: FetchStopped
     entry = repo.catalog.entry(source)             # a source the catalog lacks: FetchStopped
-    r = retried(partial(given(deps.http, "http").get, entry.listing_url))   # not 200: FetchStopped
-    listing = parse_listing(entry, entry.listing_url, r.text)   # a finding: FetchStopped
-    watch = plan_watch(repo.catalog, [listing], repo.index, today)
+    http = given(deps.http, "http")
+    listings = [_read_listing(http, entry, url) for url in entry.listing_urls(today)]
+        # a page that is not 200, not UTF-8 or a finding of parse_listing: FetchStopped
+    watch = plan_watch(repo.catalog, listings, repo.index, today)
     plan = run_fetch(deps, watch, repo)
     for path, text in plan.pull_request.files:     # last, after every put
         written = (root / path).with_name(f".{Path(path).name}.tmp")
         written.write_text(text, encoding="utf-8", newline="")
         written.replace(root / path)               # a rename within one folder
-    return FetchRun(listing.html_sha256, watch.findings, plan)
+    return FetchRun(tuple(listing.html_sha256 for listing in listings), watch.findings, plan)
 ```
 
 Download, hash and decide is a loop of small plans, as the principles allow. Bytes stay in memory
@@ -6078,11 +6119,14 @@ editions never overlap and FY2026 Q4 is `qcmr:2026-06-30:none`. A Budget in Brie
 is the fiscal year its budget is for, `Period(July 1, June 30)`, and its stage is the one its
 listing title names (`bib_title`), so the FY2027 adopted book is `bib:2027-06-30:adopted`, whose
 stem is `bib_2027_06_30_adopted`. Its adopted and proposed books are two editions of one period.
+A monthly collections edition's period is its calendar month, so the City's July 2014 is
+`collections_city:2014-07-31:none`.
 
 | Case | Rule | Where |
 |---|---|---|
 | Revised attachment listed after the original (QPOS-Q32, RTT-Q06, MCITY-Q02) | Later `listed_at` wins, and on equal ones the link listed later; the earlier version stays in the index with `supersedes` pointing at it | `plan_watch` |
 | Same bytes under two periods (MSCH-Q01, MCITY-Q08) | Rejected as `content_alias`; the missing period is reported as a gap | `plan_fetch`, `plan_watch`, `add_versions` |
+| A listed title that names another month than the file's page 1 (MSCH-Q01) | A `Mistitled` record of the source names the file's URL and the month it prints, so the file is indexed once, under that month | `parse_listing` |
 | Same bytes of the same edition at a new URL | When the bytes are the edition's current version, the URL joins that version's `urls`, after the ones it holds. The line then holds each URL once, the held ones first, and takes the later of the two `listed_at`. Nothing is stored | `plan_fetch`, `add_versions` |
 | Superseded bytes listed again: bytes A, then B, then A | Rejected as `superseded_sha_relisted`, for the owner. B stays current, because one line for each sha cannot say that A now supersedes B | `plan_fetch` |
 | New bytes listed before the current version | Rejected as `listed_before_current`, for the owner. New bytes supersede the current version only when their `listed_at` is later or the same | `plan_fetch` |
@@ -6823,7 +6867,7 @@ outside the list changes the list and the pin together.
 | Package | Outside modules it imports from |
 |---|---|
 | `checkedtables` | `collections.abc`, `dataclasses`, `datetime`, `decimal`, `enum`, `re`, `statistics`, `typing` |
-| `datadesk.core` | `collections`, `collections.abc`, `csv`, `dataclasses`, `datetime`, `decimal`, `enum`, `hashlib`, `io`, `itertools`, `json`, `phillyledger.manifest`, `pyarrow`, `pyarrow.parquet`, `re`, `types`, `typing` |
+| `datadesk.core` | `collections`, `collections.abc`, `csv`, `dataclasses`, `datetime`, `decimal`, `enum`, `hashlib`, `html.parser`, `io`, `itertools`, `json`, `phillyledger.manifest`, `pyarrow`, `pyarrow.parquet`, `re`, `types`, `typing` |
 | `phillyledger.manifest` | `collections.abc`, `dataclasses`, `datetime`, `enum`, `json`, `re`, `types`, `typing` |
 
 libarrow, the C++ library under `pyarrow`, reads settings of its own from the environment, such
@@ -6997,7 +7041,7 @@ def test_closed_lists_are_pinned() -> None:
                                           "layout_exception", "uncertain_reading"]
     assert [k.value for k in NoteKind] == ["printed_period", "cutoff", "header_misprint",
                                            "drop_line", "header_illegible", "header_misread",
-                                           "blank_cell"]
+                                           "blank_cell", "label_unread"]
     assert [k.value for k in PeriodRefusal] == ["period_unreadable", "period_ambiguous",
                                                 "period_not_a_quarter_end"]
     assert [k.value for k in Refusal] == ["content_alias", "superseded_sha_relisted",
@@ -7006,7 +7050,7 @@ def test_closed_lists_are_pinned() -> None:
                                           "supersedes_outside_edition", "two_current_versions",
                                           "broken_chain"]
     assert [k.value for k in SkipReason] == ["infographic", "unrelated", "not_a_quarter_end",
-                                             "unstaged"]
+                                             "unstaged", "not_a_month_of_its_page"]
     assert [r.value for r in UnreadableReason] == ["not_a_number", "two_tokens", "sign",
                                                    "percent_sign", "grouping", "decimals",
                                                    "font_code", "reviewed_null",
@@ -7152,8 +7196,8 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `core/vocab.py` | `Kind`, `Version`, `Window`, `How`, `Dim`, `Quantity`, `DIM_VALUES`, `DEFINITIONS` | 120 |
 | `core/measures.py` | `Basis`, `Stated`, `Derived`, `NotPublished`, `MeasureSpec`, `RowMeasure`, `MeasureSet`, `Scope`, `Subject`, `scope_for`, `measure_for`, `period_of`, `dated_as`, `subject_of`, `description` | 230 |
 | `core/context.py` | `RepoSnapshot`, `Refused`, `ParseContext`, `Parsed`, `Failed`, `ParsedDocument` | 80 |
-| `core/periods.py` | fiscal mapping, month matching, window year basis | 200 |
-| `core/catalog.py` | `ListingShape`, `SourceCatalog`, `SourceEntry`, `Capture`, `DatasetSpec`, `Withheld` | 67 |
+| `core/periods.py` | fiscal mapping, `quarter_ending`, `month_ending`, window year basis | 200 |
+| `core/catalog.py` | `ListingShape`, `SourceCatalog`, `SourceEntry`, `Capture`, `Mistitled`, `DatasetSpec`, `Withheld` | 111 |
 | `core/listings/document_finder.py` | listing parser for document-finder posts | 160 |
 | `core/listings/phila_documents.py` | listing parser for phila.gov document pages | 170 |
 | `core/listings/manual.py` | catalog-typed URLs for sources with no listing (QSMR) | 40 |

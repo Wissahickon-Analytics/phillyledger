@@ -10,7 +10,10 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from packages.datadesk.tests.core.fixtures.collections_captions import CAPTIONS
+from packages.datadesk.tests.core.fixtures.collections_pages import MEDIA, page, row
 from packages.datadesk.tests.core.fixtures.qcmr_feed import FEED
+from packages.datadesk.tests.core.test_titles import month
 from packages.datadesk.tests.shell.fakes import (
     DictCache,
     DictStore,
@@ -226,7 +229,7 @@ def test_fetching_the_same_listing_again_adds_nothing(tmp_path: Path) -> None:
     assert store.objects == stored(listed)
     assert index_lines(root) == expected_lines(listed)
     assert sorted(http.calls) == sorted([LISTING_URL, *(report.url for report in listed)])
-    assert first.listing_sha256 == sha256(feed_bytes(FEED)).hexdigest()
+    assert first.listing_sha256s == (sha256(feed_bytes(FEED)).hexdigest(),)
     assert (first.findings, first.plan.rejections) == ((), ())
     index_after_first = (root / INDEX_FILE).read_bytes()
     puts_after_first = list(store.puts)
@@ -237,7 +240,7 @@ def test_fetching_the_same_listing_again_adds_nothing(tmp_path: Path) -> None:
     assert (root / INDEX_FILE).read_bytes() == index_after_first
     assert second.plan.pull_request.files == ()
     assert http.calls[calls_after_first:] == [LISTING_URL]
-    assert second.listing_sha256 == first.listing_sha256
+    assert second.listing_sha256s == first.listing_sha256s
     assert (second.findings, second.plan.rejections) == ((), ())
 
     grown = with_fy2026_q4(FEED)
@@ -501,6 +504,67 @@ def test_an_edition_listed_at_a_url_another_edition_holds_is_fetched_and_judged_
         assert result.plan.rejections == ()
         assert store.objects == stored([march])
         assert index_lines(root) == expected_lines([december, march])
+
+
+CITY_SOURCE = """[[source]]
+id = "collections_city"
+series = "collections_city"
+shape = "phila_documents"
+listing_url = "https://www.phila.gov/documents/fy-{fiscal_year}-city-monthly-revenue-collections/"
+category = ""
+first_period_end = 2016-03-31
+"""
+CITY_MONTHS = {(2016, 3): 2016, (2016, 9): 2017}
+
+
+def city_http(root: Path) -> tuple[SavedHttp, FakePdf, dict[int, bytes]]:
+    root.mkdir()
+    pages, covers, responses = {}, {}, ["url\tfile"]
+    for (year, number), fiscal_year in CITY_MONTHS.items():
+        url = f"{MEDIA}/{year}{number:02}01000000/report.pdf"
+        name = f"{year}_{number:02}.pdf"
+        body = f"%PDF-1.4 {name}".encode()
+        covers[body] = CAPTIONS["collections_city", year, number]
+        title = f"{date(year, number, 1):%B %Y} City monthly revenue collections"
+        pages[fiscal_year] = page(row(url, title)).encode()
+        (root / name).write_bytes(body)
+        (root / f"fy-{fiscal_year}.html").write_bytes(pages[fiscal_year])
+        listing = (
+            f"https://www.phila.gov/documents/fy-{fiscal_year}-city-monthly-revenue-collections/"
+        )
+        responses += [f"{listing}\tfy-{fiscal_year}.html", f"{url}\t{name}"]
+    (root / "responses.tsv").write_text("".join(f"{line}\n" for line in responses))
+    return SavedHttp(root), FakePdf(covers), pages
+
+
+def test_a_source_with_a_page_for_each_fiscal_year_indexes_the_files_of_every_page(
+    tmp_path: Path,
+) -> None:
+    root = checkout(tmp_path / "checkout", catalog=CITY_SOURCE)
+    http, pdf, pages = city_http(tmp_path / "saved")
+    deps = Deps(http, DictStore(), pdf, DictCache(), None, None)
+    done = fetch_command(deps, root, "collections_city", date(2017, 6, 30))
+    assert done.listing_sha256s == tuple(sha256(pages[year]).hexdigest() for year in (2016, 2017))
+    assert (done.findings, done.plan.rejections) == ((), ())
+    index = parse_index((root / INDEX_FILE).read_text())
+    assert [(version.edition, version.printed_period) for version in index.versions] == [
+        (edition, edition.period)
+        for edition in (month("collections_city", *each) for each in CITY_MONTHS)
+    ]
+    again = fetch_command(deps, root, "collections_city", date(2017, 6, 30))
+    assert again.plan.pull_request.files == ()
+
+
+def test_a_page_that_does_not_answer_stops_the_command_before_any_put(tmp_path: Path) -> None:
+    root = checkout(tmp_path / "checkout", catalog=CITY_SOURCE)
+    http, pdf, _ = city_http(tmp_path / "saved")
+    store = DictStore()
+    deps = Deps(http, store, pdf, DictCache(), None, None)
+    with pytest.raises(
+        FetchStopped, match="fy-2018-city-monthly-revenue-collections/ answered 404"
+    ):
+        fetch_command(deps, root, "collections_city", date(2017, 7, 1))
+    assert (store.puts, (root / INDEX_FILE).read_text()) == ([], "")
 
 
 def test_main_runs_the_fetch_from_the_working_directory_and_prints_the_plan(

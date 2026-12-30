@@ -85,5 +85,19 @@ def fiscal_period(kind: Window, label_year: int, months: tuple[int, int]) -> Per
     return Period(start, following - timedelta(days=1))
 
 
+def month_ending(end: date) -> Period:
+    """Return the month that ends on a day, from its first day, so 2014-12-31 gives December 1 on.
+
+    Raises
+    ------
+    ValueError
+        When the day ends no month.
+    """
+    month = fiscal_period(Window.MONTH, end.year, (end.month, end.month))
+    if month.end != end:
+        raise ValueError(f"{end} ends no month")
+    return month
+
+
 def _calendar_year(kind: Window, label_year: int, month: int) -> int:
     return label_year - 1 if kind in _FISCAL_BASIS and month >= 7 else label_year
