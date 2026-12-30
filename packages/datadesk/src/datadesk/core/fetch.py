@@ -27,8 +27,12 @@ TITLE = "feat(datadesk): index fetched reports"
 PERIOD_ENDING = compile(r"(?i)\bPERIOD\s+ENDING\b(?:\s+(\w+)\s+(\d{1,2}),?\s+(\d{4})(?!\d))?")
 FISCAL_YEAR = compile(r"(?i)\bFISCAL\s+(?:YEAR\s+)?([1-9]\d{3})(?!\d)")
 # MCITY-Q05: page 1 prints "MONTH OF <MONTH>", and "October 31,2018" on one report of the City.
-COLLECTIONS_MONTH = compile(r"(?i)\bMONTH\s+OF\s+([a-z]+)")
-COLLECTIONS_DAY = compile(r"(?i)\b([a-z]+)\s+\d{1,2},\s*\d{4}(?!\d)")
+# MCITY-Q07, MSCH-Q05: a sentence may name another month. Only the caption has FISCAL YEAR TO DATE
+# after it, past capitals, figures and marks, and only the City's date is a line of its own.
+COLLECTIONS_MONTH = compile(
+    r"\b(?i:MONTH\s+OF)\s+([A-Za-z]+)\b[^a-z\n]*\s+FISCAL\s+YEAR\s+TO\s+DATE\b"
+)
+COLLECTIONS_DAY = compile(r"(?m)^\s*([A-Za-z]+)\s+\d{1,2},\s*\d{4}\s*$")
 COLLECTIONS_YEAR = compile(r"\bFY\s*([1-9]\d{3})(?!\d)")
 # MCITY-Q06: the City's September 2016 and the School District's September 2017.
 COLLECTIONS_MONTHS = MappingProxyType({**MONTHS, "septmeber": 9, "sept": 9})
@@ -216,11 +220,12 @@ def bib_period(page1_text: str) -> Period | PeriodRefusal:
 def collections_period(page1_text: str) -> Period | PeriodRefusal:
     """Read the calendar month that a monthly collections report prints, the City's or the School's.
 
-    The caption prints "MONTH OF <MONTH>", and the column of the budget prints the fiscal year as
-    "FY<YYYY>" (MCITY-Q04). The first caption names the month, since a footnote below it may name
-    another one (MCITY-Q07, MSCH-Q05), and the first date does on a page with no caption. The
-    City's March 2016 prints no fiscal year, and its estimates are headed "March 2016", so a page
-    with no FY label takes the calendar year printed after its month's name.
+    The caption prints "MONTH OF <MONTH>" before FISCAL YEAR TO DATE, and the column of the budget
+    prints the fiscal year as "FY<YYYY>" (MCITY-Q04). A sentence above or below the caption may
+    name another month, and is not read (MCITY-Q07, MSCH-Q05). On a page with no caption a date on
+    a line of its own names the month. The City's March 2016 prints no fiscal year, and its
+    estimates are headed "March 2016", so a page with no FY label takes the calendar year printed
+    after its month's name.
 
     Returns
     -------

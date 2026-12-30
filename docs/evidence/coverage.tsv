@@ -148,7 +148,7 @@ MCITY-Q03	datadesk.core.listings.parse_listing	The title's month must fall in th
 MCITY-Q04	datadesk.core.fetch.confirm_period	Year from the one printed FY, else a unique body "Month YYYY".
 MCITY-Q05	datadesk.core.fetch.confirm_period	Title regexes cover the known forms; unknown forms fail closed.
 MCITY-Q06	datadesk.core.fetch.confirm_period	SEPTMEBER and SEPT are listed misprints; any other word that names no month is refused.
-MCITY-Q07	datadesk.core.fetch.confirm_period	The first MONTH OF caption names the month, so a footnote's month is not read.
+MCITY-Q07	datadesk.core.fetch.confirm_period	The MONTH OF before FISCAL YEAR TO DATE names the month, so a footnote's month is not read.
 MCITY-Q08	datadesk.core.watch.plan_watch	A sha already indexed under another period is rejected as a content alias.
 MCITY-Q09	datadesk.core.fetch.plan_fetch	New bytes replace nothing; a new DocumentVersion is added only after confirm_period passes.
 MCITY-Q11	datadesk.core.tables.collections_city.parse	caption_year_findings checks each page's month caption years against the basis in force on the edition date (calendar before FY2022, fiscal after).
@@ -193,7 +193,7 @@ MSCH-Q01	DATA:SourceCatalog	A [[source.mistitled]] record indexes the file once,
 MSCH-Q02	datadesk.core.listings.parse_listing	Month and year come from the listing title, never from the filename.
 MSCH-Q03	datadesk.core.fetch.confirm_period	The printed title decides the month; the listing cannot misdate a file.
 MSCH-Q04	datadesk.core.fetch.confirm_period	Same title rules as City.
-MSCH-Q05	datadesk.core.fetch.confirm_period	The first MONTH OF caption names the month, so narrative text below it is not read.
+MSCH-Q05	datadesk.core.fetch.confirm_period	The MONTH OF before FISCAL YEAR TO DATE names the month, so narrative text above or below it is not read.
 MSCH-Q07	datadesk.core.tables.collections_school.parse	One page, one table.
 MSCH-Q08	checkedtables.columns.bind_columns	Month and FYTD increase columns bound by caption.
 MSCH-Q09	checkedtables.columns.bind_columns	Revised and prior-year final are optional ColumnSpecs.

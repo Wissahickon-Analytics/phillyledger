@@ -343,15 +343,45 @@ def test_confirm_period_returns_the_month_that_a_collections_page_prints(
 
 
 @pytest.mark.parametrize(
+    "sentence",
+    [
+        pytest.param("Receipts for the month of December 2018 will be restated.", id="a_month"),
+        pytest.param("Receipts will be restated for the month of December 2018", id="a_line_end"),
+        pytest.param("December 31, 2018 receipts will be restated.", id="a_date"),
+    ],
+)
+@pytest.mark.parametrize(("series", "year", "number"), CAPTIONS)
+def test_a_sentence_above_the_caption_does_not_name_the_month(
+    series: str, year: int, number: int, sentence: str
+) -> None:
+    page1 = f"{sentence}\n{CAPTIONS[series, year, number]}"
+    assert collections_period(page1) == month(series, year, number).period
+
+
+@pytest.mark.parametrize(
     ("page1", "code"),
     [
         pytest.param("", "period_unreadable", id="an_empty_page"),
         pytest.param("FY2015 BUDGET ESTIMATE", "period_unreadable", id="no_month_caption"),
-        pytest.param("FY2015 MONTH OF SMARCH", "period_unreadable", id="a_word_that_is_no_month"),
-        pytest.param("MONTH OF MARCH\nJUNE, 2015", "period_unreadable", id="no_year_of_the_month"),
-        pytest.param("FY2015 FY2016 MONTH OF MARCH", "period_ambiguous", id="two_fiscal_years"),
         pytest.param(
-            "MONTH OF MARCH\nMarch 2015 March 2016", "period_ambiguous", id="two_years_of_the_month"
+            "FY2015 MONTH OF SMARCH FISCAL YEAR TO DATE",
+            "period_unreadable",
+            id="a_word_that_is_no_month",
+        ),
+        pytest.param(
+            "MONTH OF MARCH FISCAL YEAR TO DATE\nJUNE, 2015",
+            "period_unreadable",
+            id="no_year_of_the_month",
+        ),
+        pytest.param(
+            "FY2015 FY2016 MONTH OF MARCH FISCAL YEAR TO DATE",
+            "period_ambiguous",
+            id="two_fiscal_years",
+        ),
+        pytest.param(
+            "MONTH OF MARCH FISCAL YEAR TO DATE\nMarch 2015 March 2016",
+            "period_ambiguous",
+            id="two_years_of_the_month",
         ),
     ],
 )

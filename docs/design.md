@@ -3101,12 +3101,13 @@ def bib_period(page1_text: str) -> Period | PeriodRefusal: ...
     # scan's page 1 has no word (BIB-Q36), so each of the five has a word source that skips
     # confirm_period (section 6.3).
 def collections_period(page1_text: str) -> Period | PeriodRefusal: ...
-    # the first "MONTH OF <month>" on page 1 names the month, so a footnote below it does not
-    # (MCITY-Q07, MSCH-Q05), and on a page without one the first "<Month> <D>,<YYYY>" does (City,
-    # October 2018). The word is a key of MONTHS or one of two misprints listed beside the reader,
-    # SEPTMEBER and SEPT (MCITY-Q06). The one "FY<YYYY>" on the page dates it. City March 2016
-    # prints none, so a page without one takes the year printed after the month's name
-    # (MCITY-Q04). No month or no year is UNREADABLE, and two years are AMBIGUOUS.
+    # the "MONTH OF <month>" that stands before FISCAL YEAR TO DATE names the month, so a sentence
+    # above or below that caption does not (MCITY-Q07, MSCH-Q05), and on a page without one a
+    # "<Month> <D>,<YYYY>" on a line of its own does (City, October 2018). The word is a key of
+    # MONTHS or one of two misprints listed beside the reader, SEPTMEBER and SEPT (MCITY-Q06). The
+    # one "FY<YYYY>" on the page dates it. City March 2016 prints none, so a page without one takes
+    # the year printed after the month's name (MCITY-Q04). No month or no year is UNREADABLE, and
+    # two years are AMBIGUOUS.
 def confirm_period(series: str, page1_text: str, expected: EditionKey,
                    notes: Sequence[EditionNote]) -> Period | Finding: ...
     # reads page 1 with PERIOD_READERS[series] and matches the result with one arm for

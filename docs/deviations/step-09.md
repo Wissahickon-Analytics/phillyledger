@@ -32,6 +32,12 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   `COLLECTIONS_MONTHS` names both, a new misprint is refused, and `match_month` had no other
   user and is gone. `confirm_period` confirms 285 of the 286 PDFs that the old repo holds, and
   refuses its December 2015 School file, which is December 2014's. Design section 3.2.
+- **A report's month comes from its caption, and never from a sentence** (December 30, 2026, S9-B).
+  The first "MONTH OF" of page 1 named the month, so a sentence above the heading could name it.
+  The caption is now the one that stands before FISCAL YEAR TO DATE, as on 291 of the 292 saved
+  files, and City October 2018 prints a date on a line of its own. The 292 files still confirm the
+  month in the index. `test_a_sentence_above_the_caption_does_not_name_the_month` in
+  `core/test_fetch.py`. Design section 3.2.
 - **The inventories hold the months that the check counts, in the columns of the QCMR's** (December
   30, 2026, S9-B). The plan asked for the later months too, for the old copy's sha256 and size beside
   the City's, and for a mark on each month whose bytes differ. The seven later files are in the index

@@ -1,4 +1,4 @@
-# The caption lines of page 1 of nine monthly collections reports, as PdfPlumberReader.page1_text
+# The caption lines of page 1 of ten monthly collections reports, as PdfPlumberReader.page1_text
 # reads them, which is the text confirm_period sees at fetch. Read on December 30, 2026 from the old
 # repo's copies, ../gov-budget-data/data/phila/collections/monthly-<series>/<YYYY>_<MM>.pdf. The
 # last line of January 2023 is its footnote, which names December.
@@ -52,6 +52,17 @@ CAPTIONS = {
         "October 31,2018\n"
         "JULY, 2017 October 31,2018 NECESSARY PCT\n"
         "TO FY 2019 FISCAL YEAR TO DATE INCREASE TO MEET BUDGET\n"
+        "JUNE, 2018 FY2019 (DECREASE) BUDGET ESTIM\n"
+        "FINAL Budget Estimate 2018 2017 2019 2018 ESTIMATES COLL"
+    ),
+    ("collections_city", 2018, 11): (
+        "C I T Y O F P H I L A D E L P H I A\n"
+        "Revenue Department\n"
+        "Comparative Statement of Net Revenue Collections\n"
+        "General, Grants, Community Dev., Vehicle Rental, and Hotel Funds Report\n"
+        "November, 2018\n"
+        "JULY, 2017 NECESSARY PCT\n"
+        "TO For the Month of November FISCAL YEAR TO DATE INCREASE TO MEET BUDGET\n"
         "JUNE, 2018 FY2019 (DECREASE) BUDGET ESTIM\n"
         "FINAL Budget Estimate 2018 2017 2019 2018 ESTIMATES COLL"
     ),
