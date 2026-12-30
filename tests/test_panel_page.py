@@ -265,7 +265,7 @@ def test_the_batch_page_is_rebuilt_from_the_read_files() -> None:
     held = {path.name: path.read_text(encoding="utf-8") for path in PANEL.glob("batch_*.md")}
     every = (*fixture_checked(), *checked_fy2007())
     assert held == {
-        f"batch_{first}.md": piece_page(PANEL, repo(), every, first) for first in (2, 4)
+        f"batch_{first}.md": piece_page(PANEL, repo(), every, first) for first in (2, 4, 6)
     }
 
 
@@ -319,24 +319,31 @@ def test_the_figures_of_fy2008_q2_are_the_ones_that_other_reports_print() -> Non
 
 
 @pytest.mark.enable_socket
-def test_the_figures_of_2006_are_the_ones_that_other_reports_print() -> None:
+@pytest.mark.parametrize(
+    ("first", "editions", "count"),
+    [(4, tuple(PAGES), 21), (6, (MARCH, JUNE), 238)],
+    ids=["2006", "2007"],
+)
+def test_the_figures_of_fy2007_are_the_ones_that_other_reports_print(
+    first: int, editions: tuple[str, ...], count: int
+) -> None:
     printed = (
         *(e for e in fixture_checked() if e.dataset != O3),
         *held_o3_checked(),
         *checked_fy2007(),
     )
-    archived = {version.sha256 for version in piece_repo(repo(), batch(4)).index.versions}
+    archived = {version.sha256 for version in piece_repo(repo(), batch(first)).index.versions}
     every = tuple(edition for edition in printed if edition.version.sha256 in archived)
-    own = [edition for edition in checked_fy2007() if edition.version.edition.id() in PAGES]
+    own = [edition for edition in checked_fy2007() if edition.version.edition.id() in editions]
     names = frozenset(name for edition in own for name in numbers_of(edition))
     reports = other_reports(every, notes(), names)
     figures = [figure for edition in own for figure in other_figures(edition, reports)]
     held = load_other_figures((PANEL / OTHER_FIGURES).read_text(encoding="utf-8"))
     assert isinstance(held, tuple), held
     shas = {edition.version.sha256 for edition in own}
-    drawn = {(each.cell.name.doc_sha256, each.cell.name.table) for each in batch(4)}
-    of_2006 = [each for each in held if each.cell.doc_sha256 in shas]
-    assert len(of_2006) == 21
-    assert render_other_figures(of_2006) == render_other_figures(
+    drawn = {(each.cell.name.doc_sha256, each.cell.name.table) for each in batch(first)}
+    listed = [each for each in held if each.cell.doc_sha256 in shas]
+    assert len(listed) == count
+    assert render_other_figures(listed) == render_other_figures(
         [each for each in figures if (each.cell.doc_sha256, each.cell.table) in drawn]
     )
