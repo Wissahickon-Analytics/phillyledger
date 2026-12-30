@@ -142,13 +142,13 @@ ENT-Q61	checkedtables.rows.match_rows	Two rows with one key are duplicate_row fi
 ENT-Q64	checkedtables.rows.match_rows	No Streets RowDef covers FY2014 to FY2017, so any printed form there is unknown_row until declared.
 ENT-Q65	DATA:Registry	The registry is published as its own dataset for gov-budget-data to read.
 ENT-Q67	DATA:RowSchema	RowDef label may be a regex ("re:Collection of \d+-\d+-\d+/Govt\.?").
-MCITY-Q01	datadesk.core.listings.parse_listing	Month and year parsed in either order from the filename.
+MCITY-Q01	datadesk.core.listings.parse_listing	Month and year come from the listing title, never from the filename.
 MCITY-Q02	datadesk.core.watch.plan_watch	Last link per period wins; the earlier one is kept as a superseded DocumentVersion.
-MCITY-Q03	datadesk.core.listings.parse_listing	One FY token across title and filename; two values reject the link.
+MCITY-Q03	datadesk.core.listings.parse_listing	The title's month must fall in the fiscal year of the page that lists it; the filename is not read.
 MCITY-Q04	datadesk.core.fetch.confirm_period	Year from the one printed FY, else a unique body "Month YYYY".
 MCITY-Q05	datadesk.core.fetch.confirm_period	Title regexes cover the known forms; unknown forms fail closed.
-MCITY-Q06	datadesk.core.fetch.confirm_period	One-edit month match accepted only when unique.
-MCITY-Q07	datadesk.core.fetch.confirm_period	Footnote month text is outside the title block and is not read.
+MCITY-Q06	datadesk.core.fetch.confirm_period	SEPTMEBER and SEPT are listed misprints; any other word that names no month is refused.
+MCITY-Q07	datadesk.core.fetch.confirm_period	The first MONTH OF caption names the month, so a footnote's month is not read.
 MCITY-Q08	datadesk.core.watch.plan_watch	A sha already indexed under another period is rejected as a content alias.
 MCITY-Q09	datadesk.core.fetch.plan_fetch	New bytes replace nothing; a new DocumentVersion is added only after confirm_period passes.
 MCITY-Q11	datadesk.core.tables.collections_city.parse	caption_year_findings checks each page's month caption years against the basis in force on the edition date (calendar before FY2022, fiscal after).
@@ -189,11 +189,11 @@ MCITY-Q53	datadesk.core.fetch.confirm_period	A printed range that contradicts th
 MCITY-Q56	datadesk.core.watch.plan_watch	A 404 listing page for the current year is "not yet published", not a gap.
 MCITY-Q57	datadesk.core.checks.series.cross_edition_checks	Prior-year columns against last year's edition at WARN.
 MCITY-Q58	datadesk.core.registry.resolve	Collection lines are schema rows; tax links resolve or are listed as unknown.
-MSCH-Q01	datadesk.core.watch.plan_watch	Same sha under another period is rejected as a content alias; December 2015 reported as a gap.
-MSCH-Q02	datadesk.core.listings.parse_listing	Calendar year derived from the listing page's fiscal year.
+MSCH-Q01	DATA:SourceCatalog	A [[source.mistitled]] record indexes the file once, as December 2014, and nothing asks for December 2015.
+MSCH-Q02	datadesk.core.listings.parse_listing	Month and year come from the listing title, never from the filename.
 MSCH-Q03	datadesk.core.fetch.confirm_period	The printed title decides the month; the listing cannot misdate a file.
 MSCH-Q04	datadesk.core.fetch.confirm_period	Same title rules as City.
-MSCH-Q05	datadesk.core.fetch.confirm_period	Only the title block is read for the period.
+MSCH-Q05	datadesk.core.fetch.confirm_period	The first MONTH OF caption names the month, so narrative text below it is not read.
 MSCH-Q07	datadesk.core.tables.collections_school.parse	One page, one table.
 MSCH-Q08	checkedtables.columns.bind_columns	Month and FYTD increase columns bound by caption.
 MSCH-Q09	checkedtables.columns.bind_columns	Revised and prior-year final are optional ColumnSpecs.

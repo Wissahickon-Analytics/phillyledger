@@ -1,0 +1,34 @@
+# Step 9: deviations from the design
+
+What step 9 changed in `docs/design.md`, and why. The design holds each rule as it now stands,
+so read this file only to learn why the design says what it says. Each entry: what changed,
+why, the run that shows it, and the design section updated. Fact numbers refer to
+`docs/plans/step-09.md`, and tests are in `packages/datadesk/tests/` unless a path says otherwise.
+
+- **The catalog names a file whose title is wrong** (December 30, 2026, S9-B). The FY2015 and the
+  FY2016 School page both list one file as December 2015, and its page 1 prints December 2014
+  (MSCH-Q01). A `[[source.mistitled]]` record gives that URL the month it prints, as
+  `[[source.capture]]` already names a report that the listing lacks. Without it the FY2015 page
+  gives a finding at each fetch and the file is asked for as December 2015, which its page 1
+  refuses, so December 2014 is never indexed.
+  `test_the_file_that_two_pages_title_december_2015_is_asked_for_once_as_december_2014` in
+  `core/test_watch.py` shows one request. Design sections 3.2 and 6.3.
+- **One source has a listing page for each fiscal year** (December 30, 2026, S9-B). `listing_url`
+  may hold `{fiscal_year}`, and `SourceEntry.listing_urls` gives a page for each year from the
+  first edition to the day of the run, so July 1 needs no catalog edit. `FetchRun` holds one
+  sha256 for each page. A page that does not answer 200 stops the fetch before any report. The
+  design lets the current year's page be missing (`missing_ok`, MCITY-Q56), and that stays with
+  `plan_listing_fetches` in step 13. `shell/test_fetch_command.py` fetches two pages, then stops
+  on a missing third. Design sections 3.2 and 4.2.
+- **A title that its page contradicts is skipped with a warning** (December 30, 2026, S9-B).
+  `SkipReason` gets `not_a_month_of_its_page`, for a title that names no month and for a month
+  outside the fiscal year in the page's URL. `plan_watch` reports it as it does
+  `not_a_quarter_end`, and the other files of the page are still fetched. Its captures are now
+  read once for each source, since a source may have several listings. `core/test_listings.py`
+  and `core/test_watch.py` show both. Design sections 3.2 and 11.4.
+- **A misprinted month is matched from a list** (December 30, 2026, S9-B). The design's
+  `match_month` took a month one edit away. SEPTMEBER is two plain edits from September and SEPT
+  is five, so it would have read neither of the two misprints that the saved files hold.
+  `COLLECTIONS_MONTHS` names both, a new misprint is refused, and `match_month` had no other
+  user and is gone. `confirm_period` confirms 285 of the 286 PDFs that the old repo holds, and
+  refuses its December 2015 School file, which is December 2014's. Design section 3.2.

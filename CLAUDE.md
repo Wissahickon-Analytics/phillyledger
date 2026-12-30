@@ -190,7 +190,7 @@ Step 1 creates these. Keep this list true as tooling changes.
 - `just check`, `just test`, `just fix` and `just gates` wrap the commands above (`Justfile`).
   `just gates` runs the six gates that CI runs, and a test keeps the two lists equal.
 - `uv run --env-file .env datadesk fetch <source> --saved <folder>` archives the files of a catalog
-  source, `qcmr` or `bib`, that a folder of saved City responses lists, and each Wayback capture
+  source (`qcmr`, `bib`, `collections_city` or `collections_school`) that a folder of saved City responses lists, and each Wayback capture
   that the catalog names and the folder holds, then writes the index file. `.env` holds the four
   `DATADESK_R2_*` variables. The command sends the City no request.
 - `uv run --env-file .env datadesk fixture <sha> <pages>` reads the archived PDF of an indexed
