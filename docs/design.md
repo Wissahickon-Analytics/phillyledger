@@ -2442,8 +2442,8 @@ def cut_pages(layout: Layout, pages: Sequence[PageLines], on: date,
     # column of the era is the caption row and gives none, as `July 31 ... June 30` over the
     # balances of the QCMR cash page 2 (step 8, S8-D, follow-up 1 of pull request 105).
     # Step 9 (S9-C): lanes come from layout.lanes. Under Uncaptioned.CONTINUE a page after a
-    # grid page is no commentary, since the monthly City collections print their captions on
-    # page 1 alone in August 2020 and from July 2024 (MCITY-Q61). Such a page binds in order the
+    # grid page is no commentary, since the monthly City collections may print their captions
+    # on page 1 alone (MCITY-Q61). Such a page binds in order the
     # columns that the page before it bound, when its lanes are as many and each ends within one
     # glyph of that page's, else BLOCK continuation_lanes_differ. A page with no body line gives
     # no row and a WARN page_without_rows, or a BLOCK row_in_header when one of its lines ends in
@@ -6535,8 +6535,8 @@ failure takes nothing from a `PASS`. An instance reads its total and its parts. 
 one that `Gate.covered` lists, and an open failure is any other `FAIL`
 or `MISSING_TOTAL`. A cell's `check_ids` are the checks with a `PASS` that reads it, for an
 untested reading and an uncertain panel value too, and its `ack_ids` the acknowledgments of the
-covered failures that read it. No row is written for a cell that is not an `Amount` yet, so it has
-no proof.
+covered failures that read it. Of the cells that are not an `Amount`, only a dash that means zero
+has a proof.
 
 Binding is shown separately in `bound_by`. Evidence that a number is under the right name comes
 from three places, none of them arithmetic: caption binding on every page, labeled page fixtures
