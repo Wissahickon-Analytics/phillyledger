@@ -68,6 +68,8 @@ RESOLVED_HEADER = (
     "read_by",
 )
 MARKS = {"N/A", "NA", "#DIV/0!"}
+# MSCH-Q49: page 1 of February 2017 cuts the U and the last letter of the label.
+CUT_LABELS = {"SE AND OCCUPANCY TAX: CURREN": "USE AND OCCUPANCY TAX: CURRENT"}
 
 
 class Difference(NamedTuple):
@@ -79,11 +81,12 @@ class Difference(NamedTuple):
 
 
 def number_in(text: str) -> Decimal | None:
-    match = NUMBER.search(text.replace(" ", ""))
-    if match is None:
-        return None
-    number = Decimal(match[3].replace(",", ""))
-    return -number if match[1] or match[2] else number
+    match NUMBER.findall(text.replace(" ", "")):
+        case [(opened, minus, digits)]:
+            number = Decimal(digits.replace(",", ""))
+            return -number if opened or minus else number
+        case _:
+            return None
 
 
 def edition(series: str, end: date) -> str:
@@ -191,8 +194,8 @@ def whole_file_replaced(name: str) -> list[dict[str, str]]:
 
 
 def holds(listed: str, name: str) -> bool:
-    first, _, last = listed.partition(" to ")
-    return listed == "*" or first <= name <= (last or first)
+    ranges = [each.partition(" to ") for each in listed.split(", ")]
+    return listed == "*" or any(first <= name <= (last or first) for first, _, last in ranges)
 
 
 def shown(cell: Cell) -> tuple[str, Decimal | None]:
@@ -212,6 +215,7 @@ def shown(cell: Cell) -> tuple[str, Decimal | None]:
 def differences(name: str, built: Table, used: Counter[str]) -> Iterator[Difference]:
     printed = [column.name for column in built.columns if column.printed]
     moved = {line["old"]: line for line in of_edition("old_column", name)}
+    gone = {line["old"]: line for line in of_edition("column_gone", name)}
     headings = {line["prints"]: line for line in of_edition("old_heading_row", name)}
     pages = {row.page for row in built.rows}
     columns = COLUMNS[series_of(name)]
@@ -224,12 +228,17 @@ def differences(name: str, built: Table, used: Counter[str]) -> Iterator[Differe
     assert replaced or [row.page for row in new] == [int(row["page"]) for row in old], name
     for mine, theirs in zip(new, old, strict=True):
         ours, other = (
-            normalize_label(label).split() for label in (mine.label.text, theirs["label"])
+            normalize_label(label).split()
+            for label in (CUT_LABELS.get(mine.label.text, mine.label.text), theirs["label"])
         )
         assert ours[0] in other or other[0] in ours, (name, mine.key, theirs["label"])
         values: dict[str, str] = {}
         for role in (*UNKNOWN, *columns):
             if not (text := theirs[role]):
+                continue
+            if role in gone:
+                assert not {*columns[role], *gone[role]["columns"].split(",")} & {*printed}
+                used[gone[role]["id"]] += 1
                 continue
             if role in moved:
                 column = moved[role]["columns"]
@@ -271,7 +280,11 @@ def settles(line: dict[str, str], difference: Difference) -> bool:
         case "old_lacks_dash":
             return difference.old == "" and difference.prints == "-"
         case "old_lacks_number":
-            return difference.old == "" and difference.prints[-1].isdigit()
+            return difference.old == "" and number_in(difference.prints) is not None
+        case "old_runs_together":
+            letters = iter(difference.old)
+            longer = len(difference.old) > len(difference.prints)
+            return longer and all(letter in letters for letter in difference.prints)
         case "file_replaced":
             return "" not in (difference.prints, difference.old)
         case "percent_for_dollars" | "dash_is_zero":

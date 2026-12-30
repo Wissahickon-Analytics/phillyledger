@@ -1,25 +1,34 @@
-"""The word fixtures of the two monthly statements, parsed and checked as reports of an index."""
+"""The two monthly statements, parsed and checked from their word fixtures or from the archive."""
 
+import os
 from collections.abc import Sequence
 from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 from functools import cache
 
+import pytest
 from packages.datadesk.tests.core.editions import checked_of, repo
 from tests.test_collections_common import fixture_pages
 from tests.test_p1_pages import fixture_page
+from tests.test_registry_data import REPO
 
 from checkedtables.cells import Amount, Cell
 from checkedtables.checks.dsl import CellsEqual, FileCellSel
 from checkedtables.table import Finding, Severity, Table
 from checkedtables.words import Document
-from datadesk.core.checks.run import CheckedEdition
+from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.checks.series import cross_edition_checks
 from datadesk.core.context import ParseContext, ParsedDocument, RepoSnapshot
 from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, sort_versions
 from datadesk.core.parse_plan import ParseJob, parse_context, run_parse_job
 from datadesk.core.periods import month_ending
+from datadesk.shell.adapters.cache_dir import DirCache
+from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
+from datadesk.shell.adapters.s3 import s3_store
+from datadesk.shell.ports import Deps
+from datadesk.shell.run_parse import run_parse
+from datadesk.shell.settings import MissingSettings, load_settings
 
 
 def pages_of(series: str) -> dict[date, tuple[int, ...]]:
@@ -69,6 +78,19 @@ def parsed(series: str, end: date) -> ParsedDocument:
 def checked(series: str, end: date) -> CheckedEdition:
     (edition,) = checked_of([parsed(series, end)], snapshot())
     return edition
+
+
+@cache
+def archived(series: str) -> dict[str, CheckedEdition]:
+    try:
+        store = s3_store(load_settings(os.environ))
+    except MissingSettings as error:
+        pytest.skip(f"the reports are in the archive bucket: {error}")
+    of_series = tuple(v for v in repo().index.versions if v.edition.series == series)
+    deps = Deps(None, store, PdfPlumberReader(), DirCache(REPO / ".cache/words"), None, None)
+    documents = run_parse(deps, replace(repo(), index=ArchiveIndex(of_series)))
+    checked = check_all(documents, repo())
+    return {each.version.edition.id(): each for each in checked if each.dataset == series}
 
 
 def table(series: str, end: date) -> Table:

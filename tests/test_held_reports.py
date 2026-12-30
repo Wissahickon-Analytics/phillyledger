@@ -13,7 +13,8 @@ import pytest
 from packages.datadesk.tests.fixtures.p1 import ALL_RUNS, P1Run
 from packages.datadesk.tests.shell.fakes import DictCache, DictStore
 from packages.datadesk.tests.shell.test_glyphs_command import ENVIRON
-from tests.test_collections_common import CITY
+from tests.collections_reports import archived
+from tests.test_collections_common import CITY, SCHOOL
 from tests.test_collections_names import differences, old_rows, resolve, resolved
 from tests.test_fy2007_pages import FY2007
 from tests.test_personal_services_checks import (
@@ -46,27 +47,26 @@ from tests.test_registry_data import REPO, versions
 from checkedtables.checks.engine import Outcome, Result, run_checks
 from checkedtables.checks.report import render_text
 from checkedtables.refs import Sha256
-from checkedtables.table import Finding, Severity, Table
+from checkedtables.table import Finding, RowKey, Severity, Table
 from checkedtables.text import normalize_label
 from checkedtables.words import Document
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.context import Failed, Parsed, RepoSnapshot
-from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
+from datadesk.core.domain import DocumentVersion, EditionKey, Period
 from datadesk.core.fetch import confirm_period, pdf_key
 from datadesk.core.glyphs import CodedFont, propose_names
 from datadesk.core.ocr import OcrPage, ocr_pages
 from datadesk.core.parse_plan import ParseJob, ocr_word_key, parse_context, run_parse_job
 from datadesk.core.records import GlyphNames, records_for
-from datadesk.core.tables import collections_city, collections_school, qcmr_personal_services
+from datadesk.core.tables import collections_city, qcmr_personal_services
 from datadesk.core.tables.qcmr_positions import TABLE, parse
 from datadesk.shell import cli
-from datadesk.shell.adapters.cache_dir import DirCache
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.adapters.s3 import s3_store
 from datadesk.shell.gather import RECORDS_PATH, gather_repo
-from datadesk.shell.ports import Deps, ObjectStore
+from datadesk.shell.ports import ObjectStore
 from datadesk.shell.run_glyphs import glyphs_command
-from datadesk.shell.run_parse import decode_ocr, merged_document, run_parse
+from datadesk.shell.run_parse import decode_ocr, merged_document
 from datadesk.shell.settings import MissingSettings, load_settings
 
 HELD_PDFS = "DATADESK_HELD_PDFS"
@@ -615,16 +615,9 @@ def test_each_held_city_report_passes_its_gate() -> None:
 # The 142 are the months to May 2026 (docs/plans/step-09.md, call 2). A later month must parse too.
 @pytest.mark.enable_socket
 def test_each_inventoried_school_edition_parses() -> None:
-    try:
-        store = s3_store(load_settings(os.environ))
-    except MissingSettings as error:
-        pytest.skip(f"the reports are in the archive bucket: {error}")
-    repo = gather_repo(REPO)
-    assert isinstance(repo, RepoSnapshot), repo
-    school = [v for v in repo.index.versions if v.edition.series == collections_school.TABLE]
-    deps = Deps(None, store, PdfPlumberReader(), DirCache(REPO / ".cache/words"), None, None)
-    parsed = run_parse(deps, replace(repo, index=ArchiveIndex(tuple(school))))
+    parsed = [each for edition in archived(SCHOOL).values() for each in edition.parsed]
     ends = [each.version.edition.period.end for each in parsed]
+    school = [each for each in versions().values() if each.edition.series == SCHOOL]
     assert len(set(ends)) == len(ends) == len(school)
     assert len([end for end in ends if end <= date(2026, 5, 31)]) == 142
     unread = {
@@ -634,3 +627,31 @@ def test_each_inventoried_school_edition_parses() -> None:
         or any(finding.severity is Severity.BLOCK for finding in each.result.findings)
     }
     assert unread == {}
+
+
+@pytest.mark.enable_socket
+def test_every_cell_of_the_school_reports_matches_the_old_release() -> None:
+    reports = archived(SCHOOL)
+    used: Counter[str] = Counter()
+    for name, old in old_rows(SCHOOL).items():
+        ((table,),) = [document.tables for document in reports[name].parsed]
+        assert {int(row["page"]) for row in old} <= {row.page for row in table.rows}, name
+        for difference in differences(name, table, used):
+            resolve(difference, used)
+    assert len(old_rows(SCHOOL)) == 142
+    assert used == {line["id"]: int(line["cells"]) for line in resolved(SCHOOL)}
+
+
+@pytest.mark.enable_socket
+def test_the_use_and_occupancy_sums_of_april_and_november_2016_need_no_acknowledgment() -> None:
+    for end in ("2016-04-30", "2016-11-30"):
+        report = archived(SCHOOL)[f"{SCHOOL}:{end}:none"]
+        sums = [
+            result
+            for result in report.report.results
+            if result.key.check_id == "years_add_to_tax_total"
+            and result.key.row == RowKey.of(line="total", tax="use_and_occupancy")
+        ]
+        assert {result.outcome for result in sums} == {Outcome.PASS}
+        assert len(sums) == 9
+        assert report.gate.covered == ()
