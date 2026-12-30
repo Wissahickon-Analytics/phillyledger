@@ -36,10 +36,14 @@ REPORTS_OF_2006 = (
     "qcmr_personal_services has the full-time positions of the General Fund that Table O-3 of the "
     "same reports prints."
 )
-REPORTS_OF_2007 = (
+POLICE_OF_2007 = (
     "The reports for March 31 and June 30, 2007, the editions qcmr:2007-03-31:none and "
-    "qcmr:2007-06-30:none, are withheld, so this release holds no row of them. The City posts both "
-    "as scans, and some of their numbers have not been read yet."
+    "qcmr:2007-06-30:none, print the adopted budget of the civilian and the uniformed positions of "
+    "Police the other way round from the reports after them: under General, 6,524 civilian and 884 "
+    "uniformed. The report for June 30, 2007 does the same with its month-end actual under "
+    "General, 6,612 civilian and 812 uniformed, where the report for September 30, 2007 prints 812 "
+    "civilian and 6,612 uniformed for that day. Each number is published on the row where its page "
+    "prints it."
 )
 FOOTNOTE = (
     'Each FY2024 edition prints the footnote "In FY23 and prior, positions for the Department '
@@ -179,7 +183,7 @@ def test_positions_withholds_the_prior_year_cells_of_eight_records() -> None:
         notes=(
             WITHIN_ONE_EDITION,
             REPORTS_OF_2006,
-            REPORTS_OF_2007,
+            POLICE_OF_2007,
             fonts_of_september_2026("this table"),
         ),
         withheld=(
@@ -285,7 +289,7 @@ def test_cash_withholds_the_under_over_column_of_fy2010_q4() -> None:
             "qcmr_cash_balances",
         ),
         vintage=VintagePolicy.ALL_VINTAGES,
-        notes=(WITHIN_ONE_EDITION, REPORTS_OF_2007, fonts_of_september_2026("these tables")),
+        notes=(WITHIN_ONE_EDITION, fonts_of_september_2026("these tables")),
         withheld=(
             Withheld(
                 rows=UNDER_OVER_ROWS,
