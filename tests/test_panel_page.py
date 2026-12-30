@@ -6,7 +6,7 @@ from decimal import Decimal
 from pathlib import Path
 
 import pytest
-from tests.test_fy2007_pages import JUNE, MARCH, PAGES, checked_fy2007
+from tests.test_fy2007_pages import JUNE, MARCH, P1, PAGES, checked_fy2007
 from tests.test_panel_batch import O2, Q2, made_up
 from tests.test_panel_reads import (
     PANEL,
@@ -23,6 +23,7 @@ from tests.test_panel_reads import (
 )
 from tests.test_panel_release import NO_STORE
 from tests.test_panel_sums import O3, made_up_checks, of_the_batches
+from tests.test_positions_checks import checked_81
 from tests.test_qcmr_names import (
     O3_FIXTURES,
     fixture_checked,
@@ -330,7 +331,8 @@ def test_the_figures_of_fy2007_are_the_ones_that_other_reports_print(
     printed = (
         *(e for e in fixture_checked() if e.dataset != O3),
         *held_o3_checked(),
-        *checked_fy2007(),
+        *checked_81().values(),
+        *(e for e in checked_fy2007() if e.dataset != P1),
     )
     archived = {version.sha256 for version in piece_repo(repo(), batch(first)).index.versions}
     every = tuple(edition for edition in printed if edition.version.sha256 in archived)
