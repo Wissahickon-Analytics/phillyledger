@@ -244,13 +244,12 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   `test_every_cell_of_the_archived_reports_matches_the_old_release` in `tests/test_wage_names.py` and
   `test_every_cell_of_the_archived_transfer_reports_matches_the_old_release` in
   `tests/test_tax_names.py`.
-- **109 growths of the scan of December 2023 have no value** (December 30, 2026, S10-E, WAGE-Q15, a
-  choice of the run). OCR read 95 of them under the floor of confidence and read the point of 14 as a
-  comma. Each takes a `[[reading]]` record with no value, so the edition passes its gate and publishes
-  its 540 amounts and the other 323 growths. No model's read can settle one, since `parse_read` takes
-  no `%`. By the rule of section 16.6 OCR's own read would publish the 95 as uncertain, and only the
-  14 stay blank. The run left all 109 blank, and a batch of the panel can replace each record under
-  the same id. Each growth follows from two taxes that are published beside it. The other choice is
-  that batch.
-  `test_the_scan_passes_with_109_growths_that_a_record_leaves_blank_and_no_other_cell` in
-  `tests/test_wage_industry.py`.
+- **The panel reads 109 growths of the scan of December 2023** (December 31, 2026, S10-E, WAGE-Q15,
+  from the review). OCR read 95 of them under the floor of confidence and read the point of 14 as a
+  comma. The build gave each a record with no value, and hard rule 4 gives them to the panel, so the
+  records are gone and batch 8 holds the 109. The edition is blocked until the panel's records are in.
+  Batches 4 and 6 also hold each sure number that every other report prints otherwise. Batch 8 leaves
+  out the 384 taxes that this would add, since later reports restate the taxes (WAGE-Q47) and every
+  sum of the scan passes. The other choice is to read those too, in 20 more calls for each model and
+  run. `test_the_eighth_batch_is_each_growth_that_ocr_left_unread` in `tests/test_panel_reads.py`.
+  Design section 16.6.

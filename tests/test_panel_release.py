@@ -862,8 +862,10 @@ def test_the_files_of_2006_end_with_the_records_of_the_rule() -> None:
 
 
 @pytest.mark.enable_socket
-def test_fy2007_records_are_what_decide_prints() -> None:
-    printed = decide_command(held_deps(), repo(), REPO)
+def test_fy2007_records_are_what_decide_prints(tmp_path: Path) -> None:
+    shutil.copytree(PANEL, tmp_path / PANEL_PATH)
+    put_the_earlier_lines_in(tmp_path, 7)
+    printed = decide_command(held_deps(), repo(), tmp_path)
     assert_the_files_end_with(printed, {MARCH: 895, JUNE: 1_510})
 
 

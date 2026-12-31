@@ -20,8 +20,7 @@ label, period, proof or reading of their rows changes either.
 ## Added rows by edition
 
 `test_every_edition_of_every_dataset_releases` in `tests/test_qcmr_release_plan.py` holds these lines
-to the planned rows. An edition ends on the last day of its period. 109 rows of
-`wage_industry:2023-12-31:none` have no value (WAGE-Q15).
+to the planned rows. An edition ends on the last day of its period.
 
 | Edition | Added rows |
 | --- | --- |

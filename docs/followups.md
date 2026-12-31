@@ -1698,7 +1698,7 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     no check changes. The two keys add three comparisons between months, and all three pass.
 - **What the pull requests of step 10 leave** (December 30, 2026, S10-B to S10-E). The first eight
   are of S10-B, the next seven are from the review of S10-C, five from the review of S10-D, and the
-  last four are of S10-E.
+  last two are of S10-E.
   - An unrelated file on a page of wage or realty transfer reports can be taken for the report. The
     title rule reads any title that opens with a month, and both series read page 1 the same way, so
     a transfer report listed on the wage page would be indexed as wage. The parse would then find no
@@ -1749,13 +1749,6 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     report prints either.
   - The transfer parser picks a form by the identity of its `Era`, so an equal copy gives no table and
     no finding. The catalog passes the original.
-  - The generated note `_NULL_NOTE` of `core/release/plan.py` also counts the 109 blank growths of the
-    wage report of December 2023, and says that a reviewer could not read them. No one read them. The
-    note of the dataset in `data/catalog.toml` gives the true reason (WAGE-Q15).
-  - 95 of those 109 growths have a number in OCR's own words, under the floor of confidence. The panel
-    rule counts OCR as one read (design section 16.6, clause 2), so a batch of the panel would publish
-    each as uncertain, on that one read. The models add none, since `parse_read` takes no `%`. The
-    other 14 have no candidate either way.
   - A tax of wage by industry whose caption names another month than the first tax's passes its
     gate. `parse` in `core/tables/wage_industry.py` reads the window from the first caption, and
     holds only the year of the other three. With the `Jan 2012` of January 2014 made `Feb 2012`,

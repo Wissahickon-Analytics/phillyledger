@@ -1,8 +1,7 @@
-from collections import Counter
 from csv import DictReader
 from dataclasses import replace
 from datetime import date
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import Decimal
 
 import pytest
 from packages.datadesk.tests.core.editions import repo
@@ -27,10 +26,8 @@ from tests.wage_reports import (
     with_text,
 )
 
-from checkedtables.cells import Amount, Blank, Unreadable
-from checkedtables.checks.acks import Gate
-from checkedtables.kinds import UnreadableReason
-from checkedtables.table import Finding, Row, RowKind, Severity
+from checkedtables.cells import Blank
+from checkedtables.table import Finding, RowKind, Severity
 from datadesk.core.context import Failed, Parsed, ParseResult
 from datadesk.core.domain import EditionKey, Period
 from datadesk.core.measures import dated_as, period_of, scope_for
@@ -137,60 +134,6 @@ def test_each_fixture_page_passes_its_sums_with_no_finding(report: Report) -> No
     assert parsed.result.findings == ()
     assert edition.gate.passed, edition.gate
     assert edition.gate.covered == ()
-
-
-GROWTH_OF = {
-    "pct_current": (0, 1),
-    "pct_prior1": (1, 2),
-    "pct_prior2": (2, 3),
-    "annualized": (0, 3),
-}
-
-
-def growth(row: Row, column: str) -> str:
-    taxes = [cell.printed for cell in row.cells[:4] if isinstance(cell, Amount)]
-    later, earlier = GROWTH_OF[column]
-    ratio = (taxes[later] / taxes[earlier]) ** (1 / Decimal(earlier - later))
-    return f"{((ratio - 1) * 100).quantize(Decimal('0.1'), ROUND_HALF_UP)}%"
-
-
-def test_the_scan_passes_with_109_growths_that_a_record_leaves_blank_and_no_other_cell() -> None:
-    pages = tuple(page for report in SCAN for page in document(report).pages)
-    edition = checked_as(SCAN[0], replace(document(SCAN[0]), pages=pages))
-    (tables,) = (each.tables for each in edition.parsed)
-    assert [len(table.rows) for table in tables] == [54, 54]
-    assert edition.gate == Gate((), (), (), (), (), (), ())
-    records = {
-        record.id: record
-        for file in repo().records.files
-        for record in file.readings
-        if record.table == WAGE
-    }
-    blank = {
-        cell.accepted_by: (table, row, column.name, cell)
-        for table in tables
-        for row in table.rows
-        for column, cell in zip(table.columns, row.cells, strict=True)
-        if isinstance(cell, Unreadable)
-    }
-    assert blank.keys() == records.keys()
-    assert {record.reading for record in records.values()} == {None}
-    columns = Counter(column for _, _, column, _ in blank.values())
-    assert columns == {"pct_current": 29, "pct_prior1": 31, "pct_prior2": 25, "annualized": 24}
-    assert Counter((row.page, cell.reason) for _, row, _, cell in blank.values()) == {
-        (1, UnreadableReason.GROUPING): 14,
-        (1, UnreadableReason.REVIEWED_NULL): 47,
-        (2, UnreadableReason.REVIEWED_NULL): 48,
-    }
-    printed = {
-        (report.page, line["row_label"], place): line[str(place + 1)]
-        for report in SCAN
-        for line in labeled(report)[2:]
-        for place in range(9)
-    }
-    for _, row, column, _ in blank.values():
-        label, place = row.label.printed, COLUMNS.index(column)
-        assert growth(row, column) == printed[row.page, label, place], (label, column)
 
 
 MANUFACTURING, TOTAL = "industry=manufacturing", "line=total"

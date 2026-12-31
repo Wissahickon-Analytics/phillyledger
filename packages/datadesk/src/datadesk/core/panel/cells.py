@@ -172,9 +172,10 @@ class BatchKind(StrEnum):
     DOUBTED
         A sure number with no record that something else on paper contradicts: a ``BLOCK`` sum that
         fails with it and reads no rule cell, or another report, when one prints the figure in sure
-        words and none prints it the same. From the fourth batch on, a sure number of a cash table
-        in whose word OCR read no decimal point is one too, since OCR drops the point of some
-        numbers (QCASH-Q21).
+        words and none prints it the same. A tax of wage by industry is not one for another report's
+        number, since later reports restate it (WAGE-Q47). From the fourth batch on, a sure number
+        of a cash table in whose word OCR read no decimal point is one too, since OCR drops the
+        point of some numbers (QCASH-Q21).
         In the third batch it is a number that the check of the sums reads otherwise, or one that
         `is_told_of` names.
     FREED

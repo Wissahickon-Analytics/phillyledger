@@ -14,6 +14,7 @@ from tomllib import loads
 import pytest
 from packages.datadesk.tests.fixtures.scans import RUNS as SCANS
 from packages.datadesk.tests.shell.test_panel_commands import ASKED, NO_BUCKET
+from tests.collections_reports import archived
 from tests.test_fy2007_pages import (
     DECEMBER,
     FY2007,
@@ -40,6 +41,8 @@ from tests.test_qcmr_names import (
     repo,
 )
 from tests.test_registry_data import REPO
+from tests.wage_reports import SCAN, WAGE
+from tests.wage_reports import document as wage_document
 
 from checkedtables.cells import Amount, Cell, Reading, Unreadable
 from checkedtables.checks.engine import CheckReport, Outcome
@@ -145,7 +148,7 @@ AT_THE_FIFTH_BATCH = {
     "reads/sol.tsv": "58e433de17f368bc1ea709f242a8342df91f28e2781aaf7fc456d6b37f296792",
     "runs.tsv": "d5a9e1db50e710f7867830ef163e510f90321497023e630526839504e51002d4",
 }
-PINNED = {
+AT_THE_SEVENTH_BATCH = {
     **AT_THE_FIFTH_BATCH,
     "batch_6.md": "5621ba663a08b79b4568c7ab2235f3ccd6c8cac5e6cf6289eadb2dcf7c4ab1b6",
     "batch_cells.tsv": "873287c267c7aca8c970a02e971d8a4a239fb122f05b37cdecb3e421494c38bd",
@@ -155,6 +158,11 @@ PINNED = {
     "reads/opus.tsv": "7df430d23f3561c838ebb4a1b03c24130b6cd11e2d0f1ff9edefbcd93242c385",
     "reads/sol.tsv": "adab43725cac63c8c946345994b7207db574e817283e1b00673504518636346a",
     "runs.tsv": "49bf3555ff6269e13e1cf33a1292eb0367dc4d3106b9f0ef1ba38e637a43a1d9",
+}
+PINNED = {
+    **AT_THE_SEVENTH_BATCH,
+    "batch_cells.tsv": "6b637dd83b1168abfbe2d5e339592abdf5ec09e5899b6fd261ccc8ad91100e82",
+    "reads/ink.tsv": "0305d5b6bb149dc270b3206133d9e8114a8ed0d1b95642b266ed5674efed313d",
 }
 FIRST_READS = {
     "reads/astra.tsv": "66b54aebeb1e2601d1267447f3991893178f4b570c65254e87f9190c13921023",
@@ -178,6 +186,7 @@ BATCHES = {
     2: {("qcmr_obligations", FY2008[1]), ("qcmr_personal_services", FY2008[1])},
     4: set(product(DATASETS, PAGES)),
     6: set(product((*DATASETS, P1), (MARCH, JUNE))),
+    8: {(WAGE, WAGE_SCAN)},
 }
 SECOND_BATCH = {
     ("qcmr_obligations", BatchKind.RULE): 239,
@@ -224,6 +233,7 @@ SEVENTH_BATCH = {
     (JUNE, OBLIGATIONS, BatchKind.FREED): 22,
     (JUNE, PERSONAL_SERVICES, BatchKind.FREED): 1,
 }
+EIGHTH_BATCH = {(WAGE_SCAN, WAGE, BatchKind.RULE): 109}
 WITH_NO_POINT = {
     ("grid=expense|line=contributions_indemnities", "m04"): "13",
     ("grid=expense|line=contributions_indemnities", "m08"): "27",
@@ -782,9 +792,10 @@ def documents_of_2006() -> tuple[ParsedDocument, ...]:
 
 
 def counts_of(number: int) -> Counter[tuple[str, str, BatchKind]]:
-    dataset = {**DATASET_OF, P1: P1}
+    dataset = {**DATASET_OF, P1: P1, WAGE: WAGE}
     return Counter(
-        (edition_of(each.cell), dataset[each.cell.name.table], each.kind) for each in batch(number)
+        (edition_of(each.cell), dataset[each.cell.name.table.partition("|")[0]], each.kind)
+        for each in batch(number)
     )
 
 
@@ -814,6 +825,19 @@ def test_the_seventh_batch_asks_for_no_cell_that_the_panel_has_read() -> None:
     read = {each.cell.name for each in batch_cells() if each.batch < 7}
     read |= {each.cell.name for each in score_cells()}
     assert read.isdisjoint(each.cell.name for each in batch(7))
+
+
+def test_the_eighth_batch_is_each_growth_that_ocr_left_unread() -> None:
+    assert counts_of(8) == EIGHTH_BATCH
+    pages = tuple(page for report in SCAN for page in wage_document(report).pages)
+    job = ParseJob(pages[0].doc_sha256, WAGE, ())
+    doc, before = Document(job.doc_sha256, pages), unread_repo(8)
+    scan = run_parse_job(job, doc, parse_context(job, before))
+    (edition,) = (each for each in check_all([scan], before) if each.parsed)
+    assert edition.gate.blocking == ()
+    assert Counter(each.code for each in edition.gate.findings) == {"unreadable_cell": 109}
+    drawn = drawn_batch_cells([scan], lambda _: {}, (8,))
+    assert drawn.splitlines() == lines_of_the_batches((8,))
 
 
 def test_the_fourth_batch_moves_no_record_of_fy2008_q1() -> None:
@@ -1227,12 +1251,15 @@ def earlier_lines(path: str, last: int = 3) -> str:
     return "".join((header, *filter(is_earlier, lines)))
 
 
-def put_the_earlier_lines_in(root: Path) -> None:
+def put_the_earlier_lines_in(root: Path, last: int = 3) -> None:
     for path in (BATCH_CELLS, CALLS, INK_READS, OTHER_FIGURES, *READS.values()):
-        (root / PANEL_PATH / path).write_text(earlier_lines(path), encoding="utf-8")
+        (root / PANEL_PATH / path).write_text(earlier_lines(path, last), encoding="utf-8")
 
 
-@pytest.mark.parametrize(("last", "lines"), [(3, EARLIER_LINES), (5, AT_THE_FIFTH_BATCH)])
+@pytest.mark.parametrize(
+    ("last", "lines"),
+    [(3, EARLIER_LINES), (5, AT_THE_FIFTH_BATCH), (7, AT_THE_SEVENTH_BATCH)],
+)
 def test_the_lines_of_the_earlier_batches_are_unchanged(last: int, lines: dict[str, str]) -> None:
     held = {path: sha256(earlier_lines(path, last).encode()).hexdigest() for path in lines}
     assert held == lines
@@ -1240,7 +1267,7 @@ def test_the_lines_of_the_earlier_batches_are_unchanged(last: int, lines: dict[s
 
 def test_each_cell_has_two_reads_of_each_of_the_three_models() -> None:
     names = names_read()
-    assert len(names) == 603 + 812 + 43 + 862 + 3 + 2507 + 379
+    assert len(names) == 603 + 812 + 43 + 862 + 3 + 2507 + 379 + 109
     for reader, path in READS.items():
         reads = load_reads(reader, (PANEL / path).read_text(encoding="utf-8"), names)
         assert isinstance(reads, tuple), reads
@@ -1468,6 +1495,8 @@ def doubted_in(
         if isinstance(each.cell, Amount) and each.sure and each.words
     }
     failing = {name for read in failures_with_no_rule_cell(edition, rule) for name in read}
+    # WAGE-Q47: later reports restate the taxes, so one that prints another number is no doubt.
+    reports = {} if edition.dataset == WAGE else reports
     return {
         name: each
         for name, each in sure.items()
@@ -1608,6 +1637,13 @@ def test_batch_6_is_the_draw_of_2007() -> None:
     parsed = run_parse(held_deps(), unread_repo(6))
     drawn = drawn_batch_cells(parsed, reports_of_the_archive, (6,))
     assert drawn.splitlines() == lines_of_the_batches((6,))
+
+
+@pytest.mark.enable_socket
+def test_batch_8_is_the_draw_of_december_2023() -> None:
+    parsed = [document for each in archived(WAGE).values() for document in each.parsed]
+    drawn = drawn_batch_cells(parsed, reports_of_the_archive, (8,))
+    assert drawn.splitlines() == lines_of_the_batches((8,))
 
 
 @pytest.mark.enable_socket
