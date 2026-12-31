@@ -162,5 +162,18 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   lines. Weighed: a flat bound under 3 for the sums of a section, which would pass a digit misread
   by 2 dollars in any of them. The counts are exact.
   `test_three_amounts_may_miss_their_total_by_1_dollar_and_not_by_2` in `tests/test_rtt.py`.
+- **Two of the 13 old realty transfer residuals are of another sum** (December 30, 2026, S10-D). For
+  the location table on page 1, the old release has 66,632 for the prior tax of December 2021 and
+  2,321 for the change in tax of September 2022. Each is the total less every line. Ours are the
+  total less its two subtotals and Unclassified, 66,631 and 2,323, and rounding makes up the rest.
+  `docs/evidence/step-10/acks.tsv` gives ours beside each old record.
+- **A prior year of realty transfer meets 3,571 earlier cells** (December 30, 2026, S10-D). Fact 10 of
+  the plan has 2,305 equal and 221 that differ. `compare_editions` finds 3,308 and 263, since a zone
+  has one name in every form, so a month of 2020 meets the grid of 2019. 173 of the 263 are in the
+  five reports from September 2024. The report of March 2018 prints the tax of July 2016 to
+  March 2017 for Industrial and for Office Bldgs, hotels and garages each on the other's line. The
+  three quarterly reports of those months add to what March 2017's own report prints. Both are
+  published as printed, and the report of March 2017 is the canonical one.
+  `test_last_years_cells_meet_this_years_prior_columns` in `tests/test_held_reports.py`.
 - **The repeated quarter is 1,064 checks, not 1,176** (December 30, 2026, S10-D). Fact 8 of the plan
   counts the 112 cells of the voided lines too, whose dashes keep no value and which no check reads.

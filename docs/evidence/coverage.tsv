@@ -386,7 +386,7 @@ RTT-Q22	checkedtables.lex.split_numeric_runs	No held line fuses two percents: ea
 RTT-Q23	DATA:RowSchema	Edition-bound blank label for January 2020, whose page 2 prints no label on that line.
 RTT-Q24	DATA:EditionNote	HEADER_MISPRINT notes on the year to date of August 2020 and six more reports, 13 in all.
 RTT-Q25	checkedtables.checks.dsl.Tolerance	PerOperand(1) on each difference: half a dollar for each of the three amounts.
-RTT-Q26	checkedtables.checks.dsl.Tolerance	The same on differences and quarters, and Absolute(3) on the sums of the rows.
+RTT-Q26	checkedtables.checks.dsl.Tolerance	The same on differences, on quarters and on the sums of the rows.
 RTT-Q27	DATA:Acknowledgment	Pinned per cell.
 RTT-Q28	DATA:Acknowledgment	Pinned on the later edition.
 RTT-Q29	checkedtables.checks.dsl.CheckSet	Location difference total declared as grand-total difference.
