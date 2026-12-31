@@ -4022,8 +4022,12 @@ def period_kind(title: str, header: str, version: DocumentVersion
 
 
 # datadesk/core/tables/bib_revenue_schedule.py
-def grammar_for(version: DocumentVersion, sources: Sequence[SourceKind]) -> RowGrammar: ...
-    # TEXT_GRAMMAR when every schedule page has a text layer, SCAN_GRAMMAR otherwise (6.1)
+def grammar_for(page: Page) -> RowGrammar: ...
+    # TEXT_GRAMMAR where a word of the page is bold, SCAN_GRAMMAR otherwise (6.1)
+def recap_checks(tables: Sequence[Table]) -> CheckSet: ...
+    # recap_adds_up: the lines of a schedule that add its sources over every owner, "Federal",
+    # "State" and so on, add up to its total. They hold the owners' money again, so no
+    # ChildrenSum reads them. The dataset's cross checks until bib_cross joins them (5.4)
 
 
 # datadesk/core/release/*.py
@@ -5723,6 +5727,10 @@ def link_departments(rows: Sequence[KeyedRow], ctx: ParseContext, slot: str,
     # key and parent, and the id as entity, so a respelled heading keeps its keys (section 7.1).
     # A value that resolves to an id an earlier value took is BLOCK duplicate_row, and its rows
     # are dropped, as read_grammar drops a repeated key
+def link_sections(rows: Sequence[KeyedRow], slot: str, scope: LookupScope,
+                  find: Callable[[Label], Resolution]
+                  ) -> tuple[tuple[KeyedRow, ...], tuple[Finding, ...]]: ...
+    # what link_departments does with any lookup, as a fund's where a fund owns the rows
 class AnnualTable:                 # step 10, S10-C: BIRT and sales
     name: str
     part: str                      # the instance part of a page's year, "tax_year" or "fiscal_year"
@@ -6262,18 +6270,22 @@ A repair that is tied to neither an era window nor an edition record does not ex
 | `attach_stacked_labels` (City) | `STACKED_LABELS`, 2014-07 to 2015-11 | MCITY-Q20 |
 | `attach_stacked_labels` (School) | `STACKED_LABELS`, 2014-07 to 2015-11, confirmed on the saved files (S9-C) | MSCH-Q30 |
 | Bold department parent (supplemental revenues) | FY2010, Water fund only | SUPOP-Q21 |
-| Bold owner banners (BiB revenue schedules) | text-layer books; FY2011 to FY2015 scans use the scan grammar | BIB-Q21 |
+| Bold owner banners (BiB revenue schedules) | each page that holds a bold word; the pages of the FY2021 book, four of FY2022 and the FY2011 to FY2015 scans use the scan grammar | BIB-Q21, Q73 |
 | `dedupe_overprint` | every City edition; it only removes overlapping duplicates, so it cannot change a clean page | MCITY-Q18 |
 | `lift_subtotal_labels` | every supplemental revenues edition; it moves only a "Sub-Total" word group | SUPOP-Q18 |
 
-Budget in Brief revenue schedules have two grammars. `bib_revenue_schedule.grammar_for(version, sources)`
-picks one from the word source of the schedule pages:
+Budget in Brief revenue schedules have two grammars. `bib_revenue_schedule.grammar_for(page)`
+picks one from the words of a schedule page:
 
-- Text layer: owner banners are value-less bold lines (`Style.BOLD`); refining sub-banners are
-  value-less lines that are not bold (`Style.NOT_BOLD`).
-- FY2011 to FY2015 scans (BIB-Q36): no style rule. `SCAN_SUB_BANNERS` is a closed regex list:
-  "Federal:", "State:", "Other Governments", "Licenses & Permits" and the rest the first run finds.
-  A value-less line on that list refines; any other value-less line is an owner banner.
+- A page with a bold word: owner banners are value-less bold lines (`Style.BOLD`); refining
+  sub-banners are value-less lines that are not bold (`Style.NOT_BOLD`).
+- Any other page: no style rule. `SCAN_SUB_BANNERS` is a closed regex list, "Federal:", "State:"
+  and "Other Governments:". A value-less line on that list refines; any other value-less line is
+  an owner banner. The scans of FY2011 to FY2015 (BIB-Q36) print no style, and neither do the
+  FY2021 book and four pages of FY2022 (BIB-Q73).
+
+On the 505 schedule pages of the text books with a bold word the two give the same rows. A
+schedule with one page of no bold is read whole by the scan grammar.
 
 A text-era grammar on a scan page yields `style_unavailable` and blocks. It can never match
 nothing in silence (change 5, R1, R2).
@@ -6296,7 +6308,8 @@ Column eras per table, as they will be declared:
 | Sales | `three` and `eleven` (growth captions) | none | BSALES-Q35 |
 | RTT | `monthly_grid`, `monthly_comparison` (14), `quarter`, `fytd`, `fiscal_year`, `calendar_year`, each the one era of a table of its own, `rtt_monthly_grid` and so on, chosen by the title over a zone. A column's caption is the period printed over its pair and its own words | none: a grid prints no percents and each other form does | RTT-Q19, Q20 |
 | BiB obligation history | `five`, `six` ("Prior Adopted"), `seven` ("Prior Increase") | none | BIB-Q32 |
-| BiB fund summary and schedules | `ruled`, with LINE NO. as a CODE column and the schedule reference as TEXT | percent | BIB-Q26, Q29, Q30 |
+| BiB fund summary | `ruled` (FY2009 to FY2015) and `ruled_with_blanks` (from FY2016, whose columns are `SPARSE`), told apart by the fiscal year over the budget column. The schedule reference is a TEXT column that is not published, and LINE NO. is the row's prefix. A dash is zero | none: each text page prints six columns | BIB-Q26, Q29, Q30, Q50 |
+| BiB revenue schedules | `ruled`, `ruled_with_blanks` (FY2016 to FY2018) and `ruled_with_blanks_and_zeros` (from FY2019), told apart in the same way. A dash is no value to FY2018 and zero from FY2019 | none | BIB-Q26, Q30, Q50 |
 | Supplemental activity | `seven`, with FAMIS and "Fd BAL/AP Adjs" optional | FAMIS, adjustments | SUPOP-Q15 (unsure) |
 | Supplemental capital activity | `nine` and `ten` (leading numeric column) | none | SUPCAP-Q14 |
 | QSMR CF-3 | `one_up`, `two_up` | none | QSMR-Q10 |
@@ -6500,7 +6513,7 @@ spellings (change 11).
 | RTT | closed, by period, with blocks: one rows file, `rtt`, for the six tables, of which a zone reads its own sections and the lines with no section | zone in the table instance; `section`, `class`, `line`. A class that the City split in September 2024 ends, and its parts are new keys (RTT-Q36) | none |
 | BiB obligation history | grammar | `dept` (the registry id of the running section's department), `class` (a class id), `line` for `total` and `total_general_fund` | department, class |
 | BiB fund summary | closed, by period | fund in the table instance; `line` | fund |
-| BiB revenue schedule | grammar, text or scan | fund, schedule and category in the instance; `agency`, `refine`, `label` | fund, department |
+| BiB revenue schedule | grammar, text or scan | fund and category in the instance; `agency`, `refine`, `label` for a source, `group`, `tax`, `label` for a tax of the General Fund, `line` for a subtotal, a total and the recap | fund, department |
 | Supplemental activity tables | grammar | fund in the instance; `agency`, `class` or `label` | fund, department, class |
 | Supplemental revenues | grammar | fund in the instance; `category`, `department`, `label` | fund, department |
 | Supplemental capital | grammar | `agency`, `category`, `project` (label as printed); summary: `budget_year` | department |
@@ -6529,6 +6542,14 @@ against `Label.text`, the label with its marks off and its spacing as printed:
   and a line of the page number, "65" or "-64-" as the FY2011 scan prints it, is furniture
   (BIB-Q24, Q63).
 
+A line of a fund statement has one key through every book too (step 11). The fund summary's keys
+are in its rows file. A source of a revenue schedule is keyed by its owner's id, the name that
+refines it and its own label, so a new label would start a new series. Where the budget of the
+last book with one label is the original budget of the first book with another, `_ONE_LINE` of
+`bib_revenue_schedule.py` gives both one key. Two labels with nothing on the page to show that
+they are one source stay two, and `docs/evidence/step-11/new-lines.tsv` lists each line that
+starts or stops (BIB-Q77).
+
 ### 7.2 The registry
 
 ```text
@@ -6536,7 +6557,8 @@ datadesk/data/registry/
   departments.toml     ~110 entities: names and codes with FY ranges, dated parents, residual
   groups.toml          combined scopes: City Rep. / Commerce, Streets with Sanitation, Commerce
                        with Aviation; each with its members, and a name where a page prints one
-  funds.toml           17 City funds with dated codes; scopes ("All Funds", "Operating Funds")
+  funds.toml           22 City funds, the 18 with a number under their dated codes; scopes
+                       ("All Funds", "Operating Funds")
   school_funds.toml    QSMR funds under their own ids; none is a City fund (QSMR section 6)
   classes.toml         classes of spending as the Budget in Brief prints them, with dated
                        spellings; no class number, which waits for the supplemental report
@@ -6588,6 +6610,15 @@ One home for each spelling (change 11):
   `docs/evidence/labeled/bib_history_departments.tsv` lists it. The FY2014 book prints
   `Streets` for the department where P-1 prints `Streets - Transportation`, and an alias of
   the obligation history names it (BH-E).
+- An owner of a Budget in Brief revenue schedule is a department, and under Revenue from Other
+  Funds a fund (step 11). Four funds own sources there and print no statement of their own: the
+  Bond, Capital Projects, Employee Benefits and Water Rate Stabilization Funds. `Streets` of
+  FY2009 to FY2025 is the group Streets with Sanitation, since it owns the collection fees and the
+  salvage that Sanitation owns from FY2026, so the department's name `Streets` to FY2013 names the
+  four tables it holds in. The Pennsylvania Intergovernmental Cooperation Authority, a state
+  authority, is an owner in FY2027 alone.
+  `docs/evidence/labeled/bib_revenue_schedule_owners.tsv` lists the 94 printed names with the
+  entity, the books and a page of each.
 - Lines that belong to one table (cohorts, cash lines, collection lines, industries, RTT
   classes) keep their labels in that table's row schema. Putting them in a shared registry is
   what made one label claim several ids (ENT-Q01).
@@ -7196,8 +7227,9 @@ and decision 26 keeps the Parquet encoder in the core with those reads as its na
 - Catalog test, for every table in `TABLES`, every era, and every scope the era allows (each
   stage, each window, a cutoff before and after the period end, optional columns printed and
   absent):
-  - every money, count and percent column has exactly one `MeasureSpec`, and every `RowMeasure`
-    names a declared row and column, so the two lists cannot drift (R3);
+  - every money, count, percent and text column has exactly one `MeasureSpec`, and every `RowMeasure`
+    names a declared row and column, so the two lists cannot drift (R3). A text column's is
+    `NotPublished`, since a release row holds no text (step 11);
   - no two published columns of one table have the same `description`. This is the test the old
     repo would have failed for O-2's three columns under `budget_estimate` (QOBL-Q34). The one
     exception is an annual column whose `MeasureSpec.repeats` names the monthly column it
@@ -7537,7 +7569,7 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `core/release/plan.py` | `PreviousRelease`, `ReleaseInputs`, `PointerAbsent`, `PointerAt`, `PointerMove`, `ReleaseFile`, `ReleasePlan`, `ReleasePlanned`, `ReleaseBlocked`, `plan_release`, `PanelNotes`, `Approval`, `approval_problem`, per-edition withholding | 210 |
 | `core/articles.py` | `ArticleFigure` records and `recompute_figures` against a pinned release (section 18) | 80 |
 | `core/tables/catalog.py` | `TableEntry`, `TABLES`, `entry`, `series_of` | 90 |
-| `core/tables/common.py` | what tables of several families share: `dedupe_overprint`, `link_departments`, `AnnualTable`, `lanes_from_labels`, `read_annual` | 59 |
+| `core/tables/common.py` | what tables of several families share: `dedupe_overprint`, `link_departments`, `link_sections`, `AnnualTable`, `lanes_from_labels`, `read_annual` | 59 |
 | `core/tables/qcmr_common.py` | QCMR band test and quarter helpers | 60 |
 | `core/tables/qcmr_cash.py` | cash page 1 grids, `split_grids`, `month_kind`, `find_balance_page`, page 2 | 225 |
 | `core/tables/qcmr_obligations.py` | O-2 | 120 |
@@ -7551,10 +7583,10 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `core/tables/birt.py` | BIRT by sector, two tax years per page | 110 |
 | `core/tables/sales.py` | sales tax by sector | 100 |
 | `core/tables/rtt.py` | realty transfer tax, six tables: `table_name`, `split_zones`, `parse`, `cross_checks` | 150 |
-| `core/tables/bib_common.py` | Budget in Brief title band, body rule and the join of a wrapped heading | 60 |
+| `core/tables/bib_common.py` | Budget in Brief title band, body rule and the join of a wrapped heading, and the columns, captions, pages and fund of the two fund statements | 60 |
 | `core/tables/bib_history.py` | general fund obligation history: its eras, `measures`, `checks_for` and `parse` | 100 |
 | `core/tables/bib_fund_summary.py` | operating fund summary | 100 |
-| `core/tables/bib_revenue_schedule.py` | revenue schedules, `grammar_for`, `SCAN_SUB_BANNERS` | 140 |
+| `core/tables/bib_revenue_schedule.py` | revenue schedules, `grammar_for`, `SCAN_SUB_BANNERS`, `schedule_lines`, `recap_checks` | 140 |
 | `core/tables/bib_cross.py` | cross-table checks (section 5.4) | 60 |
 | `core/tables/supp_common.py` | `Statement`, `split_statements`, `lift_subtotal_labels`, `join_wrapped_labels` | 180 |
 | `core/tables/supp_activity.py` | agency by class, fund by class | 120 |

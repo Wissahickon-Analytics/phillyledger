@@ -1084,3 +1084,14 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   growths of its first page as a comma, and it gave 95 growths of both pages less than 95 percent
   confidence. The rule publishes the 95 as uncertain and leaves the 14 blank, since it takes no value
   from a model's read of a percent (`docs/deviations/step-10.md`).
+- **The fund statements of the 14 text Budget in Brief books are read** (December 31, 2026, S11-B).
+  The dataset `bib_fund_statements` holds `bib_fund_summary` and `bib_revenue_schedule`. Ten books
+  pass. FY2018, FY2022, FY2023 and FY2026 stop on 15 printed sums of the schedules that do not add
+  up, listed in `docs/evidence/step-11/failing-sums.tsv`, until their acknowledgments land. The five
+  scans stop on `not_parsed` until S11-C.
+- **The fund statement modules against their estimates** (December 31, 2026, S11-B). Counted as design
+  section 12 counts: `bib_revenue_schedule.py` 529 lines (estimate 140), `bib_common.py` 184 (60, from
+  40), `bib_fund_summary.py` 207 (100), `core/tables/common.py` 219 (59, from 205),
+  `core/registry/resolve.py` 109 (190, from 72) and `grammar.py` of the kit 242 (from 228).
+  `bib_revenue_schedule.py` runs 389 past its estimate: 209 lines are the rules of its two grammars, 90
+  the sources that keep one key under two labels, and 77 the imports, the banner and the eras.
