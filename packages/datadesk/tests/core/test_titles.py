@@ -5,6 +5,7 @@ from json import dumps
 import pytest
 from hypothesis import assume, given
 from hypothesis import strategies as st
+from packages.datadesk.tests.core.fixtures.tax_titles import TITLES
 
 from datadesk.core.catalog import ListingShape, SourceEntry
 from datadesk.core.domain import EditionKey, Period, Stage
@@ -89,6 +90,13 @@ def month(series: str, year: int, number: int) -> EditionKey:
     start = date(year, number, 1)
     following = date(year + number // 12, number % 12 + 1, 1)
     return EditionKey(series, Period(start, following - timedelta(days=1)))
+
+
+def tax_edition(series: str, end: str) -> EditionKey:
+    last = date.fromisoformat(end)
+    if series in ("wage_industry", "rtt"):
+        return month(series, last.year, last.month)
+    return EditionKey(series, Period(last.replace(year=last.year - 1) + timedelta(days=1), last))
 
 
 def report_title(day: date, manager: str = "Managers", dash: str = "-") -> str:
@@ -223,6 +231,36 @@ def test_a_collections_title_that_opens_with_no_month_is_skipped_with_a_reason_t
     title: str,
 ) -> None:
     assert TITLE_RULES["collections_school"](title) is SkipReason.NOT_A_MONTH_OF_ITS_PAGE
+
+
+def test_each_of_the_185_tax_titles_gives_the_period_its_report_runs_through() -> None:
+    expected = [tax_edition(series, end) for series, _, end in TITLES]
+    assert [TITLE_RULES[series](title) for series, title, _ in TITLES] == expected
+    assert Counter(edition.series for edition in set(expected)) == {
+        "wage_industry": 108,
+        "rtt": 60,
+        "wage_residency": 4,
+        "birt_sector": 6,
+        "sales_sector": 7,
+    }
+
+
+@pytest.mark.parametrize(
+    ("series", "title"),
+    [
+        pytest.param("wage_industry", "Wage Tax by industry", id="no_period"),
+        pytest.param("wage_industry", "FY2024 Wage Taxes", id="a_year_and_no_month"),
+        pytest.param("wage_industry", "July to Dec. FY2024 Wage Taxes", id="a_cut_month"),
+        pytest.param("rtt", "2025 Q5 Realty Transfer Tax", id="a_fifth_quarter"),
+        pytest.param("rtt", "Realty Transfer Tax of March 2025", id="a_month_after_other_words"),
+        pytest.param("sales_sector", "Sales Tax collections", id="no_year"),
+        pytest.param("birt_sector", "BIRT collections 20182", id="a_number_that_is_no_year"),
+    ],
+)
+def test_a_tax_title_that_names_no_period_is_skipped_with_a_reason_that_warns(
+    series: str, title: str
+) -> None:
+    assert TITLE_RULES[series](title) is SkipReason.NAMES_NO_PERIOD
 
 
 def test_each_budget_in_brief_title_of_the_feed_gives_its_edition() -> None:

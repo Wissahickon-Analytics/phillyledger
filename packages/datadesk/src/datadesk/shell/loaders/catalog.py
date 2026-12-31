@@ -1,11 +1,12 @@
 """Read catalog.toml with strict pydantic models.
 
 The file holds one ``[[source]]`` table for each listing, with the fields of `SourceEntry` and its
-captures as ``[[source.capture]]`` tables and its mistitled files as ``[[source.mistitled]]``
-tables, and one ``[[dataset]]`` table for each dataset, with the fields of `DatasetSpec`, its
-withheld records as ``[[dataset.withheld]]`` tables and their rows as `RowKey` text. Each record is
-read on its own, and its reader builds the core's value, so a withheld record that names nothing is
-a finding of its dataset, and a capture that names no quarter one of its source.
+captures as ``[[source.capture]]`` tables, its mistitled files as ``[[source.mistitled]]`` tables
+and its held copies as ``[[source.held]]`` tables, and one ``[[dataset]]`` table for each dataset,
+with the fields of `DatasetSpec`, its withheld records as ``[[dataset.withheld]]`` tables and their
+rows as `RowKey` text. Each record is read on its own, and its reader builds the core's value, so a
+withheld record that names nothing is a finding of its dataset, and a capture that names no quarter
+one of its source.
 """
 
 from collections import Counter
@@ -17,10 +18,12 @@ from typing import Annotated, Any
 from pydantic import BaseModel, ConfigDict, TypeAdapter, ValidationError
 from pydantic_core import PydanticCustomError
 
+from checkedtables.refs import Sha256
 from checkedtables.table import Finding, RowKey, Severity
 from datadesk.core.catalog import (
     Capture,
     DatasetSpec,
+    Held,
     ListingShape,
     Mistitled,
     SourceCatalog,
@@ -72,6 +75,22 @@ class _Mistitled(BaseModel):
         return Mistitled(self.url, self.period_end, self.reason)
 
 
+class _Held(BaseModel):
+    """One ``[[source.held]]``."""
+
+    model_config = ConfigDict(strict=True, extra="forbid")
+
+    period_end: date
+    sha256: Annotated[Sha256, built_by(Sha256)]
+    title: str
+    listed_at: str
+    reason: str
+
+    def held(self) -> Held:
+        """Return the copy as the core holds it, which refuses a day that ends no month."""
+        return Held(self.period_end, self.sha256, self.title, self.listed_at, self.reason)
+
+
 class _Source(BaseModel):
     """One ``[[source]]``. A date and time is not a date."""
 
@@ -85,6 +104,8 @@ class _Source(BaseModel):
     first_period_end: date
     capture: list[Annotated[Capture, built_by(_Capture.capture, _Capture)]] = []
     mistitled: list[Annotated[Mistitled, built_by(_Mistitled.mistitled, _Mistitled)]] = []
+    held: list[Annotated[Held, built_by(_Held.held, _Held)]] = []
+    other_listing_urls: list[str] = []
 
     def entry(self) -> SourceEntry:
         """Return the source as the core holds it."""
@@ -97,6 +118,8 @@ class _Source(BaseModel):
             self.first_period_end,
             tuple(self.capture),
             tuple(self.mistitled),
+            tuple(self.held),
+            tuple(self.other_listing_urls),
         )
 
 

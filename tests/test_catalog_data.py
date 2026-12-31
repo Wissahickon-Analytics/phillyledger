@@ -2,6 +2,8 @@ from datetime import date
 from importlib.resources import files
 from pathlib import Path
 
+from packages.datadesk.tests.core.fixtures.collections_pages import page, row
+from packages.datadesk.tests.core.fixtures.wage_pages import WAGE_2024
 from tests.test_fy2013_counts import listed
 from tests.test_positions_release import apart_from_june_2026
 from tests.test_qcmr_cash import UNDER_OVER_REASON, UNDER_OVER_ROWS
@@ -16,10 +18,12 @@ from datadesk.core.catalog import (
     SourceEntry,
     Withheld,
 )
-from datadesk.core.domain import EditionKey, Holding, Period, Stage, Via
+from datadesk.core.domain import ArchiveIndex, EditionKey, Holding, Period, Stage, Via
 from datadesk.core.index import parse_index
+from datadesk.core.listings import Listing, parse_listing
 from datadesk.core.tables.catalog import TABLES
 from datadesk.core.vintage import VintagePolicy
+from datadesk.core.watch import plan_watch
 from datadesk.shell.loaders.catalog import load_catalog
 
 CATALOG = files("datadesk") / "data" / "catalog.toml"
@@ -112,8 +116,8 @@ def catalog() -> SourceCatalog:
     return loaded
 
 
-def test_the_catalog_loads_with_its_four_sources() -> None:
-    assert catalog().entries == (
+def test_the_catalog_loads_with_the_four_sources_of_steps_3_to_9() -> None:
+    assert catalog().entries[:4] == (
         SourceEntry(
             id="qcmr",
             series="qcmr",
@@ -175,6 +179,86 @@ def test_the_catalog_loads_with_its_four_sources() -> None:
             ),
         ),
     )
+
+
+def test_the_five_tax_sources_read_the_29_listing_pages() -> None:
+    pages = {source.id: source.listing_urls(date(2026, 12, 30)) for source in catalog().entries[4:]}
+    assert {source: len(urls) for source, urls in pages.items()} == {
+        "wage_industry": 13,
+        "rtt": 13,
+        "wage_residency": 1,
+        "birt_sector": 1,
+        "sales_sector": 1,
+    }
+    years = {"wage_industry": range(2014, 2027), "rtt": range(2013, 2026)}
+    unnamed = "https://www.phila.gov/documents/wage-tax-by-industry/"
+    for source, expected in years.items():
+        found = ["2016" if url == unnamed else url.split("/")[4][:4] for url in pages[source]]
+        assert found == [str(year) for year in expected]
+
+
+def test_each_reused_wage_address_is_asked_for_as_the_newer_of_the_two_reports_it_names() -> None:
+    source = catalog().entry("wage_industry")
+    media = "https://www.phila.gov/media"
+    december = f"{media}/20230616104707/Wage-Tax-industry-report-July-to-December.pdf"
+    march = f"{media}/20241022122308/Wage-Tax-industry-report-July-to-March.pdf"
+    june = f"{media}/20250211140116/Wage-Tax-industry-report-July-to-June.pdf"
+    pages = {
+        "2023": page(row(december, "July to December FY2023 Wage Taxes")),
+        "2024": WAGE_2024,
+        "2026": page(
+            row(june, "July to June FY2026 Wage Taxes"),
+            row(march, "July to March FY2026 Wage Taxes"),
+        ),
+    }
+    listings = [
+        parse_listing(source, f"https://www.phila.gov/documents/{year}-wage-tax-by-industry/", html)
+        for year, html in pages.items()
+    ]
+    read = [listing for listing in listings if isinstance(listing, Listing)]
+    assert read == listings
+    fetch = plan_watch(catalog(), read, ArchiveIndex(()), date(2026, 12, 30)).fetch
+    wayback = "https://web.archive.org/web"
+    assert [
+        (r.edition.id(), r.title, r.url, r.via) for r in fetch if "September" not in r.title
+    ] == [
+        (
+            "wage_industry:2022-12-31:none",
+            "July to December FY2023 Wage Taxes",
+            f"{wayback}/20240718150228id_/{december}",
+            Via.WAYBACK,
+        ),
+        (
+            "wage_industry:2023-12-31:none",
+            "July to December FY2024 Wage Taxes",
+            december,
+            Via.PUBLISHER,
+        ),
+        (
+            "wage_industry:2024-03-31:none",
+            "July to March FY2024 Wage Taxes",
+            f"{wayback}/20250323105439id_/{march}",
+            Via.WAYBACK,
+        ),
+        (
+            "wage_industry:2024-06-30:none",
+            "July to June FY2024 Wage Taxes",
+            "sha256:0caf83faa00d9db3b6a41a20d9afac7a92d9ac4b31f317d14c463a0ef8f6c3a8",
+            Via.MANUAL,
+        ),
+        (
+            "wage_industry:2026-03-31:none",
+            "July to March FY2026 Wage Taxes",
+            march,
+            Via.PUBLISHER,
+        ),
+        (
+            "wage_industry:2026-06-30:none",
+            "July to June FY2026 Wage Taxes",
+            june,
+            Via.PUBLISHER,
+        ),
+    ]
 
 
 def test_the_index_holds_the_19_adopted_books() -> None:

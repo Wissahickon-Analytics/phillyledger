@@ -18,7 +18,8 @@ from packages.datadesk.tests.core.fixtures.collections_pages import (
     row,
 )
 from packages.datadesk.tests.core.fixtures.qcmr_feed import FEED
-from packages.datadesk.tests.core.test_catalog import SCHOOL
+from packages.datadesk.tests.core.fixtures.wage_pages import WAGE_2024
+from packages.datadesk.tests.core.test_catalog import HELD, REUSED, SCHOOL, WAGE
 from packages.datadesk.tests.core.test_titles import month
 
 from checkedtables.refs import Sha256
@@ -159,14 +160,14 @@ def test_a_shape_with_no_parser_yet_is_a_finding() -> None:
 
 
 def test_a_series_with_no_title_rule_is_a_finding() -> None:
-    read = parse_listing(replace(QCMR, series="wage_industry"), QCMR.listing_url, "[]")
+    read = parse_listing(replace(QCMR, series="qsmr"), QCMR.listing_url, "[]")
     assert isinstance(read, Finding)
     assert (read.severity, read.code, read.subject) == (
         Severity.BLOCK,
         "listing_unsupported",
         "qcmr",
     )
-    assert "wage_industry" in read.message
+    assert "qsmr" in read.message
 
 
 def without_url(categories: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -315,6 +316,42 @@ def test_a_file_the_catalog_names_mistitled_is_read_as_the_month_it_prints(
         DECEMBER_2015_TITLE,
         month("collections_school", 2014, 12),
     )
+
+
+def wage_page(number: int, html: str) -> Listing:
+    read = parse_listing(WAGE, WAGE.listing_urls(FLOOR)[number], html)
+    assert isinstance(read, Listing), read
+    return read
+
+
+def test_an_address_that_two_saved_pages_list_is_one_edition_the_one_its_file_prints() -> None:
+    old = wage_page(1, WAGE_2024)
+    new = wage_page(2, page(row(REUSED, "July to June FY2026 Wage Taxes")))
+    links = [link for read in (old, new) for link in read.links if link.url == REUSED]
+    assert [link.title for link in links] == [HELD.title, "July to June FY2026 Wage Taxes"]
+    assert [link.edition for link in links] == [month("wage_industry", 2026, 6)] * 2
+
+
+def test_a_saved_page_lists_its_reports_and_not_its_picture() -> None:
+    picture = f"{MEDIA}/20160715133810/phila-gov.jpg"
+    assert picture in WAGE_2024
+    links = wage_page(1, WAGE_2024).links
+    assert picture not in [link.url for link in links]
+    assert [link.title for link in links] == [
+        "July to June FY2024 Wage Taxes",
+        "July to March FY2024 Wage Taxes",
+        "July to December FY2024 Wage Taxes",
+        "July to September FY2024 Wage Taxes",
+    ]
+
+
+def test_a_link_that_names_no_report_is_skipped_beside_the_reports_of_its_page() -> None:
+    form = row(f"{MEDIA}/20240101000000/form.pdf", "Wage Tax reconciliation form")
+    links = wage_page(1, WAGE_2024.replace("</table>", f"{form}</table>")).links
+    assert [(link.edition, link.skip_reason) for link in links if link.skip_reason] == [
+        (None, SkipReason.NAMES_NO_PERIOD)
+    ]
+    assert len(links) == 5
 
 
 @pytest.mark.parametrize(

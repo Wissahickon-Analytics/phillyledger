@@ -57,10 +57,10 @@ BIB-Q65	DATA:Acknowledgment	One source_arithmetic acknowledgment expects the thr
 BIB-Q66	DATA:CorrectedReading	The owner's correction drops the point that Textract read before the first digit and gives 1,816,142 (decision 41, BH-E).
 BIB-Q67	datadesk.core.release.rows.to_release_rows	Two DatasetSpec.withheld records leave out Parks and Recreation's FY2009 and FY2010 cells in the FY2011 and FY2012 books, with the change columns that read them (BH-E).
 BSALES-Q01	datadesk.core.vintage.select_canonical	Policy NEWEST_COVERING: every edition kept, canonical flag on the newest upload that prints the tax year.
-BSALES-Q02	datadesk.core.listings.parse_listing	Coverage from title years; filename only when the title has none, and never to widen.
+BSALES-Q02	datadesk.core.listings.titles.tax_year_title	The edition is the newest year of the title. The filename is never read.
 BSALES-Q03	datadesk.core.listings.parse_listing	Upload stamp from /media/YYYYMMDD/ becomes DocumentVersion.listed_at.
 BSALES-Q08	datadesk.core.tables.sales.parse	One table per titled page of the bundle; no cutting, page number kept.
-BSALES-Q10	datadesk.core.listings.parse_listing	Year range regex accepts hyphen, en dash and em dash in title or filename.
+BSALES-Q10	datadesk.core.listings.titles.tax_year_title	The newest of the years in the title, whatever stands between them. The filename is never read.
 BSALES-Q11	datadesk.core.tables.sales.parse	Page title year must equal a listed year, each year exactly once, else a finding.
 BSALES-Q12	datadesk.core.watch.plan_watch	A repeated sales year is a new version of one edition; the later listing wins.
 BSALES-Q13	datadesk.core.vintage.select_canonical	Policy CURRENT_COLUMN with the FY2020 prior-year column as the canonical source for FY2019.
@@ -368,11 +368,11 @@ QPOS-Q38	DATA:GlyphNames	datadesk glyphs names each code from the same glyph of 
 QPOS-Q39	checkedtables.pipeline.cut_pages	No page prints the captions of p1_ten_columns, so the table stops on no_grid_page and releases no row.
 QPOS-Q40	DATA:RowSchema	The two rows have until = 2007-06-30 and the Board of Ethics since = 2007-07-01, so a report that breaks either stops on unknown_row or missing_row.
 QPOS-Q41	datadesk.core.release.rows.to_release_rows	Two DatasetSpec.withheld records leave out the Other and Total cells that differ from June's report, 240 in the four reports of FY2013 (decision 64) and 64 in the report for September 30, 2026. The right counts are published from the June 30, 2012 and June 30, 2026 reports.
-RTT-Q01	DATA:SourceCatalog	Listing URL pattern per year with the 2015 slug exception.
-RTT-Q02	datadesk.core.listings.parse_listing	Links kept only when title plus filename name the tax.
+RTT-Q01	DATA:SourceCatalog	The catalog names each of the 13 pages, the 2015 slug as it is.
+RTT-Q02	datadesk.core.listings.titles.tax_month_title	A link whose title opens with no month or quarter is skipped with a warning.
 RTT-Q03	datadesk.core.listings.parse_listing	Title is the witness; filename never decides.
 RTT-Q04	datadesk.core.listings.parse_listing	Title period regexes for quarter, month and month range.
-RTT-Q05	datadesk.core.listings.parse_listing	Fallback to YYYYMM in the filename, then the page year.
+RTT-Q05	datadesk.core.listings.titles.tax_month_title	All 60 listed titles name their period. One that names none is skipped with a warning.
 RTT-Q06	datadesk.core.watch.plan_watch	Same-period later link supersedes.
 RTT-Q10	datadesk.core.watch.plan_watch	404 for a future year page is not a gap.
 RTT-Q11	datadesk.core.tables.rtt.split_zones	Split each page at the property, location and FAMIS headings.
@@ -506,20 +506,20 @@ VAL-Q46	DATA:Acknowledgment	root field groups records of one defect; each failur
 VAL-Q48	checkedtables.checks.acks.match_acknowledgments	FailureKey is semantic and carries the document sha.
 VAL-Q49	checkedtables.checks.dsl.Tolerance	Strict half-increment bound; EXACT for counts.
 VAL-Q50	checkedtables.checks.dsl.CheckSet	Reporting-year exclusion is part of the declared check.
-WAGE-Q01	DATA:SourceCatalog	Per-year listing URL with the 2016 slug exception.
-WAGE-Q02	datadesk.core.listings.parse_listing	Page year basis read from the slug form.
+WAGE-Q01	DATA:SourceCatalog	The catalog names each of the 13 pages, the 2016 slug as it is.
+WAGE-Q02	datadesk.core.listings.titles.tax_month_title	The year comes from the title, with its FY. The year of the page is never read.
 WAGE-Q03	datadesk.core.listings.parse_listing	Titled anchor wins; icon anchors with the same URL are merged.
-WAGE-Q04	datadesk.core.listings.parse_listing	Wage_YYYYMM filename parse.
+WAGE-Q04	datadesk.core.listings.titles.tax_month_title	The month comes from the title. The filename is never read.
 WAGE-Q05	datadesk.core.listings.parse_listing	Year from the title.
 WAGE-Q06	datadesk.core.listings.parse_listing	Title wins over filename.
 WAGE-Q07	datadesk.core.periods.fiscal_period	FY titles map July to December into the previous calendar year.
-WAGE-Q08	datadesk.core.listings.parse_listing	Unrelated links filtered by title words.
+WAGE-Q08	datadesk.core.listings.titles.tax_month_title	A link whose title opens with no month is skipped with a warning.
 WAGE-Q09	datadesk.core.watch.plan_watch	Later listing wins; the original stays superseded.
-WAGE-Q10	datadesk.core.watch.plan_watch	Index is keyed by sha; a URL whose bytes change becomes a reuse event with a Wayback lookup step.
-WAGE-Q11	datadesk.core.watch.plan_watch	WaybackLookup plan items; the capture must pass confirm_period.
+WAGE-Q10	DATA:SourceCatalog	A [[source.mistitled]] record gives each of the three reused addresses the report it now serves. Reports to come go to url_reused (step 13).
+WAGE-Q11	DATA:SourceCatalog	Two [[source.capture]] records and one [[source.held]] record name the older reports. Each must pass confirm_period.
 WAGE-Q13	datadesk.core.listings.parse_listing	URL stamp is ordering evidence only, never the period.
 WAGE-Q14	datadesk.core.fetch.confirm_period	Bytes must print the listed months and FY.
-WAGE-Q15	DATA:WordSourcePlan	2023_12 is declared OCR; the period reader runs on OCR text.
+WAGE-Q15	DATA:WordSourcePlan	2023_12 is given to OCR whole, so its index line holds no printed period.
 WAGE-Q19	datadesk.core.tables.wage_industry.period_kind	Period kind from the title per table.
 WAGE-Q20	datadesk.core.tables.wage_industry.period_kind	The title decides month or quarter; ambiguity is a finding.
 WAGE-Q22	datadesk.core.tables.wage_industry.parse	Pages without a table title are skipped.
@@ -545,7 +545,7 @@ WAGE-Q45	checkedtables.rows.match_rows	Wage schema is its own scope.
 WAGE-Q46	DATA:Acknowledgment	Equal and opposite residuals pinned once the parent check runs.
 WAGE-Q47	datadesk.core.checks.series.cross_edition_checks	Prior-year columns compared with earlier editions at WARN.
 WAGE-Q49	datadesk.core.vintage.select_canonical	NEWEST_COVERING per calendar year.
-WAGE-Q50	datadesk.core.listings.parse_listing	Year list parsed in either order.
+WAGE-Q50	datadesk.core.listings.titles.tax_year_title	The newest year of the title, in either order.
 WAGE-Q51	datadesk.core.tables.wage_residency.parse	Title regex for the residency pages accepts "by Industry".
 WAGE-Q52	checkedtables.columns.choose_era	Residency eras by captions.
 WAGE-Q54	datadesk.core.tables.wage_residency.parse	Detail table optional for the summary-only era.

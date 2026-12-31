@@ -540,6 +540,7 @@ def test_closed_lists_are_pinned() -> None:
         "listed_before_current",
         "period_mismatch",
         "period_unsupported",
+        "held_sha_differs",
         "versions_out_of_order",
         "supersedes_outside_edition",
         "two_current_versions",
@@ -551,6 +552,7 @@ def test_closed_lists_are_pinned() -> None:
         "not_a_quarter_end",
         "unstaged",
         "not_a_month_of_its_page",
+        "names_no_period",
     ]
     assert [r.value for r in Reading] == [
         "direct",

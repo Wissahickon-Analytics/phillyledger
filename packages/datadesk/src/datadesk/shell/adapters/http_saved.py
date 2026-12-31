@@ -1,8 +1,11 @@
 """An `Http` adapter that answers from a folder of responses that a browser saved."""
 
 import re
+from hashlib import sha256
 from pathlib import Path
 
+from checkedtables.refs import Sha256
+from datadesk.core.catalog import HELD, held_address
 from datadesk.shell.ports import EffectError, HttpResponse
 
 RESPONSES = "responses.tsv"
@@ -19,7 +22,8 @@ class SavedHttp:
 
     The folder holds the saved files and `responses.tsv`, whose first row is the header
     `url<TAB>file` and whose other rows each pair a URL with a file name. A listed URL answers 200
-    with its file's bytes, and any other URL answers 404.
+    with its file's bytes, and any other URL answers 404. A file may stand in the folder with no
+    row, and the `held_address` of its sha256 answers with it.
 
     Building one reads `responses.tsv` and raises SavedFolderError for a file it cannot read or
     that is not UTF-8, another header, a row that is not one URL and one file name, a URL that
@@ -32,13 +36,15 @@ class SavedHttp:
         self.files = _read_responses(folder)
 
     def get(self, url: str) -> HttpResponse:
-        """Return 200 and the file's bytes for a listed URL, and 404 for any other.
+        """Return 200 and the file's bytes for a listed URL or a held copy, and 404 for any other.
 
         Raises
         ------
         EffectError
-            When the listed file cannot be read.
+            When a file cannot be read.
         """
+        if url.startswith(HELD):
+            return self._copy(url)
         name = self.files.get(url)
         if name is None:
             return HttpResponse(404, b"")
@@ -46,6 +52,16 @@ class SavedHttp:
             return HttpResponse(200, (self.folder / name).read_bytes())
         except OSError as error:
             raise EffectError(f"cannot read {name} for {url}: {error}") from error
+
+    def _copy(self, address: str) -> HttpResponse:
+        for path in sorted(self.folder.glob("*.pdf")):
+            try:
+                body = path.read_bytes()
+            except OSError as error:
+                raise EffectError(f"cannot read {path.name} for {address}: {error}") from error
+            if held_address(Sha256(sha256(body).hexdigest())) == address:
+                return HttpResponse(200, body)
+        return HttpResponse(404, b"")
 
 
 def _read_responses(folder: Path) -> dict[str, str]:

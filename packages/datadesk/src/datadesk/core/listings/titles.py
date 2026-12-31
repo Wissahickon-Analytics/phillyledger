@@ -21,6 +21,12 @@ BIB_STAGES = (
     (Stage.PROPOSED, compile(r"(?i)\bProposed\s+to\b")),
 )
 COLLECTIONS_MONTH = compile(r"(?P<month>[A-Za-z]+)\s+(?P<year>[1-9]\d{3})(?!\d)")
+TAX_MONTH = compile(
+    r"(?:[A-Za-z]+\s+(?:to|-|–)\s+)?"
+    r"(?P<month>[A-Za-z]+)\s+(?P<fiscal>FY\s*)?(?P<year>[1-9]\d{3})(?!\d)"
+)
+TAX_QUARTER = compile(r"(?P<year>[1-9]\d{3})\s+Q(?P<quarter>[1-4])\b")
+TAX_YEAR = compile(r"(?<!\d)[1-9]\d{3}(?!\d)")
 
 
 class SkipReason(StrEnum):
@@ -40,6 +46,8 @@ class SkipReason(StrEnum):
     NOT_A_MONTH_OF_ITS_PAGE
         A title of a monthly report that names no month, or a month outside the fiscal year of
         the page that lists it.
+    NAMES_NO_PERIOD
+        A title on a tax page that names no month, quarter or year.
     """
 
     INFOGRAPHIC = "infographic"
@@ -47,6 +55,7 @@ class SkipReason(StrEnum):
     NOT_A_QUARTER_END = "not_a_quarter_end"
     UNSTAGED = "unstaged"
     NOT_A_MONTH_OF_ITS_PAGE = "not_a_month_of_its_page"
+    NAMES_NO_PERIOD = "names_no_period"
 
 
 def qcmr_title(title: str) -> EditionKey | SkipReason:
@@ -125,11 +134,65 @@ def collections_title(series: str, title: str) -> EditionKey | SkipReason:
     return EditionKey(series, fiscal_period(Window.MONTH, int(opening["year"]), (month, month)))
 
 
+def tax_month_title(series: str, title: str) -> EditionKey | SkipReason:
+    """Read a listing title of the wage or the realty transfer tax as the month it runs through.
+
+    A title opens with a month, two months or a quarter: "March 2014 Wage Taxes", "July to December
+    FY2023 Wage Taxes" or "2015 Q2 Realty Transfer Tax". The year is the calendar year of the last
+    month, and after "FY" it is the fiscal year, so December of FY2023 is December 2022 (WAGE-Q07).
+    The period comes from the title alone, since several file names carry another one.
+
+    Returns
+    -------
+    EditionKey | SkipReason
+        The last month that the title names, or `SkipReason.NAMES_NO_PERIOD` for any other title.
+    """
+    if quarter := TAX_QUARTER.match(title):
+        basis, year, month = Window.MONTH, quarter["year"], 3 * int(quarter["quarter"])
+    elif (opening := TAX_MONTH.match(title)) and opening["month"].casefold() in MONTHS:
+        basis = Window.FISCAL_YTD if opening["fiscal"] else Window.MONTH
+        year, month = opening["year"], MONTHS[opening["month"].casefold()]
+    else:
+        return SkipReason.NAMES_NO_PERIOD
+    return EditionKey(series, fiscal_period(basis, int(year), (month, month)))
+
+
+def tax_year_title(series: str, basis: Window, title: str) -> EditionKey | SkipReason:
+    """Read a listing title of a report of whole years as the newest year it names.
+
+    A title names one year, a range or a list, in any order: "2010-2014 Sales Tax collections" or
+    "2020, 2019 Wage Tax collected" (WAGE-Q50, BSALES-Q10). The older years are no part of the key.
+
+    Parameters
+    ----------
+    basis : Window
+        What the years are: `Window.FISCAL_YEAR` for the sales tax, and a window of the calendar
+        year for the others.
+
+    Returns
+    -------
+    EditionKey | SkipReason
+        The newest year, or `SkipReason.NAMES_NO_PERIOD` for a title with no year.
+    """
+    years = TAX_YEAR.findall(title)
+    if not years:
+        return SkipReason.NAMES_NO_PERIOD
+    months = (7, 6) if basis is Window.FISCAL_YEAR else (1, 12)
+    return EditionKey(series, fiscal_period(basis, int(max(years)), months))
+
+
 TITLE_RULES: MappingProxyType[str, Callable[[str], EditionKey | SkipReason]] = MappingProxyType(
     {
         "qcmr": qcmr_title,
         "bib": bib_title,
         "collections_city": lambda title: collections_title("collections_city", title),
         "collections_school": lambda title: collections_title("collections_school", title),
+        "wage_industry": lambda title: tax_month_title("wage_industry", title),
+        "rtt": lambda title: tax_month_title("rtt", title),
+        "wage_residency": lambda title: tax_year_title(
+            "wage_residency", Window.CALENDAR_YEAR, title
+        ),
+        "birt_sector": lambda title: tax_year_title("birt_sector", Window.TAX_YEAR, title),
+        "sales_sector": lambda title: tax_year_title("sales_sector", Window.FISCAL_YEAR, title),
     }
 )

@@ -1,0 +1,6 @@
+[[word_source]]
+id = "wage_industry_2023_12_31_ocr"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+pages = []
+source = "ocr"
+reason = "The report is a scan of 2 pages, and neither has a text layer, so its words come from OCR (WAGE-Q15). Page 1, as drawn, prints Wage Tax by Industry - July - December under FYTD 2024, which is December 2023."

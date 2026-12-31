@@ -1618,8 +1618,9 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     second correction could add a minus back. Design section 16.4 lets a correction only drop one.
     `reading_for` refuses two corrections of one cell as `duplicate_reading`, so no row is affected.
 - **What the pull requests of step 9 leave** (December 30, 2026, S9-B to S9-E). S9-E checked those of
-  the three lower layers against the merged code of step 9. Its own are the last six, four from the
-  review of pull request 148 and then two from the last read of the whole step.
+  the three lower layers against the merged code of step 9. Its own are the last eight: four from the
+  review of pull request 148, two from the last read of the whole step, and two that stood only in
+  that pull request's text.
   - `collections_period` refuses a caption whose year is on a line of its own, "MONTH OF DECEMBER"
     over "2014", as `period_unreadable`. The dossier lists that form, and none of the 292 saved reports
     prints it.
@@ -1688,3 +1689,7 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     column `remaining` (MCITY-Q64), and the page prints them clearly.
   - No published note counts the rows with no value whose cell prints a dash or an N/A. There are 8,609
     in the City's dataset and 799 in the School's.
+  - Design section 5.3 says that the hotel fund prints under TOTAL HOTEL FUND after September 2024.
+    June 2025 prints HOTEL TAX for it (MCITY-Q28). The key and the published label are right.
+  - `docs/deviations/step-09.md`, "The hotel fund and the beverage tax each have one key", says that
+    no check changes. The two keys add three comparisons between months, and all three pass.
