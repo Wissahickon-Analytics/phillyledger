@@ -26,7 +26,7 @@ from datadesk.core.checks.series import compare_editions
 
 BASELINE = REPO / f"docs/evidence/baseline/{WAGE}_2026.08.02.tsv"
 FIELDS = ("edition", "page", "entity_id", "label", *map(str, range(1, 10)))
-MARCH_2022, SCAN_2023 = f"{WAGE}:2022-03-31:none", f"{WAGE}:2023-12-31:none"
+MARCH_2022 = f"{WAGE}:2022-03-31:none"
 # Page 3 of January 2016 prints these two labels over themselves (WAGE-Q43).
 DOUBLED = {
     "Nursing&Personal Nursing & Personal CareFacilities Care Facilities": (
@@ -135,11 +135,9 @@ def test_last_years_cells_meet_this_years_prior_columns() -> None:
 
 
 @pytest.mark.enable_socket
-def test_every_archived_report_passes_its_gate_but_for_the_unread_cells_of_the_scan() -> None:
+def test_every_archived_report_passes_its_gate() -> None:
     gates = {name: edition.gate for name, edition in archived(WAGE).items()}
     assert len(gates) == 108
-    unread = Counter(found.code for found in gates.pop(SCAN_2023).findings)
-    assert unread == {"unreadable_cell": 109}
     assert [name for name, gate in gates.items() if not gate.passed] == []
 
 
