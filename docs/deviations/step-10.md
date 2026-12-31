@@ -213,6 +213,14 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   Each of the 64,368 growths of the 107 files was computed from the taxes beside it. All agree to
   the tenth but one, which prints 1682.4% where the taxes give 1,682.34%. The dataset says so in a
   note. The other choice is a note for each caption.
+- **The parser reads the heading over the three growths** (December 30, 2026, S10-E). `ColumnSpec.group`
+  is the kit's way to put a heading over several columns in each caption, and it reads none of the
+  300 tables right. It needs rules that bound the heading's own columns. 220 pages rule off all nine
+  columns together, 78 the labels alone, and the two pages of the scan have no rules. So 235 captions
+  take `3-Yr Annualized Difference` too, and 65 tables stop. The parser takes the words over the
+  lanes of the growths instead, and the kit stays as it is. The change moves the 900 captions of
+  growths and nothing else. `test_each_fixture_page_cuts_the_cells_of_its_labeled_file` in
+  `tests/test_wage_industry.py`. Design section 6.1.
 - **`July-September` over `Jul - Sep 2021` is a quarter** (December 30, 2026, S10-E, WAGE-Q20,
   WAGE-Q24, a choice of the build). Table 1 of September 2021 names months and no year to date, and
   its captions do not say FYTD. September 2024 prints the same title over FYTD 2025, and there it is

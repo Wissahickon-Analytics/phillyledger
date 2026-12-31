@@ -52,6 +52,8 @@ _LAST_YEAR = compile(r"(?:20)?(\d\d)$")
 # as a value.
 _SPAN = compile(r"\d\d ?- ?(Qtr )?\d\d\)?$")
 _TAXES = ("local_tax", "local_tax_prior1", "local_tax_prior2", "local_tax_prior3")
+_GROWTHS = ("pct_current", "pct_prior1", "pct_prior2")
+_ANNUALIZED = r"3-Yr Annualized"
 
 
 def _tax(name: str) -> ColumnSpec:
@@ -67,14 +69,11 @@ def _percent(name: str, caption: str) -> ColumnSpec:
 ERAS = (
     Era(
         "nine",
-        signature=(r"3-Yr Annualized",),
+        signature=(_ANNUALIZED,),
         columns=(
             *(_tax(name) for name in _TAXES),
-            *(
-                _percent(name, r"20\d\d|Qtr \d\d")
-                for name in ("pct_current", "pct_prior1", "pct_prior2")
-            ),
-            _percent("annualized", r"3-Yr Annualized"),
+            *(_percent(name, r"20\d\d|Qtr \d\d") for name in _GROWTHS),
+            _percent("annualized", _ANNUALIZED),
             ColumnSpec("change", r"Difference", ValueKind.MONEY),
         ),
         expected=(date(2014, 1, 31), None),
@@ -93,8 +92,7 @@ def measures(era: Era, scope: Scope) -> MeasureSet:
     meanings: dict[str, Meaning] = {
         name: Stated(Kind.ACTUAL, window, year=-back) for back, name in enumerate(_TAXES)
     }
-    growths = ("pct_current", "pct_prior1", "pct_prior2")
-    for name, pair in zip(growths, pairwise(_TAXES), strict=True):
+    for name, pair in zip(_GROWTHS, pairwise(_TAXES), strict=True):
         meanings[name] = Derived(How.PERCENT_CHANGE, pair, dated_by=pair[0])
     meanings["annualized"] = Derived(
         How.ANNUAL_GROWTH, ("local_tax", "local_tax_prior3"), dated_by="local_tax"
@@ -165,6 +163,7 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
         cut = cut_pages(layout, (lines,), ctx.period.end)
         if isinstance(cut, Finding):
             return Failed((cut,))
+        cut = _head_growths(cut)
         captions, corrected = _tax_captions(cut, ctx.notes)
         kind = period_kind(title, captions[0], ctx.version)
         if isinstance(kind, Finding):
@@ -251,6 +250,29 @@ def _lanes(body: Sequence[Line]) -> tuple[Lane, ...]:
     """
     first, *others = lanes_from_extents(body)
     return (replace(first, x0=first.x0 - 16), *others)
+
+
+def _head_growths(cut: CutPages) -> CutPages:
+    """Put the heading over the three growths in front of the year that each of them prints.
+
+    The heading, as ``12-Month Growth Rate (Jan - Jan)``, is the words over the lanes of the growths
+    on the line that prints 3-Yr Annualized. `ColumnSpec.group` cannot read it: the rules of a page
+    bound every number in one band or none, so a group takes the words beside the heading too.
+    """
+    lanes = {column.name: lane for column, lane in cut.binding.columns if lane is not None}
+    x0, x1 = lanes[_GROWTHS[0]].x0, lanes[_GROWTHS[-1]].x1
+    heading = [
+        word.text
+        for line in cut.pages[0].header
+        if _ANNUALIZED in line.text
+        for word in line.words
+        if x0 <= (word.box.x0 + word.box.x1) / 2 < x1
+    ]
+    captions = tuple(
+        (name, " ".join([*heading, *printed.split()]) if name in _GROWTHS else printed)
+        for name, printed in cut.binding.captions
+    )
+    return replace(cut, binding=replace(cut.binding, captions=captions))
 
 
 def _title_of(page: PageLines) -> str | None:

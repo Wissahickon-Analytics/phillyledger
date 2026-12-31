@@ -1066,8 +1066,8 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   `data/acks/rtt/`. Two blind reads by `gpt-6.3-astra` gave each operand as the words do, and both
   called the 2 dollars rounding. All 60 reports pass.
 - **Wage by industry against its estimate** (December 30, 2026, S10-E). `core/tables/wage_industry.py`
-  holds 207 lines (estimate 130). `period_kind` takes 25 of them, and the notes and the years of
-  the captions 26.
+  holds 221 lines (estimate 130). `period_kind` takes 25 of them, the notes and the years of
+  the captions 26, and the heading over the growths 15.
   `core/tables/common.py` holds 112 (estimate 59) with `dedupe_overprint`, and
   `collections_common.py` is shorter by as much.
 - **The prior years of wage by industry warn on nine cells in ten** (December 30, 2026, S10-E). On the

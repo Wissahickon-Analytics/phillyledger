@@ -97,8 +97,8 @@ def test_each_fixture_page_cuts_the_cells_of_its_labeled_file(report: Report) ->
     assert tuple(column.name for column in built.columns) == COLUMNS
     first = str(built.rows[0].key)
     for place, column in enumerate(built.columns, 1):
-        assert captions[str(place)].endswith(column.caption), column
         cell = rows[first, column.name]
+        assert column.caption == cell.caption_printed == captions[str(place)]
         assert f"{cell.period_start}/{cell.period_end}" == periods[str(place)], column
     assert [line["row_label"] for line in lines] == [row.label.printed for row in built.rows]
     for line, row in zip(lines, built.rows, strict=True):
@@ -113,8 +113,9 @@ def test_each_page_of_the_scan_cuts_the_cells_of_its_labeled_file(
     captions, dated, *lines = labeled(report)
     built = table(report)
     assert [line["row_label"] for line in lines] == [row.label.printed for row in built.rows]
-    for place, column in enumerate(built.columns, 1):
-        assert captions[str(place)].endswith(column.caption), column
+    assert [column.caption for column in built.columns] == [
+        captions[str(place)] for place in range(1, 10)
+    ]
     assert [dated[str(place)] for place in range(1, 10)] == periods(report)
     misread = []
     for line, row in zip(lines, built.rows, strict=True):
