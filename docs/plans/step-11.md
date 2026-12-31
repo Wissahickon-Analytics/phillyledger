@@ -65,9 +65,12 @@ clause. So the step is one stack of three build layers.
    one, seen on the page. FY2009 to FY2017 print `--`, later books `-`.
 8. **In the scans, OCR read 4,251 dash cells as something the kit refuses.** Of 3,291 words
    `--`, 3,253 are under the floor of 95 (2,394 of them at 90 or more). 998 more cells came
-   back as `:` (962), `I` (35) or `;` (1). Crops of FY2011 page 24 and FY2014 page 44 show `--`
-   in each such cell they hold. Against that, 18,755 of 18,789 numbers and 3,255 of 3,257
-   percents are at or over the floor. Five cells came back as `O`, and 23 have no word at all.
+   back as `:` (962), `I` (35) or `;` (1). The root then looked at the ink of every one of them at
+   200 dpi: code found two short bars, or one where they touch, in nearly all, and the root saw
+   `--` in the crop of each other one and of each `I` and `;` (`root/ink.py` and its sheets in the
+   probe folder). None prints a digit. 257 of the cells are in the schedules. Against that,
+   18,755 of 18,789 numbers and 3,255 of 3,257 percents are at or over the floor. Five cells came
+   back as `O`, and 23 have no word at all.
 9. **Every sum inside a fund summary is exact once a dash and a blank count as nothing.** Ten
    column sums and the row difference "budget less current estimate" give 17,007 results with
    a value in them over the 288 statements. The scans' count each spelling of fact 8 as a dash.
@@ -157,9 +160,13 @@ P1 to P4 for `bib_fund_summary`.
   response, under a second config that names the PyMuPDF render, and calls no service (call 1).
   A test holds the imported words of the 39 history pages to the count of fact 4. The records
   of the five scans name the 267 pages and that config.
-- The kit reads a scan's dash (call 3): a column may list the words that OCR gives a dash, and
-  a dash word under the floor stays a dash in such a column. The list is `:`, `;` and `I`, a
-  tuple and no flag (hard rule 5), and no other table sets it. Such a dash is not sure for a
+- The kit reads a scan's dash, once the owner has said yes to the words under "Needs his go": a
+  column may list the words that OCR gives a dash, and a dash word under the floor stays a dash
+  in such a column. The list is `:`, `;` and `I`, a tuple and no flag (hard rule 5), it holds only
+  for a cell with no other word, and no other table sets it. `docs/evidence/step-11/scan_dashes.tsv`
+  has a row for each cell so read, with its page, its column, what OCR read and what its ink shows.
+  `test_every_scan_dash_is_a_dash_on_the_page` rebuilds the file from the held books, skips in
+  CI, and fails on a cell whose ink is no dash or which the file lacks. Such a dash is not sure for a
   pin of decision 46, so a faint number beside one goes to the panel. Both tables take the
   catalog's pinned floor. Design sections 3 and 8.3 and the shape test change with it.
 - `bib_fund_summary.parse`: era `ruled`, lanes from the printed column numbers, the line number
@@ -209,13 +216,13 @@ Owns C1 and P6.
 
 ## Risks
 
-- **Call 3 carries the scans.** Without it 4,251 cells of the five scans are unreadable, and
-  the panel does not read a `--` (clause 1 of section 16.6 leaves out a word of two glyphs and
-  no digit). If Codex or the owner refuses it, the fallback is in the call, and it leaves most
-  sums of the scans unchecked.
+- **The scans wait for one yes.** Without the rule of "Needs his go" 4,251 cells of the five scans
+  are unreadable, and the panel does not read a `--` (clause 1 of section 16.6 leaves out a word
+  of two glyphs and no digit). S11-B builds the 14 text books and the import first. If he says
+  no, the five scans' editions stay held, and the plan comes back to him with C2.
 - **A number that OCR read as a dash.** In the fund summary an exact sum reads every money
   cell, and fact 9 found none. In a scan's schedule a dash is no value, so a sum that reads one
-  misses an operand and cannot fail (BIB-Q50). 258 cells of the scans' schedules stand so.
+  misses an operand and cannot fail (BIB-Q50). The ink of those 257 cells is their proof (fact 8).
 - **The saved responses are another render.** Fact 4 measures the difference on 39 pages, not
   on the 267. The sums of fact 9 passing on the scans is the evidence for those.
 - **The probe is not the parser.** Its lanes come from the column numbers and its labels from a
@@ -230,7 +237,18 @@ Owns C1 and P6.
 
 ## Needs his go
 
-Nothing stops the run while calls 1 and 3 stand.
+One thing, and it stops only the scans' part of S11-B and what stands on it.
+
+- **How a scan's dash is read.** Hard rule 4 says that a reading of a scanned cell is a record with
+  a page, its readers and a reason, and that the panel rule reads each cell that needs one. A
+  list of spellings is neither, so it needs his yes (stop 7). The words for hard rule 4: "One
+  exception stands: in the fund summary and the revenue schedules of the Budget in Brief for FY2011
+  to FY2015, which are scans, a cell that OCR read as `--`, `:`, `;` or `I` alone is the dash that
+  the page prints, however sure OCR was. A list names each such cell with its ink, and a test
+  rebuilds it from the pages." The change also narrows the floor of decision 8 for those cells
+  (design section 8.3). The root edits `CLAUDE.md` itself, on his direct yes.
+
+Nothing else stops the run while call 1 stands.
 
 - No file is downloaded. No page goes to Textract. Nothing changes `../gov-budget-data`, which
   the import only reads. The panel rule and its thresholds do not change.
@@ -252,11 +270,8 @@ Nothing stops the run while calls 1 and 3 stand.
    and 17,005 sums agree. It is no value in the schedules to FY2018 (fact 10, BIB-Q50). The
    old release published no dash. The other choice is no value everywhere, which leaves most
    sums of the small funds and all 19 cross cells of All Funds unchecked.
-3. **A scan's dash is read as a dash.** In these two tables OCR's `:`, `;` and `I` alone in a
-   money cell are a dash, and a dash under the floor stays one. The release shows what OCR
-   read. The proof is the sums of fact 9, and `docs/evidence/labeled/bib_scan_dashes.tsv` holds
-   a crop for each spelling and book. The other choice sends 998 cells to the panel, which
-   reads them blank, and still needs a rule for the 3,253.
+3. **The release shows what OCR read** in `printed` for each such dash, and one note for each
+   table counts them. How they are read is not a call but the question above.
 4. **The increase is a cross-checked measure.** The count of the check is 26 only with it.
 5. **A blank cell of FY2016 on is published blank**, with no note for each of the 449.
 6. **A schedule is keyed by its title**, and its printed number is kept as text.
