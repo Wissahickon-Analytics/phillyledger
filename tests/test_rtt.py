@@ -203,9 +203,9 @@ def test_the_unclassified_row_of_august_2020_keeps_its_cells() -> None:
 
 
 def test_the_two_percents_of_august_2020_bind_two_columns() -> None:
-    of = table(AUGUST_2020, "fytd", "property")
-    row = cells(of, RowKey.of(**{"section": "non_residential", "class": "general_commercial"}))
-    assert (shown(row["records_pct1"]), shown(row["tax_pct1"])) == ("-27.8%", "-14.4%")
+    of = table(AUGUST_2020, "fytd", "location")
+    row = cells(of, RowKey.of(**{"section": "center_city", "class": "condominiums"}))
+    assert (shown(row["records_pct1"]), shown(row["tax_pct1"])) == ("-33.6%", "-48.1%")
 
 
 def test_the_voided_line_of_august_2020_keeps_no_value() -> None:
