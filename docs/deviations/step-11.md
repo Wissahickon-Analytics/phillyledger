@@ -450,3 +450,28 @@ to `docs/plans/bib-obligation-history.md`, and in the entries of S11-B to `docs/
   and `test_each_listed_cell_is_published_as_the_panel_left_it_and_no_other_has_a_record` that of
   the test of what stopped each scan. `open-cells.tsv` gains `reads`, `published` and `reading`,
   calls its `read` column `ocr` and loses `finding`. Section 11.2.
+- **A `CellsEqual` leaves a blank part out in a column of either density** (December 31, 2026,
+  S11-D). The plan left out a blank of a sparse column alone. The columns of the five scans are
+  dense, and six of their cells that `funds_sum_to_all_funds` reads print nothing, in FY2011 to
+  FY2013. A dense blank with no note already stops its edition, so the check need not miss it a
+  second time. An `Unreadable` part still misses, and a blank total is judged as before. No other
+  relation changes.
+  `test_cells_equal_leaves_out_a_blank_part_of_a_sparse_or_a_dense_column` holds FY2018's Other
+  Sources in both. Section 8.2.
+- **`bib_cross` is exact, and returns a check set alone** (December 31, 2026, S11-D). The design
+  allowed half a thousand for each operand and returned two findings. A schedule with no summary,
+  no line or no total, and a book with no statement of all funds, name a cell that no table holds,
+  which is `check_not_evaluated`. `test_a_cell_that_no_table_holds_stops_the_gate` plants each. The
+  increase is compared too, by the plan. Section 5.4.
+- **No pair of keys splits the advances lines** (December 31, 2026, S11-D). The plan put a pair in
+  place of `ALL_FUNDS_SPLITS`, to give a fund's one advances line to the second of all funds in
+  FY2024. The row keys of S11-B say that already, since the one line has the key of the second, so
+  the pair would name one key twice.
+  `test_an_amount_moved_between_the_advances_lines_of_fy2024_fails_both` pins the budgets of 13,360
+  and 1,074,000 with the funds they add up. Section 5.4.
+- **Each fund statement names its own cross checks** (December 31, 2026, S11-D). The plan had both
+  entries name one function, joined with `recap_checks`. `bib_cross` may not import
+  `bib_revenue_schedule` (section 12.5), and `cross_checks_for` runs each distinct function of an
+  edition's tables on all of them. So the summary's entry names `bib_cross.cross_checks` and the
+  schedules' entry keeps `recap_checks`. The other way was a function in `catalog.py` that joins the
+  two sets, which gives the same results in more code. Section 5.4.

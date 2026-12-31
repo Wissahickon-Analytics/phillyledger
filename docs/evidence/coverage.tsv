@@ -33,9 +33,9 @@ BIB-Q37	DATA:RowSchema	OCR "Obligations I Appropriations" is an edition-bound la
 BIB-Q38	checkedtables.text.parse_label	Line formulas such as "(19+20)" are split off into Label.marks and kept out of the key.
 BIB-Q39	DATA:RowSchema	Both spellings are labels of one key in data/rows/bib_fund_summary.toml (S11-B).
 BIB-Q40	DATA:RowSchema	The summary line's key is the name of the schedule's category, so the cross check compares like with like (S11-B).
-BIB-Q41	datadesk.core.tables.bib_cross.cross_checks	ALL_FUNDS_SPLITS, a tuple of pairs, declares which All Funds sibling rows sum to one fund line. The obligation history's three spellings, the third under Streets - Sanitation in the FY2012 to FY2014 scans, are dated names of one class in data/registry/classes.toml (BH-C, BH-E). The fund summary's twelve labels take three keys in data/rows/bib_fund_summary.toml (S11-B).
+BIB-Q41	datadesk.core.tables.bib_cross.cross_checks	funds_sum_to_all_funds holds each of the two advances lines of all funds in FY2024 to the funds whose row has its key, so a fund with one advances line adds to the second alone (S11-D). The obligation history's three spellings, the third under Streets - Sanitation in the FY2012 to FY2014 scans, are dated names of one class in data/registry/classes.toml (BH-C, BH-E). The fund summary's twelve labels take three keys in data/rows/bib_fund_summary.toml (S11-B).
 BIB-Q42	checkedtables.grammar.read_grammar	Each Subtotal's key names the slot that it closes, an owner, a group or one tax, so repeats get distinct keys (S11-B).
-BIB-Q43	datadesk.core.tables.bib_cross.cross_checks	A schedule's grand total, found by its AllSlots key, feeds its fund summary line; two schedules for one line are a finding.
+BIB-Q43	datadesk.core.tables.bib_cross.cross_checks	schedule_feeds_summary holds a schedule's grand total, found by its AllSlots key, to its line of the fund's summary, and two runs of one schedule stop its book as several_runs (S11-D).
 BIB-Q44	datadesk.core.registry.resolve_fund	normalize_printed_code strips the trailing zero, and 011 and 01-011 of the FY2021 book are one code (S11-B).
 BIB-Q45	DATA:Registry	Fund codes carry years in data/registry/funds.toml, and resolve_fund reads the one of the book's year (S11-B).
 BIB-Q46	DATA:Registry	Misspelled fund names are aliases bound to the editions that print them.
@@ -48,8 +48,8 @@ BIB-Q52	DATA:Acknowledgment	The FY2009 grand total prints every digit, so the pa
 BIB-Q53	DATA:Acknowledgment	FY2009 page 75: District Attorney's Total change prints 1,890,834 and leaves out the (222,029) of Payments to Other Funds. Its sum and its row difference are one source_omission acknowledgment. The FY2008 book, which the old file also names, is out of scope (decision 37).
 BIB-Q54	DATA:Acknowledgment	FY2010 page 80: Refunds' second change repeats the estimate 244,500 on its class line and its Total, one source_typo acknowledgment. Page 81: the grand total misses three sums of the departments and both changes, one source_arithmetic acknowledgment.
 BIB-Q55	DATA:Acknowledgment	FY2022 page 54: the total leaves out line 1, one source_arithmetic acknowledgment. FY2023 page 49: line 74 leaves out the 32 of line 59 and line 79 holds it, one source_arithmetic acknowledgment of four sums (S11-B).
-BIB-Q56	datadesk.core.tables.bib_cross.cross_checks	schedule_feeds_summary equations; the 6 misprint records become acknowledgments on them.
-BIB-Q57	datadesk.core.tables.bib_cross.cross_checks	funds_sum_to_all_funds equations; FY2009, FY2025, FY2027 acknowledged.
+BIB-Q56	datadesk.core.tables.bib_cross.cross_checks	schedule_feeds_summary is exact, and seven cells of FY2019, FY2022, FY2023 and FY2026 fail it as printed (docs/evidence/step-11/cross_failures.tsv, S11-D).
+BIB-Q57	datadesk.core.tables.bib_cross.cross_checks	funds_sum_to_all_funds is exact, and 19 cells of FY2009, FY2025 and FY2027 fail it as printed (docs/evidence/step-11/cross_failures.tsv, S11-D).
 BIB-Q62	checkedtables.pages.find_runs	Pages are found by band; every run is reported, so a second obligation run is a finding.
 BIB-Q63	datadesk.core.tables.bib_common.body_rule	A line that prints only the page number, alone or between dashes, is furniture. statement_body drops it from the fund statements, in each way that OCR read it (S11-C).
 BIB-Q64	datadesk.core.tables.bib_history.parse	Only a word with a letter or a digit starts the body, so an OCR mark for the title's dash stays in the header.

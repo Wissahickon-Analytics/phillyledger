@@ -16,6 +16,7 @@ from datadesk.core.context import ParseContext, ParseResult
 from datadesk.core.domain import Period
 from datadesk.core.measures import MeasureSet, Scope
 from datadesk.core.tables import (
+    bib_cross,
     bib_fund_summary,
     bib_history,
     bib_revenue_schedule,
@@ -56,8 +57,8 @@ class TableEntry:
         Describes each column of an era, for one edition and one table instance.
     cross_checks : Callable[[Sequence[Table]], CheckSet] or None
         Declares the checks between the tables of the table's family in one file, from which
-        tables they are and never from a value, or None for a table with no such checks. The
-        tables of one family share one, and `check_all` runs it once for each edition.
+        tables they are and never from a value, or None for a table with no such checks.
+        `check_all` runs each distinct one of a family once for each edition, on all its tables.
     pinned_floor : float or None
         The least OCR confidence at which a number under the floor keeps its value until a
         check pins it or a reading reads it (decision 46), or None for a table whose every word
@@ -204,6 +205,7 @@ TABLES: tuple[TableEntry, ...] = (
         bib_fund_summary.checks_for,
         bib_fund_summary.ERAS,
         bib_fund_summary.measures,
+        bib_cross.cross_checks,
         pinned_floor=PINNED_FLOOR,
     ),
     TableEntry(

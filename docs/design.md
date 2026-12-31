@@ -4083,7 +4083,7 @@ def grammar_for(page: Page) -> RowGrammar: ...
 def recap_checks(tables: Sequence[Table]) -> CheckSet: ...
     # recap_adds_up: the lines of a schedule that add its sources over every owner, "Federal",
     # "State" and so on, add up to its total. They hold the owners' money again, so no
-    # ChildrenSum reads them. The dataset's cross checks until bib_cross joins them (5.4)
+    # ChildrenSum reads them. The cross checks of this table's entry (5.4)
 
 
 # datadesk/core/release/*.py
@@ -6095,84 +6095,77 @@ prints. So the relation is code, and the instances come from table keys, never f
 
 ```python
 # datadesk/core/tables/bib_cross.py
-"""Budget in Brief relations across tables of one adopted book (BIB-Q40, Q41, Q43, Q56, Q57)."""
-
-from __future__ import annotations
-
 from collections.abc import Sequence
-from decimal import Decimal
+from itertools import product
 
-from checkedtables.checks.dsl import CellSel, CellsEqual, CheckSet, PerOperand, declare
-from checkedtables.table import Finding, RowKey, Severity, Table
+from checkedtables.checks.dsl import EXACT, CellSel, CellsEqual, CheckSet, declare
+from checkedtables.table import RowKey, RowKind, Table, TableId
+from datadesk.core.tables.bib_common import FUND
+from datadesk.core.vocab import ALL
 
-MEASURES = ("actual", "original_budget", "current_estimate", "budget")
-GRAND = RowKey.of(line="total")    # the key the schedule grammar's AllSlots rule gives
-# The All Funds statement prints some lines as siblings that a fund statement prints as one row
-# (BIB-Q41). Pairs of (fund-statement key, All Funds keys), from bib_fund_summary.toml.
-ALL_FUNDS_SPLITS: tuple[tuple[RowKey, tuple[RowKey, ...]], ...] = (
-    (RowKey.of(line="advances_misc"), (RowKey.of(line="advances"), RowKey.of(line="misc_payments"))),
-)
+MEASURES = ("actual", "original_budget", "current_estimate", "budget", "increase")
+_SUMMARY, _SCHEDULE = "bib_fund_summary", "bib_revenue_schedule"
+_TOTAL = RowKey.of(line="total")
 
 
-def cross_checks(tables: Sequence[Table]) -> tuple[CheckSet, tuple[Finding, ...]]:
-    summaries = tuple(t for t in tables if t.id.name == "bib_fund_summary")
-    schedules = tuple(t for t in tables if t.id.name == "bib_revenue_schedule")
-    checks = declare("bib_cross", tolerance=PerOperand(Decimal(1)))     # thousands
-    findings: list[Finding] = []
-    seen: set[tuple[str, str]] = set()
-    for sched in schedules:                     # a schedule's grand total feeds its fund line
-        fund, category = sched.id.part("fund"), sched.id.part("category")
-        summary = _fund(summaries, fund)
-        line = RowKey.of(line=category)         # one key for both spellings (BIB-Q40)
-        if (fund, category) in seen:
-            findings.append(_finding("two_schedules_one_line", sched,
-                                     "two schedules feed one fund summary line"))
-            continue
-        seen.add((fund, category))
-        if summary is None or summary.row(line) is None or sched.row(GRAND) is None:
-            findings.append(_finding("cross_table_unmatched", sched,
-                                     "revenue schedule has no fund summary line to feed"))
-            continue
-        for col in MEASURES:
-            checks = checks.add(CellsEqual("schedule_feeds_summary",
-                                           left=(CellSel(summary.id, line, col),),
-                                           right=(CellSel(sched.id, GRAND, col),)))
-    all_funds = _fund(summaries, "all")
-    if all_funds is None:                       # FY2006 to FY2008 excerpts print no summaries
-        return checks, tuple(findings)
-    funds = tuple(t for t in summaries if t.id.part("fund") != "all")
-    for fund_key, printed in _all_funds_lines(all_funds):
-        for col in MEASURES:
-            checks = checks.add(CellsEqual(
-                "funds_sum_to_all_funds",
-                left=tuple(CellSel(all_funds.id, k, col) for k in printed),
-                right=tuple(CellSel(f.id, fund_key, col) for f in funds
-                            if f.row(fund_key) is not None)))
-    return checks, tuple(findings)
+def cross_checks(tables: Sequence[Table]) -> CheckSet:
+    """Declare that each schedule feeds its fund's summary, and that the funds add up to all funds.
+
+    Both are exact, in every column but the percent. ``schedule_feeds_summary`` leaves the
+    summary's line less the schedule's total, and ``funds_sum_to_all_funds`` the line of all funds
+    less the funds that print it. In FY2024 all funds and the General Fund print two advances lines
+    and every other fund prints the second alone, whose key says so, so each of the two lines is
+    held to its own funds (BIB-Q41).
+
+    A schedule whose fund has no summary or no such line, a schedule with no total, and a fund's
+    line that the summary of all funds lacks each name a cell that no table holds, which stops the
+    gate.
+    """
+    checks = declare("bib_cross", tolerance=EXACT)
+    schedules = [table.id for table in tables if table.id.name == _SCHEDULE]
+    for schedule, column in product(schedules, MEASURES):
+        line = CellSel(
+            _summary(schedule.part(FUND)), RowKey.of(line=schedule.part("category")), column
+        )
+        total = CellSel(schedule, _TOTAL, column)
+        checks = checks.add(CellsEqual("schedule_feeds_summary", (line,), (total,)))
+    all_funds = _summary(ALL)
+    funds = [table for table in tables if table.id.name == _SUMMARY and table.id != all_funds]
+    lines = dict.fromkeys(
+        row.key for fund in funds for row in fund.rows if row.kind is not RowKind.HEADING
+    )
+    for key, column in product(lines, MEASURES):
+        parts = tuple(CellSel(fund.id, key, column) for fund in funds if fund.row(key) is not None)
+        checks = checks.add(
+            CellsEqual("funds_sum_to_all_funds", (CellSel(all_funds, key, column),), parts)
+        )
+    return checks
 
 
-def _fund(summaries: Sequence[Table], fund: str) -> Table | None:
-    found = [t for t in summaries if t.id.part("fund") == fund]
-    return found[0] if len(found) == 1 else None
-
-
-def _all_funds_lines(all_funds: Table) -> tuple[tuple[RowKey, tuple[RowKey, ...]], ...]:
-    whole_of = {part: whole for whole, parts in ALL_FUNDS_SPLITS for part in parts}
-    grouped: dict[RowKey, list[RowKey]] = {}
-    for row in all_funds.rows:
-        if row.cells and row.label.text:
-            grouped.setdefault(whole_of.get(row.key, row.key), []).append(row.key)
-    return tuple(sorted((k, tuple(v)) for k, v in grouped.items()))
-
-
-def _finding(code: str, table: Table, message: str) -> Finding:
-    return Finding(Severity.BLOCK, code, f"{table.doc_sha256[:8]}:{table.id}", message, None,
-                   table.doc_sha256)
+def _summary(fund: str) -> TableId:
+    return TableId(_SUMMARY, ((FUND, fund),))
 ```
 
-59 lines. The schedule's grand total is found by its key, which the grammar's `AllSlots` rule
-gives. Design C took the last TOTAL row by position (R2). Two schedules for one fund line are a
-finding, because R1 could not verify that a category has one schedule per fund.
+A schedule's grand total is found by its key, which the grammar's `AllSlots` rule gives. Design C
+took the last TOTAL row by position (R2). The residual is the summary's line less the schedule's
+total, and the line of all funds less the funds. The increase is compared too, since two pages
+can print one budget and one estimate and two changes (FY2026 pages 17 and 23).
+
+The checks are exact, since three of the 26 comparisons that differ miss by 5 or less (step 11,
+S11-D). `cross_checks` returns no finding of its own. A schedule with no summary, no line or no
+total names a cell that no table holds, which the kit blocks as `check_not_evaluated`, and so does
+each line of a book with no statement of all funds. Two schedules of one fund and category parse as
+one table, or stop as `several_runs`.
+
+The row keys split the advances lines of FY2024 (BIB-Q41). There the statements of the General Fund
+and of all funds print two, and the other 15 funds print one, which the row schema keys as the
+second. So all funds' budget of 13,360 on the first is the General Fund's alone, and its 1,074,000
+on the second is the 54,000 of the General Fund, the 1,000,000 of Grants Revenue and the 20,000 of
+Community Development.
+
+The entry of the fund summary names `cross_checks`, and that of the schedules `recap_checks`, the
+sums within one schedule. `cross_checks_for` runs each on every table of the book. Table modules do
+not import each other (section 12.5), so neither calls the other.
 
 `cross_checks` reads keys and the set of printed tables. It never reads a value, and section
 11.3 tests that. The eight `resolved_assertions.yml` records become acknowledgments on
@@ -6765,7 +6758,9 @@ or page 1's closing as page 2's General, which joins two tables.
 
 Cross-table checks are built by code from the set of parsed tables and their keys:
 
-- `bib_cross.cross_checks` for Budget in Brief (section 5.4);
+- `bib_cross.cross_checks` for Budget in Brief, a schedule against its line of the fund's summary
+  and the funds against all funds, both exact (section 5.4), and
+  `bib_revenue_schedule.recap_checks`;
 - `rtt.cross_checks`, property total against location total in each printed column, and the monthly
   grid's quarter against the quarterly comparison, both exact;
 - `qcmr_cash.cross_checks`, page 1 CLOSING BALANCE against page 2 General, at WARN until confirmed;
