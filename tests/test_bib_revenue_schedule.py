@@ -32,7 +32,7 @@ from checkedtables.pipeline import CutPages
 from checkedtables.rows import RawRow
 from checkedtables.table import Row, RowKind, Severity, Table
 from checkedtables.words import Page, Word
-from datadesk.core.context import Parsed, ParsedDocument
+from datadesk.core.context import Failed, ParseContext, Parsed, ParsedDocument
 from datadesk.core.measures import Basis
 from datadesk.core.release.plan import edition_rows
 from datadesk.core.tables.bib_revenue_schedule import (
@@ -463,6 +463,20 @@ def test_a_schedule_whose_names_are_in_no_registry_blocks(
 ) -> None:
     document = parsed(SCHEDULE, 2009, change(statement_page(2009, 48)))
     assert (codes_of(document), document.tables) == ([code], ())
+
+
+def test_a_fund_that_two_entities_name_stops_the_schedule_with_both() -> None:
+    def twice(ctx: ParseContext) -> ParseContext:
+        entities = ctx.registry.entities
+        (grants,) = [each for each in entities if each.id == "phl_fund_grants_revenue"]
+        other = replace(grants, id="phl_fund_grants_other")
+        return replace(ctx, registry=replace(ctx.registry, entities=(*entities, other)))
+
+    result = parsed(SCHEDULE, 2009, statement_page(2009, 48), change=twice).result
+    assert isinstance(result, Failed)
+    (finding,) = result.findings
+    assert (finding.severity, finding.code) == (Severity.BLOCK, "ambiguous_fund")
+    assert "phl_fund_grants_other, phl_fund_grants_revenue" in finding.message
 
 
 def test_two_runs_of_one_schedule_block() -> None:

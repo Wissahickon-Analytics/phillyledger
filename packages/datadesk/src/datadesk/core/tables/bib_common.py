@@ -31,7 +31,7 @@ from datadesk.core.context import ParseContext
 from datadesk.core.domain import Stage
 from datadesk.core.measures import Basis, Derived, Meaning, MeasureSpec, Scope, Stated
 from datadesk.core.records import NoteKind
-from datadesk.core.registry.model import MatchedBy, Resolved
+from datadesk.core.registry.model import Ambiguous, MatchedBy, Resolved, Unknown
 from datadesk.core.registry.resolve import resolve_fund
 from datadesk.core.vocab import ALL, How, Kind, Version, Window
 
@@ -334,18 +334,26 @@ def statement_fund(page: StatementPage, banner: str, code: str | None) -> str | 
     -------
     str | Finding
         The id or `ALL`. A BLOCK ``unknown_fund`` when no fund of the registry has the name in
-        the book's year, and a BLOCK ``fund_banner_conflict`` when the number is another fund's.
-        No text page prints either, so a page that does is read by a person first.
+        the book's year, a BLOCK ``ambiguous_fund`` with the ids when two or more have it, and a
+        BLOCK ``fund_banner_conflict`` when the number is another fund's. No text page prints any
+        of them, so a page that does is read by a person first.
     """
     if code is None and _ALL_FUNDS.fullmatch(banner):
         return ALL
     found = resolve_fund(page.ctx.registry, banner, code, page.ctx.fiscal_year)
-    if isinstance(found, Resolved) and found.conflict is not None:
-        return page.block("fund_banner_conflict", found.conflict)
-    if isinstance(found, Resolved) and found.via is MatchedBy.NAME:
-        return found.entity_id
-    message = f"no fund has the name {banner!r} beside the number {code!r} in this year"
-    return page.block("unknown_fund", message)
+    match found:
+        case Resolved(conflict=str(conflict)):
+            return page.block("fund_banner_conflict", conflict)
+        case Resolved(entity_id=fund, via=MatchedBy.NAME):
+            return fund
+        case Ambiguous(candidates=candidates):
+            message = f"{banner!r} beside the number {code!r} names each of {', '.join(candidates)}"
+            return page.block("ambiguous_fund", message)
+        case Resolved() | Unknown():
+            message = f"no fund has the name {banner!r} beside the number {code!r} in this year"
+            return page.block("unknown_fund", message)
+        case _:
+            assert_never(found)
 
 
 def caption_findings(
