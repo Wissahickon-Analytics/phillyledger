@@ -79,7 +79,6 @@ OTHER = ((Dim.FUND, "phl_fund_other"),)
 EVERY_FUND = ((Dim.FUND, ALL),)
 ANY_ROW = RowKey.of(row="any")
 UNDATED = "over_under reads columns of more than one period and names none to date it"
-INSTANCE_PARTS = {"birt_sector": "tax_year", "sales_sector": "fiscal_year"}
 Declared = tuple[RowKey, RowKind]
 
 
@@ -109,9 +108,13 @@ def cutoff(version: DocumentVersion, table: str, months: int) -> EditionNote:
 
 def table_of(table: TableEntry, version: DocumentVersion) -> TableId:
     """Return the id of the table on the first page of an edition."""
-    part = INSTANCE_PARTS.get(table.name)
     year = str(version.edition.period.end.year)
-    return TableId(table.name, () if part is None else ((part, year),))
+    instances = {
+        "birt_sector": (("tax_year", year),),
+        "sales_sector": (("fiscal_year", year),),
+        "wage_industry": (("window", "month"),),
+    }
+    return TableId(table.name, instances.get(table.name, ()))
 
 
 def scopes(table: TableEntry, era: Era) -> Iterator[Scope]:
@@ -446,6 +449,7 @@ def test_every_table_of_the_catalog_keeps_the_catalog_rules() -> None:
         "rtt_fytd",
         "rtt_fiscal_year",
         "rtt_calendar_year",
+        "wage_industry",
     ]
     for table in TABLES:
         assert catalog_problems(table, fund_ids()) == [], table.name
@@ -497,6 +501,7 @@ def test_two_columns_of_one_table_never_share_a_description() -> None:
         ("rtt_fytd", "fytd"),
         ("rtt_fiscal_year", "fiscal_year"),
         ("rtt_calendar_year", "calendar_year"),
+        ("wage_industry", "nine"),
     }
 
 

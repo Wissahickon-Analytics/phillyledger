@@ -26,6 +26,7 @@ from datadesk.core.tables import (
     qcmr_positions,
     rtt,
     sales,
+    wage_industry,
     wage_residency,
 )
 
@@ -250,6 +251,15 @@ TABLES: tuple[TableEntry, ...] = (
         printed_on=wage_residency.detail_pages,
     ),
     *map(_transfer_form, rtt.ERAS),
+    TableEntry(
+        wage_industry.TABLE,
+        "wage_industry",
+        "wage_industry",
+        wage_industry.parse,
+        wage_industry.checks_for,
+        wage_industry.ERAS,
+        wage_industry.measures,
+    ),
 )
 
 

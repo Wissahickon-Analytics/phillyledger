@@ -177,6 +177,13 @@ def scan_repo() -> RepoSnapshot:
     return repo
 
 
+def wage_scan_keys(repo: RepoSnapshot) -> frozenset[str]:
+    (scan,) = [v for v in repo.index.versions if v.edition.id() == "wage_industry:2023-12-31:none"]
+    pages = ocr_pages(records_for(repo.records, scan.sha256, scan.edition.period))
+    assert [page.number for page in pages] == [1, 2]
+    return frozenset(page.key for page in pages)
+
+
 def p1_pages(repo: RepoSnapshot) -> dict[Sha256, tuple[OcrPage, ...]]:
     scans = scan_editions()
     return {
@@ -419,7 +426,8 @@ def test_with_p1_and_the_bib_responses_archived_p1_parses_and_the_491_new_pages_
         page.key for page in bib
     }
     assert (sum(len(pages) for pages in p1.values()), len(bib), len(archived)) == (60, 39, 99)
-    plan = plan_parse(ParseSnapshot(repo.index, repo.records, frozenset(), "tool", archived))
+    held = archived | wage_scan_keys(repo)
+    plan = plan_parse(ParseSnapshot(repo.index, repo.records, frozenset(), "tool", held))
     jobs = {
         (scans[job.doc_sha256], job.table): job.word_keys
         for job in plan.parse
@@ -488,7 +496,8 @@ def test_with_the_219_paid_responses_archived_only_the_371_o3_pages_are_missing(
     }
     archived = frozenset(page.key for page in paid | bib)
     assert (len(paid), len(bib), len(archived)) == (60 + 120, 39, 219)
-    plan = plan_parse(ParseSnapshot(repo.index, repo.records, frozenset(), "tool", archived))
+    held = archived | wage_scan_keys(repo)
+    plan = plan_parse(ParseSnapshot(repo.index, repo.records, frozenset(), "tool", held))
     missing = [(page.doc_sha256, page.number, page.turn) for page in plan.ocr_missing]
     assert len(missing) == len(set(missing)) == 371
     assert set(missing) == o3_pages(scans)

@@ -157,6 +157,7 @@ _ARCHIVED_FROM = MappingProxyType(
         Sha256("da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"): 4,
         Sha256("b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb"): 6,
         Sha256("05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"): 6,
+        Sha256("6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"): 8,
     }
 )
 
@@ -171,9 +172,10 @@ class BatchKind(StrEnum):
     DOUBTED
         A sure number with no record that something else on paper contradicts: a ``BLOCK`` sum that
         fails with it and reads no rule cell, or another report, when one prints the figure in sure
-        words and none prints it the same. From the fourth batch on, a sure number of a cash table
-        in whose word OCR read no decimal point is one too, since OCR drops the point of some
-        numbers (QCASH-Q21).
+        words and none prints it the same. A tax of wage by industry is not one for another report's
+        number, since later reports restate it (WAGE-Q47). From the fourth batch on, a sure number
+        of a cash table in whose word OCR read no decimal point is one too, since OCR drops the
+        point of some numbers (QCASH-Q21).
         In the third batch it is a number that the check of the sums reads otherwise, or one that
         `is_told_of` names.
     FREED
@@ -301,8 +303,8 @@ def before_the_panel(repo: RepoSnapshot, cells: Sequence[BatchCell], batch: int)
     record of the cell is gone, a null reading that the batch brought included. A person's record of
     the cell of `is_read_again` stays, since the panel no longer reads it. Gone too are the
     acknowledgments that ``datadesk panel sums`` wrote for a file with such a cell, since it writes
-    them from the values of the batch, and what the checkout gained after the batch
-    (`without_later_additions`).
+    them from the values of the batch, what the checkout gained after the batch
+    (`without_later_additions`), and each reading of a file archived after it.
 
     A cell that takes its value from a record is no rule cell, and its word is no clear word. So
     from the checkout as it stands, the records of a batch would change what the readers of that
@@ -313,7 +315,14 @@ def before_the_panel(repo: RepoSnapshot, cells: Sequence[BatchCell], batch: int)
     for each in cells:
         if each.batch >= batch:
             undone.setdefault((each.cell.name.doc_sha256, each.cell.page), []).append(each)
-    files = tuple(_undo(file, undone) for file in repo.records.files)
+    late = _late_files(batch + 1)
+    files = tuple(
+        _undo(
+            replace(file, readings=tuple(r for r in file.readings if r.doc_sha256 not in late)),
+            undone,
+        )
+        for file in repo.records.files
+    )
     scans = frozenset(sha for sha, _ in undone)
     acks = tuple(
         replace(file, acknowledgments=kept)
@@ -332,9 +341,10 @@ def without_later_additions(repo: RepoSnapshot, batch: int) -> RepoSnapshot:
     `_UNREAD_FROM`'s files for each batch before the one it names, the first drawn with them.
 
     The four reports of FY2007 print actuals that each other and FY2008 repeat. Their proven cells
-    would enter the score's sample, and their numbers the lists of the batches drawn before them. So
-    the index leaves out each file of `_ARCHIVED_FROM` for each batch before the one it names, the
-    first drawn with the file in the archive.
+    would enter the score's sample, and their numbers the lists of the batches drawn before them.
+    The wage report of December 2023 was archived after the seventh batch. So the index leaves out
+    each file of `_ARCHIVED_FROM` for each batch before the one it names, the first drawn with the
+    file in the archive.
 
     Parameters
     ----------
@@ -342,7 +352,7 @@ def without_later_additions(repo: RepoSnapshot, batch: int) -> RepoSnapshot:
         The number of the batch. The places of a file, or the file, stay when the first batch with
         them is an earlier one.
     """
-    late = {sha for sha, first in _ARCHIVED_FROM.items() if first >= batch}
+    late = _late_files(batch)
     index = ArchiveIndex(tuple(each for each in repo.index.versions if each.sha256 not in late))
     gone = {sha for sha, first in _UNREAD_FROM.items() if first >= batch}
     files = tuple(
@@ -362,6 +372,11 @@ def without_later_additions(repo: RepoSnapshot, batch: int) -> RepoSnapshot:
         for file in repo.records.files
     )
     return replace(repo, index=index, records=RepoRecords(files))
+
+
+def _late_files(batch: int) -> frozenset[Sha256]:
+    """Return the files of `_ARCHIVED_FROM` that a batch or a later one is the first drawn with."""
+    return frozenset(sha for sha, first in _ARCHIVED_FROM.items() if first >= batch)
 
 
 def _follows(ack: Acknowledgment, scans: frozenset[Sha256]) -> bool:

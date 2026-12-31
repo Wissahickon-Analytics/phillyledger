@@ -677,7 +677,8 @@ def test_the_scanned_wage_report_needs_the_record_that_gives_it_to_ocr() -> None
     refused = plan_fetch([ok(request, scan, "")], EMPTY, (), NO_RECORDS)
     assert refused.rejections == (Rejection(request, PeriodRefusal.UNREADABLE),)
     text = (WAGE_RECORDS / f"{december.stem()}.toml").read_text(encoding="utf-8")
-    records = load_records([(f"wage_industry/{december.stem()}.toml", text)], EMPTY, frozenset())
+    tables = frozenset({"wage_industry"})
+    records = load_records([(f"wage_industry/{december.stem()}.toml", text)], EMPTY, tables)
     assert isinstance(records, RepoRecords), records
     plan = plan_fetch([ok(request, scan, "")], EMPTY, (), records)
     line = DocumentVersion(scan, december, "20230616104707", (url,), title, None, None)

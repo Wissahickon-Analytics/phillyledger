@@ -20,6 +20,8 @@ from packages.datadesk.tests.shell.fakes import DictCache, DictStore
 from tests.test_bib_history_rows import edition as bib_edition
 from tests.test_bib_history_scans import RUNS as BIB_SCAN_RUNS
 from tests.test_fy2007_pages import FY2007, TABLE_PAGES, WORD_FIXTURES, upright
+from tests.wage_reports import SCAN as WAGE_SCAN
+from tests.wage_reports import WAGE
 
 from checkedtables.kinds import SourceKind
 from checkedtables.refs import Sha256
@@ -41,6 +43,7 @@ HELD_PDFS = {
     "sales_sector": "DATADESK_HELD_SALES_PDFS",
     "wage_residency": "DATADESK_HELD_RESIDENCY_PDFS",
     "rtt": "DATADESK_HELD_RTT_PDFS",
+    "wage_industry": "DATADESK_HELD_WAGE_PDFS",
 }
 # Fact 7 of docs/plans/step-07.md: the P-1 pages of these 20 editions draw their glyphs a quarter
 # turn round, and the reader reads them upright.
@@ -79,6 +82,11 @@ def held_bib_text_fixtures() -> dict[str, bytes]:
     return {
         name: data for name, data in held_fixtures("bib").items() if name not in bib_scan_fixtures()
     }
+
+
+def held_wage_text_fixtures() -> dict[str, bytes]:
+    scans = {f"{report.stem()}.py" for report in WAGE_SCAN}
+    return {name: data for name, data in held_fixtures(WAGE).items() if name not in scans}
 
 
 def stem(edition: str, page: int) -> str:
@@ -141,9 +149,11 @@ def test_each_word_fixture_regenerates_byte_identical(
         shutil.copyfile(REPO / path, root / path)
     for folder in (REGISTRY_PATH, ROWS_PATH, RECORDS_PATH, ACKS_PATH):
         shutil.copytree(REPO / folder, root / folder)
-    held = {"qcmr": held_text_fixtures(), "bib": held_bib_text_fixtures()}.get(
-        series, held_fixtures(series)
-    )
+    held = {
+        "qcmr": held_text_fixtures(),
+        "bib": held_bib_text_fixtures(),
+        WAGE: held_wage_text_fixtures(),
+    }.get(series, held_fixtures(series))
     pages: dict[Sha256, list[int]] = defaultdict(list)
     for name in held:
         module = fixture(name.removesuffix(".py"))
@@ -170,6 +180,7 @@ def test_each_word_fixture_is_the_text_render_fixture_writes_of_its_page() -> No
         "sales_sector": 3,
         "wage_residency": 5,
         "rtt": 8,
+        "wage_industry": 5 + 2,
     }
     assert sum(map(len, held.values())) == len(list(FIXTURES.glob("*.py")))
     for names in held.values():

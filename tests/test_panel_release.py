@@ -28,6 +28,7 @@ from tests.test_panel_reads import (
     cells_of_the_first_batch,
     documents_of_2006,
     documents_of_2007,
+    documents_of_2023,
     first_batch,
     held_deps,
     put_the_earlier_lines_in,
@@ -44,6 +45,7 @@ from tests.test_qcmr_cash import SCAN_BY_EDITION, context, job
 from tests.test_qcmr_cash import scan_document as cash_scan_document
 from tests.test_qcmr_names import CASH, FY2008_Q1, document_of, repo
 from tests.test_registry_data import REPO, versions
+from tests.wage_reports import WAGE
 
 from checkedtables.cells import Amount, Reading
 from checkedtables.kinds import Grade, SourceKind
@@ -780,7 +782,7 @@ def records_that_differ(held: Iterable[Record], ruled: Iterable[Record]) -> dict
 
 KINDS = ("panel", "reading")
 CORRECTED_OF_2007 = "qcmr_2007_03_31_cash_balances_other_funds_m10"  # Decision 69.
-DOCUMENTS_OF = {4: documents_of_2006, 6: documents_of_2007}
+DOCUMENTS_OF = {4: documents_of_2006, 6: documents_of_2007, 8: documents_of_2023}
 
 
 def held_records(root: Path, kind: str = "panel") -> list[Record]:
@@ -862,9 +864,20 @@ def test_the_files_of_2006_end_with_the_records_of_the_rule() -> None:
 
 
 @pytest.mark.enable_socket
-def test_fy2007_records_are_what_decide_prints() -> None:
-    printed = decide_command(held_deps(), repo(), REPO)
+def test_fy2007_records_are_what_decide_prints(tmp_path: Path) -> None:
+    shutil.copytree(PANEL, tmp_path / PANEL_PATH)
+    put_the_earlier_lines_in(tmp_path, 7)
+    printed = decide_command(held_deps(), repo(), tmp_path)
     assert_the_files_end_with(printed, {MARCH: 895, JUNE: 1_510})
+
+
+@pytest.mark.enable_socket
+def test_the_records_of_december_2023_are_what_decide_prints() -> None:
+    printed = decide_command(held_deps(), repo(), REPO)
+    text = (REPO / RECORDS_PATH / WAGE / f"{WAGE}_2023_12_31.toml").read_text(encoding="utf-8")
+    assert text[text.index("[[panel]]") :] == printed
+    counts = {kind: len(each) for kind, each in loads(printed).items()}
+    assert counts == {"panel": 95, "reading": 14}
 
 
 def assert_the_next_batch_is_the_second_pass(first: int, records: int) -> None:

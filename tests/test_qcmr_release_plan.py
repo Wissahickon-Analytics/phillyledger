@@ -9,6 +9,7 @@ from io import StringIO
 from re import findall, split
 
 import pytest
+from packages.datadesk.tests.core.residency import SERIES as RESIDENCY
 from packages.datadesk.tests.core.test_release_plan import (
     blob,
     inputs,
@@ -16,6 +17,7 @@ from packages.datadesk.tests.core.test_release_plan import (
     previous_of,
 )
 from tests.collections_reports import archived
+from tests.tax_reports import BIRT, SALES
 from tests.test_bib_history_checks import checked as bib_texts
 from tests.test_bib_history_release_plan import PINNED_DATA_FILES as BIB_DATA_FILES
 from tests.test_bib_history_release_plan import release as release_2026_12_15
@@ -74,6 +76,7 @@ from tests.test_september_2026 import (
     listed_differences,
     number,
 )
+from tests.wage_reports import WAGE
 
 from checkedtables.cells import Amount, Reading
 from checkedtables.checks.acks import Gate
@@ -89,6 +92,7 @@ from datadesk.core.release.encode import decode_csv, decode_parquet, encode_csv
 from datadesk.core.release.plan import ReleaseBlocked, ReleasePlanned, plan_release
 from datadesk.core.release.proof import Proof
 from datadesk.core.release.rows import ReleaseRow
+from datadesk.core.tables.rtt import DATASET as TRANSFER
 from datadesk.shell.report import render_plan
 from phillyledger.manifest import BlockedEdition, ReleaseId, WithheldCells
 
@@ -96,6 +100,9 @@ PAGE = "batch_2.md"
 P1, BIB, CASH = "qcmr_positions", "bib_obligation_history", "qcmr_cash"
 PUBLISHED = (P1, BIB)
 NEW = (CASH, OBLIGATIONS, PERSONAL_SERVICES)
+ARCHIVED_EDITIONS = Counter(
+    {CITY: 147, SCHOOL: 145, BIRT: 6, SALES: 7, RESIDENCY: 4, TRANSFER: 60, WAGE: 108}
+)
 DATASETS = tuple(sorted((*PUBLISHED, *NEW)))
 # One of the five gates that decision 48 held still stops, and FY2008_GATES in
 # tests/test_obligations_checks.py pins what stops it.
@@ -304,11 +311,26 @@ def held_release_to_fy2026() -> ReleasePlanned:
     return planned_on_2026_12_15(to_fy2026(held_corpus()))
 
 
+def rows_added_by_step_10(release: ReleasePlanned) -> dict[str, int]:
+    return Counter(
+        row.edition_id
+        for dataset in (BIRT, TRANSFER, SALES, WAGE, RESIDENCY)
+        for row in parquet_rows(release, dataset)
+    )
+
+
+def listed_as_added_by_step_10() -> dict[str, int]:
+    page = (REPO / "docs/evidence/step-10/release-diff.md").read_text(encoding="utf-8")
+    lines = findall(r"(?m)^\| `(\S+)` \| ([\d,]+) \|$", page)
+    return {edition: int(rows.replace(",", "")) for edition, rows in lines}
+
+
 @pytest.mark.enable_socket
 def test_every_edition_of_every_dataset_releases() -> None:
-    checked = (*held_corpus(), *archived(CITY).values(), *archived(SCHOOL).values())
     every = {(each.dataset, each.version.edition.id()) for each in check_all([], repo())}
-    assert len(every) == 343 + 147 + 145
+    assert len(every) == 343 + ARCHIVED_EDITIONS.total()
+    read = (edition for series in ARCHIVED_EDITIONS for edition in archived(series).values())
+    checked = (*held_corpus(), *read)
     assert sorted(gates(checked)) == sorted(every)
     assert Counter(d for (d, _), passes in gates(checked).items() if passes) == {
         P1: 79,
@@ -316,11 +338,11 @@ def test_every_edition_of_every_dataset_releases() -> None:
         CASH: 81,
         OBLIGATIONS: 80,
         PERSONAL_SERVICES: 81,
-        CITY: 147,
-        SCHOOL: 145,
+        **ARCHIVED_EDITIONS,
     }
     release = planned_as_graded(checked)
     assert_each_passing_gate_releases_and_the_others_are_left_out(checked, release, HELD)
+    assert rows_added_by_step_10(release) == listed_as_added_by_step_10()
     before = held_release_to_fy2026()
     assert_the_published_datasets_keep_their_files_and_the_new_ones_are_added(before)
     assert_it_holds_the_pinned_files(before, {**FILES_2026_12_28, **O3_FILES_2026_12_28})

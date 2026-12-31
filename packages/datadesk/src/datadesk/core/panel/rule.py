@@ -715,13 +715,16 @@ def _new_id(name: CellName, stem: str) -> str:
 
     A cash table's name says its grid, so the id leaves that part of the row key out. The section
     or department comes first, then the line and the metric, or the breakdown of a Table P-1 row,
-    as the page prints them.
+    as the page prints them. A report of wage by industry prints one row in two windows, so the id
+    names the window, as ``wage_industry_2023_12_31_quarter_education_pct_current``.
     """
-    table = name.table.partition("|")[0]
+    table, *windows = name.table.split("|")
+    of = [] if stem.startswith(table) else [_ID_TABLES.get(table, table.removeprefix("qcmr_"))]
+    of += [window.partition("=")[2] for window in windows]
     parts = {part: value for part, value in RowKey.parse(name.row_key).parts if part != "grid"}
     order = sorted(parts, key=lambda part: (part in {"breakdown", "line", "metric"}, part))
     row = [parts[part].removeprefix("phl_dept_") for part in order]
-    return "_".join((stem, _ID_TABLES.get(table, table.removeprefix("qcmr_")), *row, name.column))
+    return "_".join((stem, *of, *row, name.column))
 
 
 def failing_blocks(decision: Decided) -> tuple[str, ...]:

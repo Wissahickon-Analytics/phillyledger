@@ -74,6 +74,7 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
         load_row_schema("qcmr_positions", text(ROWS_FILE)),
         load_row_schema("rtt", text(f"{ROWS_PATH}/rtt.toml")),
         load_row_schema("sales_sector", text(f"{ROWS_PATH}/sales_sector.toml")),
+        load_row_schema("wage_industry", text(f"{ROWS_PATH}/wage_industry.toml")),
         *(
             load_row_schema(
                 f"wage_residency_{page}", text(f"{ROWS_PATH}/wage_residency_{page}.toml")
@@ -95,6 +96,7 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
             "wage_residency_summary",
             "wage_residency_detail",
             *(rtt.table_name(era.name) for era in rtt.ERAS),
+            "wage_industry",
         }
     )
     assert repo.records == load_records(texts(RECORDS_PATH), repo.index, tables)
@@ -102,7 +104,7 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
         "qcmr": 34,
         "bib": 8,
         "collections": 7,
-        "wage": 2,
+        "wage": 6,
         "rtt": 42,
     }
     assert (ACKS_FILE, text(ACKS_FILE)) in texts(ACKS_PATH)
@@ -266,6 +268,7 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
         ("rtt", "rtt_2022_12_31"),
         ("rtt", "rtt_2023_03_31"),
         ("rtt", "rtt_2025_03_31"),
+        ("wage_industry", "wage_industry_2022_03_31"),
         ("wage_residency", "wage_residency_2020_12_31"),
         ("wage_residency", "wage_residency_2021_12_31"),
         ("wage_residency", "wage_residency_2022_12_31"),

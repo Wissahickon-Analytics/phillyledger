@@ -177,3 +177,97 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   `test_last_years_cells_meet_this_years_prior_columns` in `tests/test_held_reports.py`.
 - **The repeated quarter is 1,064 checks, not 1,176** (December 30, 2026, S10-D). Fact 8 of the plan
   counts the 112 cells of the voided lines too, whose dashes keep no value and which no check reads.
+- **`dedupe_overprint` drops a piece that has letters, and keeps a mark that a joined label and its
+  copy both print** (December 30, 2026, S10-E, WAGE-Q43). It moved to `core/tables/common.py` as the
+  plan says. Page 3 of January 2016 lost the `&` of `Nursing & Personal Care Facilities`, as a piece
+  of the joined `Nursing&Personal` that is dropped too. So no word is a piece of a joined label. The
+  plan binds that page's total to the label `Total from Taxpayer p y Database (TIPS)`, which the
+  page does not show, so the `p` and the `y` over `Taxpayer` are pieces like any other. The 804
+  cached pages of the City and School collections give the same words with the old rule and the new
+  one. `test_a_piece_of_a_label_is_dropped_and_a_mark_under_a_joined_one_stays` in
+  `tests/test_wage_industry.py`. Design section 5.3.
+- **`period_kind` takes no notes** (December 30, 2026, S10-E). It gives no way to say which note it
+  used, and an unused note blocks. So `parse` corrects the captions of the four taxes from the
+  `HEADER_MISPRINT` notes of the page first, gives `period_kind` the first one, and holds the year
+  over each. Such a note names the whole caption, as `Oct-Dec 2023` for `Oct-Dec 2022`.
+  `test_a_note_corrects_the_caption_that_the_window_is_read_from` in `tests/test_wage_industry.py`.
+  Design section 3.2.
+- **Four more tables print wrong captions over their taxes** (December 30, 2026, S10-E, WAGE-Q31, a
+  choice of the build). The dossier names the scan of December 2023 alone. Table 2 of December 2022
+  prints `Oct-Dec 2023` to `2020` and Table 2 of December 2025 `Oct-Dec 2026` to `2023`, each year
+  one too late. Table 3 of August and of September 2014 is titled `Calendar Year to Date` and prints
+  the month, as `Aug 2014`. The FAMIS totals stand under the right captions in other reports, and
+  each note quotes them. So the cells publish under the window and the years of the title and the
+  file.
+- **The four sums of March 2022 are acknowledged as the City's own split of U of Penn** (December 30,
+  2026, S10-E, WAGE-Q46, a choice of the build). In both tables the lines of Education fall short of
+  its total, and the lines of Health and Social Services exceed theirs by as much: 15,976,557 for the
+  year to date, and 10,242,534 and 10,242,533 for the quarter. Each page notes that U of Penn's
+  revenues are "allocated between college and hospital based on historical data". So each reason
+  quotes the note and calls two different splits the likely cause, since the page does not say so.
+  One record holds the two sums of a table.
+  `test_the_acknowledgments_cover_the_four_sums_that_fail_and_no_other` in `tests/test_wage_names.py`.
+- **A growth is dated by the taxes it divides, not by its own caption** (December 30, 2026, S10-E, a
+  choice of the build). 47 tables print the three growth years one too early, such as the three
+  tables of April 2016, and 15 more print a wrong year over the annual growth or the difference.
+  Each of the 64,800 growths of the 300 tables was computed from the taxes beside it. Each is what
+  taxes within half a dollar of the printed ones give. In four the printed taxes themselves give
+  another tenth, as in Unclassified Accounts of March 2021, which prints 1682.4% where they give
+  1,682.34%. The dataset says in a note that a growth follows from its taxes. The other choice is a
+  note for each caption.
+- **The parser reads the heading over the three growths** (December 30, 2026, S10-E). `ColumnSpec.group`
+  is the kit's way to put a heading over several columns in each caption, and it reads none of the
+  300 tables right. It needs rules that bound the heading's own columns. 220 pages rule off all nine
+  columns together, 78 the labels alone, and the two pages of the scan have no rules. So 235 captions
+  take `3-Yr Annualized Difference` too, and 65 tables stop. The parser takes the words over the
+  lanes of the growths instead, and the kit stays as it is. The change moves the 900 captions of
+  growths and nothing else. `test_each_fixture_page_cuts_the_cells_of_its_labeled_file` in
+  `tests/test_wage_industry.py`. Design section 6.1.
+- **`July-September` over `Jul - Sep 2021` is a quarter** (December 30, 2026, S10-E, WAGE-Q20,
+  WAGE-Q24, a choice of the build). Table 1 of September 2021 names months and no year to date, and
+  its captions do not say FYTD. September 2024 prints the same title over FYTD 2025, and there it is
+  the fiscal year to date. The two windows hold the same three months, so the amounts are the same.
+  The other choice is to call it a year to date, against its captions.
+- **The parser cuts apart captions that a page prints with no space between them** (December 31, 2026,
+  S10-E, found by the root). Table 3 of September 2014 prints `2012(September` and `14-11)(September`,
+  and three captions published garbled. The captions of the other 299 tables do not change.
+  `test_captions_that_the_page_prints_with_no_space_between_them_are_read_apart` in
+  `tests/test_wage_industry.py`.
+- **The tests of the wage reports have files of their own** (December 30, 2026, S10-E). The plan puts
+  clause P1 in `tests/test_tax_names.py` and N1 in `tests/test_held_reports.py`. Three layers were
+  written at once, so both are in `tests/test_wage_names.py`, under the names of the plan.
+- **P1 holds the value, unit and year of each release row, for wage by industry and realty transfer**
+  (December 31, 2026, S10-E, from the review). The test compared printed text alone, so it missed
+  37,584 cells of wage by industry and 4,336 of realty transfer that the old release gives another
+  year. It dates each growth by its report and a quarter after June by its calendar year. It also
+  gives no value to 153 dashes that we publish as zero, and it holds the 1,176 quarter totals of the
+  monthly grid, which we leave out. `docs/evidence/resolved/wage_industry.tsv` and `rtt.tsv` list
+  each cause with its count, in a new column `field`. The old release gives every cell of a column of
+  a table one year. So a baseline takes one line for each table, `value_year`, with the year of each
+  column. Its number is always the one its text prints, so no value is stored. Weighed: a year beside
+  each of the 170,276 cells.
+  The second round added the unit: 9,380 counts of realty transfer are `transactions` here and
+  `count` there, and every other unit is the same. It also holds a dash to zero and a cell that the
+  old release leaves out to its own print, and the page that a cause cites must show the cause.
+  `test_every_cell_of_the_archived_reports_matches_the_old_release` in `tests/test_wage_names.py` and
+  `test_every_cell_of_the_archived_transfer_reports_matches_the_old_release` in
+  `tests/test_tax_names.py`.
+- **The panel reads 109 growths of the scan of December 2023** (December 31, 2026, S10-E, WAGE-Q15,
+  from the review). OCR read 95 of them under the floor of confidence and read the point of 14 as a
+  comma. The build gave each a record with no value, and hard rule 4 gives them to the panel, so
+  batch 8 holds the 109. The rule publishes the 95 as uncertain and leaves the 14 blank. It takes no
+  value from a model's read of a percent, since `parse_read` knows no percent sign, so each of the 95
+  stands on OCR's read alone. A change of that is a change of the rule, which is the owner's (stop 7
+  of the standing go), and a later release can replace each record under its id.
+  Batches 4 and 6 also hold each sure number that every other report prints otherwise. Batch 8 leaves
+  out the 384 taxes that this would add, since later reports restate the taxes (WAGE-Q47) and every
+  sum of the scan passes. The other choice is to read those too, in 20 more calls for each model and
+  run. The batch has no page of its own, since `panel page` would list each restated tax as a figure
+  that another report prints otherwise, and the records give each grade.
+  `test_the_eighth_batch_is_each_growth_that_ocr_left_unread` in `tests/test_panel_reads.py`, and
+  `test_the_records_of_december_2023_are_what_decide_prints` in `tests/test_panel_release.py`.
+  Design section 16.6.
+- **A panel record's id names the window of its table** (December 31, 2026, S10-E). The report of
+  December 2023 prints one row in two windows, so two records took one id. No table of an earlier
+  batch has a window, so no earlier id changes. `_new_id` in `core/panel/rule.py`, and
+  `test_the_panel_records_are_the_rule_s_and_no_other` in `tests/test_panel_release.py`.

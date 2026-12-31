@@ -10,6 +10,7 @@ from tests.test_fy2007_pages import JUNE, MARCH, P1, PAGES, checked_fy2007
 from tests.test_panel_batch import O2, Q2, made_up
 from tests.test_panel_reads import (
     PANEL,
+    WAGE_SCAN,
     batch,
     batch_cells,
     checked_in,
@@ -301,7 +302,8 @@ def test_the_page_keeps_the_unread_places_once_a_batch_is_drawn_with_them() -> N
     fourth, _ = made_up_fourth_batch()
     left = piece_repo(repo(), fourth)
     archived = {version.edition.id() for version in repo().index.versions}
-    assert archived - {version.edition.id() for version in left.index.versions} == {MARCH, JUNE}
+    late = archived - {version.edition.id() for version in left.index.versions}
+    assert late == {MARCH, JUNE, WAGE_SCAN}
     assert replace(left, index=repo().index) == repo()
 
 

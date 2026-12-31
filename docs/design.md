@@ -3930,7 +3930,6 @@ def checks_for(era: str, period: Period) -> CheckSet: ...
 STACKED_LABELS: Period    # July 2014 to November 2015 (MCITY-Q20, MSCH-Q30)
 def read_statement(table: str, eras: tuple[Era, ...], doc: Document,
                    ctx: ParseContext) -> ParseResult: ...    # step 9 (S9-E): parse of both (5.3)
-def dedupe_overprint(page: Page) -> Page: ...           # removes words, never creates them (5.3)
 def split_welds(page: Page) -> Page: ...                # step 9 (S9-C), as the next one: the parts
                                                         # split_numeric_runs gives of each word
 def opens_known_row(schema: RowSchema) -> Callable[[Line], bool]: ...    # step 9 (S9-D): a line
@@ -4007,8 +4006,10 @@ def cross_checks(tables: Sequence[Table]) -> CheckSet: ...
 
 
 # datadesk/core/tables/wage_industry.py
-def period_kind(title: str, header: str, version: DocumentVersion,
-                notes: Sequence[EditionNote]) -> tuple[Window, Period] | Finding: ...
+def period_kind(title: str, header: str, version: DocumentVersion
+                ) -> tuple[Window, Period] | Finding: ...
+    # the window of the title and its days. `header` is the first tax's caption, as a
+    # HEADER_MISPRINT note of its page corrects it (step 10, S10-E)
 
 
 # datadesk/core/tables/bib_revenue_schedule.py
@@ -5704,6 +5705,7 @@ def join_wrapped_labels(raws: Sequence[RawRow], is_banner: Callable[[str], bool]
 
 
 # datadesk/core/tables/common.py (BH-C: the first table to use it is no supplemental one)
+def dedupe_overprint(page: Page) -> Page: ...           # removes words, never creates them (5.3)
 def link_departments(rows: Sequence[KeyedRow], ctx: ParseContext, slot: str,
                      table: str) -> tuple[tuple[KeyedRow, ...], tuple[Finding, ...]]: ...
     # resolves each distinct slot value once, as the label of the row that opened it, as a
@@ -5904,9 +5906,9 @@ What the module shows (step 9, S9-D, from a run over the 143 saved reports):
 - `dedupe_overprint` removes, and never creates, words. It drops three shapes on one line, each only
   where one word covers nine tenths of the other's box (step 9, S9-C). One is a twin with the same
   text without its commas, points and colons, as TAX under "TAX:" (S9-E, MSCH-Q25). Another is a
-  piece with no letter of a word that is printed whole over it. The third is a label painted
-  without spaces, whose letters equal those of the words it covers ("PICAWAGETAX" over "PICA",
-  "WAGE", "TAX"). When such a label prints a mark that those words lack, it takes their spaces and
+  piece of a word that is printed whole over it, as the "p" over "Taxpayer" (step 10, WAGE-Q43).
+  The third is a label painted without spaces, whose letters equal those of the words it covers
+  ("PICAWAGETAX" over "PICA", "WAGE", "TAX"), and no word is a piece of it. When such a label prints a mark that those words lack, it takes their spaces and
   they are dropped, so "ALLOTHERLOCALNON-TAXES" keeps its hyphen. No saved file prints an amount
   inside a label span, so none is looked for (MCITY-Q18).
 - A label may print over the number columns or be one word with its number (MCITY-Q62, MSCH-Q40).
@@ -6279,7 +6281,7 @@ Column eras per table, as they will be declared:
 | QCMR O-3 | `in_year` ("YEAR TO DATE" and "Departmental Projection"; eleven columns), `year_end` ("Departmental Projection", excludes "YEAR TO DATE"; eight columns, in every Q4 from FY2011); the captions choose the form, never the quarter (step 8, fact 19). Each form has a second era, `in_year_qualified` and `year_end_qualified`, whose signature adds "Original" or "Current" and whose target is `Original Target Budget` or `Current Target Budget`; the first two exclude those words (section 6.2). The three prior years share the caption `FY nn Year End Actual`, `FY nn Unaudited Actual` or `FY nn Actual`, bind left to right, and must print the three years before the edition's; the projection is `Year End Departmental Projection`. A column's caption is the words printed over its own values, and the projection's two differences add the heading `Departmental Projection (Over) Under`, printed once over both, as their group, as O-2's do. `YEAR TO DATE`, `FULL YEAR` and the fiscal year join no caption | none: all 50 text editions print the three prior years, so FY-3 and FY-2 wait for a scan that lacks one (S8-H) | QOBL-Q28, Q30, Q31 |
 | QCMR P-1 | `p1_ten_columns`, from January 1, 2007. The two reports of 2006 print the General Fund alone, in the columns of Table O-3, and match no era | none | QPOS-Q01, Q39 |
 | Collections, City and School | `ordinary`, `june_close` ("NET ACCRUALS") | final, budget, current estimate, revised | MCITY-Q14 to Q16, MSCH-Q09 to Q13 |
-| Wage by industry | `nine` | none; the period kind comes from the title | WAGE-Q19, Q23 |
+| Wage by industry | `nine` ("3-Yr Annualized"). The caption of each of the three growths starts with the heading over them, such as `12-Month Growth Rate (Jan - Jan)`, which the parser reads from the line that prints 3-Yr Annualized (step 10, S10-E) | none; the period kind comes from the title, and from the caption where the title names months alone | WAGE-Q19, Q23, Q24 |
 | Wage residency, each of its two tables | `first` (10 columns on the summary and 16 on the detail), `rolling` (17 and 18). The 2023 file has no detail page, so it gives the summary alone | none | WAGE-Q52, Q54 |
 | BIRT | `two_halves` (8 columns, or the 4 of the left half) | the four columns of the right half: a file of an odd count of years ends on a page of one half | BSALES-Q23, Q54 |
 | Sales | `three` and `eleven` (growth captions) | none | BSALES-Q35 |
@@ -7526,13 +7528,13 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `core/release/plan.py` | `PreviousRelease`, `ReleaseInputs`, `PointerAbsent`, `PointerAt`, `PointerMove`, `ReleaseFile`, `ReleasePlan`, `ReleasePlanned`, `ReleaseBlocked`, `plan_release`, `PanelNotes`, `Approval`, `approval_problem`, per-edition withholding | 210 |
 | `core/articles.py` | `ArticleFigure` records and `recompute_figures` against a pinned release (section 18) | 80 |
 | `core/tables/catalog.py` | `TableEntry`, `TABLES`, `entry`, `series_of` | 90 |
-| `core/tables/common.py` | what tables of several families share: `link_departments`, `AnnualTable`, `lanes_from_labels`, `read_annual` | 59 |
+| `core/tables/common.py` | what tables of several families share: `dedupe_overprint`, `link_departments`, `AnnualTable`, `lanes_from_labels`, `read_annual` | 59 |
 | `core/tables/qcmr_common.py` | QCMR band test and quarter helpers | 60 |
 | `core/tables/qcmr_cash.py` | cash page 1 grids, `split_grids`, `month_kind`, `find_balance_page`, page 2 | 225 |
 | `core/tables/qcmr_obligations.py` | O-2 | 120 |
 | `core/tables/qcmr_personal_services.py` | O-3, `block_schema` and the typed reader of notes | 170 |
 | `core/tables/qcmr_positions.py` | P-1 (section 5.1) | 90 |
-| `core/tables/collections_common.py` | `read_statement`, `dedupe_overprint`, `split_welds`, `lift_label_words`, `attach_stacked_labels`, `join_displaced_cells`, `orphan_findings`, `whole_captions`, `caption_year_findings`, `money_measures` | 170 |
+| `core/tables/collections_common.py` | `read_statement`, `split_welds`, `lift_label_words`, `attach_stacked_labels`, `join_displaced_cells`, `orphan_findings`, `whole_captions`, `caption_year_findings`, `money_measures` | 170 |
 | `core/tables/collections_city.py` | City (section 5.3) | 130 |
 | `core/tables/collections_school.py` | School | 120 |
 | `core/tables/wage_industry.py` | wage by industry, `period_kind` | 130 |
@@ -7855,6 +7857,7 @@ the 438 inherent quirks of `docs/evidence/coverage.tsv`, with the number each ca
 | `checkedtables.text.normalize_label` | 3 | BSALES 2, SUPOP 1 |
 | `datadesk.core.periods.fiscal_period` | 2 | WAGE 2 |
 | `datadesk.core.tables.bib_revenue_schedule.parse` | 3 | BIB 3 |
+| `datadesk.core.tables.common.dedupe_overprint` | 3 | MCITY 1, MSCH 2 |
 | `datadesk.core.tables.qcmr_personal_services.block_schema` | 3 | QOBL 3 |
 | `datadesk.core.tables.qcmr_personal_services.parse` | 3 | ENT 2, VAL 1 |
 | `datadesk.core.tables.rtt.split_zones` | 4 | ENT 1, RTT 3 |
@@ -7886,7 +7889,6 @@ the 438 inherent quirks of `docs/evidence/coverage.tsv`, with the number each ca
 | `datadesk.core.release.rows.to_release_rows` | 1 | BSALES 1 |
 | `datadesk.core.rowschemas.schema_for` | 1 | MSCH 1 |
 | `datadesk.core.tables.collections_city.checks_for` | 1 | MCITY 1 |
-| `datadesk.core.tables.collections_common.dedupe_overprint` | 1 | MCITY 1 |
 | `datadesk.core.tables.collections_school.parse` | 1 | MSCH 1 |
 | `datadesk.core.tables.qcmr_cash.find_balance_page` | 1 | QCASH 1 |
 | `datadesk.core.measures.scope_for` | 1 | QCASH 1 |
@@ -8915,8 +8917,13 @@ unpublished (decision 59), so no batch of the checkout holds a cell of it.
   archived after batch 3, and their Table O-3 prints actuals that FY2008 repeats, so with them the
   score cells, the reports that batches 2 and 3 name and `other_figures.tsv` would change
   (`docs/plans/fy2007.md`, shape 6). `_ARCHIVED_FROM` names the two files with batch 4, and the
-  checkout that `before_the_panel` gives for a batch before it holds neither in its index. It names
-  the two reports of 2007 with batch 6, since their envelopes came after batch 5 was decided.
+  checkout that `before_the_panel` gives for a batch before it holds neither in its index, and no
+  record of a reading of them. It names the two reports of 2007 with batch 6, since their envelopes
+  came after batch 5 was decided, and the wage report of December 2023 with batch 8, the first after
+  its envelopes (step 10). Batch 8 is the 109 growths of that report that OCR left unread. It holds
+  no tax that another report prints otherwise, since later reports restate the taxes (WAGE-Q47). The
+  rule grades 95 of them uncertain and leaves 14 blank. A model's read of a percent gives no value,
+  since `parse_read` knows no percent sign.
 - **The second pass of a later piece comes straight from its sums, with no check.** In the piece of
   FY2008 Q2 the check read as held five numbers that the sums pointed to, and the panel then gave
   each another. `second_pass` gives each number that `unread_operands` names, less the score cells

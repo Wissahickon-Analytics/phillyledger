@@ -158,7 +158,7 @@ MCITY-Q14	checkedtables.columns.bind_columns	Current estimate and prior-year bud
 MCITY-Q15	checkedtables.columns.bind_columns	Revised budget is an optional ColumnSpec.
 MCITY-Q16	checkedtables.columns.choose_era	CLOSE era chosen by "NET ACCRUALS" caption.
 MCITY-Q17	checkedtables.checks.dsl.CheckSet	Declared July check: month equals FYTD; equal neighbours are never deduplicated by value.
-MCITY-Q18	datadesk.core.tables.collections_common.dedupe_overprint	Removes overlapping same-text and comma-less twins, the pieces of a number printed whole over them, and labels painted without the spaces of the words they cover. A label that alone prints a hyphen stays and takes their spaces. Never creates a word.
+MCITY-Q18	datadesk.core.tables.common.dedupe_overprint	Removes overlapping same-text and comma-less twins, the pieces of a number printed whole over them, and labels painted without the spaces of the words they cover. A label that alone prints a hyphen stays and takes their spaces. Never creates a word.
 MCITY-Q19	checkedtables.rows.stray_findings	A twin in a neighbouring lane either lexes Unreadable or leaves a numeric stray, both blocking.
 MCITY-Q20	datadesk.core.tables.collections_common.attach_stacked_labels	Runs only inside STACKED_LABELS, 2014-07 to 2015-11. Outside the window an amount-only line under a heading is an orphan finding.
 MCITY-Q21	checkedtables.rows.Truncation	RowSchema.truncation=UNIQUE_PREFIX: a printed prefix of exactly one label matches, after exact and squashed stages fail, with a WARN finding naming the full label. opens_known_row opens a page at such a label.
@@ -216,8 +216,8 @@ MSCH-Q21	checkedtables.rows.Truncation	Clipped totals match by unique prefix or 
 MSCH-Q22	datadesk.core.tables.collections_school.checks_for	match_rows joins the two lines of the label. settlements_add_to_use_and_occupancy holds the second total to the first and the settlements, and the row adds into nothing.
 MSCH-Q23	datadesk.core.rowschemas.schema_for	The PILOT RowDef carries the June 2020 label bound to that sha, and the misc RowDef lists that sha in absent_editions, so it is neither required nor ambiguous. That the row holds both lines is not in its key.
 MSCH-Q24	datadesk.core.tables.collections_school.checks_for	PlusIfPrinted leaves a line that prints a dash out of the sum of TOTAL REVENUE. The dash gives no value, but in August 2026, where a DashRule makes the month zero.
-MSCH-Q25	datadesk.core.tables.collections_common.dedupe_overprint	The second print is dropped, and a label's second print that lacks its colon too.
-MSCH-Q26	datadesk.core.tables.collections_common.dedupe_overprint	As MSCH-Q25. The budget reads 7,500,000.
+MSCH-Q25	datadesk.core.tables.common.dedupe_overprint	The second print is dropped, and a label's second print that lacks its colon too.
+MSCH-Q26	datadesk.core.tables.common.dedupe_overprint	As MSCH-Q25. The budget reads 7,500,000.
 MSCH-Q29	checkedtables.lex.lex_cell	As MSCH-Q49.
 MSCH-Q30	datadesk.core.tables.collections_common.attach_stacked_labels	Same join as City, inside the one STACKED_LABELS window. The 17 reports to November 2015 stack their labels and no later one does.
 MSCH-Q32	checkedtables.checks.dsl.FirstPresent	FirstPresent(budget_columns(end)) picks the revised budget when the column is printed, even if the cell is unusable; that gives MISSING_OPERAND.
@@ -519,7 +519,7 @@ WAGE-Q10	DATA:SourceCatalog	A [[source.mistitled]] record gives each of the thre
 WAGE-Q11	DATA:SourceCatalog	Two [[source.capture]] records and one [[source.held]] record name the older reports. Each must pass confirm_period.
 WAGE-Q13	datadesk.core.listings.parse_listing	URL stamp is ordering evidence only, never the period.
 WAGE-Q14	datadesk.core.fetch.confirm_period	Bytes must print the listed months and FY.
-WAGE-Q15	DATA:WordSourcePlan	2023_12 is given to OCR whole, so its index line holds no printed period.
+WAGE-Q15	DATA:WordSourcePlan	2023_12 is given to OCR whole, so its index line holds no printed period. 109 of its growths stay blank, each by a [[reading]] record.
 WAGE-Q19	datadesk.core.tables.wage_industry.period_kind	Period kind from the title per table.
 WAGE-Q20	datadesk.core.tables.wage_industry.period_kind	The title decides month or quarter; ambiguity is a finding.
 WAGE-Q22	datadesk.core.tables.wage_industry.parse	Pages without a table title are skipped.
@@ -527,19 +527,19 @@ WAGE-Q23	datadesk.core.tables.wage_industry.period_kind	Table number is evidence
 WAGE-Q24	datadesk.core.tables.wage_industry.period_kind	Header line "FYTD" sets the period kind when the title has none.
 WAGE-Q25	datadesk.core.tables.wage_industry.period_kind	Title regexes cover spacing and wording variants.
 WAGE-Q26	datadesk.core.tables.wage_industry.parse	A bare Table 2 must match a declared type or it is a finding.
-WAGE-Q29	checkedtables.pages.only_run	Two runs of one type are a finding.
-WAGE-Q31	DATA:EditionNote	HEADER_MISPRINT note for 2023_12 Table 2.
+WAGE-Q29	datadesk.core.tables.wage_industry.parse	A second table of one window fails the file. None of the 107 files with a text layer prints one.
+WAGE-Q31	DATA:EditionNote	HEADER_MISPRINT notes for Table 2 of 2022_12, 2023_12 and 2025_12, and for Table 3 of 2014_08 and 2014_09.
 WAGE-Q33	datadesk.core.tables.wage_industry.period_kind	FYTD value year is the fiscal year printed; no special case needed.
 WAGE-Q34	datadesk.core.periods.fiscal_period	Basis per period kind.
-WAGE-Q35	datadesk.core.tables.wage_industry.period_kind	Printed range must agree with the assigned period, else a finding that needs a note.
+WAGE-Q35	datadesk.core.tables.wage_industry.period_kind	The first and last month of the title must be the period's, else the file fails.
 WAGE-Q36	checkedtables.pages.slice_body	Body runs to the last total label.
-WAGE-Q37	checkedtables.columns.NumberFormat	PercentSign.OPTIONAL.
+WAGE-Q37	checkedtables.columns.NumberFormat	PercentSign.REQUIRED: every growth of the 107 files with a text layer prints its sign.
 WAGE-Q38	DATA:RowSchema	Parents and sub-industries with parent links.
 WAGE-Q39	checkedtables.table.Additivity	Sub-industries are BREAKDOWN rows, additivity COMPONENT.
 WAGE-Q40	checkedtables.table.Additivity	Database total TOTAL, FAMIS total MEMO.
 WAGE-Q41	DATA:RowSchema	Alternate labels.
 WAGE-Q42	DATA:RowSchema	Alternate labels.
-WAGE-Q43	checkedtables.rows.match_rows	Damaged labels fail matching until an edition-bound label is declared.
+WAGE-Q43	datadesk.core.tables.common.dedupe_overprint	The second print of a word and the pieces printed over it are dropped. A label still damaged fails matching.
 WAGE-Q44	checkedtables.text.parse_label	"see note" split off as a mark.
 WAGE-Q45	checkedtables.rows.match_rows	Wage schema is its own scope.
 WAGE-Q46	DATA:Acknowledgment	Equal and opposite residuals pinned once the parent check runs.

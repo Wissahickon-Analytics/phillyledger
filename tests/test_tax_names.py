@@ -5,6 +5,7 @@ from collections import Counter, defaultdict
 from collections.abc import Iterable, Iterator
 from csv import DictReader
 from datetime import date
+from decimal import Decimal
 from functools import cache
 from hashlib import sha256
 from json import loads
@@ -14,6 +15,7 @@ from typing import Any
 import pyarrow.parquet as pq
 import pytest
 from packages.datadesk.tests.core import residency
+from packages.datadesk.tests.core.editions import repo
 from packages.datadesk.tests.core.residency import DETAIL, SUMMARY
 from pyarrow import BufferReader
 from tests.collections_reports import archived
@@ -27,6 +29,8 @@ from tests.test_rtt import checked as checked_transfers
 from checkedtables.cells import Blank, Cell, Dash
 from checkedtables.table import RowKind, Table
 from datadesk.core.checks.run import CheckedEdition
+from datadesk.core.release.plan import edition_rows
+from datadesk.core.release.rows import ReleaseRow
 from datadesk.core.tables.rtt import DATASET as RTT
 
 OLD_NAMES = {
@@ -36,12 +40,12 @@ OLD_NAMES = {
     DETAIL: "wage_tax_residency",
     RTT: "realty_transfer_tax",
 }
-OLD_CELLS_AND_ROWS = {
+OLD_CELLS_AND_LINES = {
     BIRT: (7_140, 945),
     SALES: (1_884, 408),
     SUMMARY: (3_233, 212),
     DETAIL: (2_755, 159),
-    RTT: (24_476, 2_918),
+    RTT: (24_476, 2_918 + 252),
 }
 # RTT-Q32: a property table prints Mixed Use twice from September 2024, under Non-residential and
 # under Residential, with other numbers on each line. The old release names both lines alike.
@@ -74,6 +78,8 @@ OF_RESIDENCY = {
     for back, at in enumerate(years)
     for old, name in names.items()
 }
+YEARS_OF_COLUMNS = "value_year"
+APART = {-1: "a year earlier", 1: "a year later", 2: "two years later"}
 IN_DETAIL_ALONE = ("accounts", "nonresident", "resident")
 OF_TRANSFER = {
     "period_actual": "",
@@ -167,13 +173,52 @@ def column_of(series: str, table: str, cell: dict[str, Any]) -> str:
     return COLUMNS[series][cell["column_tag"], cell["column_role"], place]
 
 
+def number_in(text: str) -> Decimal | None:
+    digits = re.sub(r"[^\d.]", "", text)
+    if not digits:
+        return None
+    return -Decimal(digits) if text.startswith(("-", "(")) else Decimal(digits)
+
+
+def old_text(cell: dict[str, Any]) -> str:
+    """Return an old cell's text, which gives the number that the old release publishes."""
+    value = None if cell["value"] is None else Decimal(str(cell["value"]))
+    assert number_in(cell["value_text"]) == value, cell
+    return cell["value_text"]
+
+
+def old_unit(column: str) -> str:
+    """Return the unit that the old release gives every cell of a transfer or a wage column."""
+    if "pct" in column or column == "annualized":
+        return "percent"
+    return "count" if column.startswith("records") else "USD"
+
+
+def year_line(at: tuple[str, str], columns: Iterable[str], cells: Iterable[tuple[str, int]]) -> str:
+    """Return the line of a baseline with the year that the old release gives each column."""
+    years = unique(sorted(set(cells)))
+    held = (str(years.get(column, "")) for column in columns)
+    return "\t".join((*at, "", YEARS_OF_COLUMNS, *held))
+
+
+def transfer_years(name: str, cells: Iterable[dict[str, Any]]) -> Iterator[str]:
+    tables: dict[tuple[str, str], list[tuple[str, int]]] = defaultdict(list)
+    for cell in cells:
+        at = edition_and_table(RTT, name, cell)
+        column = column_of(RTT, at[1], cell)
+        assert cell["value_unit"] == old_unit(column), cell
+        tables[at].append((column, cell["value_year"]))
+    for at, years in tables.items():
+        yield year_line(at, header(RTT)[4:], years)
+
+
 def baseline_lines(series: str, name: str, cells: list[dict[str, Any]]) -> Iterator[str]:
     rows: dict[tuple[int, int, int], list[dict[str, Any]]] = defaultdict(list)
     for cell in cells:
         rows[cell["source_page"], cell["table_index"], cell["row_index"]].append(cell)
     for _, row in sorted(rows.items()):
         edition, table = edition_and_table(series, name, row[0])
-        texts = unique((column_of(series, table, cell), cell["value_text"]) for cell in row)
+        texts = unique((column_of(series, table, cell), old_text(cell)) for cell in row)
         ((entity, label),) = {(cell["entity_id"], cell["label"]) for cell in row}
         printed = (texts.get(column, "") for column in header(series)[4:])
         yield "\t".join((edition, table, entity, label, *printed))
@@ -196,8 +241,10 @@ def baseline_bytes(folder: Path, series: str) -> bytes:
             kind = series.replace("wage_residency", "wage_tax_residency")
             old = [cell for cell in old if cell["table_type"] == kind]
         lines += baseline_lines(series, name[1], old)
+        if series == RTT:
+            lines += transfer_years(name[1], old)
         cells += len(old)
-    assert (cells, len(lines) - 1) == OLD_CELLS_AND_ROWS[series]
+    assert (cells, len(lines) - 1) == OLD_CELLS_AND_LINES[series]
     return "".join(f"{line}\n" for line in lines).encode()
 
 
@@ -270,8 +317,9 @@ def compared(series: str, editions: Iterable[CheckedEdition]) -> Counter[bool]:
 
 
 @cache
-def transfer_differences() -> tuple[dict[str, str], ...]:
-    with (REPO / "docs/evidence/resolved/rtt.tsv").open(encoding="utf-8", newline="") as file:
+def listed_differences(series: str) -> tuple[dict[str, str], ...]:
+    path = REPO / f"docs/evidence/resolved/{series}.tsv"
+    with path.open(encoding="utf-8", newline="") as file:
         return tuple(DictReader(file, delimiter="\t"))
 
 
@@ -279,53 +327,109 @@ def mark_of(text: str) -> str:
     return "number" if re.search(r"\d", text) else text
 
 
-def settled(edition: str, table: str, row: str, column: str, prints: str, old: str) -> str:
-    """Return the id of the one listed difference that a cell or a label is of."""
+type At = tuple[str, str, str, str]
+
+
+def settled(series: str, at: At, field: str, prints: str, old: str) -> str:
+    """Return the id of the one listed difference that a field of a cell or of a label is of."""
+    edition, table, row, column = at
     ids = [
         line["id"]
-        for line in transfer_differences()
-        if holds(line["editions"], edition)
+        for line in listed_differences(series)
+        if line["field"] == field
+        and holds(line["editions"], edition)
         and (line["tables"] == "*" or table in line["tables"].split(","))
         and (line["rows"] == "*" or row in line["rows"].split(","))
         and column in line["columns"].split(",")
-        and old == line["old"]
-        and mark_of(prints) == mark_of(line["prints"])
+        and mark_of(old) == mark_of(line["old"])
+        and (field in ("row", "unit", "value_year") or mark_of(prints) == mark_of(line["prints"]))
     ]
-    assert len(ids) == 1, (edition, table, row, column, prints, old)
+    assert len(ids) == 1, (at, field, prints, old)
     return ids[0]
 
 
-def compared_transfers(editions: Iterable[CheckedEdition]) -> tuple[int, Counter[str]]:
-    """Hold each label and cell to the old release, and count its cells and each difference.
+def released_otherwise(own: ReleaseRow | None, text: str, year: str) -> Iterator[tuple[str, str]]:
+    """Yield each field in which a cell's release row is not as the old release has it.
 
-    Each old entity but Mixed Use is held to one row key, and each row key to one entity.
+    With each comes what the old release has. A number in both is held to be the same one, and a
+    number where the old release has none to be the zero of a dash.
+    """
+    if own is None:
+        yield "row", "a row"
+        return
+    value = number_in(text)
+    if own.value is None and value is not None:
+        yield "value", text
+    elif value is None and own.value is not None:
+        assert ((own.printed or "").removeprefix("$").strip(), own.value) == ("-", 0), own
+        yield "value", "no value"
+    else:
+        assert own.value == value, own
+    if own.unit != old_unit(own.column):
+        assert (own.unit, old_unit(own.column)) == ("transactions", "count"), own
+        yield "unit", "count"
+    if apart := int(year) - own.value_year:
+        yield "value_year", APART[apart]
+
+
+def pages_cited(series: str) -> dict[str, tuple[str, str]]:
+    return {line["id"]: (line["edition"], line["page"]) for line in listed_differences(series)}
+
+
+def compared_transfers(
+    editions: Iterable[CheckedEdition],
+) -> tuple[int, Counter[str], dict[str, set[tuple[str, str]]]]:
+    """Hold each label, cell and release row to the old release, and count each difference.
+
+    With the count comes each edition and page that shows a difference. A cell that the old release
+    leaves out is held to its own print. Each old entity but Mixed Use is held to one row key, and
+    each row key to one entity.
     """
     old = old_rows(RTT)
     cells = 0
     differences: Counter[str] = Counter()
+    shown_on: dict[str, set[tuple[str, str]]] = defaultdict(set)
     keys: dict[str, set[str]] = defaultdict(set)
-    tables = [
-        (edition.version.edition.id(), table)
-        for edition in editions
-        for document in edition.parsed
-        for table in document.tables
-    ]
-    for edition, table in tables:
-        rows = [row for row in table.rows if row.kind is not RowKind.HEADING]
-        for row, theirs in zip(rows, old[edition, str(table.id)], strict=True):
-            keys[theirs["entity_id"]].add(str(row.key))
-            columns = ["label", *(column.name for column in table.columns)]
-            texts = [row.label.printed, *map(shown, row.cells)]
-            for column, prints in zip(columns, texts, strict=True):
-                text = theirs[column].removeprefix("$").strip()
-                cells += column != "label" and text != ""
-                if prints != text:
-                    at = edition, str(table.id), str(row.key), column
-                    differences[settled(*at, prints, text)] += 1
+
+    def differ(at: At, page: int, field: str, prints: str, held: str) -> None:
+        found = settled(RTT, at, field, prints, held)
+        differences[found] += 1
+        shown_on[found].add((at[0], str(page)))
+
+    for edition in editions:
+        name = edition.version.edition.id()
+        released = {
+            (name, f"{row.table}|{row.table_instance}", row.row_key, row.column): row
+            for row in edition_rows(edition, repo().catalog.dataset(RTT), ())
+        }
+        for table in (table for document in edition.parsed for table in document.tables):
+            *lines, years = old[name, str(table.id)]
+            assert years["label"] == YEARS_OF_COLUMNS
+            rows = [row for row in table.rows if row.kind is not RowKind.HEADING]
+            (page,) = {row.page for at, row in released.items() if at[1] == str(table.id)}
+            for row, theirs in zip(rows, lines, strict=True):
+                keys[theirs["entity_id"]].add(str(row.key))
+                columns = ["label", *(column.name for column in table.columns)]
+                texts = [row.label.printed, *map(shown, row.cells)]
+                for column, prints in zip(columns, texts, strict=True):
+                    at = name, str(table.id), str(row.key), column
+                    text = theirs[column].removeprefix("$").strip()
+                    if prints != text:
+                        differ(at, page, "printed", prints, text)
+                    if column == "label":
+                        continue
+                    own = released.get(at)
+                    if not text:
+                        assert own is not None, at
+                        assert own.value in ((0, None) if prints == "-" else (number_in(prints),))
+                        continue
+                    cells += 1
+                    for field, held in released_otherwise(own, text, years[column]):
+                        differ(at, page, field, prints, held)
     assert keys.pop(MIXED_USE) == MIXED_USE_LINES
     assert {len(each) for each in keys.values()} == {1}
     assert len({key for each in keys.values() for key in each} - MIXED_USE_LINES) == len(keys)
-    return cells, differences
+    return cells, differences, shown_on
 
 
 @pytest.mark.parametrize("series", OLD_NAMES)
@@ -353,21 +457,31 @@ def test_every_cell_of_the_residency_pages_matches_the_old_release() -> None:
 
 
 def test_every_cell_of_the_transfer_pages_matches_the_old_release() -> None:
-    assert compared_transfers(map(checked_transfers, ENDS)) == (
+    cells, differences, _ = compared_transfers(map(checked_transfers, ENDS))
+    assert (cells, differences) == (
         1_800,
-        {"location_percents_of_2020": 24, "not_applicable": 24, "voided_run_together": 8},
+        {
+            "location_percents_of_2020": 24,
+            "not_applicable": 24,
+            "voided_run_together": 8,
+            "quarter_after_june": 292,
+            "dash_is_zero": 21,
+            "quarter_of_the_grid": 42,
+            "counts_named": 688,
+        },
     )
 
 
 @pytest.mark.enable_socket
 def test_every_cell_of_the_archived_transfer_reports_matches_the_old_release() -> None:
-    cells, differences = compared_transfers(archived(RTT).values())
-    assert cells == OLD_CELLS_AND_ROWS[RTT][0]
-    assert differences == {line["id"]: int(line["cells"]) for line in transfer_differences()}
+    cells, differences, shown_on = compared_transfers(archived(RTT).values())
+    assert cells == OLD_CELLS_AND_LINES[RTT][0]
+    assert differences == {line["id"]: int(line["cells"]) for line in listed_differences(RTT)}
+    assert [each for each, page in pages_cited(RTT).items() if page not in shown_on[each]] == []
 
 
 @pytest.mark.enable_socket
 @pytest.mark.parametrize("series", (BIRT, SALES, SUMMARY, DETAIL))
 def test_every_cell_of_the_archived_reports_matches_the_old_release(series: str) -> None:
-    cells, _ = OLD_CELLS_AND_ROWS[series]
+    cells, _ = OLD_CELLS_AND_LINES[series]
     assert compared(series, archived(series_of(series)).values())[True] == cells

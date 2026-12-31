@@ -15,7 +15,7 @@ Every session reads this file first, so it stays short.
 | 7 | Older QCMR positions | check passed; release `2026.12.11` was published on December 11, 2026, release `2026.12.12`, which adds FY2008 Q2, on December 12, 2026, and release `2026.12.15`, which gives its 40 blank cells their values, on December 15, 2026 | `step-07/a-archive`, `step-07/b-reader`, `step-07/c-text-editions`, `step-07/d-ocr`, `step-07/e-ocr-pages`, `step-07/f-scans`, `step-07/g-acks`, `step-07/h-names`, `step-07/i-release` | December 11, 2026, head `dafef61`, run 48902311527 |
 | 8 | Cash, O-2, O-3, `suggest` | check passed, without the two parts that decision 43 moved to the FY2007 reports and decision 65 retired, and with the five FY2008 gates that decision 48 held, of which one still stops (Table O-2 of FY2008 Q1); the stack landed on December 21, 2026, and release `2026.12.21`, the first with the three tables, was published the same day | `step-08/a-checks`, `step-08/b-obligations`, `step-08/c-personal-services`, `step-08/d-cash`, `step-08/e-series`, `step-08/f-ocr`, `step-08/g-scans`, `step-08/h-scans-o3`, `step-08/h2-fy2010-q4-cash`, `step-08/i-names`, `step-08/j-release`, `step-08/n-fy2008-cash`, `step-08/o-untested-readings`, `step-08/p-o3-fy2008-q1` | December 20, 2026, head `7b83101`, run 50720274371 |
 | 9 | Monthly City and School collections | check passed; release `2026.12.31` adds both tables | `step-09/a-plan`, `step-09/b-archive`, `step-09/c-cut`, `step-09/d-city`, `step-09/e-school` | December 30, 2026, pull requests 145, 146, 147 and 148 |
-| 10 | Five tax families | in build | `step-10/a-plan`, `step-10/b-archive`, `step-10/c-years` | |
+| 10 | Five tax families | check passed; release `2026.12.31.2` adds five datasets | `step-10/a-plan`, `step-10/b-archive`, `step-10/c-years`, `step-10/d-rtt`, `step-10/e-wage` | December 31, 2026, pull requests 150, 151, 152 and 153 |
 | 11 | Budget in Brief | not passed; one of its four tables, the obligation history, is in release `2026.12.14`, published on December 14, 2026 (`docs/plans/bib-obligation-history.md`) | | |
 | 12 | Supplemental reports, one statement at a time | not started | | |
 | 13 | `watch`, the reader, first full release | not started | | |
@@ -1065,3 +1065,22 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   24 of fact 14 of `docs/plans/step-10.md`, and one that misses by 2 dollars, in seven files under
   `data/acks/rtt/`. Two blind reads by `gpt-6.3-astra` gave each operand as the words do, and both
   called the 2 dollars rounding. All 60 reports pass.
+- **Wage by industry against its estimate** (December 30, 2026, S10-E). `core/tables/wage_industry.py`
+  holds 221 lines (estimate 130). `period_kind` takes 25 of them, the notes and the years of
+  the captions 26, and the heading over the growths 15.
+  `core/tables/common.py` holds 205 (estimate 59) with `read_annual` and `dedupe_overprint`, and
+  `collections_common.py` 318 (from 363).
+- **The shared modules of step 10 against their estimates** (December 30, 2026, S10-B to S10-E).
+  `core/catalog.py` holds 140 lines (111 counted), `core/fetch.py` 297 (estimate 230, from 253),
+  `shell/loaders/catalog.py` 147 (105, from 132), `core/tables/catalog.py` 211 (90, from 137),
+  `core/vintage.py` 115 (100, from 64) and `columns.py` of the kit 440 (330, from 426).
+- **The prior years of wage by industry warn on nine cells in ten** (December 30, 2026, S10-E). On the
+  108 reports `same_subject_agrees` pairs 42,228 cells, 782 on each of the 54 rows. 4,271 agree and
+  37,957 warn. Against the report of the year before, 1,298 cells of the first prior column agree
+  and 12,742 differ, 10,519 of them by less than one percent. The City restates
+  its taxpayer database (WAGE-Q47). Each table prints all 54 rows, so no line stands under two keys.
+- **The panel read 109 growths of the wage report of December 2023, its batch 8** (December 31, 2026,
+  S10-E, WAGE-Q15). Every amount of the scan is read, and every sum passes. OCR read the point of 14
+  growths of its first page as a comma, and it gave 95 growths of both pages less than 95 percent
+  confidence. The rule publishes the 95 as uncertain and leaves the 14 blank, since it takes no value
+  from a model's read of a percent (`docs/deviations/step-10.md`).
