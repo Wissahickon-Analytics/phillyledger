@@ -706,18 +706,23 @@ NEW_LINES = REPO / "docs/evidence/step-10/new-lines.tsv"
 
 
 def new_lines(report: SeriesReport, editions: Sequence[CheckedEdition]) -> set[tuple[str, ...]]:
-    """Name each cell that meets no earlier one, though an earlier report prints its year."""
+    """Name each cell that meets no earlier one, though an earlier report prints its period.
+
+    A zone of the transfer tax is a table of its own, and one report prints months, quarters and
+    years that end on one day.
+    """
     met = {
         (key.doc_sha256, key.table, key.row, key.column)
         for key in (each.result.key for each in report.comparisons)
     }
-    first: dict[date, str] = {}
+    first: dict[tuple[str | None, date | None, date], str] = {}
     lines: set[tuple[str, ...]] = set()
     for edition in sorted(editions, key=lambda each: each.version.edition.period.end):
         name = edition.version.edition.id()
         for table in (table for document in edition.parsed for table in document.tables):
+            zone = dict(table.id.instance).get("zone")
             for row, column, cell, subject in fixed_cells(edition.version, table, ()):
-                known = first.setdefault(subject.end, name)
+                known = first.setdefault((zone, subject.start, subject.end), name)
                 at = edition.version.sha256, table.id, row.key, column
                 if known != name and isinstance(cell, Amount) and at not in met:
                     lines.add((name, str(row.page), str(row.key), column, str(subject.end.year)))
@@ -726,7 +731,8 @@ def new_lines(report: SeriesReport, editions: Sequence[CheckedEdition]) -> set[t
 
 @pytest.mark.enable_socket
 @pytest.mark.parametrize(
-    ("series", "equal", "differ"), [(BIRT, 60, 4_280), (SALES, 213, 19), (RESIDENCY, 1_163, 3)]
+    ("series", "equal", "differ"),
+    [(BIRT, 60, 4_280), (SALES, 213, 19), (RESIDENCY, 1_163, 3), ("rtt", 3_308, 263)],
 )
 def test_last_years_cells_meet_this_years_prior_columns(
     series: str, equal: int, differ: int
@@ -756,6 +762,25 @@ def test_last_years_cells_meet_this_years_prior_columns(
             if line["edition"].startswith(f"{series}:")
         }
     assert new_lines(report, editions) == listed
+
+
+@pytest.mark.enable_socket
+def test_each_report_of_the_transfer_tax_passes_with_its_acknowledged_sums() -> None:
+    gates = {
+        str(edition.version.edition.period.end): edition.gate
+        for edition in archived("rtt").values()
+    }
+    assert [end for end, gate in gates.items() if not gate.passed] == []
+    assert {end: len(gate.covered) for end, gate in gates.items() if gate.covered} == {
+        "2016-06-30": 1,
+        "2021-12-31": 4,
+        "2022-03-31": 6,
+        "2022-09-30": 4,
+        "2022-12-31": 4,
+        "2023-03-31": 4,
+        "2025-03-31": 2,
+    }
+    assert len(gates) == 60
 
 
 @pytest.mark.enable_socket
