@@ -8,6 +8,7 @@ from functools import cache
 from importlib import import_module
 from re import compile
 
+from tests.bib_statements import STATEMENT_PAGES
 from tests.test_registry_data import DATA, REPO, registry, versions
 
 from checkedtables.cells import Amount, Blank
@@ -167,7 +168,8 @@ def edition(year: int) -> str:
 
 def pages(year: int) -> tuple[int, ...]:
     paths = WORDS.glob(f"bib_{year}_06_30_adopted_p*.py")
-    return tuple(sorted(int(path.stem.rsplit("_p", 1)[1]) for path in paths))
+    numbers = sorted(int(path.stem.rsplit("_p", 1)[1]) for path in paths)
+    return tuple(number for number in numbers if (year, number) not in STATEMENT_PAGES)
 
 
 def fixture_page(year: int, number: int) -> Page:

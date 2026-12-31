@@ -1,0 +1,15 @@
+edition	change	table	instance	rows	lines	page	note	read_by
+bib:2017-06-30:adopted	gone	bib_fund_summary	*	line=capital_budget_financing,line=personal_services_pensions_pgw_sale,line=residual_equity_transfer	42	23	The FY2017 book prints none of the three lines. The FY2016 book budgets nothing on any of them.	agent opus 2026-12-31
+bib:2018-06-30:adopted	gone	bib_fund_summary	*	line=subtotal_before_other_funds,line=subtotal_before_payments_to_other_funds	28	21	The books from FY2018 print neither subtotal. Page 21 of the FY2017 book is the last with both.	agent opus 2026-12-31
+bib:2018-06-30:adopted	new	bib_fund_summary	*	line=advances_federal_grants	14	21	The FY2018 book alone prints a second line of advances, for federal grants.	agent opus 2026-12-31
+bib:2019-06-30:adopted	gone	bib_fund_summary	*	line=advances_federal_grants	14	21	The FY2019 book prints one line of advances. Page 21 is of the FY2018 book.	agent opus 2026-12-31
+bib:2020-06-30:adopted	new	bib_fund_summary	fund=phl_fund_budget_stabilization	*	29	67	The first statement of the Budget Stabilization Fund.	agent opus 2026-12-31
+bib:2020-06-30:adopted	new	bib_fund_summary	*	line=payments_to_budget_stabilization_fund	14	21	The FY2020 book adds the line to each statement.	agent opus 2026-12-31
+bib:2023-06-30:adopted	gone	bib_fund_summary	*	line=payments_to_budget_stabilization_fund	15	17	The books from FY2023 print no such line. Page 17 is of the FY2022 book.	agent opus 2026-12-31
+bib:2023-06-30:adopted	new	bib_fund_summary	fund=phl_fund_demolition	*	29	65	The first statement of the Philadelphia County Demolition Fund.	agent opus 2026-12-31
+bib:2023-06-30:adopted	new	bib_fund_summary	*	line=advances_labor_reserve	15	19	The FY2023 book sets the labor reserve apart from the other advances in each statement.	agent opus 2026-12-31
+bib:2024-06-30:adopted	gone	bib_fund_summary	*	line=advances_labor_reserve	14	31	The FY2024 book prints the line for the General Fund and for all funds alone (BIB-Q41). Page 31 is of the FY2023 book.	agent opus 2026-12-31
+bib:2024-06-30:adopted	new	bib_fund_summary	fund=phl_fund_transportation	*	28	68	The first statement of the Transportation Fund.	agent opus 2026-12-31
+bib:2025-06-30:adopted	new	bib_fund_summary	*	line=advances_labor_reserve	15	28	The FY2025 book prints the line in each statement again.	agent opus 2026-12-31
+bib:2027-06-30:adopted	gone	bib_fund_summary	*	line=personal_services_pensions	17	17	The FY2027 book prints the line as two. Page 17 is of the FY2026 book.	agent opus 2026-12-31
+bib:2027-06-30:adopted	new	bib_fund_summary	*	line=personal_services_pension_obligations,line=personal_services_pension_obligation_bonds	34	17	The two lines that add to the pensions of the FY2026 book, as 613,391 and 121,032 add to 734,423 for the General Fund.	agent opus 2026-12-31

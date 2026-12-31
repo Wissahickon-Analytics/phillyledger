@@ -72,7 +72,7 @@ POSITIONS = (
     "actual_total",
     "over_under",
 )
-MEASURED = frozenset({ValueKind.MONEY, ValueKind.COUNT, ValueKind.PERCENT})
+DESCRIBED = frozenset({ValueKind.MONEY, ValueKind.COUNT, ValueKind.PERCENT, ValueKind.TEXT})
 PERCENT_HOWS = frozenset({How.PERCENT_CHANGE, How.RATIO, How.SHARE, How.ANNUAL_GROWTH})
 GENERAL = ((Dim.FUND, "phl_fund_general"),)
 OTHER = ((Dim.FUND, "phl_fund_other"),)
@@ -110,6 +110,7 @@ def table_of(table: TableEntry, version: DocumentVersion) -> TableId:
     """Return the id of the table on the first page of an edition."""
     year = str(version.edition.period.end.year)
     instances = {
+        "bib_fund_summary": (("fund", "phl_fund_general"),),
         "birt_sector": (("tax_year", year),),
         "sales_sector": (("fiscal_year", year),),
         "wage_industry": (("window", "month"),),
@@ -161,9 +162,10 @@ def dims_of(meaning: Meaning) -> tuple[tuple[Dim, str], ...]:
 
 def met_rows(measures: MeasureSet) -> Iterator[RowKey]:
     yield ANY_ROW
-    for size in range(1, len(measures.rows) + 1):
-        for overrides in combinations(measures.rows, size):
-            parts = {part for override in overrides for part in override.match}
+    matches = sorted({override.match for override in measures.rows})
+    for size in range(1, len(matches) + 1):
+        for overrides in combinations(matches, size):
+            parts = {part for match in overrides for part in match}
             if len({name for name, _ in parts}) == len(parts):
                 yield RowKey(tuple(sorted(parts)))
 
@@ -177,10 +179,14 @@ def dating_problems(era: Era, measures: MeasureSet, column: str) -> Iterator[str
 
 
 def measure_problems(era: Era, measures: MeasureSet, funds: frozenset[str]) -> Iterator[str]:
-    names = [column.name for column in era.columns if column.kind in MEASURED]
+    names = [column.name for column in era.columns if column.kind in DESCRIBED]
     described = [spec.column for spec in measures.columns]
     if described != names:
         yield f"{era.name}: the measures describe {described}, not the columns {names}"
+    texts = {column.name for column in era.columns if column.kind is ValueKind.TEXT}
+    for spec in measures.columns:
+        if spec.column in texts and not isinstance(spec.meaning, NotPublished):
+            yield f"{era.name}: {spec.column} is text, and no release row has its shape"
     derived = {
         spec.column
         for spec in (*measures.columns, *(row.spec for row in measures.rows))
@@ -437,6 +443,7 @@ def test_every_table_of_the_catalog_keeps_the_catalog_rules() -> None:
         "qcmr_cash_lifecycle",
         "qcmr_cash_balances",
         "bib_history",
+        "bib_fund_summary",
         "collections_city",
         "collections_school",
         "birt_sector",
@@ -484,6 +491,8 @@ def test_two_columns_of_one_table_never_share_a_description() -> None:
         ("bib_history", "five"),
         ("bib_history", "six"),
         ("bib_history", "seven"),
+        ("bib_fund_summary", "ruled"),
+        ("bib_fund_summary", "ruled_with_blanks"),
         ("collections_city", "ordinary"),
         ("collections_city", "june_close"),
         ("collections_school", "ordinary"),
@@ -714,6 +723,21 @@ def test_a_fund_id_that_the_registry_lacks_fails_the_catalog_rules() -> None:
         f"p1_ten_columns: {group}_other names the fund phl_fund_other, which the registry lacks"
         for group in ("actual", "adopted", "prior")
     ]
+
+
+def test_a_published_text_column_fails_the_catalog_rules() -> None:
+    table = entry("bib_fund_summary")
+
+    def published(era: Era, scope: Scope) -> MeasureSet:
+        measures = table.measures(era, scope)
+        schedule, actual, *others = measures.columns
+        return replace(
+            measures, columns=(replace(schedule, meaning=actual.meaning), actual, *others)
+        )
+
+    problems = catalog_problems(replace(table, measures=published), fund_ids())
+    for era in table.eras:
+        assert f"{era.name}: schedule is text, and no release row has its shape" in problems
 
 
 def test_a_dimension_value_outside_its_list_fails_the_catalog_rules() -> None:

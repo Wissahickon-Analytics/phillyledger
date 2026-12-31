@@ -1,0 +1,9 @@
+[[note]]
+id = "bib_2018_06_30_adopted_general_change_caption"
+kind = "header_misprint"
+doc_sha256 = "311a8781797d8d9273524a8af833fb4de94d3ca6ce258545c8119ae9e93dc1f7"
+table = "bib_fund_summary"
+page = 21
+printed = "``"
+value = "AMOUNT"
+reason = "The page prints two backticks over the seventh column, where every other statement of the book prints AMOUNT. Each line's figure there is its budget less its current estimate, so Taxes prints 249,638, which is 3,298,332 less 3,048,694."

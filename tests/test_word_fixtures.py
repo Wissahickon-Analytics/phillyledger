@@ -17,6 +17,7 @@ from packages.datadesk.tests.fixtures.o3 import SCAN_RUNS as O3_SCAN_RUNS
 from packages.datadesk.tests.fixtures.p1 import OLDER_RUNS, RUNS, SCAN_RUNS, TEXT_RUNS
 from packages.datadesk.tests.fixtures.scans import RUNS as SCAN_TABLE_RUNS
 from packages.datadesk.tests.shell.fakes import DictCache, DictStore
+from tests.bib_statements import STATEMENT_PAGES
 from tests.test_bib_history_rows import edition as bib_edition
 from tests.test_bib_history_scans import RUNS as BIB_SCAN_RUNS
 from tests.test_fy2007_pages import FY2007, TABLE_PAGES, WORD_FIXTURES, upright
@@ -173,7 +174,7 @@ def test_each_word_fixture_is_the_text_render_fixture_writes_of_its_page() -> No
     held = {series: held_fixtures(series) for series in HELD_PDFS}
     assert {series: len(names) for series, names in held.items()} == {
         "qcmr": 171 + 106 + 101 + 7 + 102 + 104 + 65 + 72,
-        "bib": 146,
+        "bib": 146 + len(STATEMENT_PAGES),
         "collections_city": 39,
         "collections_school": 17,
         "birt_sector": 2,
@@ -312,7 +313,7 @@ def test_each_table_page_of_the_four_fy2007_reports_has_an_ocr_fixture_of_its_in
 def test_each_table_page_of_the_five_bib_scans_has_an_ocr_fixture_of_its_indexed_sha() -> None:
     index = parse_index((REPO / INDEX_PATH).read_text(encoding="utf-8"))
     names = bib_scan_fixtures()
-    assert (len(names), len(held_bib_text_fixtures())) == (39, 107)
+    assert (len(names), len(held_bib_text_fixtures())) == (39, 107 + len(STATEMENT_PAGES))
     assert names <= set(held_fixtures("bib"))
     for year, (first, last) in BIB_SCAN_RUNS.items():
         for page in range(first, last + 1):
@@ -323,6 +324,16 @@ def test_each_table_page_of_the_five_bib_scans_has_an_ocr_fixture_of_its_indexed
             assert version.edition.id() == bib_edition(year), name
             assert (module.PAGE.number, module.PAGE.rotation) == (page, 0), name
             assert module.PAGE.source.kind is SourceKind.OCR, name
+
+
+def test_each_statement_fixture_is_a_text_page_of_its_indexed_book() -> None:
+    index = parse_index((REPO / INDEX_PATH).read_text(encoding="utf-8"))
+    for year, page in STATEMENT_PAGES:
+        module = fixture(f"bib_{year}_06_30_adopted_p{page}")
+        version = index.by_sha(module.SHA)
+        assert version is not None and version.edition.id() == bib_edition(year), (year, page)
+        assert (module.PAGE.number, module.PAGE.rotation) == (page, 0), year
+        assert module.PAGE.source.kind is SourceKind.TEXT_LAYER, (year, page)
 
 
 def test_each_sideways_p1_page_has_a_fixture_of_whole_words_read_upright() -> None:

@@ -1,21 +1,52 @@
-"""What the Budget in Brief tables share: the title band, the body's furniture, wrapped headings.
+"""What the Budget in Brief tables share: a page's head and furniture, and wrapped headings.
 
-A table page of the book prints its title on its first two lines, as "General Fund" over
+A page of the obligation history prints its title on its first two lines, as "General Fund" over
 "Obligation History", its rows, then its numbered notes (BIB-Q24) and from FY2011 its page
 number, which the FY2011 scan prints between dashes (BIB-Q63). A heading too long for its
 column wraps onto the next line, 2 to 7 times a book (fact 7 of
 ``docs/plans/bib-obligation-history.md``).
+
+A page of a fund statement, a fund summary or a revenue schedule, prints its title, its fund and
+one block of captions, the same in every book, over a line of column numbers, "(1)" to "(9)" or
+"(8)" (fact 2 of ``docs/plans/step-11.md``).
 """
 
 from collections.abc import Callable, Sequence
+from dataclasses import dataclass, replace
+from decimal import Decimal
+from itertools import pairwise
 from re import compile
+from typing import assert_never
 
-from checkedtables.lines import Line
+from checkedtables.columns import Binding, ColumnSpec, Lane, NumberFormat
+from checkedtables.kinds import DashMeaning, Density, PercentSign, ValueKind
+from checkedtables.lines import Line, PageLines, page_lines
 from checkedtables.pages import BodyRule
-from checkedtables.refs import Sha256
+from checkedtables.refs import Box, Sha256
 from checkedtables.rows import RawRow, join_rows
 from checkedtables.table import Finding, Severity
 from checkedtables.text import parse_label
+from checkedtables.words import Document
+from datadesk.core.context import ParseContext
+from datadesk.core.domain import Stage
+from datadesk.core.measures import Basis, Derived, Meaning, MeasureSpec, Scope, Stated
+from datadesk.core.records import NoteKind
+from datadesk.core.registry.model import MatchedBy, Resolved
+from datadesk.core.registry.resolve import resolve_fund
+from datadesk.core.vocab import ALL, How, Kind, Version, Window
+
+FUND = "fund"
+# BIB-Q14, BIB-Q15: the statement of every fund prints no number, and its name in two forms.
+_ALL_FUNDS = compile(r"Summary All(?: Funds)?")
+_FY = Window.FISCAL_YEAR
+_NUMBERS = compile(r"(?:\(\d\) ?)+")
+COLUMN_NUMBERS = r"^\(1\) \(2\) "
+# The captions print the year of each column on three lines, and FY2025 page 66 a note's mark
+# after FISCAL 2024.
+_ACTUAL_YEAR = r"FY \d{4}(?= FISCAL)"
+_LAST_YEAR = r"FISCAL \d{4}(?=(?: \*)? FY \d{4})"
+_BUDGET_YEAR = r"(?<=FISCAL \d{4} )FY \d{4}|(?<=FISCAL \d{4} \* )FY \d{4}"
+_CHANGE_YEAR = r"OVER / \(UNDER\) FY \d{4}"
 
 # BIB-Q24: a note prints as "(1) The budget for ..." under the last row of its page (FY2026 p78).
 _NOTE = r"^\(\d+\)\s"
@@ -107,3 +138,252 @@ def join_wrapped_headings(
         )
         joined[-1] = join_rows(upper, raw)
     return tuple(joined), tuple(findings)
+
+
+def adopted_or_proposed(scope: Scope) -> Version:
+    """Return the version of the budget of a book's own year: the stage of the book.
+
+    Raises
+    ------
+    ValueError
+        When the edition has no stage, which no book of the series is.
+    """
+    match scope.edition.stage:
+        case Stage.ADOPTED:
+            return Version.ADOPTED
+        case Stage.PROPOSED:
+            return Version.PROPOSED
+        case Stage.NONE:
+            raise ValueError(f"the book {scope.edition.id()} has no stage")
+        case _:
+            assert_never(scope.edition.stage)
+
+
+def statement_columns(density: Density, dash: DashMeaning) -> tuple[ColumnSpec, ...]:
+    """Return the six columns that both tables print, four amounts and the change as two.
+
+    Parameters
+    ----------
+    density : Density
+        SPARSE for the books that leave some cells blank, which they do from FY2016.
+    dash : DashMeaning
+        What a dash means in every column.
+    """
+
+    def money(column: str, caption: str, group: str) -> ColumnSpec:
+        return ColumnSpec(column, caption, ValueKind.MONEY, dash=dash, group=group, density=density)
+
+    return (
+        money("actual", r"ACTUAL", _ACTUAL_YEAR),
+        money("original_budget", r"ORIGINAL BUDGET", _LAST_YEAR),
+        money("current_estimate", r"CURRENT ESTIMATE", _LAST_YEAR),
+        money("budget", r"BUDGET$", _BUDGET_YEAR),
+        # Page 21 of the FY2018 book prints two backticks in place of AMOUNT.
+        money("increase", r"AMOUNT|``", _CHANGE_YEAR),
+        ColumnSpec(
+            "percent",
+            r"%",
+            ValueKind.PERCENT,
+            NumberFormat(None, PercentSign.REQUIRED),
+            dash=dash,
+            group=_CHANGE_YEAR,
+            density=density,
+        ),
+    )
+
+
+def statement_signature(years: str) -> tuple[str, ...]:
+    """Return the captions that tell an era of a statement, by the years over its budget column.
+
+    Every book prints one block of captions, so only the fiscal year over the budget column says
+    whether a page may leave a cell blank and what its dash means.
+
+    Parameters
+    ----------
+    years : str
+        A regex of the fiscal years that the era's budget column names.
+    """
+    return (r"\(Amounts in Thousands\)", rf"(?m)FISCAL \d{{4}}(?: \*)? FY (?:{years})$")
+
+
+def statement_measures(scope: Scope, basis: Basis, back: int = 0) -> tuple[MeasureSpec, ...]:
+    """Describe the six columns of a fund statement, printed in thousands of dollars (BIB-Q12).
+
+    The actual is of the fiscal year two before the book's, the original budget and the current
+    estimate of the year before, and the budget of the book's own. The change is the budget less
+    the estimate, dated as the budget (decision 28), and the percent is that change over the
+    estimate, whatever year its caption names.
+
+    Parameters
+    ----------
+    basis : Basis
+        FLOW for a line that holds a year's money, POINT for one that holds a balance.
+    back : int
+        How many years before its column's a line is dated: 1 for a balance at the close of the
+        year before.
+    """
+    meanings: dict[str, Meaning] = {
+        "actual": Stated(Kind.ACTUAL, _FY, year=-2 - back),
+        "original_budget": Stated(Kind.BUDGET, _FY, year=-1 - back, version=Version.ADOPTED),
+        "current_estimate": Stated(Kind.PROJECTION, _FY, year=-1 - back),
+        "budget": Stated(Kind.BUDGET, _FY, year=-back, version=adopted_or_proposed(scope)),
+        "increase": Derived(How.DIFFERENCE, of=("budget", "current_estimate"), dated_by="budget"),
+        "percent": Derived(
+            How.PERCENT_CHANGE, of=("budget", "current_estimate"), dated_by="budget"
+        ),
+    }
+    return tuple(
+        MeasureSpec(name, meaning, "percent", Decimal(1), basis)
+        if name == "percent"
+        else MeasureSpec(name, meaning, "USD", Decimal(1000), basis)
+        for name, meaning in meanings.items()
+    )
+
+
+def statement_pages(doc: Document, title: str) -> tuple[PageLines, ...]:
+    """Return the pages whose first line ends in a title, without the rules they draw.
+
+    A rule runs between each two columns, through captions such as FISCAL 2008 that head two of
+    them, so a page with rules gives neither column its year (`bind_columns`).
+    """
+    pages = (page_lines(replace(page, rules=())) for page in doc.pages)
+    return tuple(page for page in pages if page.lines and page.lines[0].text.endswith(title))
+
+
+def statement_body(drop: tuple[str, ...], prefix: str) -> BodyRule:
+    """Return the body of a statement page: every line under its column numbers.
+
+    Parameters
+    ----------
+    drop : tuple[str, ...]
+        Regexes of the table's furniture, such as the notes at a page's foot.
+    prefix : str
+        A regex of a printed line number, which a page number alone on its line matches too.
+    """
+    return BodyRule(
+        start=lambda line: _NUMBERS.fullmatch(line.text) is not None,
+        stop=None,
+        drop=(COLUMN_NUMBERS, *drop),
+        prefix=prefix,
+    )
+
+
+def number_lanes(pages: Sequence[PageLines]) -> Callable[[Sequence[Line]], tuple[Lane, ...]]:
+    """Return the lanes of each page's columns, from the column numbers over them.
+
+    Each number from (3) on stands in the middle of its column, so a lane runs between the
+    middles of the gaps beside its number. The first starts a quarter of a gap left of its own,
+    since a label of the FY2027 book runs to 7 points from the middle of the gap (page 55). A page
+    that prints no number has no lane.
+    """
+    lanes: dict[int, tuple[Lane, ...]] = {}
+    for page in pages:
+        printed = next((line for line in page.lines if _NUMBERS.fullmatch(line.text)), None)
+        middles = [] if printed is None else [_middle(word.box) for word in printed.words[2:]]
+        if len(middles) < 2:
+            continue
+        inner = [(left + right) / 2 for left, right in pairwise(middles)]
+        first = middles[0] - (inner[0] - middles[0]) / 2
+        last = middles[-1] + (middles[-1] - inner[-1])
+        lanes[page.number] = tuple(
+            Lane(left, right, "") for left, right in pairwise((first, *inner, last))
+        )
+    return lambda body: lanes.get(body[0].page, ()) if body else ()
+
+
+def _middle(box: Box) -> float:
+    return (box.x0 + box.x1) / 2
+
+
+@dataclass(frozen=True, slots=True)
+class StatementPage:
+    """A page of a statement, which its findings name.
+
+    Attributes
+    ----------
+    table : str
+        The table the page prints, such as ``"bib_fund_summary"``.
+    ctx : ParseContext
+        The context of the parse.
+    number : int
+        The page's 1-based number.
+    """
+
+    table: str
+    ctx: ParseContext
+    number: int
+
+    def block(self, code: str, message: str) -> Finding:
+        """Return a BLOCK finding on the page."""
+        sha = self.ctx.version.sha256
+        subject = f"{sha[:8]}:{self.table}"
+        return Finding(Severity.BLOCK, code, subject, message, self.number, sha)
+
+
+def statement_fund(page: StatementPage, banner: str, code: str | None) -> str | Finding:
+    """Return the fund id that a statement's banner names, or `ALL` for the one of every fund.
+
+    Parameters
+    ----------
+    banner : str
+        The fund's name as printed, such as "Water".
+    code : str or None
+        The number beside it, such as "020", or None where none prints.
+
+    Returns
+    -------
+    str | Finding
+        The id or `ALL`. A BLOCK ``unknown_fund`` when no fund of the registry has the name in
+        the book's year, and a BLOCK ``fund_banner_conflict`` when the number is another fund's.
+        No text page prints either, so a page that does is read by a person first.
+    """
+    if code is None and _ALL_FUNDS.fullmatch(banner):
+        return ALL
+    found = resolve_fund(page.ctx.registry, banner, code, page.ctx.fiscal_year)
+    if isinstance(found, Resolved) and found.conflict is not None:
+        return page.block("fund_banner_conflict", found.conflict)
+    if isinstance(found, Resolved) and found.via is MatchedBy.NAME:
+        return found.entity_id
+    message = f"no fund has the name {banner!r} beside the number {code!r} in this year"
+    return page.block("unknown_fund", message)
+
+
+def caption_findings(
+    page: StatementPage, binding: Binding
+) -> tuple[tuple[Finding, ...], frozenset[str]]:
+    """Hold each caption of a statement page to the year and the name its column is published by.
+
+    A HEADER_MISPRINT note gives the words that a page should print for some of a caption's, as
+    page 70 of the FY2023 book prints FY 2021 over both columns of the change from FY 2022.
+
+    Returns
+    -------
+    tuple[tuple[Finding, ...], frozenset[str]]
+        A BLOCK ``heading_mismatch`` for each caption that differs from the one due, and the ids
+        of the notes used.
+    """
+    year = page.ctx.fiscal_year
+    due = {
+        "actual": f"FY {year - 2} ACTUAL",
+        "original_budget": f"FISCAL {year - 1} ORIGINAL BUDGET",
+        "current_estimate": f"FISCAL {year - 1} CURRENT ESTIMATE",
+        "budget": f"FY {year} BUDGET",
+        "increase": f"OVER / (UNDER) FY {year - 1} AMOUNT",
+        "percent": f"OVER / (UNDER) FY {year - 1} %",
+    }
+    misprints = [
+        note
+        for note in page.ctx.notes
+        if note.kind is NoteKind.HEADER_MISPRINT and note.page == page.number
+    ]
+    findings: list[Finding] = []
+    used: set[str] = set()
+    for column, printed in binding.captions:
+        if column not in due or printed == due[column]:
+            continue
+        read = [n.id for n in misprints if printed.replace(n.printed, n.value) == due[column]]
+        used.update(read)
+        if not read:
+            message = f"{printed!r} stands over the column of {due[column]!r}"
+            findings.append(page.block("heading_mismatch", message))
+    return tuple(findings), frozenset(used)
