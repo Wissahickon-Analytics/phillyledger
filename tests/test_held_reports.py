@@ -48,11 +48,11 @@ from tests.test_qcmr_personal_services import (
 from tests.test_qcmr_positions import BY_EDITION, checked_table, context, repo
 from tests.test_registry_data import REPO, versions
 
-from checkedtables.cells import Amount
+from checkedtables.cells import Amount, Dash
 from checkedtables.checks.engine import Outcome, Result, run_checks
 from checkedtables.checks.report import render_text
 from checkedtables.refs import Sha256
-from checkedtables.table import Finding, RowKey, Severity, Table
+from checkedtables.table import Finding, RowKey, Severity, Table, TableId
 from checkedtables.text import normalize_label
 from checkedtables.words import Document
 from datadesk.core.checks.run import CheckedEdition, check_all
@@ -756,3 +756,49 @@ def test_last_years_cells_meet_this_years_prior_columns(
             if line["edition"].startswith(f"{series}:")
         }
     assert new_lines(report, editions) == listed
+
+
+@pytest.mark.enable_socket
+def test_the_two_zone_totals_print_the_same_in_every_column() -> None:
+    with (REPO / "docs/evidence/step-10/rtt-pages.tsv").open(encoding="utf-8", newline="") as file:
+        listed = Counter(
+            {
+                (line["edition"], int(line["page"]), f"rtt_{line['form']}"): int(line["columns"])
+                for line in DictReader(file, delimiter="\t")
+            }
+        )
+    ties: Counter[tuple[str, int, str]] = Counter()
+    for name, edition in archived("rtt").items():
+        tables = [table for document in edition.parsed for table in document.tables]
+        pages = {table.id: {row.page for row in table.rows} for table in tables}
+        covered = {result.key for result, _ in edition.gate.covered}
+        for tie in edition.report.results:
+            if tie.key.check_id == "zone_totals_agree":
+                assert (tie.outcome, tie.residual, tie.key in covered) == (Outcome.PASS, 0, False)
+                ((page,),) = {tuple(pages[part.table]) for part in (tie.total, *tie.parts)}
+                ties[name, page, tie.total.table.name] += 1
+    assert ties == listed
+    assert (len(ties), ties.total()) == (126, 1_086)
+
+
+@pytest.mark.enable_socket
+def test_each_dash_read_as_zero_in_the_transfer_tax_is_in_a_passing_sum() -> None:
+    ruled = proven = 0
+    for edition in archived("rtt").values():
+        zeros = {
+            (table.id, row.key, column.name)
+            for document in edition.parsed
+            for table in document.tables
+            for row in table.rows
+            for column, cell in zip(table.columns, row.cells, strict=True)
+            if isinstance(cell, Dash) and cell.rule_id
+        }
+        alone: set[tuple[TableId, RowKey, str]] = set()
+        for result in edition.report.results:
+            operands = (result.total, *result.parts)
+            read = {(each.table, each.row, each.column) for each in operands} & zeros
+            if result.outcome is Outcome.PASS and any(each.value for each in operands):
+                alone |= read if len(read) == 1 else set()
+        ruled += len(zeros)
+        proven += len(alone)
+    assert (ruled, proven) == (157, 157)
