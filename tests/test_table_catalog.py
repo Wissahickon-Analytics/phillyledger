@@ -689,7 +689,27 @@ def test_an_operand_that_is_not_published_fails_the_catalog_rules() -> None:
 
 
 def test_a_fund_id_that_the_registry_lacks_fails_the_catalog_rules() -> None:
-    assert fund_ids() == {"phl_fund_general", "phl_fund_other"}
+    assert fund_ids() == {
+        "phl_fund_acute_care_hospital",
+        "phl_fund_aviation",
+        "phl_fund_budget_stabilization",
+        "phl_fund_car_rental_tax",
+        "phl_fund_community_development",
+        "phl_fund_county_liquid_fuels",
+        "phl_fund_demolition",
+        "phl_fund_general",
+        "phl_fund_grants_revenue",
+        "phl_fund_healthchoices_behavioral_health",
+        "phl_fund_hotel_tax",
+        "phl_fund_housing_trust",
+        "phl_fund_other",
+        "phl_fund_parks_recreation_programs",
+        "phl_fund_residual",
+        "phl_fund_special_gasoline_tax",
+        "phl_fund_transportation",
+        "phl_fund_wage_tax_reduction",
+        "phl_fund_water",
+    }
     assert catalog_problems(entry("qcmr_positions"), fund_ids() - {"phl_fund_other"}) == [
         f"p1_ten_columns: {group}_other names the fund phl_fund_other, which the registry lacks"
         for group in ("actual", "adopted", "prior")

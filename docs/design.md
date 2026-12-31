@@ -2092,15 +2092,15 @@ class LookupScope:
 
 class MatchedBy(StrEnum):
     NAME = "name"
-    ALIAS = "alias"                   # CODE joins with resolve_fund
+    ALIAS = "alias"
+    CODE = "code"                     # resolve_fund alone: no fund has the banner's name
 
 
 @dataclass(frozen=True, slots=True)
 class Resolved:
     entity_id: str
     via: MatchedBy                    # NAME when the label is a name and an alias of the entity
-    # conflict: str | None, a fund banner whose name and code disagree (name wins), joins with
-    # resolve_fund, the first reader of a fund banner
+    conflict: str | None = None       # a fund banner whose name and code disagree (name wins)
 
 
 @dataclass(frozen=True, slots=True)
@@ -3483,9 +3483,11 @@ def resolve(reg: Registry, kind: EntityKind, label: Label, scope: LookupScope) -
     # (section 7.2). The matches of one entity are Resolved, of two or more Ambiguous with the
     # ids sorted, and of none Unknown, each with the label's text without marks (BH-C)
 def resolve_fund(reg: Registry, banner: str, code: str | None, fiscal_year: int) -> Resolution: ...
+    # official names only, exact on norm, then the code, each in its fiscal years (BIB-Q45)
 def labels_for(reg: Registry, entity: str, scope: LookupScope) -> tuple[str, ...]: ...
     # every printed form the registry allows for this entity in this table, year and edition
-def normalize_printed_code(code: str) -> str: ...      # "010" -> "01", "01-011" kept
+def normalize_printed_code(code: str) -> str: ...
+    # "010" -> "01", "02-150" -> "15". FY2021 prints "011" and "01-011" for one fund, both "011"
 def lint_registry(reg: Registry, schemas: Sequence[RowSchemaSource]) -> tuple[Finding, ...]: ...
 
 

@@ -1,11 +1,103 @@
-# Funds, named as the fund captions of Table P-1 print them.
+# Funds, named as Table P-1's fund captions and the Budget in Brief's fund statements print them
+# (fact 6 of docs/plans/step-11.md). A code is the printed fund number in the form that
+# normalize_printed_code gives: "010" is "01", and "011" and "01-011" are both "011". An id is
+# the old repo's in config/funds.yml, where it has one.
 
 [[fund]]
 id = "phl_fund_general"
 names = [{ value = "General" }]
+codes = [{ value = "01" }]
 
 # Every fund but the General: the Total column of P-1 is General plus Other.
 [[fund]]
 id = "phl_fund_other"
 names = [{ value = "Other" }]
 residual = "yes"
+
+# BIB-Q45: the old repo gives the fund the number 150 through FY2020, which the Demolition fund
+# has from FY2023. The fund's own statements print 011 from their first, page 67 of FY2020.
+[[fund]]
+id = "phl_fund_budget_stabilization"
+names = [{ value = "Budget Stabilization" }]
+codes = [{ value = "15", last_fy = 2020 }, { value = "011", first_fy = 2020 }]
+
+[[fund]]
+id = "phl_fund_water"
+names = [{ value = "Water" }]
+codes = [{ value = "02" }]
+
+[[fund]]
+id = "phl_fund_county_liquid_fuels"
+names = [{ value = "County Liquid Fuels Tax" }]
+codes = [{ value = "04" }]
+
+[[fund]]
+id = "phl_fund_special_gasoline_tax"
+names = [{ value = "Special Gasoline Tax" }]
+codes = [{ value = "05" }]
+
+[[fund]]
+id = "phl_fund_healthchoices_behavioral_health"
+names = [{ value = "HealthChoices Behavioral Health Revenue" }]
+codes = [{ value = "06" }]
+
+[[fund]]
+id = "phl_fund_hotel_tax"
+names = [{ value = "Hotel Room Rental Tax" }]
+codes = [{ value = "07" }]
+
+[[fund]]
+id = "phl_fund_grants_revenue"
+names = [{ value = "Grants Revenue" }]
+codes = [{ value = "08" }]
+
+[[fund]]
+id = "phl_fund_aviation"
+names = [{ value = "Aviation" }]
+codes = [{ value = "09" }]
+
+[[fund]]
+id = "phl_fund_community_development"
+names = [{ value = "Community Development" }]
+codes = [{ value = "10" }]
+
+[[fund]]
+id = "phl_fund_car_rental_tax"
+names = [{ value = "Car Rental Tax" }]
+codes = [{ value = "11" }]
+
+[[fund]]
+id = "phl_fund_housing_trust"
+names = [{ value = "Housing Trust" }]
+codes = [{ value = "12" }]
+
+[[fund]]
+id = "phl_fund_wage_tax_reduction"
+names = [{ value = "Wage Tax Reduction" }]
+codes = [{ value = "13" }]
+
+[[fund]]
+id = "phl_fund_acute_care_hospital"
+names = [{ value = "Acute Care Hospital Assessment" }]
+codes = [{ value = "14" }]
+
+# BIB-Q45: the number that the Budget Stabilization fund had through FY2020.
+[[fund]]
+id = "phl_fund_demolition"
+names = [{ value = "Philadelphia County Demolition" }]
+codes = [{ value = "15", first_fy = 2023 }]
+
+[[fund]]
+id = "phl_fund_parks_recreation_programs"
+names = [{ value = "Parks and Recreation Programs and Facilities" }]
+codes = [{ value = "16" }]
+
+[[fund]]
+id = "phl_fund_transportation"
+names = [{ value = "Transportation" }]
+codes = [{ value = "17" }]
+
+[[fund]]
+id = "phl_fund_residual"
+names = [{ value = "Water Residual" }]
+codes = [{ value = "69" }]
