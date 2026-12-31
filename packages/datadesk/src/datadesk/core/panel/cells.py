@@ -335,8 +335,8 @@ def without_later_additions(repo: RepoSnapshot, batch: int) -> RepoSnapshot:
     The four reports of FY2007 print actuals that each other and FY2008 repeat. Their proven cells
     would enter the score's sample, and their numbers the lists of the batches drawn before them.
     The wage report of December 2023 was archived after the seventh batch. So the index leaves out
-    each file of `_ARCHIVED_FROM` for each batch before the one it names, the first drawn with the
-    file in the archive.
+    each file of `_ARCHIVED_FROM`, and the records leave out its readings, for each batch before the
+    one it names, the first drawn with the file in the archive.
 
     Parameters
     ----------
@@ -358,7 +358,8 @@ def without_later_additions(repo: RepoSnapshot, batch: int) -> RepoSnapshot:
             readings=tuple(
                 reading
                 for reading in file.readings
-                if reading.seen or reading.doc_sha256 not in gone
+                if reading.doc_sha256 not in late
+                and (reading.seen or reading.doc_sha256 not in gone)
             ),
         )
         for file in repo.records.files
