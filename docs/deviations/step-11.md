@@ -482,3 +482,16 @@ to `docs/plans/bib-obligation-history.md`, and in the entries of S11-B to `docs/
   the batch without those checks, and the file of the batch stays.
   `test_the_failing_sums_are_the_ones_that_their_pages_print` counts the failures inside one
   statement, and `test_the_26_failing_cells_are_the_acknowledged_ones` counts the others.
+- **Eight causes cover the 26 failures between the statements** (December 31, 2026, S11-D, BIB-Q56
+  and BIB-Q57). An acknowledgment covers one cause. Two causes were already acknowledged: the 2,222
+  that FY2022 page 54 leaves out and Procurement's 5 of FY2026. Those two records of S11-B now
+  expect the sum of the fund's summary too, and the other six are new. The pages show the cause of
+  three: those two, and the 24,798 of HealthChoices that FY2009 page 19 leaves out. For the 218 of
+  FY2019, the 339 of FY2022, the 1 of FY2023, the 2,000 of FY2025 and the 5,206 of FY2027 each
+  reason says that the pages show no cause. The FY2009 record is a `source_omission`, since its total
+  leaves out a printed fund, and the other seven are `source_arithmetic`. The record of FY2022 page
+  54 keeps that kind from S11-B, though `source_omission` fits it too. The old repo calls six of the
+  eight a `source_misprint`, which says more than the pages show and is no kind of the closed list.
+  Three reasons name a page of the next book, which prints the same budget again. No design section
+  changes. `test_the_26_failing_cells_are_the_acknowledged_ones` holds the records to the failures,
+  and `test_gather.py` lists the four new files. Section 8.4.
