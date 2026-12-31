@@ -569,8 +569,8 @@ _ONE_LINE = (
         RowKey.of(group="sweetened beverage tax", label="current"),
         RowKey.of(group="other taxes", label="philadelphia beverage"),
     ),
-    # FY2018 to FY2019: 6,800. The books to FY2018 print it under First Judicial District, over
-    # the Clerk of Courts.
+    # FY2018 to FY2019: 6,800. The books of FY2016 to FY2018 print it under First Judicial District,
+    # over the Clerk of Courts.
     (
         RowKey.of(agency="phl_dept_first_judicial_district", label="traffic court fines"),
         RowKey.of(
