@@ -31,7 +31,7 @@ from checkedtables.kinds import DashMeaning
 from checkedtables.pipeline import CutPages
 from checkedtables.rows import RawRow
 from checkedtables.table import Row, RowKind, Severity, Table
-from checkedtables.words import Page
+from checkedtables.words import Page, Word
 from datadesk.core.context import Parsed, ParsedDocument
 from datadesk.core.measures import Basis
 from datadesk.core.release.plan import edition_rows
@@ -387,6 +387,28 @@ def test_a_word_beside_an_owner_s_name_is_no_value_of_it() -> None:
     (of,) = read.tables
     assert [row.label.text for row in of.rows if str(row.key) == parks] == ["Parks & Recreation"]
     assert sum(str(row.key).startswith(f"{parks}|") for row in of.rows) == 5
+
+
+def under(page: Page, word: Word, column: str) -> Word:
+    """Move a word of a line into a column, under the number that heads it."""
+    (number,) = [each.box for each in page.words if each.text == column]
+    return replace(word, box=replace(word.box, x0=number.x0, x1=number.x1))
+
+
+def test_a_word_beside_an_owner_s_name_stops_a_book_before_fy2027() -> None:
+    page = statement_page(2025, 19)
+    (streets,) = [word for word in page.words if word.text == "Streets**"]
+    after = replace(streets.ref, index=max(word.ref.index for word in page.words) + 1)
+    marked = (*page.words, replace(under(page, streets, "(8)"), text="n/a", ref=after))
+    parted = (
+        under(page, word, "(3)") if word.text == "Health" and word.bold else word
+        for word in page.words
+    )
+    assert codes_of(parsed(SCHEDULE, 2025, page)) == []
+    for words in (marked, tuple(parted)):
+        stopped = parsed(SCHEDULE, 2025, replace(page, words=words))
+        assert "stray_word" not in codes_of(stopped)
+        assert ("unknown_department" in codes_of(stopped), stopped.tables) == (True, ())
 
 
 def test_an_owner_whose_name_runs_into_the_first_column_is_read_whole() -> None:

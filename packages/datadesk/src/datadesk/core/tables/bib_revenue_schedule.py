@@ -425,13 +425,17 @@ _UPPER_LINES = compile(
 )
 
 
+# BIB-Q74: two owners' lines of the FY2027 book print a word beside the name.
+WORDS_BESIDE_OWNERS = Period(date(2026, 7, 1), date(2027, 6, 30))
+
+
 def _owner_line(raw: RawRow, place: StatementPage) -> tuple[RawRow, tuple[Finding, ...]]:
     """Read a line that prints an owner's name alone and a word that is no value of it.
 
-    Two owners of the FY2027 book need it. "Pennsylvania Intergovernmental Cooperation Authority"
-    runs into the first column on page 26, so its last word joins the label. "Parks & Recreation"
-    on page 19 prints an "n/a" under the percent with no amount for it to be the change of, so
-    the word leaves the row, a WARN ``stray_word``.
+    It runs in the book of `WORDS_BESIDE_OWNERS` alone. "Pennsylvania Intergovernmental Cooperation
+    Authority" runs into the first column on page 26, so its last word joins the label. "Parks &
+    Recreation" on page 19 prints an "n/a" under the percent with no amount for it to be the change
+    of, so the word leaves the row, a WARN ``stray_word``.
     """
     empty = tuple((column, ()) for column, _ in raw.cells)
     match [(column, words) for column, words in raw.cells if words]:
@@ -452,14 +456,19 @@ def schedule_lines(
 
     A label that wraps joins its upper line to the line under it, which prints the values. The
     upper line prints no value and is not bold, as "State:" is, so its words tell it
-    (`_UPPER_LINES`). `_owner_line` reads an owner's line that prints a word beside the name.
+    (`_UPPER_LINES`). In the FY2027 book `_owner_line` reads an owner's line that prints a word
+    beside the name. In any other book such a line stays as it prints and stops the parse.
 
     Returns
     -------
     tuple[tuple[RawRow, ...], tuple[Finding, ...]]
         The lines in print order, and the findings of `_owner_line`.
     """
-    read = [_owner_line(raw, StatementPage(TABLE, ctx, raw.page)) for raw in raws]
+    repaired = WORDS_BESIDE_OWNERS.holds(ctx.period.end)
+    read = [
+        _owner_line(raw, StatementPage(TABLE, ctx, raw.page)) if repaired else (raw, ())
+        for raw in raws
+    ]
     joined: list[RawRow] = []
     for raw, _ in read:
         upper = joined[-1] if joined else None

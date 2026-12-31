@@ -6273,6 +6273,8 @@ A repair that is tied to neither an era window nor an edition record does not ex
 | Bold owner banners (BiB revenue schedules) | each page that holds a bold word; the pages of the FY2021 book, four of FY2022 and the FY2011 to FY2015 scans use the scan grammar | BIB-Q21, Q73 |
 | `dedupe_overprint` | every City edition; it only removes overlapping duplicates, so it cannot change a clean page | MCITY-Q18 |
 | `lift_subtotal_labels` | every supplemental revenues edition; it moves only a "Sub-Total" word group | SUPOP-Q18 |
+| A word beside an owner's name (BiB revenue schedules) | `WORDS_BESIDE_OWNERS`, FY2027 | BIB-Q74 |
+| The upper line of a wrapped source label (BiB revenue schedules) | every book, since each prints them; it joins only the three upper lines that `_UPPER_LINES` names in full | fact 13 of `docs/plans/step-11.md` |
 
 Budget in Brief revenue schedules have two grammars. `bib_revenue_schedule.grammar_for(page)`
 picks one from the words of a schedule page:

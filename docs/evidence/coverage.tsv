@@ -62,7 +62,7 @@ BIB-Q70	checkedtables.grammar.read_grammar	The rule `refined_subtotal` takes a v
 BIB-Q71	checkedtables.grammar.read_grammar	The slot `summary` keys the second total `line=summary_total`, a memo, and `recap_adds_up` holds both (S11-B).
 BIB-Q72	DATA:EditionNote	A HEADER_MISPRINT note of each page gives the caption due, and any other caption than the one due is BLOCK `heading_mismatch` (S11-B).
 BIB-Q73	datadesk.core.tables.bib_revenue_schedule.grammar_for	`grammar_for` gives such a page the scan grammar, and docs/evidence/labeled/bib_revenue_schedule.tsv holds its rows (S11-B).
-BIB-Q74	datadesk.core.tables.bib_revenue_schedule.schedule_lines	The words that run into the first column join the label, and the lone "n/a" leaves the row with a WARN `stray_word` (S11-B).
+BIB-Q74	datadesk.core.tables.bib_revenue_schedule.schedule_lines	In the FY2027 book alone (`WORDS_BESIDE_OWNERS`), the words that run into the first column join the label, and the lone "n/a" leaves the row with a WARN `stray_word` (S11-B).
 BIB-Q75	datadesk.core.tables.bib_revenue_schedule.parse	A schedule that no page prints is no table, and pages.tsv lists every page of the book (S11-B).
 BIB-Q76	DATA:Acknowledgment	Three source_arithmetic acknowledgments in data/acks/bib_fund_statements/: the three fees and their subtotal on FY2018 page 25, the recap on page 31, and Procurement's change on FY2026 page 21 with the total on page 23 (S11-B).
 BIB-Q77	datadesk.core.tables.bib_revenue_schedule.parse	`_ONE_LINE` gives two labels one key where the money carries across, and `_OWNER_CHANGES` two owners by schedule, and docs/evidence/step-11/new-lines.tsv lists every other line that starts or stops (S11-B).
