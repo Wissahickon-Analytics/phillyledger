@@ -678,9 +678,8 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     page. The aliases of `data/registry/aliases/bib_revenue_schedule.toml` hold in the years of the
     text books that print them, so a scan's year is added there.
   - S11-D joins `recap_checks`, now the dataset's `cross_checks`, with those of `bib_cross`.
-  - `WAITING` in `tests/test_bib_statement_names.py` names the four books that stop on the sums of
-    `docs/evidence/step-11/failing-sums.tsv`. The commit that adds their acknowledgments empties it.
-    `STATEMENTS_HELD` in `tests/test_qcmr_release_plan.py` adds the five scans, and S11-C takes them out.
+  - `STATEMENTS_HELD` in `tests/test_qcmr_release_plan.py` names the five scans, and S11-C takes them
+    out.
   - No rule yet holds a book to the statements it is due to print. FY2009 has no schedule IF-1
     (BIB-Q75), and only a test reads `pages.tsv`, which lists each statement. The `ExpectedTables`
     records of design section 18.3 would be the rule.

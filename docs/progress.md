@@ -1085,9 +1085,9 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   confidence. The rule publishes the 95 as uncertain and leaves the 14 blank, since it takes no value
   from a model's read of a percent (`docs/deviations/step-10.md`).
 - **The fund statements of the 14 text Budget in Brief books are read** (December 31, 2026, S11-B).
-  The dataset `bib_fund_statements` holds `bib_fund_summary` and `bib_revenue_schedule`. Ten books
-  pass. FY2018, FY2022, FY2023 and FY2026 stop on 15 printed sums of the schedules that do not add
-  up, listed in `docs/evidence/step-11/failing-sums.tsv`, until their acknowledgments land. The five
+  The dataset `bib_fund_statements` holds `bib_fund_summary` and `bib_revenue_schedule`. The 14
+  books pass. 15 printed sums of the schedules of FY2018, FY2022, FY2023 and FY2026 do not add up,
+  listed in `docs/evidence/step-11/failing-sums.tsv`, and five acknowledgments cover them. The five
   scans stop on `not_parsed` until S11-C.
 - **The fund statement modules against their estimates** (December 31, 2026, S11-B). Counted as design
   section 12 counts: `bib_revenue_schedule.py` 529 lines (estimate 140), `bib_common.py` 184 (60, from

@@ -47,7 +47,7 @@ BIB-Q51	checkedtables.checks.engine.run_checks	The page prints a dash, which a s
 BIB-Q52	DATA:Acknowledgment	The FY2009 grand total prints every digit, so the page shows no rounding to thousands. Its five failures on page 80, three sums 4 under the departments and both changes, are one source_arithmetic acknowledgment in data/acks/bib_obligation_history/bib_2009_06_30_adopted.toml.
 BIB-Q53	DATA:Acknowledgment	FY2009 page 75: District Attorney's Total change prints 1,890,834 and leaves out the (222,029) of Payments to Other Funds. Its sum and its row difference are one source_omission acknowledgment. The FY2008 book, which the old file also names, is out of scope (decision 37).
 BIB-Q54	DATA:Acknowledgment	FY2010 page 80: Refunds' second change repeats the estimate 244,500 on its class line and its Total, one source_typo acknowledgment. Page 81: the grand total misses three sums of the departments and both changes, one source_arithmetic acknowledgment.
-BIB-Q55	DATA:Acknowledgment	docs/evidence/step-11/failing-sums.tsv lists the FY2022 total and the four sums of FY2023 page 49. No acknowledgment is written until two blind reads confirm the numbers (S11-B).
+BIB-Q55	DATA:Acknowledgment	FY2022 page 54: the total leaves out line 1, one source_arithmetic acknowledgment. FY2023 page 49: line 74 leaves out the 32 of line 59 and line 79 holds it, one source_arithmetic acknowledgment of four sums (S11-B).
 BIB-Q56	datadesk.core.tables.bib_cross.cross_checks	schedule_feeds_summary equations; the 6 misprint records become acknowledgments on them.
 BIB-Q57	datadesk.core.tables.bib_cross.cross_checks	funds_sum_to_all_funds equations; FY2009, FY2025, FY2027 acknowledged.
 BIB-Q62	checkedtables.pages.find_runs	Pages are found by band; every run is reported, so a second obligation run is a finding.
@@ -64,7 +64,7 @@ BIB-Q72	DATA:EditionNote	A HEADER_MISPRINT note of each page gives the caption d
 BIB-Q73	datadesk.core.tables.bib_revenue_schedule.grammar_for	`grammar_for` gives such a page the scan grammar, and docs/evidence/labeled/bib_revenue_schedule.tsv holds its rows (S11-B).
 BIB-Q74	datadesk.core.tables.bib_revenue_schedule.schedule_lines	The words that run into the first column join the label, and the lone "n/a" leaves the row with a WARN `stray_word` (S11-B).
 BIB-Q75	datadesk.core.tables.bib_revenue_schedule.parse	A schedule that no page prints is no table, and pages.tsv lists every page of the book (S11-B).
-BIB-Q76	DATA:Acknowledgment	docs/evidence/step-11/failing-sums.tsv lists each. No acknowledgment is written until two blind reads confirm the numbers (S11-B).
+BIB-Q76	DATA:Acknowledgment	Three source_arithmetic acknowledgments in data/acks/bib_fund_statements/: the three fees and their subtotal on FY2018 page 25, the recap on page 31, and Procurement's change on FY2026 page 21 with the total on page 23 (S11-B).
 BIB-Q77	datadesk.core.tables.bib_revenue_schedule.parse	`_ONE_LINE` gives the two printings one key where the money carries across, and docs/evidence/step-11/new-lines.tsv lists every other line that starts or stops (S11-B).
 BSALES-Q01	datadesk.core.vintage.select_canonical	Policy NEWEST_COVERING: every edition kept, canonical flag on the newest upload that prints the tax year.
 BSALES-Q02	datadesk.core.listings.titles.tax_year_title	The edition is the newest year of the title. The filename is never read.

@@ -217,12 +217,15 @@ to `docs/plans/bib-obligation-history.md`, and in the entries of S11-B to `docs/
 - **Five printed lines of FY2016 page 55 are dropped** (December 31, 2026, S11-B, BIB-Q69). The page
   prints the last block of page 54 again. Five DROP_LINE notes name the second copy, and the
   subtotal of the schedule adds up with one. Section 6.2.
-- **15 sums of the schedules fail as printed, and wait** (December 31, 2026, S11-B, BIB-Q55 and
-  BIB-Q76). Each was compared with the image of its page, and each page prints a wrong sum.
-  `docs/evidence/step-11/failing-sums.tsv` lists them, in FY2018, FY2022, FY2023 and FY2026. The plan has
-  two blind reads of each number before an acknowledgment, which the run's root makes. Until they
-  land those four books stop at their gates, and `WAITING` in `tests/test_bib_statement_names.py`
-  names them.
+- **15 sums of the schedules fail as printed, and five acknowledgments cover them** (December 31,
+  2026, S11-B, BIB-Q55 and BIB-Q76). `docs/evidence/step-11/failing-sums.tsv` lists the sums, in
+  FY2018, FY2022, FY2023 and FY2026. They read 89 cells on eight pages. Two blind reads by
+  `gpt-6.3-astra` gave each cell as our words do, so each page prints a wrong sum. An acknowledgment
+  covers one cause and not one sum. As a choice of the run all five are `source_arithmetic`, though
+  `source_omission` also fits the two totals that leave out a line. The four files in
+  `data/acks/bib_fund_statements/` were written from the failures of the checks, and
+  `test_the_failing_sums_are_the_ones_that_their_pages_print` holds what they cover to the list.
+  Section 8.4.
 - **A text column needs a description that publishes nothing** (December 31, 2026, S11-B). The
   schedule reference of the fund summary is the first TEXT column of a table. `measure_for` needs a
   description of each column, and a release row holds no text. So the catalog rule of
@@ -233,6 +236,6 @@ to `docs/plans/bib-obligation-history.md`, and in the entries of S11-B to `docs/
   `test_personal_services_checks.py`, `test_obligations_checks.py` and `test_september_2026.py`, the
   funds in `test_registry_data.py`, a department in `test_bib_history_rows.py`, the fields of
   `RowRule` in `test_library_shape.py`, the word fixtures in `test_word_fixtures.py` and the
-  editions in `test_qcmr_release_plan.py`, which plans the ten passing books and holds the other
-  nine by name. The catalog rule above is stricter, and its helper `met_rows` counts each row
+  editions in `test_qcmr_release_plan.py`, which plans the 14 text books and holds the five scans
+  by name. The catalog rule above is stricter, and its helper `met_rows` counts each row
   override once, since the summary has 18 of three rows. No other assertion changes.
