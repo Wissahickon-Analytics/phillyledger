@@ -148,7 +148,6 @@ GROWTH_OF = {
 
 
 def growth(row: Row, column: str) -> str:
-    """Return a growth as the taxes of its row give it, to the tenth of a percent."""
     taxes = [cell.printed for cell in row.cells[:4] if isinstance(cell, Amount)]
     later, earlier = GROWTH_OF[column]
     ratio = (taxes[later] / taxes[earlier]) ** (1 / Decimal(earlier - later))
