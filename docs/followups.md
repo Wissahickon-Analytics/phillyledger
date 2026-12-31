@@ -1698,7 +1698,7 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     no check changes. The two keys add three comparisons between months, and all three pass.
 - **What the pull requests of step 10 leave** (December 30, 2026, S10-B to S10-E). The first eight
   are of S10-B, the next seven are from the review of S10-C, five from the review of S10-D, and the
-  last two are of S10-E.
+  rest are of S10-E and the last read.
   - An unrelated file on a page of wage or realty transfer reports can be taken for the report. The
     title rule reads any title that opens with a month, and both series read page 1 the same way, so
     a transfer report listed on the wage page would be indexed as wage. The parse would then find no
@@ -1761,3 +1761,25 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - A page that prints the head of a table of wage by industry and no line below it raises
     `ValueError` in `_lanes`, where design section 9 asks for `Failed` with a finding. No held
     report prints one.
+  - The comparison of realty transfer with the old release holds a cell that the old release leaves
+    out to its own number alone, and not to its unit or its year (clause P1). That covers 818 cells.
+    It also takes zero for two dashes of the voided line, in February and March 2020, which must
+    have no value (RTT-Q39). The root read the planned release: each column of each table has one unit
+    and one year, and none of the voided line's dashes has a value.
+  - The files of `docs/evidence/resolved/` cite one page for each cause, and the tests ask that this
+    page show it. The other pages of a cause are counted and not listed. Its growth of the year
+    before stands on 284 pages of the wage reports.
+  - Wage by industry gives the same three months two canonical values, one as a quarter and one as a
+    fiscal year to date (from the last read of the step). In ten first quarters 525 of 540 lines
+    differ. The total of July to September 2021 is 467,408,483 in its own report, as a quarter, and
+    503,854,178 in the report of September 2024, as a year to date. Both are printed, since the City
+    restates the taxpayer database. Realty transfer has at least 12 such cells, a fiscal year beside
+    a year to date of June. No note of either dataset says so, and each needs a sentence.
+  - The generated note on uncertain rows in `core/release/plan.py` says that "the sums rank these rows
+    first". No sum reads the 95 growths of the wage report of December 2023, and each of their
+    records says so. The note needs words for rows that no sum reads. All six reads of the models
+    give the digits that OCR read, and each rate follows from the taxes beside it (WAGE-Q15).
+  - The realty transfer note does not say that 464 printed subjects have no canonical row. They are the
+    classes of 2020 and 2024 that a later report prints in a column of an earlier year.
+  - `docs/evidence/step-10/acks.tsv` lists the acknowledgments of the other families and not the two of
+    `wage_industry` for March 2022.
