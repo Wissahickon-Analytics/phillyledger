@@ -1050,10 +1050,10 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
 - **BIRT and sales against their estimates** (December 30, 2026, S10-C). `core/tables/birt.py`
   holds 88 lines (estimate 110), `sales.py` 158 (100), most of them the eleven columns and their
   measures, and `common.py` 151 (59) with `read_annual`.
-- **Seven sums of BIRT wait for an acknowledgment** (December 30, 2026, S10-C). They are the two
-  vertical and five across of fact 14 of `docs/plans/step-10.md`, and the four editions that print
-  them stay held until then. Every sum of the sales reports passes.
+- **Twenty sums of BIRT and residency have an acknowledgment** (December 30, 2026, S10-C): the 19 of
+  fact 14 of `docs/plans/step-10.md` for those two, and the blank total of accounts of 2022. Two
+  blind reads by `gpt-6.3-astra` gave each operand as the words do. Every sum of the sales reports
+  passes.
 - **Wage tax by residency against its estimate** (December 30, 2026, S10-C).
   `core/tables/wage_residency.py` holds 229 lines (estimate 110): two tables with their own
-  eras, measures and checks. The three editions that print a detail wait for the acknowledgments of
-  fact 14, and the 2023 edition passes.
+  eras, measures and checks.

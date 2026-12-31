@@ -1,0 +1,52 @@
+[[acknowledgment]]
+id = "birt-sector-2023-total-of-2018"
+kind = "source_arithmetic"
+reason = "On page 3, the Total line prints 468,801,829 as the tax of 2018. Its net income and gross receipts taxes add to 468,794,493, and so do its 20 sectors, which is 7,336 less."
+reviewed_by = "S10-C"
+reviewed_on = 2026-12-30
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "3c3f38d85f934b4378a8cbc03bf9e022614b18a5625c1d114b10cf2936486c1d"
+  check = "sectors_add_up"
+  table = "birt_sector|tax_year=2019"
+  row = "line=total"
+  column = "total_prior"
+  residual = "7336"
+  page = 3
+  operands = [
+    ["birt_sector|tax_year=2019", "line=total", "total_prior", "468801829"],
+    ["birt_sector|tax_year=2019", "sector=all_other_sectors", "total_prior", "15494047"],
+    ["birt_sector|tax_year=2019", "sector=banking", "total_prior", "4066265"],
+    ["birt_sector|tax_year=2019", "sector=business_support_services", "total_prior", "10225804"],
+    ["birt_sector|tax_year=2019", "sector=construction", "total_prior", "38412917"],
+    ["birt_sector|tax_year=2019", "sector=educational_services", "total_prior", "1364467"],
+    ["birt_sector|tax_year=2019", "sector=financial_investment_services", "total_prior", "19002280"],
+    ["birt_sector|tax_year=2019", "sector=health_and_social_services", "total_prior", "24924057"],
+    ["birt_sector|tax_year=2019", "sector=hotels_and_other_accommodations", "total_prior", "5785682"],
+    ["birt_sector|tax_year=2019", "sector=information", "total_prior", "17240041"],
+    ["birt_sector|tax_year=2019", "sector=insurance", "total_prior", "24943239"],
+    ["birt_sector|tax_year=2019", "sector=manufacturing", "total_prior", "14554197"],
+    ["birt_sector|tax_year=2019", "sector=other_services", "total_prior", "6645836"],
+    ["birt_sector|tax_year=2019", "sector=professional_services", "total_prior", "118432362"],
+    ["birt_sector|tax_year=2019", "sector=real_estate", "total_prior", "68094413"],
+    ["birt_sector|tax_year=2019", "sector=restaurants_bars_and_other_food_services", "total_prior", "16482669"],
+    ["birt_sector|tax_year=2019", "sector=retail_trade", "total_prior", "41835934"],
+    ["birt_sector|tax_year=2019", "sector=sports", "total_prior", "2150990"],
+    ["birt_sector|tax_year=2019", "sector=transportation_and_storage", "total_prior", "4909270"],
+    ["birt_sector|tax_year=2019", "sector=unclassified", "total_prior", "3883321"],
+    ["birt_sector|tax_year=2019", "sector=wholesale_trade", "total_prior", "30346702"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "3c3f38d85f934b4378a8cbc03bf9e022614b18a5625c1d114b10cf2936486c1d"
+  check = "taxes_add_to_total_prior"
+  table = "birt_sector|tax_year=2019"
+  row = "line=total"
+  column = "total_prior"
+  residual = "7336"
+  page = 3
+  operands = [
+    ["birt_sector|tax_year=2019", "line=total", "total_prior", "468801829"],
+    ["birt_sector|tax_year=2019", "line=total", "gross_receipts_prior", "125461929"],
+    ["birt_sector|tax_year=2019", "line=total", "net_income_prior", "343332564"],
+  ]

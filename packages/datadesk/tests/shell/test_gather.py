@@ -107,6 +107,10 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
         ("bib_obligation_history", "bib_2009_06_30_adopted"),
         ("bib_obligation_history", "bib_2010_06_30_adopted"),
         ("bib_obligation_history", "bib_2012_06_30_adopted"),
+        ("birt_sector", "birt_sector_2017_12_31"),
+        ("birt_sector", "birt_sector_2018_12_31"),
+        ("birt_sector", "birt_sector_2019_12_31"),
+        ("birt_sector", "birt_sector_2023_12_31"),
         ("collections_city", "collections_city_2016_02_29"),
         ("collections_city", "collections_city_2017_01_31"),
         ("collections_city", "collections_city_2017_02_28"),
@@ -251,6 +255,9 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
         ("qcmr_positions", "qcmr_2008_06_30"),
         ("qcmr_positions", "qcmr_2010_12_31"),
         ("qcmr_positions", "qcmr_2011_03_31"),
+        ("wage_residency", "wage_residency_2020_12_31"),
+        ("wage_residency", "wage_residency_2021_12_31"),
+        ("wage_residency", "wage_residency_2022_12_31"),
     ]
 
 

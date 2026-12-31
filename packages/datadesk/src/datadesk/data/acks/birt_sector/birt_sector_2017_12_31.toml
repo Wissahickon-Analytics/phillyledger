@@ -1,0 +1,38 @@
+[[acknowledgment]]
+id = "birt-sector-2017-accounts-of-2017"
+kind = "source_arithmetic"
+reason = "On page 1, the Total line prints 32,956 accounts for tax year 2017. Its 20 sectors add to 34,487, which is 1,531 more."
+reviewed_by = "S10-C"
+reviewed_on = 2026-12-30
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "03bfc77e94a2b05fec778246a430714f60e45c4b8924b9343cb00db240eb0907"
+  check = "sectors_add_up_accounts"
+  table = "birt_sector|tax_year=2017"
+  row = "line=total"
+  column = "accounts"
+  residual = "-1531"
+  page = 1
+  operands = [
+    ["birt_sector|tax_year=2017", "line=total", "accounts", "32956"],
+    ["birt_sector|tax_year=2017", "sector=all_other_sectors", "accounts", "759"],
+    ["birt_sector|tax_year=2017", "sector=banking", "accounts", "131"],
+    ["birt_sector|tax_year=2017", "sector=business_support_services", "accounts", "1168"],
+    ["birt_sector|tax_year=2017", "sector=construction", "accounts", "3152"],
+    ["birt_sector|tax_year=2017", "sector=educational_services", "accounts", "197"],
+    ["birt_sector|tax_year=2017", "sector=financial_investment_services", "accounts", "182"],
+    ["birt_sector|tax_year=2017", "sector=health_and_social_services", "accounts", "2166"],
+    ["birt_sector|tax_year=2017", "sector=hotels_and_other_accommodations", "accounts", "96"],
+    ["birt_sector|tax_year=2017", "sector=information", "accounts", "415"],
+    ["birt_sector|tax_year=2017", "sector=insurance", "accounts", "309"],
+    ["birt_sector|tax_year=2017", "sector=manufacturing", "accounts", "1268"],
+    ["birt_sector|tax_year=2017", "sector=other_services", "accounts", "1786"],
+    ["birt_sector|tax_year=2017", "sector=professional_services", "accounts", "3763"],
+    ["birt_sector|tax_year=2017", "sector=real_estate", "accounts", "6917"],
+    ["birt_sector|tax_year=2017", "sector=restaurants_bars_and_other_food_services", "accounts", "2485"],
+    ["birt_sector|tax_year=2017", "sector=retail_trade", "accounts", "4315"],
+    ["birt_sector|tax_year=2017", "sector=sports", "accounts", "15"],
+    ["birt_sector|tax_year=2017", "sector=transportation_and_storage", "accounts", "380"],
+    ["birt_sector|tax_year=2017", "sector=unclassified", "accounts", "3348"],
+    ["birt_sector|tax_year=2017", "sector=wholesale_trade", "accounts", "1635"],
+  ]
