@@ -779,7 +779,8 @@ class RowRule:
     pattern: str                             # regex matched at the start of Label.text, ignoring case
     values: Values = Values.ANY
     style: Style = Style.ANY
-    opens: str | None = None                 # slot this row opens with its label
+    within: str | None = None                # the slot that must be open for the rule to match
+    opens: str | None = None                 # slot this row opens with its label; an ITEM joins it
     closes: tuple[str, ...] | AllSlots = ()  # slots this row closes; their rows get it as parent
     key: tuple[str, ...] = ()                # slot names and "label", in order
     fixed: tuple[tuple[str, str], ...] = ()  # constant key parts, e.g. (("line", "total"),)
@@ -2821,7 +2822,9 @@ and the grammar's slots below it. Every level keeps a list of pending rows.
    start of `Label.text`, ignoring case, and `Values.PRESENT` holds when `RawRow.has_values()`
    does. A rule whose style the row's `bold` contradicts does not match, and the next rule is
    tried. If the first rule whose pattern and values match needs a style and the row's `bold` is
-   `None`, the row gets a BLOCK `style_unavailable` finding and matches nothing (change 5).
+   `None`, the row gets a BLOCK `style_unavailable` finding and matches nothing (change 5). A rule
+   with `within=X` is passed over while X is not open, so a line may take one key under a refining
+   heading and another under none (step 11).
 2. `opens=X`. If X is open with the same normalized label, the slot continues. A continuation
    page that reprints its banners keeps one block (SUPOP-Q20, from A). A value-less row that
    continues its slot makes no row and gets a WARN `continued_heading`. A valued one is keyed as
@@ -2830,7 +2833,9 @@ and the grammar's slots below it. Every level keeps a list of pending rows.
    innermost open level outer to the slot. When X is not open, the open slots deeper than X close
    the same way. Then X opens, and the opener joins the pending list of the level above X. A
    valued opener (a bold department line in FY2010 Water) owns its slot. When that slot closes,
-   by rule 2, 3 or 4, its pending rows get the owner as parent.
+   by rule 2, 3 or 4, its pending rows get the owner as parent. An ITEM adds nothing up, so a
+   valued opener of that kind owns no slot: it joins its own slot's pending list as the first row,
+   as the "Current" line of a hotel tax whose Subtotal names no tax (step 11).
 3. `closes=(X, ...)`. The rows pending in X and its deeper slots get this row as parent. Those
    slots close. If the slot had a valued owner, the owner is not overridden by a later closer.
    The closing row joins the pending list of the level above. When X is not open, the open slots
@@ -2851,7 +2856,9 @@ and the grammar's slots below it. Every level keeps a list of pending rows.
    key that does not repeat gets none (change 6). `Occurrences("root")` numbers across the whole
    table. A row keyed while the block slot is closed is numbered alone, and a key that still
    repeats is `duplicate_row` there too. The first row of a repeated key keeps it, and each later
-   row makes no row.
+   row makes no row. A key that only headings share is no duplicate: a heading that comes back once
+   its slot has closed opens it again and makes no row, with a WARN `continued_heading`, as "First
+   Judicial District" does on pages 30 and 31 of the FY2016 book (step 11).
 9. `initial` opens slots before the first row, in the grammar's slot order, each value passed
    through `normalize_label`. The supplemental activity tables use it to seed the agency slot from
    a single-agency fund banner (ENT-Q32, SUPOP-Q07). An `initial` slot that the grammar lacks, or

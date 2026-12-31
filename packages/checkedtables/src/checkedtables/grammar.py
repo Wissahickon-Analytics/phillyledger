@@ -80,8 +80,12 @@ class RowRule:
         Whether the row must print a value.
     style : Style
         Whether the row's label must be bold.
+    within : str or None
+        The slot that must be open for the rule to hold, as `RowDef.within` names a block. So a
+        table may key a line one way under a refining heading and another way under none.
     opens : str or None
-        The slot the row opens, with its normalized label as the slot's value.
+        The slot the row opens, with its normalized label as the slot's value. An ITEM is the
+        first row of the slot it opens. Any other valued row owns the slot.
     closes : tuple[str, ...] or AllSlots
         The slots the row closes, each with every deeper slot. The rows that wait in them take
         the row as their parent. `AllSlots` closes ``root`` too.
@@ -98,6 +102,7 @@ class RowRule:
     pattern: str
     values: Values = Values.ANY
     style: Style = Style.ANY
+    within: str | None = None
     opens: str | None = None
     closes: tuple[str, ...] | AllSlots = ()
     key: tuple[str, ...] = ()
@@ -171,7 +176,8 @@ class RowGrammar:
         for rule in self.rules:
             closes = () if isinstance(rule.closes, AllSlots) else rule.closes
             unknown = [k for k in rule.key if k != "label" and k not in self.slots]
-            unknown += [slot for slot in closes if slot not in self.slots]
+            named = closes if rule.within is None else (*closes, rule.within)
+            unknown += [slot for slot in named if slot not in self.slots]
             if unknown or (rule.opens is not None and rule.opens not in self.slots):
                 raise ValueError(f"{self.table}.{rule.name}: unknown slot {unknown or rule.opens}")
             if rule.opens is not None and rule.closes != ():
@@ -218,8 +224,9 @@ def read_grammar(
     label continues it. Otherwise the slot and every deeper slot close, and their rows move up a
     level. A closing row is the parent of the rows of the slots it closes, and joins the level
     above them. A valued opener owns its slot, and its rows take it as parent whatever closes
-    the slot. A heading joins no level. Any other row joins the innermost open level. Keys are
-    built after the walk, so a parent's key is the key its row ends with.
+    the slot, but an ITEM adds nothing up, so one that opens a slot joins it as its first row. A
+    heading joins no level. Any other row joins the innermost open level. Keys are built after the
+    walk, so a parent's key is the key its row ends with.
 
     Parameters
     ----------
@@ -244,7 +251,8 @@ def read_grammar(
         matches, BLOCK ``style_unavailable`` for a row with no style whose first rule reads one,
         BLOCK ``unkeyed_row`` for a row whose key names a slot that is not open, which opens and
         closes nothing, and WARN ``continued_heading`` for a value-less row that continues its
-        slot and makes no row. Then BLOCK ``duplicate_row`` for each key that two or more rows
+        slot, or opens one that an earlier heading of its key opened, and makes no row. Then
+        BLOCK ``duplicate_row`` for each key that two or more rows
         got, named by the key, on the page of the second. The first row keeps the key, and each
         later row makes no row, so no two rows share a key.
 
@@ -268,7 +276,9 @@ def read_grammar(
     for raw in raws:
         label = parse_label(raw.prefix, raw.label_words)
         named = f"{subject}:{label.printed}"
-        match _rule_for(raw, label, grammar.rules, named, doc):
+        opened = {level.slot for level in levels}
+        rules = [rule for rule in grammar.rules if rule.within is None or rule.within in opened]
+        match _rule_for(raw, label, rules, named, doc):
             case Finding() as finding:
                 findings.append(finding)
             case RowRule() as rule:
@@ -296,14 +306,17 @@ def read_grammar(
                 closing = _closing_depth(rule.closes, depths)
                 if rule.opens is not None and not continues:
                     levels, moved = _close(levels, home, None)
-                    owner = index if raw.has_values() else None
-                    levels.append(_Level(rule.opens, home, label.norm, owner))
+                    if rule.kind is RowKind.ITEM:
+                        levels.append(_Level(rule.opens, home, label.norm, pending=(index,)))
+                    else:
+                        owner = index if raw.has_values() else None
+                        levels.append(_Level(rule.opens, home, label.norm, owner))
                     parents |= moved
                 elif closing is not None:
                     levels, moved = _close(levels, closing, index)
                     levels = levels or [root]
                     parents |= moved
-                if rule.kind is not RowKind.HEADING:
+                if rule.kind is not RowKind.HEADING and index not in levels[-1].pending:
                     at = max(n for n, level in enumerate(levels) if level.depth < home)
                     levels[at] = replace(levels[at], pending=(*levels[at].pending, index))
             case unreachable:
@@ -316,7 +329,14 @@ def read_grammar(
             KeyedRow(row.raw, row.label, keys[n], row.kind, parent)
         )
     for key, repeats in by_key.items():
-        if len(repeats) > 1:
+        if len(repeats) > 1 and all(row.kind is RowKind.HEADING for row in repeats):
+            for row in repeats[1:]:
+                message = f"{row.label.text!r} is an earlier heading's and makes no row"
+                named = f"{subject}:{row.label.printed}"
+                findings.append(
+                    Finding(Severity.WARN, "continued_heading", named, message, row.raw.page, doc)
+                )
+        elif len(repeats) > 1:
             pages = ", ".join(str(row.raw.page) for row in repeats)
             message = f"{len(repeats)} rows get this key, on pages {pages}, and the first is kept"
             duplicate = _block("duplicate_row", f"{subject}:{key}", message, repeats[1].raw, doc)
