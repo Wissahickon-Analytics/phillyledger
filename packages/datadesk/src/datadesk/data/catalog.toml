@@ -543,7 +543,7 @@ tables = ["sales_sector"]
 vintage = "current_column"
 notes = [
   "Every check of the release compares cells within one edition. Comparisons across editions run at WARN and decide nothing.",
-  "The canonical rows of a fiscal year are those of its own report. No report of FY2019 is held, so its canonical rows are the FY 19 Tax column of the report of FY2020. The reports of FY2017, FY2018 and FY2020 print earlier years again, some with other amounts, and those rows are published and not canonical. The tax of Delivery/couriers and Online retailers in FY2017 and FY2018 is printed in the report of FY2020 alone, so no canonical row holds it.",
+  "The canonical tax of a fiscal year is that of its own report. No report of FY2019 is held, so its canonical tax is the FY 19 Tax column of the report of FY2020. The reports of FY2017, FY2018 and FY2020 print the tax of earlier years again, some of it with other amounts, and those rows are published and not canonical. Every share, growth rate and difference is canonical. The tax of Delivery/couriers and Online retailers in FY2017 and FY2018 is printed in the report of FY2020 alone, so no canonical row holds it.",
   "The total per FAMIS, the City's accounting system, is on the accrual basis, and the lines above it come from the State. Its label names FY2017 in the reports of FY2018 and FY2020 too. The line under it, FAMIS as a percent of the total, is not published.",
   "Growth rates are published as printed, and no check reads them. On Total Retail and its 11 store types the report of FY2018 prints the four rates of FY2017's report again, 48 cells. On those lines 12 rates of the report of FY2017, seven for FY2017 and five over three years, do not follow from the tax it prints.",
 ]

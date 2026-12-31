@@ -376,7 +376,6 @@ def test_value_words_end_a_row_with_values() -> None:
 
 
 def test_a_dollar_word_between_amounts_keeps_the_run() -> None:
-    # F015
     for text, ends in (
         ("Parks   120   $ 30", [66.0, 108.0]),
         ("Parks   120 $   30", [66.0, 108.0]),
