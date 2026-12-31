@@ -1058,7 +1058,7 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   `core/tables/wage_residency.py` holds 229 lines (estimate 110): two tables with their own
   eras, measures and checks.
 - **The realty transfer tables against their estimate** (December 30, 2026, S10-D).
-  `core/tables/rtt.py` holds 344 lines (estimate 150): about 95 cut the two zones and their labels,
+  `core/tables/rtt.py` holds 349 lines (estimate 150): about 95 cut the two zones and their labels,
   70 are the six forms and their measures, 55 hold each caption to its period, 50 are the checks
   and 46 the imports.
 - **24 sums of the realty transfer reports wait for an acknowledgment** (December 30, 2026, S10-D).

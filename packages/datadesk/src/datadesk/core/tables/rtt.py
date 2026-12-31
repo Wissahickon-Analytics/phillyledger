@@ -15,6 +15,7 @@ from datetime import date
 from decimal import Decimal
 from itertools import product
 from re import compile
+from types import MappingProxyType
 from typing import assert_never
 
 from checkedtables.assemble import assemble
@@ -69,10 +70,12 @@ _HEADINGS = (
     (_FAMIS, compile(r"Comparison with FAMIS|FAMIS Total Transfer Tax")),
 )
 # The rows file keys a class by its section, and each zone prints its own sections (RTT-Q33).
-_SECTIONS = {
-    PROPERTY: ("non_residential", "residential", "vacant_land"),
-    LOCATION: ("center_city", "other_neighborhoods"),
-}
+_SECTIONS = MappingProxyType(
+    {
+        PROPERTY: ("non_residential", "residential", "vacant_land"),
+        LOCATION: ("center_city", "other_neighborhoods"),
+    }
+)
 _TOTAL = RowKey.of(line="total")
 _SINCE = date(2013, 3, 31)
 _TOP = compile(r"Top \d+ Transactions")
@@ -124,13 +127,15 @@ ERAS = (
     _compared("fiscal_year", r"(?m)Fiscal Year Comparison$"),
     _compared("calendar_year", r"(?m)Calendar Year Comparison$"),
 )
-_WINDOWS = {
-    "monthly_comparison": Window.MONTH,
-    QUARTER: Window.QUARTER,
-    "fytd": Window.FISCAL_YTD,
-    "fiscal_year": Window.FISCAL_YEAR,
-    "calendar_year": Window.CALENDAR_YEAR,
-}
+_WINDOWS = MappingProxyType(
+    {
+        "monthly_comparison": Window.MONTH,
+        QUARTER: Window.QUARTER,
+        "fytd": Window.FISCAL_YTD,
+        "fiscal_year": Window.FISCAL_YEAR,
+        "calendar_year": Window.CALENDAR_YEAR,
+    }
+)
 
 
 def table_name(era: str) -> str:

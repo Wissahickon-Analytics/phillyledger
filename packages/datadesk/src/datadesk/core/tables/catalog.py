@@ -7,7 +7,6 @@ code finds a table by the text of a module name. Each table module joins with on
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from functools import partial
 
 from checkedtables.checks.dsl import CheckSet
 from checkedtables.columns import Era
@@ -92,6 +91,24 @@ def _across_years(table: TableId) -> TableId:
 # least confidence, since a check pins each or a reading reads it: decision 46, and for Table
 # O-3 a choice of the build that the owner may overturn (docs/deviations/step-08.md).
 PINNED_FLOOR = 0.0
+
+
+def _transfer_form(era: Era) -> TableEntry:
+    """Return the entry of one form of the realty transfer reports, whose parse is of that form."""
+    return TableEntry(
+        rtt.table_name(era.name),
+        rtt.DATASET,
+        "rtt",
+        lambda doc, ctx: rtt.parse(era, doc, ctx),
+        rtt.checks_for,
+        (era,),
+        rtt.measures,
+        rtt.cross_checks,
+        printed_on=lambda doc: rtt.printed_on(era.name, doc),
+        series_id=rtt.series_id,
+    )
+
+
 TABLES: tuple[TableEntry, ...] = (
     TableEntry(
         qcmr_positions.TABLE,
@@ -232,21 +249,7 @@ TABLES: tuple[TableEntry, ...] = (
         wage_residency.measures,
         printed_on=wage_residency.detail_pages,
     ),
-    *(
-        TableEntry(
-            rtt.table_name(era.name),
-            rtt.DATASET,
-            "rtt",
-            partial(rtt.parse, era),
-            rtt.checks_for,
-            (era,),
-            rtt.measures,
-            rtt.cross_checks,
-            printed_on=partial(rtt.printed_on, era.name),
-            series_id=rtt.series_id,
-        )
-        for era in rtt.ERAS
-    ),
+    *map(_transfer_form, rtt.ERAS),
 )
 
 
