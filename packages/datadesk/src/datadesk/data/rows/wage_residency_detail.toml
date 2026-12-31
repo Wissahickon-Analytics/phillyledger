@@ -1,0 +1,285 @@
+# The 53 lines of the detail of the wage tax by residency, which are those of the summary. The 2022
+# edition cuts the label Elementary, Secondary Schools (except public schools) in two, with its
+# numbers printed between.
+table = "wage_residency_detail"
+root = "line=total"
+truncation = "unique_prefix"
+
+[[row]]
+key = "industry=construction"
+labels = ["Construction"]
+
+[[row]]
+key = "industry=manufacturing"
+kind = "subtotal"
+labels = ["Manufacturing (includes headquarter offices)"]
+
+[[row]]
+key = "industry=manufacturing|sub_industry=chemicals_petroleum_refining"
+kind = "breakdown"
+labels = ["Chemicals, Petroleum Refining"]
+parent = "industry=manufacturing"
+
+[[row]]
+key = "industry=manufacturing|sub_industry=pharmaceuticals"
+kind = "breakdown"
+labels = ["Pharmaceuticals"]
+parent = "industry=manufacturing"
+
+[[row]]
+key = "industry=manufacturing|sub_industry=transportation_equipment"
+kind = "breakdown"
+labels = ["Transportation Equipment"]
+parent = "industry=manufacturing"
+
+[[row]]
+key = "industry=manufacturing|sub_industry=food_and_beverage_products"
+kind = "breakdown"
+labels = ["Food & Beverage Products"]
+parent = "industry=manufacturing"
+
+[[row]]
+key = "industry=manufacturing|sub_industry=machinery_electronic_and_other_electric_equipment"
+kind = "breakdown"
+labels = ["Machinery, Electronic, and Other Electric Equipment"]
+parent = "industry=manufacturing"
+
+[[row]]
+key = "industry=manufacturing|sub_industry=metal_manufacturing"
+kind = "breakdown"
+labels = ["Metal Manufacturing"]
+parent = "industry=manufacturing"
+
+[[row]]
+key = "industry=manufacturing|sub_industry=miscellaneous_manufacturing"
+kind = "breakdown"
+labels = ["Miscellaneous Manufacturing"]
+parent = "industry=manufacturing"
+
+[[row]]
+key = "industry=public_utilities"
+labels = ["Public Utilities"]
+
+[[row]]
+key = "industry=transportation_and_warehousing"
+labels = ["Transportation and Warehousing"]
+
+[[row]]
+key = "industry=telecommunication"
+labels = ["Telecommunication"]
+
+[[row]]
+key = "industry=publishing_broadcasting_and_other_information"
+labels = ["Publishing, Broadcasting, and Other Information"]
+
+[[row]]
+key = "industry=wholesale_trade"
+labels = ["Wholesale Trade"]
+
+[[row]]
+key = "industry=retail_trade"
+labels = ["Retail Trade"]
+
+[[row]]
+key = "industry=banking_and_credit_unions"
+labels = ["Banking & Credit Unions"]
+
+[[row]]
+key = "industry=securities_financial_investments"
+labels = ["Securities / Financial Investments"]
+
+[[row]]
+key = "industry=insurance"
+labels = ["Insurance"]
+
+[[row]]
+key = "industry=real_estate_rental_and_leasing"
+labels = ["Real Estate, Rental and Leasing"]
+
+[[row]]
+key = "industry=health_and_social_services"
+kind = "subtotal"
+labels = ["Health and Social Services"]
+
+[[row]]
+key = "industry=health_and_social_services|sub_industry=hospitals"
+kind = "breakdown"
+labels = ["Hospitals"]
+parent = "industry=health_and_social_services"
+
+[[row]]
+key = "industry=health_and_social_services|sub_industry=doctors_dentists_and_other_health_practitioners"
+kind = "breakdown"
+labels = ["Doctors, Dentists, and Other Health Practitioners"]
+parent = "industry=health_and_social_services"
+
+[[row]]
+key = "industry=health_and_social_services|sub_industry=outpatient_care_centers_and_other_health_services"
+kind = "breakdown"
+labels = ["Outpatient Care Centers and Other Health Services"]
+parent = "industry=health_and_social_services"
+
+[[row]]
+key = "industry=health_and_social_services|sub_industry=nursing_and_personal_care_facilities"
+kind = "breakdown"
+labels = ["Nursing & Personal Care Facilities"]
+parent = "industry=health_and_social_services"
+
+[[row]]
+key = "industry=health_and_social_services|sub_industry=social_services"
+kind = "breakdown"
+labels = ["Social Services"]
+parent = "industry=health_and_social_services"
+
+[[row]]
+key = "industry=education"
+kind = "subtotal"
+labels = ["Education"]
+
+[[row]]
+key = "industry=education|sub_industry=college_and_universities"
+kind = "breakdown"
+labels = ["College and Universities"]
+parent = "industry=education"
+
+[[row]]
+key = "industry=education|sub_industry=elementary_and_secondary_schools"
+kind = "breakdown"
+labels = ["Elementary, Secondary Schools (except public schools)"]
+parent = "industry=education"
+
+[[row]]
+key = "industry=education|sub_industry=other_educational_services"
+kind = "breakdown"
+labels = ["Other Educational Services"]
+parent = "industry=education"
+
+[[row]]
+key = "industry=professional_services"
+kind = "subtotal"
+labels = ["Professional Services"]
+
+[[row]]
+key = "industry=professional_services|sub_industry=legal_services"
+kind = "breakdown"
+labels = ["Legal Services"]
+parent = "industry=professional_services"
+
+[[row]]
+key = "industry=professional_services|sub_industry=management_consulting"
+kind = "breakdown"
+labels = ["Management Consulting"]
+parent = "industry=professional_services"
+
+[[row]]
+key = "industry=professional_services|sub_industry=engineering_and_architectural_services"
+kind = "breakdown"
+labels = ["Engineering & Architectural Services"]
+parent = "industry=professional_services"
+
+[[row]]
+key = "industry=professional_services|sub_industry=computer"
+kind = "breakdown"
+labels = ["Computer"]
+parent = "industry=professional_services"
+
+[[row]]
+key = "industry=professional_services|sub_industry=accounting_auditing_bookkeeping"
+kind = "breakdown"
+labels = ["Accounting, Auditing, Bookkeeping"]
+parent = "industry=professional_services"
+
+[[row]]
+key = "industry=professional_services|sub_industry=advertising_and_other_professional_services"
+kind = "breakdown"
+labels = ["Advertising and Other Professional Services"]
+parent = "industry=professional_services"
+
+[[row]]
+key = "industry=hotels"
+labels = ["Hotels"]
+
+[[row]]
+key = "industry=restaurants"
+labels = ["Restaurants"]
+
+[[row]]
+key = "industry=sport_teams"
+labels = ["Sport Teams"]
+
+[[row]]
+key = "industry=arts_entertainment_and_other_recreation"
+labels = ["Arts, Entertainment, and Other Recreation"]
+
+[[row]]
+key = "industry=other_sectors"
+kind = "subtotal"
+labels = ["Other Sectors"]
+
+[[row]]
+key = "industry=other_sectors|sub_industry=membership_organizations"
+kind = "breakdown"
+labels = ["Membership Organizations"]
+parent = "industry=other_sectors"
+
+[[row]]
+key = "industry=other_sectors|sub_industry=employment_outsourcing_agencies"
+kind = "breakdown"
+labels = ["Employment/Outsourcing Agencies"]
+parent = "industry=other_sectors"
+
+[[row]]
+key = "industry=other_sectors|sub_industry=security_and_investigation_services"
+kind = "breakdown"
+labels = ["Security and Investigation Services"]
+parent = "industry=other_sectors"
+
+[[row]]
+key = "industry=other_sectors|sub_industry=services_to_buildings"
+kind = "breakdown"
+labels = ["Services to Buildings"]
+parent = "industry=other_sectors"
+
+[[row]]
+key = "industry=other_sectors|sub_industry=miscellaneous_sectors"
+kind = "breakdown"
+labels = ["Miscellaneous Sectors"]
+parent = "industry=other_sectors"
+
+[[row]]
+key = "industry=government"
+kind = "subtotal"
+labels = ["Government"]
+
+[[row]]
+key = "industry=government|sub_industry=state_government"
+kind = "breakdown"
+labels = ["State Government (PA)"]
+parent = "industry=government"
+
+[[row]]
+key = "industry=government|sub_industry=city_school_district_and_local_quasi_government"
+kind = "breakdown"
+labels = ["City, School District, Local Quasi Govt."]
+parent = "industry=government"
+
+[[row]]
+key = "industry=government|sub_industry=federal_government"
+kind = "breakdown"
+labels = ["Federal Gov't (includes US Post Office)"]
+parent = "industry=government"
+
+[[row]]
+key = "industry=government|sub_industry=other_governments"
+kind = "breakdown"
+labels = ["Other Governments"]
+parent = "industry=government"
+
+[[row]]
+key = "industry=unclassified"
+labels = ["Unclassified Accounts"]
+
+[[row]]
+key = "line=total"
+kind = "total"
+labels = ["Total"]

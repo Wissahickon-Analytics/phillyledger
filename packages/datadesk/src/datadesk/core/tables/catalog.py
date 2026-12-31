@@ -24,6 +24,7 @@ from datadesk.core.tables import (
     qcmr_personal_services,
     qcmr_positions,
     sales,
+    wage_residency,
 )
 
 
@@ -208,6 +209,25 @@ TABLES: tuple[TableEntry, ...] = (
         sales.ERAS,
         sales.measures,
         series_id=_across_years,
+    ),
+    TableEntry(
+        wage_residency.SUMMARY,
+        "wage_residency",
+        "wage_residency",
+        wage_residency.parse_summary,
+        wage_residency.summary_checks,
+        wage_residency.SUMMARY_ERAS,
+        wage_residency.measures,
+    ),
+    TableEntry(
+        wage_residency.DETAIL,
+        "wage_residency",
+        "wage_residency",
+        wage_residency.parse_detail,
+        wage_residency.detail_checks,
+        wage_residency.DETAIL_ERAS,
+        wage_residency.measures,
+        printed_on=wage_residency.detail_pages,
     ),
 )
 

@@ -72,6 +72,12 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
         load_row_schema("qcmr_personal_services", text(PERSONAL_SERVICES_ROWS_FILE)),
         load_row_schema("qcmr_positions", text(ROWS_FILE)),
         load_row_schema("sales_sector", text(f"{ROWS_PATH}/sales_sector.toml")),
+        *(
+            load_row_schema(
+                f"wage_residency_{page}", text(f"{ROWS_PATH}/wage_residency_{page}.toml")
+            )
+            for page in ("detail", "summary")
+        ),
     )
     tables = frozenset(
         {
@@ -84,6 +90,8 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
             "collections_school",
             "birt_sector",
             "sales_sector",
+            "wage_residency_summary",
+            "wage_residency_detail",
         }
     )
     assert repo.records == load_records(texts(RECORDS_PATH), repo.index, tables)
@@ -91,7 +99,7 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
         "qcmr": 34,
         "bib": 8,
         "collections": 7,
-        "wage": 1,
+        "wage": 2,
     }
     assert (ACKS_FILE, text(ACKS_FILE)) in texts(ACKS_PATH)
     assert repo.acks == load_acks(texts(ACKS_PATH), repo.index)

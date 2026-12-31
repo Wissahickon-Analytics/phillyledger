@@ -96,7 +96,8 @@ class Derived:
         or more, the first minus each later one. A share takes one, the column that holds the
         whole. The other ways take two.
     dims : Dims
-        For a share, the part of the whole that the column holds.
+        For a share, the part of the whole that the column holds. For a difference, the part of
+        the operands' difference that it holds, where the table prints no operand for the part.
     dated_by : str or None
         The operand whose window and period the column is published under, followed by
         `dated_as` to a stated column. None when every operand covers one window and period.

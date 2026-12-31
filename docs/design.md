@@ -1774,7 +1774,9 @@ class Derived:                         # a number the publisher computed from ot
     how: How
     of: tuple[str, ...]                # operand columns of the same table, in the order `how` reads them;
                                        # a difference takes two or more: of[0] minus each later one
-    dims: Dims = ()                    # for a share: which part of the whole
+    dims: Dims = ()                    # for a share: which part of the whole; for a difference: which
+                                       # part of it, where the table prints no operand of that part
+                                       # (the residency summary, step 10, S10-C)
     dated_by: str | None = None        # the operand whose window and period the column is published
                                        # under; None when every operand covers one window and period
 
@@ -6259,7 +6261,7 @@ Column eras per table, as they will be declared:
 | QCMR P-1 | `p1_ten_columns`, from January 1, 2007. The two reports of 2006 print the General Fund alone, in the columns of Table O-3, and match no era | none | QPOS-Q01, Q39 |
 | Collections, City and School | `ordinary`, `june_close` ("NET ACCRUALS") | final, budget, current estimate, revised | MCITY-Q14 to Q16, MSCH-Q09 to Q13 |
 | Wage by industry | `nine` | none; the period kind comes from the title | WAGE-Q19, Q23 |
-| Wage residency | `first` (10 and 16 columns), `rolling` (17 and 18), `summary_only` (17, no detail page) | none | WAGE-Q52, Q54 |
+| Wage residency, each of its two tables | `first` (10 columns on the summary and 16 on the detail), `rolling` (17 and 18). The 2023 file has no detail page, so it gives the summary alone | none | WAGE-Q52, Q54 |
 | BIRT | `two_halves` (8 columns) | none | BSALES-Q23 |
 | Sales | `three` and `eleven` (growth captions) | none | BSALES-Q35 |
 | RTT | `monthly_grid`, `monthly_comparison` (14), `quarter`, `fytd`, `fiscal_year`, `calendar_year` | percent pair | RTT-Q19, Q20 |
@@ -7843,7 +7845,7 @@ the 438 inherent quirks of `docs/evidence/coverage.tsv`, with the number each ca
 | `datadesk.core.tables.collections_city.parse` | 2 | MCITY 2 |
 | `datadesk.core.tables.qcmr_obligations.parse` | 2 | QOBL 2 |
 | `datadesk.core.tables.rtt.parse` | 2 | RTT 2 |
-| `datadesk.core.tables.wage_residency.parse` | 2 | WAGE 2 |
+| `datadesk.core.tables.wage_residency.detail_pages` | 2 | WAGE 2 |
 | `DATA:GlyphNames` | 1 | QPOS 1 |
 | `NOT_HANDLED` | 1 | SUPOP 1 |
 | `checkedtables.checks.coverage.check_coverage` | 1 | SUPOP 1 |
@@ -9087,7 +9089,7 @@ here with the section that answers it.
 | SUPOP-Q46 comparison with budget books | Budget detail stays in gov-budget-data (section 13). |
 | QSMR era boundaries, VOID position, OF-3 margin numbers | From two editions read through a summarising fetch; placeholders until the corpus is held. |
 | QSMR P-1 FY2016 extracts scrambled (QSMR-Q13) | It depends on OCR quality. No design choice settles it. |
-| Percent change, share and annual growth columns cannot be checked | None of the six check relations expresses them; `Ratio` covers only one column over another. These columns publish as `unchecked`: 25 of the 272 declared columns, in wage by industry (4), the residency summary (8), sales (5), RTT (6) and Budget in Brief (2). A seventh relation in the kit would be a reviewed kit change. |
+| Percent change, share and annual growth columns cannot be checked | None of the six check relations expresses them; `Ratio` covers only one column over another. These columns publish as `unchecked`: 25 of the 272 declared columns, in wage by industry (4), the residency summary (4, its changes in dollars, since step 10), sales (5), RTT (6) and Budget in Brief (2). A seventh relation in the kit would be a reviewed kit change. |
 | 47 of 272 column descriptions are provisional | The dossiers give the caption and not the meaning: QCMR cash endpoint columns, the three capital tables, residency change columns, the June close "before accruals" columns, and a few more. Each is settled when its table is built, by reading one page. |
 | Supplemental "FAMIS" and "Fd BAL/AP Adjs" columns | `NotPublished` until a page shows what they hold (SUPOP-Q15). They are read and can be operands of checks. |
 | Supplemental FY2007 to FY2009 | Not found on the City's site (section 16.1). The series has those holes until the documents turn up. |

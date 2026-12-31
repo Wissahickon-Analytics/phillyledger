@@ -4,6 +4,8 @@ from decimal import Decimal
 
 import pytest
 from packages.checkedtables.tests.built import BLANK, WORDS, T, key, n, root, row, table
+from packages.datadesk.tests.core import residency
+from packages.datadesk.tests.core.editions import checked_of, repo
 
 from checkedtables.cells import Amount, Reading
 from checkedtables.checks.acks import AckKind, Acknowledgment, ExpectedFailure
@@ -218,6 +220,23 @@ def test_a_page_whose_title_names_a_table_that_no_parsed_table_holds_blocks() ->
         (f"aaaaaaaa:{TABLE}", 2),
         (f"aaaaaaaa:{TABLE}", 3),
     ]
+
+
+def test_the_2023_report_of_residency_passes_with_its_summary_alone() -> None:
+    summary, detail = residency.parsed(residency.document(2023, 1))
+    assert (len(summary.tables), detail.tables) == (1, ())
+    (edition,) = checked_of([summary, detail], repo())
+    assert edition.gate.passed, edition.gate
+    assert edition.gate.covered == ()
+
+
+def test_the_2022_report_of_residency_blocks_when_its_detail_page_gives_no_table() -> None:
+    summary, detail = residency.parsed(residency.document(2022, 2))
+    lost = replace(detail, result=Parsed((), (), (), frozenset()))
+    for given, pages in ((detail, []), (lost, [2])):
+        (edition,) = checked_of([summary, given], repo())
+        lacked = [f for f in edition.gate.findings if f.code == "no_table"]
+        assert [f.page for f in lacked if f.subject.endswith(residency.DETAIL)] == pages
 
 
 def test_a_checked_edition_refuses_a_parse_of_another_version() -> None:

@@ -299,6 +299,7 @@ def test_each_tax_dataset_names_its_policy() -> None:
     } == {
         "birt_sector": VintagePolicy.NEWEST_COVERING,
         "sales_sector": VintagePolicy.CURRENT_COLUMN,
+        "wage_residency": VintagePolicy.NEWEST_COVERING,
     }
 
 

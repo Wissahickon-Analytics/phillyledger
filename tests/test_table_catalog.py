@@ -438,6 +438,8 @@ def test_every_table_of_the_catalog_keeps_the_catalog_rules() -> None:
         "collections_school",
         "birt_sector",
         "sales_sector",
+        "wage_residency_summary",
+        "wage_residency_detail",
     ]
     for table in TABLES:
         assert catalog_problems(table, fund_ids()) == [], table.name
@@ -479,6 +481,10 @@ def test_two_columns_of_one_table_never_share_a_description() -> None:
         ("birt_sector", "two_halves"),
         ("sales_sector", "three"),
         ("sales_sector", "eleven"),
+        ("wage_residency_summary", "first"),
+        ("wage_residency_summary", "rolling"),
+        ("wage_residency_detail", "first"),
+        ("wage_residency_detail", "rolling"),
     }
 
 
