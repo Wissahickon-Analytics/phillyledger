@@ -1,0 +1,27 @@
+edition	check	fund	line_no	label	measure	residual	pages
+bib:2009-06-30:adopted	funds_sum_to_all_funds	all	23	fund balance available for appropriation june 30 of prior fiscal year	original_budget	-24798	19
+bib:2009-06-30:adopted	funds_sum_to_all_funds	all	30	adjusted fund balance june 30 or prior fiscal year	original_budget	-24798	19
+bib:2009-06-30:adopted	funds_sum_to_all_funds	all	32	fund balance available for appropriation june 30	original_budget	-24798	19
+bib:2019-06-30:adopted	schedule_feeds_summary	050	2	locally generated non tax	actual	218	41,42
+bib:2022-06-30:adopted	schedule_feeds_summary	100	3	revenue from other governments	actual	2222	52,54
+bib:2022-06-30:adopted	schedule_feeds_summary	140	1	taxes	budget	-339	61,62
+bib:2022-06-30:adopted	schedule_feeds_summary	140	1	taxes	increase	-339	61,62
+bib:2023-06-30:adopted	schedule_feeds_summary	060	2	locally generated non tax	budget	1	40,41
+bib:2023-06-30:adopted	schedule_feeds_summary	060	2	locally generated non tax	increase	1	40,41
+bib:2025-06-30:adopted	funds_sum_to_all_funds	all	15	contributions indemnities and taxes	current_estimate	-2000	76
+bib:2025-06-30:adopted	funds_sum_to_all_funds	all	15	contributions indemnities and taxes	increase	2000	76
+bib:2025-06-30:adopted	funds_sum_to_all_funds	all	20	total obligations appropriation	current_estimate	-2000	76
+bib:2025-06-30:adopted	funds_sum_to_all_funds	all	20	total obligations appropriation	increase	2000	76
+bib:2025-06-30:adopted	funds_sum_to_all_funds	all	21	operating surplus for fiscal year	current_estimate	2000	76
+bib:2025-06-30:adopted	funds_sum_to_all_funds	all	21	operating surplus for fiscal year	increase	-2000	76
+bib:2025-06-30:adopted	funds_sum_to_all_funds	all	22	fund balance available for appropriation june 30 of prior fiscal year	budget	2000	76
+bib:2025-06-30:adopted	funds_sum_to_all_funds	all	22	fund balance available for appropriation june 30 of prior fiscal year	increase	2000	76
+bib:2025-06-30:adopted	funds_sum_to_all_funds	all	28	adjusted fund balance june 30 or prior fiscal year	budget	2000	76
+bib:2025-06-30:adopted	funds_sum_to_all_funds	all	28	adjusted fund balance june 30 or prior fiscal year	increase	2000	76
+bib:2025-06-30:adopted	funds_sum_to_all_funds	all	29	fund balance available for appropriation june 30	current_estimate	2000	76
+bib:2025-06-30:adopted	funds_sum_to_all_funds	all	29	fund balance available for appropriation june 30	budget	2000	76
+bib:2026-06-30:adopted	schedule_feeds_summary	010	2	locally generated non tax	increase	5	17,23
+bib:2027-06-30:adopted	funds_sum_to_all_funds	all	2	locally generated non tax	budget	-5206	79
+bib:2027-06-30:adopted	funds_sum_to_all_funds	all	2	locally generated non tax	increase	-5206	79
+bib:2027-06-30:adopted	funds_sum_to_all_funds	all	4	revenue from other funds of the city	budget	5206	79
+bib:2027-06-30:adopted	funds_sum_to_all_funds	all	4	revenue from other funds of the city	increase	5206	79
