@@ -229,3 +229,13 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
 - **The tests of the wage reports have files of their own** (December 30, 2026, S10-E). The plan puts
   clause P1 in `tests/test_tax_names.py` and N1 in `tests/test_held_reports.py`. Three layers were
   written at once, so both are in `tests/test_wage_names.py`, under the names of the plan.
+- **109 growths of the scan of December 2023 have no value** (December 30, 2026, S10-E, WAGE-Q15, a
+  choice of the run). OCR read 95 of them under the floor of confidence and read the point of 14 as a
+  comma. Each takes a `[[reading]]` record with no value, so the edition passes its gate and publishes
+  its 540 amounts and the other 323 growths. No model's read can settle one, since `parse_read` takes
+  no `%`. By the rule of section 16.6 OCR's own read would publish the 95 as uncertain, and only the
+  14 stay blank. The run left all 109 blank, and a batch of the panel can replace each record under
+  the same id. Each growth follows from two taxes that are published beside it. The other choice is
+  that batch.
+  `test_the_scan_passes_with_109_growths_that_a_record_leaves_blank_and_no_other_cell` in
+  `tests/test_wage_industry.py`.

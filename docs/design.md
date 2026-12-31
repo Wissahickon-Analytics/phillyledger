@@ -8919,7 +8919,8 @@ unpublished (decision 59), so no batch of the checkout holds a cell of it.
   (`docs/plans/fy2007.md`, shape 6). `_ARCHIVED_FROM` names the two files with batch 4, and the
   checkout that `before_the_panel` gives for a batch before it holds neither in its index. It names
   the two reports of 2007 with batch 6, since their envelopes came after batch 5 was decided, and
-  the wage report of December 2023 with batch 8, the first after its envelopes (step 10).
+  the wage report of December 2023 with batch 8, the first after its envelopes (step 10). No batch
+  8 is drawn, and a record leaves each of that report's 109 unread growths blank.
 - **The second pass of a later piece comes straight from its sums, with no check.** In the piece of
   FY2008 Q2 the check read as held five numbers that the sums pointed to, and the panel then gave
   each another. `second_pass` gives each number that `unread_operands` names, less the score cells

@@ -377,7 +377,8 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - The Center City heading on page 1 of the March 2013 Realty Transfer Tax report lists ZIP codes
     and ends in `92)`, so it counts as a value line and seeds 11 lanes for an 8-column grid. This is
     for the step 10 plan, and the note "A heading of ZIP codes has values, for the step 10 plan"
-    carries it (F019, pull request 55).
+    carries it (F019, pull request 55). Closed by S10-D: the lanes of a transfer table come from its
+    vertical rules.
   - On a built page from VAL row 36 with a blank Budget cell, the cut reads `1 37,332,523` as Budget
     1 and Actual 37,332,523 with no finding, where the page means 137,332,523. No archived page is
     known to print it. The note "Split amounts and `$` words" of `docs/plan-notes.md` names it
@@ -1695,3 +1696,49 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     June 2025 prints HOTEL TAX for it (MCITY-Q28). The key and the published label are right.
   - `docs/deviations/step-09.md`, "The hotel fund and the beverage tax each have one key", says that
     no check changes. The two keys add three comparisons between months, and all three pass.
+- **What the pull requests of step 10 leave** (December 30, 2026, S10-B to S10-E). The first eight
+  are of S10-B, the next seven are from the review of S10-C, and the last two are of S10-E.
+  - An unrelated file on a page of wage or realty transfer reports can be taken for the report. The
+    title rule reads any title that opens with a month, and both series read page 1 the same way, so
+    a transfer report listed on the wage page would be indexed as wage. The parse would then find no
+    table and stop the gate. None of the 29 saved pages has one (WAGE-Q08, RTT-Q02).
+  - The test of the 29 listing pages passes when the two odd slugs, the wage page of 2016 and the
+    realty transfer page of 2015, are replaced by the usual form. The catalog has both right.
+  - The inventory test compares no upload stamp, no first day of an edition and no printed period. A
+    wrong stamp would change which BIRT report is canonical.
+  - No test shows that a file name with another year leaves a BIRT title's year alone (BSALES-Q02).
+  - The two Wayback captures of the wage tax must print their month on page 1, and no test fails when
+    that check is skipped for captures (WAGE-Q11).
+  - The test of the four captures compares a set, so a fifth capture of the same report passes.
+  - The search for a held copy follows a symbolic link, and it stops at a folder named like a PDF. The
+    check of listed files refuses links.
+  - `listed_at` is a plain string with a rule of 14 digits, and the type rules ask for a type of its
+    own.
+  - `tests/test_tax_vintages.py` calls `select_canonical` itself (clauses C1 and C2). With
+    `plan_release` changed to return its rows with no canonical mark, all of it passes. The test to
+    write counts the planned release's 2,800 canonical BIRT rows and 31 canonical sales rows of
+    FY2019.
+  - The comparison of BIRT and sales with the old release, and their labeled pages, read printed text
+    (clause P1). With net income scaled by 1,000, the dash of the entity counts read as zero, or the
+    sales share taken of the entities, every test passes. The test to write compares `value`, the
+    dash's meaning and the share's operand (BSALES-Q38, BSALES-Q39).
+  - `plan_release` ranks a kept row by the upload stamp of the edition checked now. When the City
+    replaces a BIRT file and the new file is blocked, the kept rows of the old file rank by the new
+    file's stamp and can take the canonical mark of a year, and no row diff shows it. An edition that
+    is not in `checked` raises `KeyError`, where design section 9 says that it keeps its rows. The fix
+    ranks a kept row by the stamp of the file it came from.
+  - A BIRT page that lost its prior accounts column passes its gate with 245 cells. `_halves_fit` in
+    `core/tables/birt.py` looks at `total_prior` alone. A page of two years has 280 cells and a page
+    of one year 140.
+  - No test fails when a BIRT page with no Period line is given the years of another page
+    (BSALES-Q21). The code blocks it.
+  - No test holds that a sales page with no column of numbers gives a finding.
+  - No test reads `docs/evidence/resolved/sales_sector.tsv`. With the file gone, every comparison with
+    the old release still passes, since it compares no year of a growth rate (clause P1).
+  - The generated note `_NULL_NOTE` of `core/release/plan.py` also counts the 109 blank growths of the
+    wage report of December 2023, and says that a reviewer could not read them. No one read them. The
+    note of the dataset in `data/catalog.toml` gives the true reason (WAGE-Q15).
+  - 95 of those 109 growths have a number in OCR's own words, under the floor of confidence. The panel
+    rule counts OCR as one read (design section 16.6, clause 2), so a batch of the panel would publish
+    each as uncertain, on that one read. The models add none, since `parse_read` takes no `%`. The
+    other 14 have no candidate either way.

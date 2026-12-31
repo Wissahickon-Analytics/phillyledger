@@ -193,7 +193,8 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     split of a fused word, and this page needs two columns bound by the rule between them. Given
     both words as one percent cell, `lex_cell` returns `Unreadable two_tokens`, and each word
     alone reads as an amount. The RTT dossier left the question open: RTT-Q22 is `unsure`, and
-    its row asks for the same render and word-box check as RTT-Q21. The step 10 plan decides.
+    its row asks for the same render and word-box check as RTT-Q21. Closed by S10-D: the lanes of a
+    transfer table come from its vertical rules, so the two percents bind two columns.
   - A percent and a tax amount are three words on a real page, for the step 10 plan (finding 5
     of `.codex-review/step-02-pr-fae7e17b.md`). `test_a_percent_and_a_tax_cell_fused_split_apart`
     (BSALES-Q36) gives `split_numeric_runs` one word, `12.3%45,678`. Codex states that its
@@ -207,7 +208,8 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     `2.3%` spans x 442.73 to 462.05, `$` 476.57 to 481.44 and `7,151,643` 501.05 to 540.21. So
     the test proves the split of a fused word. The BSALES dossier describes cells that fuse with
     no whitespace corridor between columns, which puts the separate words of two columns in one
-    cell. Binding those two columns is a matter for the step 10 plan.
+    cell. Closed by S10-C: the labeled pages of `tests/test_sector_taxes.py` bind each word to its
+    own column.
   - A heading of ZIP codes has values, for the step 10 plan. On page 1 of the March 2013 realty
     transfer report (`collections/realty-transfer-tax/2013_03.pdf`), the table "Realty Transfer
     Tax by Location" opens its Center City section with a heading that lists ZIP codes and ends
@@ -220,9 +222,8 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     risks "The design's rule gives a sentence that ends in a number values" and "A value word is
     defined twice" of Appendix C of `docs/plans/step-02.md` accepted this kind of result. The
     predicate in `lines.py` is loose by design. Step 5 adds one condition to `lanes_from_values`,
-    for a number beside a label word (`docs/plans/step-05.md`, shape 7). Whether that is enough
-    for this heading is for the step 10 plan. Step 10 parses this report, and the RTT dossier finds a zone's columns
-    "from amount-bearing lines only" (section 4, rule 3).
+    for a number beside a label word (`docs/plans/step-05.md`, shape 7). Closed by S10-D: the
+    lanes come from the vertical rules, so this heading seeds none (F019).
 - **Constructor checks the kit does not make** (November 23, 2026, step 2, S2-B). Design section
   2.1 says that the checks a kit type makes at construction are the ones its block shows, and no
   others. Those checks guard what enters the kit from outside: an adapter's words, pages and
