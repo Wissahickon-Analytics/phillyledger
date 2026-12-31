@@ -157,6 +157,7 @@ _ARCHIVED_FROM = MappingProxyType(
         Sha256("da8242369d9c68f3854958837354b807911ba735b633e0431f80b07e044a7ba5"): 4,
         Sha256("b46ca89db76f9d2f75bd084556cc228dcc165fa666b1e4d0a9ee3450869534cb"): 6,
         Sha256("05696ad2acd46fb37021a054f4005c7de2fbeb3f8f9901b5f3002f8ed1ca3d20"): 6,
+        Sha256("6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"): 8,
     }
 )
 
@@ -332,9 +333,10 @@ def without_later_additions(repo: RepoSnapshot, batch: int) -> RepoSnapshot:
     `_UNREAD_FROM`'s files for each batch before the one it names, the first drawn with them.
 
     The four reports of FY2007 print actuals that each other and FY2008 repeat. Their proven cells
-    would enter the score's sample, and their numbers the lists of the batches drawn before them. So
-    the index leaves out each file of `_ARCHIVED_FROM` for each batch before the one it names, the
-    first drawn with the file in the archive.
+    would enter the score's sample, and their numbers the lists of the batches drawn before them.
+    The wage report of December 2023 was archived after the seventh batch. So the index leaves out
+    each file of `_ARCHIVED_FROM` for each batch before the one it names, the first drawn with the
+    file in the archive.
 
     Parameters
     ----------

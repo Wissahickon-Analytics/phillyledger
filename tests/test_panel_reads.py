@@ -115,6 +115,7 @@ from datadesk.shell.settings import MissingSettings, load_settings
 
 PANEL = REPO / PANEL_PATH
 FY2008 = ("qcmr:2007-09-30:none", "qcmr:2007-12-31:none")
+WAGE_SCAN = "wage_industry:2023-12-31:none"
 EARLIER_LINES = {
     "approval.tsv": "30aa6a3edc9c8e7274a9f7c9dcd4acb25c70f338a83e4afdd6b84023b5ef96ef",
     "batch_2.md": "17a1e69a03df95136155fdf45d581e5bea316f3ee6186fb44c3591652efbd741",
@@ -439,7 +440,8 @@ def test_undoing_a_batch_drawn_before_the_unread_places_drops_them() -> None:
     )
     stems = {each.edition.stem() for each in repo().index.versions if each.edition.id() in FY2007}
     acks = tuple(file for file in repo().acks if file.stem not in stems)
-    archived = tuple(v for v in repo().index.versions if v.edition.id() not in {MARCH, JUNE})
+    later = {MARCH, JUNE, WAGE_SCAN}
+    archived = tuple(v for v in repo().index.versions if v.edition.id() not in later)
     before_batch_4 = replace(before_batch_4, acks=acks, index=ArchiveIndex(archived))
     cut_by_hand = with_only(
         before_batch_4,
@@ -449,7 +451,8 @@ def test_undoing_a_batch_drawn_before_the_unread_places_drops_them() -> None:
             else each.seen != ""
         ),
     )
-    before = tuple(each for each in repo().index.versions if each.edition.id() not in FY2007)
+    late = {*FY2007, WAGE_SCAN}
+    before = tuple(each for each in repo().index.versions if each.edition.id() not in late)
     cut_by_hand = replace(cut_by_hand, index=ArchiveIndex(before))
     gone = (len(notes_of(repo()) - notes_of(cut_by_hand)), len(readings_of(before_batch_4)))
     assert gone == (6, len(readings_of(cut_by_hand)) + 50)
@@ -470,18 +473,18 @@ def test_undoing_a_batch_drawn_before_the_unread_places_drops_them() -> None:
     assert {each.doc_sha256 for each in readings_of(last) if not each.seen} == {sha}
 
 
-def test_each_fy2007_report_was_archived_after_the_batches_that_leave_it_out() -> None:
+def test_each_late_report_was_archived_after_the_batches_that_leave_it_out() -> None:
     held = {version.edition.id(): version.sha256 for version in repo().index.versions}
-    first_drawn = {**dict.fromkeys(PAGES, 4), MARCH: 6, JUNE: 6}
+    first_drawn = {**dict.fromkeys(PAGES, 4), MARCH: 6, JUNE: 6, WAGE_SCAN: 8}
     assert {held[edition]: number for edition, number in first_drawn.items()} == _ARCHIVED_FROM
     assert _ARCHIVED_FROM.keys().isdisjoint(held[run.edition] for run in SCANS)
     assert len(SCANS) == 26
     for number in (1, 2, 3):
         left = {version.edition.id() for version in unread_repo(number).index.versions}
-        assert held.keys() - left == set(FY2007), number
+        assert held.keys() - left == {*FY2007, WAGE_SCAN}, number
     fourth = {version.edition.id() for version in unread_repo(4).index.versions}
-    assert held.keys() - fourth == {MARCH, JUNE}
-    assert without_later_additions(repo(), 7) == repo()
+    assert held.keys() - fourth == {MARCH, JUNE, WAGE_SCAN}
+    assert without_later_additions(repo(), 9) == repo()
 
 
 def other_reports_of_the_second_batch(snapshot: RepoSnapshot) -> list[str]:
