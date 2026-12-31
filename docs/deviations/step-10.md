@@ -135,3 +135,30 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   `BLOCK` with 12 more acknowledgments, which the plan does not count. A note of the dataset names
   the two lines. `test_the_shares_of_two_lines_of_2020_are_not_those_of_their_dollars` in
   `tests/test_wage_residency.py`.
+- **The six transfer tables share one rows file** (December 30, 2026, S10-D). The forms print the
+  same lines, so `data/rows/rtt.toml` serves all six, and `parse_context` takes the rows of a
+  table's dataset beside those of the table. Weighed: six files that differ in one word, and a new
+  field of `TableEntry`. No released dataset shares a rows file's name with another table.
+  `tests/test_rtt.py`. Design sections 3.2 and 7.1.
+- **The lanes of a transfer table come from its vertical rules** (December 30, 2026, S10-D, F019).
+  A rule stands on each side of every column in all 252 zones. Lanes seeded from the body took the
+  ZIP codes that head Center City for columns, and an `n/a` that prints at the left of its column
+  moved one. `test_each_fixture_page_cuts_the_cells_of_its_labeled_file` in `tests/test_rtt.py`.
+  Design section 3.2.
+- **A wrong caption takes a `HEADER_MISPRINT` note** (December 30, 2026, S10-D, RTT-Q24). The plan
+  names `PRINTED_PERIOD`, which gives a file another period than its listing and which the fetch
+  reads. A caption with a wrong year is what `HEADER_MISPRINT` says. The notes number 13, on seven
+  reports, where risk 7 of the plan names four. The other three are December 2018 and March and
+  December 2019. Each note names the amounts of other reports that prove its year.
+  `test_the_wrong_years_over_the_year_to_date_of_august_2020_need_their_notes` in
+  `tests/test_rtt.py`. Design section 3.2.
+- **`split_zones` returns no finding** (December 30, 2026, S10-D). The page it cuts knows its form
+  only after the cut, so `parse` gives the finding of a page that names none. A page with no zone
+  and no list of top transactions gives it too. Design section 3.2.
+- **The dollar sums of a section take a flat bound under 3** (December 30, 2026, S10-D, a choice of
+  the build). The kit's bound of half a dollar for each amount leaves no room for the 2 by which
+  Total Residential of June 2016 misses its three parts, and fact 14 calls that rounding. Weighed:
+  the kit's bound and a 25th acknowledgment. The next dollar sum that misses does so by 2,323. The
+  differences keep the kit's bound, and the counts are exact.
+- **The repeated quarter is 1,064 checks, not 1,176** (December 30, 2026, S10-D). Fact 8 of the plan
+  counts the 112 cells of the voided lines too, whose dashes keep no value and which no check reads.
