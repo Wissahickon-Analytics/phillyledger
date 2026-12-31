@@ -1,0 +1,342 @@
+[[acknowledgment]]
+id = "bib-statements-fy2025-all-funds-contributions-estimate"
+kind = "source_arithmetic"
+reason = "On page 76, the summary of all funds prints a current estimate of 574,025 on line 15, Contributions, Indemnities and Taxes. The General fund (page 17) prints 475,703, Water (page 28) 6,510, Hotel Room Rental Tax (page 41) 81,000 and Aviation (page 49) 12,812, which add to 576,025, and the other 12 funds print a dash. So line 15 is 2,000 under its funds. Page 76 adds up with its own 574,025, so the 2,000 carries on: the estimate is 2,000 under the funds on line 20 and 2,000 over them on lines 21 and 29, and the budget is 2,000 over them on lines 22, 28 and 29, where line 22 opens with the estimate of line 29. The changes on lines 15, 20, 21, 22 and 28 differ by the same 2,000. The FY2026 book prints the original budgets of lines 22, 28 and 29 on its page 76 as 1,273,837, 1,378,862 and 1,269,600, the sums of the funds here. No fund prints 2,000 on line 15, and the pages do not show the cause (BIB-Q57)."
+reviewed_by = "S11-D"
+reviewed_on = 2026-12-31
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "ea5246fdb5de13a710efe57fc6b5b9f8f37ec1f6eb05ca423c3b5617d32a4489"
+  check = "funds_sum_to_all_funds"
+  table = "bib_fund_summary|fund=all"
+  row = "line=adjusted_fund_balance_prior_june_30"
+  column = "budget"
+  residual = "2000"
+  page = 76
+  operands = [
+    ["bib_fund_summary|fund=all", "line=adjusted_fund_balance_prior_june_30", "budget", "1380862"],
+    ["bib_fund_summary|fund=phl_fund_acute_care_hospital", "line=adjusted_fund_balance_prior_june_30", "budget", "18725"],
+    ["bib_fund_summary|fund=phl_fund_aviation", "line=adjusted_fund_balance_prior_june_30", "budget", "444187"],
+    ["bib_fund_summary|fund=phl_fund_budget_stabilization", "line=adjusted_fund_balance_prior_june_30", "budget", "112389"],
+    ["bib_fund_summary|fund=phl_fund_car_rental_tax", "line=adjusted_fund_balance_prior_june_30", "budget", "9018"],
+    ["bib_fund_summary|fund=phl_fund_community_development", "line=adjusted_fund_balance_prior_june_30", "budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_county_liquid_fuels", "line=adjusted_fund_balance_prior_june_30", "budget", "13310"],
+    ["bib_fund_summary|fund=phl_fund_demolition", "line=adjusted_fund_balance_prior_june_30", "budget", "296"],
+    ["bib_fund_summary|fund=phl_fund_general", "line=adjusted_fund_balance_prior_june_30", "budget", "664598"],
+    ["bib_fund_summary|fund=phl_fund_grants_revenue", "line=adjusted_fund_balance_prior_june_30", "budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_healthchoices_behavioral_health", "line=adjusted_fund_balance_prior_june_30", "budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_hotel_tax", "line=adjusted_fund_balance_prior_june_30", "budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_housing_trust", "line=adjusted_fund_balance_prior_june_30", "budget", "24698"],
+    ["bib_fund_summary|fund=phl_fund_residual", "line=adjusted_fund_balance_prior_june_30", "budget", "15530"],
+    ["bib_fund_summary|fund=phl_fund_special_gasoline_tax", "line=adjusted_fund_balance_prior_june_30", "budget", "34395"],
+    ["bib_fund_summary|fund=phl_fund_transportation", "line=adjusted_fund_balance_prior_june_30", "budget", "1716"],
+    ["bib_fund_summary|fund=phl_fund_water", "line=adjusted_fund_balance_prior_june_30", "budget", "40000"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "ea5246fdb5de13a710efe57fc6b5b9f8f37ec1f6eb05ca423c3b5617d32a4489"
+  check = "funds_sum_to_all_funds"
+  table = "bib_fund_summary|fund=all"
+  row = "line=adjusted_fund_balance_prior_june_30"
+  column = "increase"
+  residual = "2000"
+  page = 76
+  operands = [
+    ["bib_fund_summary|fund=all", "line=adjusted_fund_balance_prior_june_30", "increase", "-324692"],
+    ["bib_fund_summary|fund=phl_fund_acute_care_hospital", "line=adjusted_fund_balance_prior_june_30", "increase", "-4142"],
+    ["bib_fund_summary|fund=phl_fund_aviation", "line=adjusted_fund_balance_prior_june_30", "increase", "2757"],
+    ["bib_fund_summary|fund=phl_fund_budget_stabilization", "line=adjusted_fund_balance_prior_june_30", "increase", "47261"],
+    ["bib_fund_summary|fund=phl_fund_car_rental_tax", "line=adjusted_fund_balance_prior_june_30", "increase", "500"],
+    ["bib_fund_summary|fund=phl_fund_community_development", "line=adjusted_fund_balance_prior_june_30", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_county_liquid_fuels", "line=adjusted_fund_balance_prior_june_30", "increase", "-4"],
+    ["bib_fund_summary|fund=phl_fund_demolition", "line=adjusted_fund_balance_prior_june_30", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_general", "line=adjusted_fund_balance_prior_june_30", "increase", "-353474"],
+    ["bib_fund_summary|fund=phl_fund_grants_revenue", "line=adjusted_fund_balance_prior_june_30", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_healthchoices_behavioral_health", "line=adjusted_fund_balance_prior_june_30", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_hotel_tax", "line=adjusted_fund_balance_prior_june_30", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_housing_trust", "line=adjusted_fund_balance_prior_june_30", "increase", "-5542"],
+    ["bib_fund_summary|fund=phl_fund_residual", "line=adjusted_fund_balance_prior_june_30", "increase", "-994"],
+    ["bib_fund_summary|fund=phl_fund_special_gasoline_tax", "line=adjusted_fund_balance_prior_june_30", "increase", "-14770"],
+    ["bib_fund_summary|fund=phl_fund_transportation", "line=adjusted_fund_balance_prior_june_30", "increase", "1716"],
+    ["bib_fund_summary|fund=phl_fund_water", "line=adjusted_fund_balance_prior_june_30", "increase", "0"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "ea5246fdb5de13a710efe57fc6b5b9f8f37ec1f6eb05ca423c3b5617d32a4489"
+  check = "funds_sum_to_all_funds"
+  table = "bib_fund_summary|fund=all"
+  row = "line=contributions_indemnities_taxes"
+  column = "current_estimate"
+  residual = "-2000"
+  page = 76
+  operands = [
+    ["bib_fund_summary|fund=all", "line=contributions_indemnities_taxes", "current_estimate", "574025"],
+    ["bib_fund_summary|fund=phl_fund_acute_care_hospital", "line=contributions_indemnities_taxes", "current_estimate", "0"],
+    ["bib_fund_summary|fund=phl_fund_aviation", "line=contributions_indemnities_taxes", "current_estimate", "12812"],
+    ["bib_fund_summary|fund=phl_fund_budget_stabilization", "line=contributions_indemnities_taxes", "current_estimate", "0"],
+    ["bib_fund_summary|fund=phl_fund_car_rental_tax", "line=contributions_indemnities_taxes", "current_estimate", "0"],
+    ["bib_fund_summary|fund=phl_fund_community_development", "line=contributions_indemnities_taxes", "current_estimate", "0"],
+    ["bib_fund_summary|fund=phl_fund_county_liquid_fuels", "line=contributions_indemnities_taxes", "current_estimate", "0"],
+    ["bib_fund_summary|fund=phl_fund_demolition", "line=contributions_indemnities_taxes", "current_estimate", "0"],
+    ["bib_fund_summary|fund=phl_fund_general", "line=contributions_indemnities_taxes", "current_estimate", "475703"],
+    ["bib_fund_summary|fund=phl_fund_grants_revenue", "line=contributions_indemnities_taxes", "current_estimate", "0"],
+    ["bib_fund_summary|fund=phl_fund_healthchoices_behavioral_health", "line=contributions_indemnities_taxes", "current_estimate", "0"],
+    ["bib_fund_summary|fund=phl_fund_hotel_tax", "line=contributions_indemnities_taxes", "current_estimate", "81000"],
+    ["bib_fund_summary|fund=phl_fund_housing_trust", "line=contributions_indemnities_taxes", "current_estimate", "0"],
+    ["bib_fund_summary|fund=phl_fund_residual", "line=contributions_indemnities_taxes", "current_estimate", "0"],
+    ["bib_fund_summary|fund=phl_fund_special_gasoline_tax", "line=contributions_indemnities_taxes", "current_estimate", "0"],
+    ["bib_fund_summary|fund=phl_fund_transportation", "line=contributions_indemnities_taxes", "current_estimate", "0"],
+    ["bib_fund_summary|fund=phl_fund_water", "line=contributions_indemnities_taxes", "current_estimate", "6510"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "ea5246fdb5de13a710efe57fc6b5b9f8f37ec1f6eb05ca423c3b5617d32a4489"
+  check = "funds_sum_to_all_funds"
+  table = "bib_fund_summary|fund=all"
+  row = "line=contributions_indemnities_taxes"
+  column = "increase"
+  residual = "2000"
+  page = 76
+  operands = [
+    ["bib_fund_summary|fund=all", "line=contributions_indemnities_taxes", "increase", "-26779"],
+    ["bib_fund_summary|fund=phl_fund_acute_care_hospital", "line=contributions_indemnities_taxes", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_aviation", "line=contributions_indemnities_taxes", "increase", "-2500"],
+    ["bib_fund_summary|fund=phl_fund_budget_stabilization", "line=contributions_indemnities_taxes", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_car_rental_tax", "line=contributions_indemnities_taxes", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_community_development", "line=contributions_indemnities_taxes", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_county_liquid_fuels", "line=contributions_indemnities_taxes", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_demolition", "line=contributions_indemnities_taxes", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_general", "line=contributions_indemnities_taxes", "increase", "-42979"],
+    ["bib_fund_summary|fund=phl_fund_grants_revenue", "line=contributions_indemnities_taxes", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_healthchoices_behavioral_health", "line=contributions_indemnities_taxes", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_hotel_tax", "line=contributions_indemnities_taxes", "increase", "16200"],
+    ["bib_fund_summary|fund=phl_fund_housing_trust", "line=contributions_indemnities_taxes", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_residual", "line=contributions_indemnities_taxes", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_special_gasoline_tax", "line=contributions_indemnities_taxes", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_transportation", "line=contributions_indemnities_taxes", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_water", "line=contributions_indemnities_taxes", "increase", "500"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "ea5246fdb5de13a710efe57fc6b5b9f8f37ec1f6eb05ca423c3b5617d32a4489"
+  check = "funds_sum_to_all_funds"
+  table = "bib_fund_summary|fund=all"
+  row = "line=fund_balance_june_30"
+  column = "budget"
+  residual = "2000"
+  page = 76
+  operands = [
+    ["bib_fund_summary|fund=all", "line=fund_balance_june_30", "budget", "1271600"],
+    ["bib_fund_summary|fund=phl_fund_acute_care_hospital", "line=fund_balance_june_30", "budget", "12883"],
+    ["bib_fund_summary|fund=phl_fund_aviation", "line=fund_balance_june_30", "budget", "444190"],
+    ["bib_fund_summary|fund=phl_fund_budget_stabilization", "line=fund_balance_june_30", "budget", "175680"],
+    ["bib_fund_summary|fund=phl_fund_car_rental_tax", "line=fund_balance_june_30", "budget", "9718"],
+    ["bib_fund_summary|fund=phl_fund_community_development", "line=fund_balance_june_30", "budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_county_liquid_fuels", "line=fund_balance_june_30", "budget", "11961"],
+    ["bib_fund_summary|fund=phl_fund_demolition", "line=fund_balance_june_30", "budget", "296"],
+    ["bib_fund_summary|fund=phl_fund_general", "line=fund_balance_june_30", "budget", "568477"],
+    ["bib_fund_summary|fund=phl_fund_grants_revenue", "line=fund_balance_june_30", "budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_healthchoices_behavioral_health", "line=fund_balance_june_30", "budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_hotel_tax", "line=fund_balance_june_30", "budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_housing_trust", "line=fund_balance_june_30", "budget", "2684"],
+    ["bib_fund_summary|fund=phl_fund_residual", "line=fund_balance_june_30", "budget", "14536"],
+    ["bib_fund_summary|fund=phl_fund_special_gasoline_tax", "line=fund_balance_june_30", "budget", "28314"],
+    ["bib_fund_summary|fund=phl_fund_transportation", "line=fund_balance_june_30", "budget", "861"],
+    ["bib_fund_summary|fund=phl_fund_water", "line=fund_balance_june_30", "budget", "0"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "ea5246fdb5de13a710efe57fc6b5b9f8f37ec1f6eb05ca423c3b5617d32a4489"
+  check = "funds_sum_to_all_funds"
+  table = "bib_fund_summary|fund=all"
+  row = "line=fund_balance_june_30"
+  column = "current_estimate"
+  residual = "2000"
+  page = 76
+  operands = [
+    ["bib_fund_summary|fund=all", "line=fund_balance_june_30", "current_estimate", "1275837"],
+    ["bib_fund_summary|fund=phl_fund_acute_care_hospital", "line=fund_balance_june_30", "current_estimate", "16725"],
+    ["bib_fund_summary|fund=phl_fund_aviation", "line=fund_balance_june_30", "current_estimate", "429187"],
+    ["bib_fund_summary|fund=phl_fund_budget_stabilization", "line=fund_balance_june_30", "current_estimate", "112389"],
+    ["bib_fund_summary|fund=phl_fund_car_rental_tax", "line=fund_balance_june_30", "current_estimate", "9018"],
+    ["bib_fund_summary|fund=phl_fund_community_development", "line=fund_balance_june_30", "current_estimate", "0"],
+    ["bib_fund_summary|fund=phl_fund_county_liquid_fuels", "line=fund_balance_june_30", "current_estimate", "13285"],
+    ["bib_fund_summary|fund=phl_fund_demolition", "line=fund_balance_june_30", "current_estimate", "296"],
+    ["bib_fund_summary|fund=phl_fund_general", "line=fund_balance_june_30", "current_estimate", "628098"],
+    ["bib_fund_summary|fund=phl_fund_grants_revenue", "line=fund_balance_june_30", "current_estimate", "0"],
+    ["bib_fund_summary|fund=phl_fund_healthchoices_behavioral_health", "line=fund_balance_june_30", "current_estimate", "0"],
+    ["bib_fund_summary|fund=phl_fund_hotel_tax", "line=fund_balance_june_30", "current_estimate", "0"],
+    ["bib_fund_summary|fund=phl_fund_housing_trust", "line=fund_balance_june_30", "current_estimate", "14698"],
+    ["bib_fund_summary|fund=phl_fund_residual", "line=fund_balance_june_30", "current_estimate", "15530"],
+    ["bib_fund_summary|fund=phl_fund_special_gasoline_tax", "line=fund_balance_june_30", "current_estimate", "33895"],
+    ["bib_fund_summary|fund=phl_fund_transportation", "line=fund_balance_june_30", "current_estimate", "716"],
+    ["bib_fund_summary|fund=phl_fund_water", "line=fund_balance_june_30", "current_estimate", "0"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "ea5246fdb5de13a710efe57fc6b5b9f8f37ec1f6eb05ca423c3b5617d32a4489"
+  check = "funds_sum_to_all_funds"
+  table = "bib_fund_summary|fund=all"
+  row = "line=fund_balance_prior_june_30"
+  column = "budget"
+  residual = "2000"
+  page = 76
+  operands = [
+    ["bib_fund_summary|fund=all", "line=fund_balance_prior_june_30", "budget", "1275837"],
+    ["bib_fund_summary|fund=phl_fund_acute_care_hospital", "line=fund_balance_prior_june_30", "budget", "16725"],
+    ["bib_fund_summary|fund=phl_fund_aviation", "line=fund_balance_prior_june_30", "budget", "429187"],
+    ["bib_fund_summary|fund=phl_fund_budget_stabilization", "line=fund_balance_prior_june_30", "budget", "112389"],
+    ["bib_fund_summary|fund=phl_fund_car_rental_tax", "line=fund_balance_prior_june_30", "budget", "9018"],
+    ["bib_fund_summary|fund=phl_fund_community_development", "line=fund_balance_prior_june_30", "budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_county_liquid_fuels", "line=fund_balance_prior_june_30", "budget", "13285"],
+    ["bib_fund_summary|fund=phl_fund_demolition", "line=fund_balance_prior_june_30", "budget", "296"],
+    ["bib_fund_summary|fund=phl_fund_general", "line=fund_balance_prior_june_30", "budget", "628098"],
+    ["bib_fund_summary|fund=phl_fund_grants_revenue", "line=fund_balance_prior_june_30", "budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_healthchoices_behavioral_health", "line=fund_balance_prior_june_30", "budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_hotel_tax", "line=fund_balance_prior_june_30", "budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_housing_trust", "line=fund_balance_prior_june_30", "budget", "14698"],
+    ["bib_fund_summary|fund=phl_fund_residual", "line=fund_balance_prior_june_30", "budget", "15530"],
+    ["bib_fund_summary|fund=phl_fund_special_gasoline_tax", "line=fund_balance_prior_june_30", "budget", "33895"],
+    ["bib_fund_summary|fund=phl_fund_transportation", "line=fund_balance_prior_june_30", "budget", "716"],
+    ["bib_fund_summary|fund=phl_fund_water", "line=fund_balance_prior_june_30", "budget", "0"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "ea5246fdb5de13a710efe57fc6b5b9f8f37ec1f6eb05ca423c3b5617d32a4489"
+  check = "funds_sum_to_all_funds"
+  table = "bib_fund_summary|fund=all"
+  row = "line=fund_balance_prior_june_30"
+  column = "increase"
+  residual = "2000"
+  page = 76
+  operands = [
+    ["bib_fund_summary|fund=all", "line=fund_balance_prior_june_30", "increase", "141594"],
+    ["bib_fund_summary|fund=phl_fund_acute_care_hospital", "line=fund_balance_prior_june_30", "increase", "-4142"],
+    ["bib_fund_summary|fund=phl_fund_aviation", "line=fund_balance_prior_june_30", "increase", "2757"],
+    ["bib_fund_summary|fund=phl_fund_budget_stabilization", "line=fund_balance_prior_june_30", "increase", "47261"],
+    ["bib_fund_summary|fund=phl_fund_car_rental_tax", "line=fund_balance_prior_june_30", "increase", "500"],
+    ["bib_fund_summary|fund=phl_fund_community_development", "line=fund_balance_prior_june_30", "increase", "28297"],
+    ["bib_fund_summary|fund=phl_fund_county_liquid_fuels", "line=fund_balance_prior_june_30", "increase", "-4"],
+    ["bib_fund_summary|fund=phl_fund_demolition", "line=fund_balance_prior_june_30", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_general", "line=fund_balance_prior_june_30", "increase", "-353474"],
+    ["bib_fund_summary|fund=phl_fund_grants_revenue", "line=fund_balance_prior_june_30", "increase", "547782"],
+    ["bib_fund_summary|fund=phl_fund_healthchoices_behavioral_health", "line=fund_balance_prior_june_30", "increase", "-126090"],
+    ["bib_fund_summary|fund=phl_fund_hotel_tax", "line=fund_balance_prior_june_30", "increase", "17297"],
+    ["bib_fund_summary|fund=phl_fund_housing_trust", "line=fund_balance_prior_june_30", "increase", "-5542"],
+    ["bib_fund_summary|fund=phl_fund_residual", "line=fund_balance_prior_june_30", "increase", "-994"],
+    ["bib_fund_summary|fund=phl_fund_special_gasoline_tax", "line=fund_balance_prior_june_30", "increase", "-14770"],
+    ["bib_fund_summary|fund=phl_fund_transportation", "line=fund_balance_prior_june_30", "increase", "716"],
+    ["bib_fund_summary|fund=phl_fund_water", "line=fund_balance_prior_june_30", "increase", "0"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "ea5246fdb5de13a710efe57fc6b5b9f8f37ec1f6eb05ca423c3b5617d32a4489"
+  check = "funds_sum_to_all_funds"
+  table = "bib_fund_summary|fund=all"
+  row = "line=operating_surplus"
+  column = "current_estimate"
+  residual = "2000"
+  page = 76
+  operands = [
+    ["bib_fund_summary|fund=all", "line=operating_surplus", "current_estimate", "-429717"],
+    ["bib_fund_summary|fund=phl_fund_acute_care_hospital", "line=operating_surplus", "current_estimate", "-6142"],
+    ["bib_fund_summary|fund=phl_fund_aviation", "line=operating_surplus", "current_estimate", "-12243"],
+    ["bib_fund_summary|fund=phl_fund_budget_stabilization", "line=operating_surplus", "current_estimate", "47261"],
+    ["bib_fund_summary|fund=phl_fund_car_rental_tax", "line=operating_surplus", "current_estimate", "500"],
+    ["bib_fund_summary|fund=phl_fund_community_development", "line=operating_surplus", "current_estimate", "0"],
+    ["bib_fund_summary|fund=phl_fund_county_liquid_fuels", "line=operating_surplus", "current_estimate", "-29"],
+    ["bib_fund_summary|fund=phl_fund_demolition", "line=operating_surplus", "current_estimate", "0"],
+    ["bib_fund_summary|fund=phl_fund_general", "line=operating_surplus", "current_estimate", "-389974"],
+    ["bib_fund_summary|fund=phl_fund_grants_revenue", "line=operating_surplus", "current_estimate", "0"],
+    ["bib_fund_summary|fund=phl_fund_healthchoices_behavioral_health", "line=operating_surplus", "current_estimate", "0"],
+    ["bib_fund_summary|fund=phl_fund_hotel_tax", "line=operating_surplus", "current_estimate", "0"],
+    ["bib_fund_summary|fund=phl_fund_housing_trust", "line=operating_surplus", "current_estimate", "-15542"],
+    ["bib_fund_summary|fund=phl_fund_residual", "line=operating_surplus", "current_estimate", "-994"],
+    ["bib_fund_summary|fund=phl_fund_special_gasoline_tax", "line=operating_surplus", "current_estimate", "-15270"],
+    ["bib_fund_summary|fund=phl_fund_transportation", "line=operating_surplus", "current_estimate", "716"],
+    ["bib_fund_summary|fund=phl_fund_water", "line=operating_surplus", "current_estimate", "-40000"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "ea5246fdb5de13a710efe57fc6b5b9f8f37ec1f6eb05ca423c3b5617d32a4489"
+  check = "funds_sum_to_all_funds"
+  table = "bib_fund_summary|fund=all"
+  row = "line=operating_surplus"
+  column = "increase"
+  residual = "-2000"
+  page = 76
+  operands = [
+    ["bib_fund_summary|fund=all", "line=operating_surplus", "increase", "320455"],
+    ["bib_fund_summary|fund=phl_fund_acute_care_hospital", "line=operating_surplus", "increase", "300"],
+    ["bib_fund_summary|fund=phl_fund_aviation", "line=operating_surplus", "increase", "12246"],
+    ["bib_fund_summary|fund=phl_fund_budget_stabilization", "line=operating_surplus", "increase", "16030"],
+    ["bib_fund_summary|fund=phl_fund_car_rental_tax", "line=operating_surplus", "increase", "200"],
+    ["bib_fund_summary|fund=phl_fund_community_development", "line=operating_surplus", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_county_liquid_fuels", "line=operating_surplus", "increase", "-1320"],
+    ["bib_fund_summary|fund=phl_fund_demolition", "line=operating_surplus", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_general", "line=operating_surplus", "increase", "293853"],
+    ["bib_fund_summary|fund=phl_fund_grants_revenue", "line=operating_surplus", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_healthchoices_behavioral_health", "line=operating_surplus", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_hotel_tax", "line=operating_surplus", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_housing_trust", "line=operating_surplus", "increase", "-6472"],
+    ["bib_fund_summary|fund=phl_fund_residual", "line=operating_surplus", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_special_gasoline_tax", "line=operating_surplus", "increase", "9189"],
+    ["bib_fund_summary|fund=phl_fund_transportation", "line=operating_surplus", "increase", "-1571"],
+    ["bib_fund_summary|fund=phl_fund_water", "line=operating_surplus", "increase", "0"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "ea5246fdb5de13a710efe57fc6b5b9f8f37ec1f6eb05ca423c3b5617d32a4489"
+  check = "funds_sum_to_all_funds"
+  table = "bib_fund_summary|fund=all"
+  row = "line=total_obligations"
+  column = "current_estimate"
+  residual = "-2000"
+  page = 76
+  operands = [
+    ["bib_fund_summary|fund=all", "line=total_obligations", "current_estimate", "12609578"],
+    ["bib_fund_summary|fund=phl_fund_acute_care_hospital", "line=total_obligations", "current_estimate", "256142"],
+    ["bib_fund_summary|fund=phl_fund_aviation", "line=total_obligations", "current_estimate", "546754"],
+    ["bib_fund_summary|fund=phl_fund_budget_stabilization", "line=total_obligations", "current_estimate", "0"],
+    ["bib_fund_summary|fund=phl_fund_car_rental_tax", "line=total_obligations", "current_estimate", "7000"],
+    ["bib_fund_summary|fund=phl_fund_community_development", "line=total_obligations", "current_estimate", "255818"],
+    ["bib_fund_summary|fund=phl_fund_county_liquid_fuels", "line=total_obligations", "current_estimate", "10678"],
+    ["bib_fund_summary|fund=phl_fund_demolition", "line=total_obligations", "current_estimate", "1000"],
+    ["bib_fund_summary|fund=phl_fund_general", "line=total_obligations", "current_estimate", "6335544"],
+    ["bib_fund_summary|fund=phl_fund_grants_revenue", "line=total_obligations", "current_estimate", "2445870"],
+    ["bib_fund_summary|fund=phl_fund_healthchoices_behavioral_health", "line=total_obligations", "current_estimate", "1438345"],
+    ["bib_fund_summary|fund=phl_fund_hotel_tax", "line=total_obligations", "current_estimate", "81000"],
+    ["bib_fund_summary|fund=phl_fund_housing_trust", "line=total_obligations", "current_estimate", "61419"],
+    ["bib_fund_summary|fund=phl_fund_residual", "line=total_obligations", "current_estimate", "32994"],
+    ["bib_fund_summary|fund=phl_fund_special_gasoline_tax", "line=total_obligations", "current_estimate", "43900"],
+    ["bib_fund_summary|fund=phl_fund_transportation", "line=total_obligations", "current_estimate", "115983"],
+    ["bib_fund_summary|fund=phl_fund_water", "line=total_obligations", "current_estimate", "979131"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "ea5246fdb5de13a710efe57fc6b5b9f8f37ec1f6eb05ca423c3b5617d32a4489"
+  check = "funds_sum_to_all_funds"
+  table = "bib_fund_summary|fund=all"
+  row = "line=total_obligations"
+  column = "increase"
+  residual = "2000"
+  page = 76
+  operands = [
+    ["bib_fund_summary|fund=all", "line=total_obligations", "increase", "1323824"],
+    ["bib_fund_summary|fund=phl_fund_acute_care_hospital", "line=total_obligations", "increase", "-300"],
+    ["bib_fund_summary|fund=phl_fund_aviation", "line=total_obligations", "increase", "10800"],
+    ["bib_fund_summary|fund=phl_fund_budget_stabilization", "line=total_obligations", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_car_rental_tax", "line=total_obligations", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_community_development", "line=total_obligations", "increase", "12074"],
+    ["bib_fund_summary|fund=phl_fund_county_liquid_fuels", "line=total_obligations", "increase", "1320"],
+    ["bib_fund_summary|fund=phl_fund_demolition", "line=total_obligations", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_general", "line=total_obligations", "increase", "31939"],
+    ["bib_fund_summary|fund=phl_fund_grants_revenue", "line=total_obligations", "increase", "1181758"],
+    ["bib_fund_summary|fund=phl_fund_healthchoices_behavioral_health", "line=total_obligations", "increase", "-5141"],
+    ["bib_fund_summary|fund=phl_fund_hotel_tax", "line=total_obligations", "increase", "16200"],
+    ["bib_fund_summary|fund=phl_fund_housing_trust", "line=total_obligations", "increase", "9768"],
+    ["bib_fund_summary|fund=phl_fund_residual", "line=total_obligations", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_special_gasoline_tax", "line=total_obligations", "increase", "-3219"],
+    ["bib_fund_summary|fund=phl_fund_transportation", "line=total_obligations", "increase", "5080"],
+    ["bib_fund_summary|fund=phl_fund_water", "line=total_obligations", "increase", "61545"],
+  ]

@@ -1,0 +1,19 @@
+[[acknowledgment]]
+id = "bib-statements-fy2019-special-gasoline-tax-non-tax-actual"
+kind = "source_arithmetic"
+reason = "Page 41, the summary of the Special Gasoline Tax fund, prints 220 as the actual of FY 2017 on line 2, Locally Generated Non-Tax. Page 42, its schedule ID-2, prints a total of 2, from one source, Interest Earnings. So the summary is 218 over the schedule. Line 5 of page 41, Total - Revenue, prints 35,380, which counts the 220. Neither page prints 218, and the pages do not show the cause (BIB-Q56)."
+reviewed_by = "S11-D"
+reviewed_on = 2026-12-31
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "e3a23a793786e98e741c5b12fd16e1854b9d356d1174e49de6e2d7eaa5b47de5"
+  check = "schedule_feeds_summary"
+  table = "bib_fund_summary|fund=phl_fund_special_gasoline_tax"
+  row = "line=locally_generated_non_tax"
+  column = "actual"
+  residual = "218"
+  page = 41
+  operands = [
+    ["bib_fund_summary|fund=phl_fund_special_gasoline_tax", "line=locally_generated_non_tax", "actual", "220"],
+    ["bib_revenue_schedule|fund=phl_fund_special_gasoline_tax|category=locally_generated_non_tax", "line=total", "actual", "2"],
+  ]

@@ -1,0 +1,118 @@
+[[acknowledgment]]
+id = "bib-statements-fy2027-all-funds-non-tax-and-other-funds"
+kind = "source_arithmetic"
+reason = "On page 79, the summary of all funds prints budgets of 2,283,077 on line 2, Locally Generated Non-Tax, and 300,401 on line 4, Revenue from Other Funds of the City. The 16 funds, on pages 17 to 76, add to 2,288,283 and 295,195, so line 2 is 5,206 under its funds and line 4 is 5,206 over them. The changes, 55,060 and (81,700), differ from the funds' 60,266 and (86,906) by the same 5,206. The two differences cancel, so line 5, Total - Revenue, prints 13,727,637, the sum of the funds. Each schedule of the two lines prints the numbers of its fund's summary. No fund's summary or schedule prints 5,206, and the pages do not show the cause (BIB-Q57)."
+reviewed_by = "S11-D"
+reviewed_on = 2026-12-31
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "d04593e96bb2c09337ff7967db0a1a22ee5756424deecfdc9a4e1230ad457f32"
+  check = "funds_sum_to_all_funds"
+  table = "bib_fund_summary|fund=all"
+  row = "line=locally_generated_non_tax"
+  column = "budget"
+  residual = "-5206"
+  page = 79
+  operands = [
+    ["bib_fund_summary|fund=all", "line=locally_generated_non_tax", "budget", "2283077"],
+    ["bib_fund_summary|fund=phl_fund_acute_care_hospital", "line=locally_generated_non_tax", "budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_aviation", "line=locally_generated_non_tax", "budget", "599509"],
+    ["bib_fund_summary|fund=phl_fund_budget_stabilization", "line=locally_generated_non_tax", "budget", "5000"],
+    ["bib_fund_summary|fund=phl_fund_car_rental_tax", "line=locally_generated_non_tax", "budget", "200"],
+    ["bib_fund_summary|fund=phl_fund_community_development", "line=locally_generated_non_tax", "budget", "500"],
+    ["bib_fund_summary|fund=phl_fund_county_liquid_fuels", "line=locally_generated_non_tax", "budget", "235"],
+    ["bib_fund_summary|fund=phl_fund_demolition", "line=locally_generated_non_tax", "budget", "1000"],
+    ["bib_fund_summary|fund=phl_fund_general", "line=locally_generated_non_tax", "budget", "434983"],
+    ["bib_fund_summary|fund=phl_fund_grants_revenue", "line=locally_generated_non_tax", "budget", "190604"],
+    ["bib_fund_summary|fund=phl_fund_healthchoices_behavioral_health", "line=locally_generated_non_tax", "budget", "9626"],
+    ["bib_fund_summary|fund=phl_fund_hotel_tax", "line=locally_generated_non_tax", "budget", "400"],
+    ["bib_fund_summary|fund=phl_fund_housing_trust", "line=locally_generated_non_tax", "budget", "16150"],
+    ["bib_fund_summary|fund=phl_fund_residual", "line=locally_generated_non_tax", "budget", "1300"],
+    ["bib_fund_summary|fund=phl_fund_special_gasoline_tax", "line=locally_generated_non_tax", "budget", "600"],
+    ["bib_fund_summary|fund=phl_fund_transportation", "line=locally_generated_non_tax", "budget", "14050"],
+    ["bib_fund_summary|fund=phl_fund_water", "line=locally_generated_non_tax", "budget", "1014126"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "d04593e96bb2c09337ff7967db0a1a22ee5756424deecfdc9a4e1230ad457f32"
+  check = "funds_sum_to_all_funds"
+  table = "bib_fund_summary|fund=all"
+  row = "line=locally_generated_non_tax"
+  column = "increase"
+  residual = "-5206"
+  page = 79
+  operands = [
+    ["bib_fund_summary|fund=all", "line=locally_generated_non_tax", "increase", "55060"],
+    ["bib_fund_summary|fund=phl_fund_acute_care_hospital", "line=locally_generated_non_tax", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_aviation", "line=locally_generated_non_tax", "increase", "32738"],
+    ["bib_fund_summary|fund=phl_fund_budget_stabilization", "line=locally_generated_non_tax", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_car_rental_tax", "line=locally_generated_non_tax", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_community_development", "line=locally_generated_non_tax", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_county_liquid_fuels", "line=locally_generated_non_tax", "increase", "60"],
+    ["bib_fund_summary|fund=phl_fund_demolition", "line=locally_generated_non_tax", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_general", "line=locally_generated_non_tax", "increase", "-25351"],
+    ["bib_fund_summary|fund=phl_fund_grants_revenue", "line=locally_generated_non_tax", "increase", "6910"],
+    ["bib_fund_summary|fund=phl_fund_healthchoices_behavioral_health", "line=locally_generated_non_tax", "increase", "875"],
+    ["bib_fund_summary|fund=phl_fund_hotel_tax", "line=locally_generated_non_tax", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_housing_trust", "line=locally_generated_non_tax", "increase", "360"],
+    ["bib_fund_summary|fund=phl_fund_residual", "line=locally_generated_non_tax", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_special_gasoline_tax", "line=locally_generated_non_tax", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_transportation", "line=locally_generated_non_tax", "increase", "1710"],
+    ["bib_fund_summary|fund=phl_fund_water", "line=locally_generated_non_tax", "increase", "42964"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "d04593e96bb2c09337ff7967db0a1a22ee5756424deecfdc9a4e1230ad457f32"
+  check = "funds_sum_to_all_funds"
+  table = "bib_fund_summary|fund=all"
+  row = "line=revenue_from_other_funds"
+  column = "budget"
+  residual = "5206"
+  page = 79
+  operands = [
+    ["bib_fund_summary|fund=all", "line=revenue_from_other_funds", "budget", "300401"],
+    ["bib_fund_summary|fund=phl_fund_acute_care_hospital", "line=revenue_from_other_funds", "budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_aviation", "line=revenue_from_other_funds", "budget", "1956"],
+    ["bib_fund_summary|fund=phl_fund_budget_stabilization", "line=revenue_from_other_funds", "budget", "53455"],
+    ["bib_fund_summary|fund=phl_fund_car_rental_tax", "line=revenue_from_other_funds", "budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_community_development", "line=revenue_from_other_funds", "budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_county_liquid_fuels", "line=revenue_from_other_funds", "budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_demolition", "line=revenue_from_other_funds", "budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_general", "line=revenue_from_other_funds", "budget", "66201"],
+    ["bib_fund_summary|fund=phl_fund_grants_revenue", "line=revenue_from_other_funds", "budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_healthchoices_behavioral_health", "line=revenue_from_other_funds", "budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_hotel_tax", "line=revenue_from_other_funds", "budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_housing_trust", "line=revenue_from_other_funds", "budget", "35494"],
+    ["bib_fund_summary|fund=phl_fund_residual", "line=revenue_from_other_funds", "budget", "32000"],
+    ["bib_fund_summary|fund=phl_fund_special_gasoline_tax", "line=revenue_from_other_funds", "budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_transportation", "line=revenue_from_other_funds", "budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_water", "line=revenue_from_other_funds", "budget", "106089"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "d04593e96bb2c09337ff7967db0a1a22ee5756424deecfdc9a4e1230ad457f32"
+  check = "funds_sum_to_all_funds"
+  table = "bib_fund_summary|fund=all"
+  row = "line=revenue_from_other_funds"
+  column = "increase"
+  residual = "5206"
+  page = 79
+  operands = [
+    ["bib_fund_summary|fund=all", "line=revenue_from_other_funds", "increase", "-81700"],
+    ["bib_fund_summary|fund=phl_fund_acute_care_hospital", "line=revenue_from_other_funds", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_aviation", "line=revenue_from_other_funds", "increase", "138"],
+    ["bib_fund_summary|fund=phl_fund_budget_stabilization", "line=revenue_from_other_funds", "increase", "-5405"],
+    ["bib_fund_summary|fund=phl_fund_car_rental_tax", "line=revenue_from_other_funds", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_community_development", "line=revenue_from_other_funds", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_county_liquid_fuels", "line=revenue_from_other_funds", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_demolition", "line=revenue_from_other_funds", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_general", "line=revenue_from_other_funds", "increase", "-14701"],
+    ["bib_fund_summary|fund=phl_fund_grants_revenue", "line=revenue_from_other_funds", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_healthchoices_behavioral_health", "line=revenue_from_other_funds", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_hotel_tax", "line=revenue_from_other_funds", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_housing_trust", "line=revenue_from_other_funds", "increase", "1450"],
+    ["bib_fund_summary|fund=phl_fund_residual", "line=revenue_from_other_funds", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_special_gasoline_tax", "line=revenue_from_other_funds", "increase", "0"],
+    ["bib_fund_summary|fund=phl_fund_transportation", "line=revenue_from_other_funds", "increase", "-55000"],
+    ["bib_fund_summary|fund=phl_fund_water", "line=revenue_from_other_funds", "increase", "-13388"],
+  ]

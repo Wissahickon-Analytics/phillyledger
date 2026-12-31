@@ -1,8 +1,8 @@
 [[acknowledgment]]
 id = "bib-statements-fy2026-procurement-change"
 kind = "source_arithmetic"
-reason = "On page 21, Other under Procurement prints a dash as its change, where its budget of 15 less its estimate of 10 is 5. The Subtotal of Procurement prints a dash too, where 315 less 310 is 5. On page 23, the total on line 121 prints (50,290), where its budget of 410,440 less its estimate of 460,725 is (50,285), so it leaves out the same 5. The percents beside the two dashes, 50.0% and 1.6%, are those of a change of 5. The page does not say why it prints a dash (BIB-Q76)."
-reviewed_by = "S11-B"
+reason = "On page 21, Other under Procurement prints a dash as its change, where its budget of 15 less its estimate of 10 is 5. The Subtotal of Procurement prints a dash too, where 315 less 310 is 5. On page 23, the total on line 121 prints (50,290), where its budget of 410,440 less its estimate of 460,725 is (50,285), so it leaves out the same 5. Page 17, the summary of the General fund, prints that change as (50,285) on line 2, so it is 5 over the total of page 23. The percents beside the two dashes, 50.0% and 1.6%, are those of a change of 5. The page does not say why it prints a dash (BIB-Q56, BIB-Q76)."
+reviewed_by = "S11-D"
 reviewed_on = 2026-12-31
 
   [[acknowledgment.expects]]
@@ -45,4 +45,17 @@ reviewed_on = 2026-12-31
     ["bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax", "line=total", "increase", "-50290"],
     ["bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax", "line=total", "budget", "410440"],
     ["bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax", "line=total", "current_estimate", "460725"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "cd108e297a5fb149feb62679e07bc2ce016df6b2455fadb05a7945e484a713bf"
+  check = "schedule_feeds_summary"
+  table = "bib_fund_summary|fund=phl_fund_general"
+  row = "line=locally_generated_non_tax"
+  column = "increase"
+  residual = "5"
+  page = 17
+  operands = [
+    ["bib_fund_summary|fund=phl_fund_general", "line=locally_generated_non_tax", "increase", "-50285"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax", "line=total", "increase", "-50290"],
   ]

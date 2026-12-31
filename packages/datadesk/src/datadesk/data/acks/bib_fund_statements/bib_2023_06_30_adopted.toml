@@ -98,3 +98,36 @@ reviewed_on = 2026-12-31
     ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "line=total", "increase", "1223097"],
     ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "line=subtotal", "increase", "1223129"],
   ]
+
+[[acknowledgment]]
+id = "bib-statements-fy2023-healthchoices-non-tax-budget"
+kind = "source_arithmetic"
+reason = "Page 40, the summary of the HealthChoices Behavioral Health fund, prints a budget of 246 on line 2, Locally Generated Non-Tax. Page 41, its schedule IE-2, prints a total of 245, from one source, Interest Earnings. So the summary is 1 over the schedule. Both pages print a current estimate of 219, so their changes, 27 and 26, differ by the same 1. The FY2024 book prints 246 as the original budget of FY 2023 on both of its pages, 40 and 41. The pages do not show the cause (BIB-Q56)."
+reviewed_by = "S11-D"
+reviewed_on = 2026-12-31
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "e0a47af53b455c254e1235862c026cb41a2c8f41f9ccbbcb3018d633b3cab755"
+  check = "schedule_feeds_summary"
+  table = "bib_fund_summary|fund=phl_fund_healthchoices_behavioral_health"
+  row = "line=locally_generated_non_tax"
+  column = "budget"
+  residual = "1"
+  page = 40
+  operands = [
+    ["bib_fund_summary|fund=phl_fund_healthchoices_behavioral_health", "line=locally_generated_non_tax", "budget", "246"],
+    ["bib_revenue_schedule|fund=phl_fund_healthchoices_behavioral_health|category=locally_generated_non_tax", "line=total", "budget", "245"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "e0a47af53b455c254e1235862c026cb41a2c8f41f9ccbbcb3018d633b3cab755"
+  check = "schedule_feeds_summary"
+  table = "bib_fund_summary|fund=phl_fund_healthchoices_behavioral_health"
+  row = "line=locally_generated_non_tax"
+  column = "increase"
+  residual = "1"
+  page = 40
+  operands = [
+    ["bib_fund_summary|fund=phl_fund_healthchoices_behavioral_health", "line=locally_generated_non_tax", "increase", "27"],
+    ["bib_revenue_schedule|fund=phl_fund_healthchoices_behavioral_health|category=locally_generated_non_tax", "line=total", "increase", "26"],
+  ]
