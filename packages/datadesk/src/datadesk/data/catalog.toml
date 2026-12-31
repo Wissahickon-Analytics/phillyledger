@@ -512,7 +512,7 @@ reason = "The FY2027 book prints the FY2025 actual of Sanitation on page 88, a y
 
 [[dataset]]
 id = "bib_fund_statements"
-tables = ["bib_fund_summary"]
+tables = ["bib_fund_summary", "bib_revenue_schedule"]
 vintage = "all_vintages"
 notes = [
   "Every check of the release compares cells within one edition. Comparisons across editions run at WARN and decide nothing.",

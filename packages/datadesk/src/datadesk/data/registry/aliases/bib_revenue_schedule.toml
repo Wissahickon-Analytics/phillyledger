@@ -1,0 +1,236 @@
+# Spellings that hold in the Budget in Brief's revenue schedules alone: the owners of
+# docs/evidence/labeled/bib_revenue_schedule_owners.tsv that no name of their entity matches in
+# the book's year. A schedule of revenue from other funds names a fund as "Water Fund", and "Other
+# Funds" is the rest of the funds beside those it names.
+
+[[alias]]
+entity = "phl_dept_auditing_city_controllers_office"
+label = "Auditing"
+tables = ["bib_revenue_schedule"]
+
+[[alias]]
+entity = "phl_dept_aviation"
+label = "Commerce - Division of Aviation"
+tables = ["bib_revenue_schedule"]
+
+[[alias]]
+entity = "phl_dept_aviation"
+label = "Department of Aviation"
+tables = ["bib_revenue_schedule"]
+
+[[alias]]
+entity = "phl_dept_board_of_revision_of_taxes"
+label = "Board of Revision of Taxes"
+tables = ["bib_revenue_schedule"]
+last_fy = 2010
+
+[[alias]]
+entity = "phl_dept_city_commissioners_election_board"
+label = "City Commissioners"
+tables = ["bib_revenue_schedule"]
+
+[[alias]]
+entity = "phl_dept_city_planning_commission"
+label = "City Planning"
+tables = ["bib_revenue_schedule"]
+
+[[alias]]
+entity = "phl_dept_commerce"
+label = "Commerce"
+tables = ["bib_revenue_schedule"]
+first_fy = 2010
+last_fy = 2023
+
+[[alias]]
+entity = "phl_dept_finance"
+label = "Director of Finance"
+tables = ["bib_revenue_schedule"]
+
+[[alias]]
+entity = "phl_dept_fleet_management"
+label = "Fleet Management"
+tables = ["bib_revenue_schedule"]
+first_fy = 2022
+last_fy = 2022
+
+[[alias]]
+entity = "phl_dept_human_relations_commission"
+label = "Human Relations"
+tables = ["bib_revenue_schedule"]
+
+[[alias]]
+entity = "phl_dept_l_and_i_zoning_board_of_adjustment"
+label = "Zoning Board of Adjustment"
+tables = ["bib_revenue_schedule"]
+first_fy = 2014
+last_fy = 2019
+
+[[alias]]
+entity = "phl_dept_managing_directors_office"
+label = "Managing Director"
+tables = ["bib_revenue_schedule"]
+
+[[alias]]
+entity = "phl_dept_mayors_office"
+label = "Mayor"
+tables = ["bib_revenue_schedule"]
+first_fy = 2014
+
+[[alias]]
+entity = "phl_dept_mayors_office_of_community_empowerment_and_oppo"
+label = "Mayor's Office of Community Empowerment"
+tables = ["bib_revenue_schedule"]
+
+[[alias]]
+entity = "phl_dept_mayors_office_of_community_empowerment_and_oppo"
+label = "Mayor's Office of Community Services"
+tables = ["bib_revenue_schedule"]
+
+[[alias]]
+entity = "phl_dept_mayors_office_of_transportation_and_utilities"
+label = "Mayor's Office of Transportation"
+tables = ["bib_revenue_schedule"]
+first_fy = 2014
+last_fy = 2018
+
+[[alias]]
+entity = "phl_dept_mural_arts_program"
+label = "Mural Arts"
+tables = ["bib_revenue_schedule"]
+
+[[alias]]
+entity = "phl_dept_office_of_arts_and_culture"
+label = "Office of Arts and Culture"
+tables = ["bib_revenue_schedule"]
+first_fy = 2026
+
+[[alias]]
+entity = "phl_dept_office_of_behavioral_health_and_intellectual_dis"
+label = "Behavioral Health / Mental Health"
+tables = ["bib_revenue_schedule"]
+
+[[alias]]
+entity = "phl_dept_office_of_behavioral_health_and_intellectual_dis"
+label = "Behavioral Health / Mental Health Services"
+tables = ["bib_revenue_schedule"]
+
+[[alias]]
+entity = "phl_dept_office_of_behavioral_health_and_intellectual_dis"
+label = "Behavioral Health / Intellectual Disability"
+tables = ["bib_revenue_schedule"]
+
+[[alias]]
+entity = "phl_dept_office_of_homeless_services"
+label = "Homeless Services"
+tables = ["bib_revenue_schedule"]
+
+[[alias]]
+entity = "phl_dept_office_of_homeless_services"
+label = "Office of Supportive Housing"
+tables = ["bib_revenue_schedule"]
+last_fy = 2013
+
+[[alias]]
+entity = "phl_dept_office_of_homeless_services"
+label = "Office of Supportive Housing"
+tables = ["bib_revenue_schedule"]
+first_fy = 2017
+last_fy = 2019
+
+[[alias]]
+entity = "phl_dept_office_of_housing_and_community_development"
+label = "Office of Housing"
+tables = ["bib_revenue_schedule"]
+
+[[alias]]
+entity = "phl_dept_office_of_human_resources"
+label = "Personnel"
+tables = ["bib_revenue_schedule"]
+first_fy = 2010
+
+[[alias]]
+entity = "phl_dept_office_of_innovation_and_technology"
+label = "Office of Technology"
+tables = ["bib_revenue_schedule"]
+last_fy = 2009
+
+[[alias]]
+entity = "phl_dept_office_of_sustainability"
+label = "Sustainability"
+tables = ["bib_revenue_schedule"]
+
+[[alias]]
+entity = "phl_dept_office_of_the_chief_administrative_officer"
+label = "Chief Administrator"
+tables = ["bib_revenue_schedule"]
+
+[[alias]]
+entity = "phl_dept_office_of_the_chief_administrative_officer"
+label = "Office of the Chief Administrative Officer"
+tables = ["bib_revenue_schedule"]
+first_fy = 2018
+last_fy = 2020
+
+[[alias]]
+entity = "phl_dept_office_of_the_inspector_general"
+label = "Inspector General"
+tables = ["bib_revenue_schedule"]
+
+[[alias]]
+entity = "phl_fund_aviation"
+label = "Aviation Fund"
+tables = ["bib_revenue_schedule"]
+
+[[alias]]
+entity = "phl_fund_general"
+label = "General Fund"
+tables = ["bib_revenue_schedule"]
+
+[[alias]]
+entity = "phl_fund_grants_revenue"
+label = "Grants Revenue Fund"
+tables = ["bib_revenue_schedule"]
+
+[[alias]]
+entity = "phl_fund_other"
+label = "Other Funds"
+tables = ["bib_revenue_schedule"]
+
+[[alias]]
+entity = "phl_fund_transportation"
+label = "Transportation Fund"
+tables = ["bib_revenue_schedule"]
+
+[[alias]]
+entity = "phl_fund_wage_tax_reduction"
+label = "Wage Tax Reduction Fund"
+tables = ["bib_revenue_schedule"]
+
+[[alias]]
+entity = "phl_fund_water"
+label = "Water Fund"
+tables = ["bib_revenue_schedule"]
+
+[[alias]]
+entity = "phl_group_city_representative_commerce"
+label = "Commerce / City Representative"
+tables = ["bib_revenue_schedule"]
+last_fy = 2010
+
+[[alias]]
+entity = "phl_group_streets_sanitation"
+label = "Streets"
+tables = ["bib_revenue_schedule"]
+last_fy = 2025
+
+[[alias]]
+entity = "phl_dept_camp_william_penn"
+label = "Camp Wiliam Penn"
+tables = ["bib_revenue_schedule"]
+editions = ["3b04566991ce074ab9c477f9ee30a4ec13916347f68b9336351da60bbe28285b"]
+
+[[alias]]
+entity = "phl_dept_office_of_the_chief_administrative_officer"
+label = "Office of the Chief Executive Officer"
+tables = ["bib_revenue_schedule"]
+editions = ["e3a23a793786e98e741c5b12fd16e1854b9d356d1174e49de6e2d7eaa5b47de5"]

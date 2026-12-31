@@ -15,6 +15,7 @@ from pyarrow import BufferReader
 from tests.bib_statements import (
     BOOKS,
     DATASET,
+    SCHEDULE,
     SUMMARY,
     SUMMARY_FIXTURES,
     TABLES,
@@ -42,8 +43,8 @@ from datadesk.core.registry.resolve import resolve_fund
 from datadesk.core.release.plan import edition_rows
 from datadesk.core.release.rows import ReleaseRow
 
-OLD_KINDS = {SUMMARY: "operating_fund_summary"}
-OLD_CELLS_AND_ROWS = {SUMMARY: (34_875, 6_309)}
+OLD_KINDS = {SUMMARY: "operating_fund_summary", SCHEDULE: "operating_revenue_schedule"}
+OLD_CELLS_AND_ROWS = {SUMMARY: (34_875, 6_309), SCHEDULE: (36_261, 6_178)}
 OLD_COLUMNS = dict(
     zip(
         (
@@ -59,7 +60,7 @@ OLD_COLUMNS = dict(
     )
 )
 FIELDS = ("edition", "page", "fund", "category", "top", "label", *VALUES)
-STATEMENTS = {SUMMARY: 215}
+STATEMENTS = {SUMMARY: 215, SCHEDULE: 546}
 
 
 # The captions of the six columns, with the fiscal year each names less the book's own.
@@ -74,7 +75,18 @@ CAPTIONS = {
 # Fact 2 of docs/plans/step-11.md: the pages whose captions print something else.
 MISPRINTS = {
     SUMMARY: {(2018, 21): {"increase": "OVER / (UNDER) FY 2017 ``"}},
+    SCHEDULE: {
+        (2023, 70): {
+            "increase": "OVER / (UNDER) FY 2021 AMOUNT",
+            "percent": "OVER / (UNDER) FY 2021 %",
+        }
+    },
 }
+
+
+# The books with a printed total that does not add (docs/evidence/step-11/failing-sums.tsv) and no
+# acknowledgment yet.
+WAITING = {2018, 2022, 2023, 2026}
 
 
 class Shown(NamedTuple):
@@ -94,7 +106,7 @@ RESTATED_FIELDS = (
     "budget",
 )
 # The lines whose original budget is the budget that the book before prints for them.
-UNCHANGED = {SUMMARY: 5_254}
+UNCHANGED = {SUMMARY: 5_254, SCHEDULE: 4_972}
 OPENING = {"line=fund_balance_prior_june_30", "line=adjusted_fund_balance_prior_june_30"}
 
 
@@ -161,7 +173,8 @@ def instance_of(row: dict[str, str]) -> str:
         return "fund=all"
     found = resolve_fund(registry(), name, None, year)
     assert isinstance(found, Resolved), row
-    return f"fund={found.entity_id}"
+    category = f"|category={row['category'].lower().replace(' ', '_').replace('-', '_')}"
+    return f"fund={found.entity_id}" + (category if row["category"] else "")
 
 
 def old_rows(table: str) -> tuple[dict[str, list[dict[str, str]]], dict[str, dict[str, str]]]:
@@ -211,17 +224,29 @@ def compared(table: str) -> tuple[int, Counter[str], dict[str, set[tuple[str, st
         differences[found] += 1
         shown_on[found].add((own.edition_id, str(own.page)))
 
+    def left_out(theirs: dict[str, str], printed: list[str]) -> None:
+        for column in printed:
+            at = theirs["edition"], f"{table}|{instance_of(theirs)}", theirs["label"], column
+            found = settled(table, at, "old_row", "", theirs[column])
+            differences[found] += 1
+            shown_on[found].add((theirs["edition"], theirs["page"]))
+
     for year in BOOKS:
         new = released(year, table)
         met = set()
         for theirs in old[edition(year)]:
             printed = [column for column in VALUES if theirs[column]]
-            (key,) = [
+            found = [
                 key
                 for key, line in new.items()
                 if key[0] == int(theirs["page"])
                 and all(abs(top_of(line[each]) - int(theirs["top"])) < 2 for each in printed)
             ]
+            if not found:
+                left_out(theirs, printed)
+                cells += len(printed)
+                continue
+            (key,) = found
             assert (key[1], key in met) == (instance_of(theirs), False), theirs
             met.add(key)
             first = new[key]["actual"]
@@ -237,7 +262,8 @@ def compared(table: str) -> tuple[int, Counter[str], dict[str, set[tuple[str, st
                 number = number_in(held)
                 if number is None:
                     assert own.value in (0, None), own
-                    differ(own, column, "value", "-", "")
+                    if own.value is not None:
+                        differ(own, column, "value", "-", "")
                 else:
                     assert own.value == number * own.scale, (own, held)
                 if column == "percent":
@@ -271,8 +297,31 @@ def test_every_text_book_passes_its_gate_and_each_scan_waits_for_its_pages() -> 
         for year, book in every_book().items()
     }
     assert codes == {
-        year: (set(), True) if year in BOOKS else ({"not_parsed"}, False) for year in codes
+        year: (set(), year not in WAITING) if year in BOOKS else ({"not_parsed"}, False)
+        for year in codes
     }
+
+
+@pytest.mark.enable_socket
+def test_the_failing_sums_are_the_ones_that_their_pages_print() -> None:
+    failed = Counter()
+    for year, book in books().items():
+        assert bool(book.gate.blocking) == (year in WAITING)
+        for result in (*book.gate.blocking, *(covered for covered, _ in book.gate.covered)):
+            pages = sorted({each.page for each in (result.total, *result.parts)})
+            shown = (
+                result.key.check_id,
+                "|".join(f"{name}={value}" for name, value in result.key.table.instance),
+                str(result.key.row),
+                result.key.column,
+                str(result.residual),
+                ",".join(map(str, pages)),
+            )
+            failed[edition(year), *shown] += 1
+    fields = ("edition", "check", "instance", "row", "column", "residual", "pages")
+    assert failed == Counter(
+        tuple(line[field] for field in fields) for line in evidence("step-11/failing-sums.tsv")
+    )
 
 
 def money(cell: Cell) -> Decimal:

@@ -14,6 +14,7 @@ from typing import assert_never
 
 from checkedtables.assemble import assemble
 from checkedtables.columns import Era, Lane, lanes_from_values
+from checkedtables.labels import Label
 from checkedtables.lines import Line, PageLines, group_lines, page_lines
 from checkedtables.pages import BodyRule
 from checkedtables.pipeline import CutPages, Layout, cut_pages
@@ -23,7 +24,14 @@ from checkedtables.words import Document, Page, Word
 from datadesk.core.context import Failed, ParseContext, Parsed, ParseResult
 from datadesk.core.domain import DocumentVersion
 from datadesk.core.records import blank_cells
-from datadesk.core.registry.model import Ambiguous, EntityKind, LookupScope, Resolved, Unknown
+from datadesk.core.registry.model import (
+    Ambiguous,
+    EntityKind,
+    LookupScope,
+    Resolution,
+    Resolved,
+    Unknown,
+)
 from datadesk.core.registry.resolve import resolve
 
 
@@ -154,10 +162,34 @@ def link_departments(
         When no row opened a value, as one that `read_grammar`'s `initial` seeds.
     """
     scope = LookupScope(table, ctx.fiscal_year, ctx.version.sha256)
+
+    def department(label: Label) -> Resolution:
+        return resolve(ctx.registry, EntityKind.DEPARTMENT, label, scope)
+
+    return link_sections(rows, slot, scope, department)
+
+
+def link_sections(
+    rows: Sequence[KeyedRow], slot: str, scope: LookupScope, find: Callable[[Label], Resolution]
+) -> tuple[tuple[KeyedRow, ...], tuple[Finding, ...]]:
+    """Put an entity in place of each printed section, as `link_departments` puts a department.
+
+    Parameters
+    ----------
+    scope : LookupScope
+        The table and the file, which the findings name.
+    find : Callable[[Label], Resolution]
+        The entity that a section's label names, such as a fund where the sections are funds.
+
+    Returns
+    -------
+    tuple[tuple[KeyedRow, ...], tuple[Finding, ...]]
+        The rows and the findings of `link_departments`.
+    """
     openers = {
         row.label.norm: row for row in reversed(rows) if _value(row.key, slot) == row.label.norm
     }
-    sha = ctx.version.sha256
+    table, sha = scope.table, scope.edition
     ids: dict[str, str] = {}
     dropped: set[str] = set()
     findings: list[Finding] = []
@@ -167,7 +199,7 @@ def link_departments(
         opener = openers[value]
         label, page = opener.label, opener.raw.page
         named = f"{sha[:8]}:{table}:{label.printed}"
-        match resolve(ctx.registry, EntityKind.DEPARTMENT, label, scope):
+        match find(label):
             case Resolved(entity_id=entity) if entity in ids.values():
                 key = f"{sha[:8]}:{table}:{RowKey.of(**{slot: entity})}"
                 message = f"{label.text!r} names the department of an earlier heading"

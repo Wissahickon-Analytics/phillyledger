@@ -1,0 +1,9 @@
+[[note]]
+id = "bib_2023_06_30_adopted_change_caption_year"
+kind = "header_misprint"
+doc_sha256 = "e0a47af53b455c254e1235862c026cb41a2c8f41f9ccbbcb3018d633b3cab755"
+table = "bib_revenue_schedule"
+page = 70
+printed = "FY 2021"
+value = "FY 2022"
+reason = "The page prints OVER / (UNDER) FY 2021 over the two columns of the change, where every other schedule of the book prints FY 2022, the year of the estimate that column (7) subtracts from the budget. The page prints no amount in either column, a dash and an n/a on both of its lines."

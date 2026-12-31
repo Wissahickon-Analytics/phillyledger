@@ -22,6 +22,7 @@ from tests.test_bib_history_checks import checked as bib_texts
 from tests.test_bib_history_release_plan import PINNED_DATA_FILES as BIB_DATA_FILES
 from tests.test_bib_history_release_plan import release as release_2026_12_15
 from tests.test_bib_history_scans import checked_scans as bib_scans
+from tests.test_bib_statement_names import WAITING, every_book
 from tests.test_collections_common import CITY, SCHOOL
 from tests.test_fy2007_pages import FY2007, JUNE, MARCH, PAGES, checked_fy2007
 from tests.test_fy2013_counts import FY2013, before_decision_64, record_of_fy2013
@@ -104,6 +105,11 @@ ARCHIVED_EDITIONS = Counter(
     {CITY: 147, SCHOOL: 145, BIRT: 6, SALES: 7, RESIDENCY: 4, TRANSFER: 60, WAGE: 108}
 )
 DATASETS = tuple(sorted((*PUBLISHED, *NEW)))
+STATEMENTS = "bib_fund_statements"
+# The five scans wait for S11-C, and the other books for the acknowledgments of their sums.
+STATEMENTS_HELD = {
+    (STATEMENTS, f"bib:{year}-06-30:adopted") for year in {*range(2011, 2016), *WAITING}
+}
 # One of the five gates that decision 48 held still stops, and FY2008_GATES in
 # tests/test_obligations_checks.py pins what stops it.
 OF_FY2007 = {(P1, edition) for edition in PAGES}
@@ -328,9 +334,9 @@ def listed_as_added_by_step_10() -> dict[str, int]:
 @pytest.mark.enable_socket
 def test_every_edition_of_every_dataset_releases() -> None:
     every = {(each.dataset, each.version.edition.id()) for each in check_all([], repo())}
-    assert len(every) == 343 + ARCHIVED_EDITIONS.total()
+    assert len(every) == 343 + ARCHIVED_EDITIONS.total() + 19
     read = (edition for series in ARCHIVED_EDITIONS for edition in archived(series).values())
-    checked = (*held_corpus(), *read)
+    checked = (*held_corpus(), *read, *every_book().values())
     assert sorted(gates(checked)) == sorted(every)
     assert Counter(d for (d, _), passes in gates(checked).items() if passes) == {
         P1: 79,
@@ -338,10 +344,12 @@ def test_every_edition_of_every_dataset_releases() -> None:
         CASH: 81,
         OBLIGATIONS: 80,
         PERSONAL_SERVICES: 81,
+        STATEMENTS: 19 - len(STATEMENTS_HELD),
         **ARCHIVED_EDITIONS,
     }
     release = planned_as_graded(checked)
-    assert_each_passing_gate_releases_and_the_others_are_left_out(checked, release, HELD)
+    held = HELD | STATEMENTS_HELD
+    assert_each_passing_gate_releases_and_the_others_are_left_out(checked, release, held)
     assert rows_added_by_step_10(release) == listed_as_added_by_step_10()
     before = held_release_to_fy2026()
     assert_the_published_datasets_keep_their_files_and_the_new_ones_are_added(before)

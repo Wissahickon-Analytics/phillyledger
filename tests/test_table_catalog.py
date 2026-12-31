@@ -111,6 +111,7 @@ def table_of(table: TableEntry, version: DocumentVersion) -> TableId:
     year = str(version.edition.period.end.year)
     instances = {
         "bib_fund_summary": (("fund", "phl_fund_general"),),
+        "bib_revenue_schedule": (("fund", "phl_fund_general"), ("category", "taxes")),
         "birt_sector": (("tax_year", year),),
         "sales_sector": (("fiscal_year", year),),
         "wage_industry": (("window", "month"),),
@@ -444,6 +445,7 @@ def test_every_table_of_the_catalog_keeps_the_catalog_rules() -> None:
         "qcmr_cash_balances",
         "bib_history",
         "bib_fund_summary",
+        "bib_revenue_schedule",
         "collections_city",
         "collections_school",
         "birt_sector",
@@ -493,6 +495,9 @@ def test_two_columns_of_one_table_never_share_a_description() -> None:
         ("bib_history", "seven"),
         ("bib_fund_summary", "ruled"),
         ("bib_fund_summary", "ruled_with_blanks"),
+        ("bib_revenue_schedule", "ruled"),
+        ("bib_revenue_schedule", "ruled_with_blanks"),
+        ("bib_revenue_schedule", "ruled_with_blanks_and_zeros"),
         ("collections_city", "ordinary"),
         ("collections_city", "june_close"),
         ("collections_school", "ordinary"),
@@ -701,11 +706,14 @@ def test_a_fund_id_that_the_registry_lacks_fails_the_catalog_rules() -> None:
     assert fund_ids() == {
         "phl_fund_acute_care_hospital",
         "phl_fund_aviation",
+        "phl_fund_bond",
         "phl_fund_budget_stabilization",
+        "phl_fund_capital_projects",
         "phl_fund_car_rental_tax",
         "phl_fund_community_development",
         "phl_fund_county_liquid_fuels",
         "phl_fund_demolition",
+        "phl_fund_employee_benefits",
         "phl_fund_general",
         "phl_fund_grants_revenue",
         "phl_fund_healthchoices_behavioral_health",
@@ -718,6 +726,7 @@ def test_a_fund_id_that_the_registry_lacks_fails_the_catalog_rules() -> None:
         "phl_fund_transportation",
         "phl_fund_wage_tax_reduction",
         "phl_fund_water",
+        "phl_fund_water_rate_stabilization",
     }
     assert catalog_problems(entry("qcmr_positions"), fund_ids() - {"phl_fund_other"}) == [
         f"p1_ten_columns: {group}_other names the fund phl_fund_other, which the registry lacks"

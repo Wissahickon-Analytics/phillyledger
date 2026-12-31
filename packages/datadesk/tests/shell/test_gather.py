@@ -91,6 +91,7 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
             *(f"qcmr_cash_{grid}" for grid in CASH_TABLES),
             "bib_history",
             "bib_fund_summary",
+            "bib_revenue_schedule",
             "collections_city",
             "collections_school",
             "birt_sector",
@@ -104,7 +105,7 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
     assert repo.records == load_records(texts(RECORDS_PATH), repo.index, tables)
     assert Counter(file.stem.split("_", 1)[0] for file in repo.records.files) == {
         "qcmr": 34,
-        "bib": 9,
+        "bib": 10,
         "collections": 7,
         "wage": 6,
         "rtt": 42,

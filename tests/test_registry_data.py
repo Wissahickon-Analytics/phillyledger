@@ -476,6 +476,13 @@ FUND_BANNERS = (
     ("phl_fund_transportation", "Transportation", "170", 2024),
     ("phl_fund_residual", "Water Residual", "690", 2009),
 )
+# The funds that own a source of a revenue schedule and have no statement of their own.
+FUNDS_OF_SOURCES = {
+    "phl_fund_bond",
+    "phl_fund_capital_projects",
+    "phl_fund_employee_benefits",
+    "phl_fund_water_rate_stabilization",
+}
 
 
 def test_each_fund_banner_of_the_budget_in_brief_names_one_fund_by_name_and_code() -> None:
@@ -485,6 +492,6 @@ def test_each_fund_banner_of_the_budget_in_brief_names_one_fund_by_name_and_code
         by_code = resolve_fund(registry(), "no fund prints this", code, year)
         assert by_code == Resolved(fund, MatchedBy.CODE), (banner, code)
     ids = {entity.id for entity in registry().entities if entity.kind is EntityKind.FUND}
-    assert ids == {fund for fund, _, _, _ in FUND_BANNERS} | {"phl_fund_other"}
+    assert ids == {fund for fund, _, _, _ in FUND_BANNERS} | {"phl_fund_other"} | FUNDS_OF_SOURCES
     old = Resolved("phl_fund_budget_stabilization", MatchedBy.CODE)
     assert resolve_fund(registry(), "no fund prints this", "150", 2019) == old

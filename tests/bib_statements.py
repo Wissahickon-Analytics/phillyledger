@@ -17,7 +17,7 @@ from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.context import Failed, ParseContext, Parsed, ParsedDocument
 from datadesk.core.domain import ArchiveIndex
 from datadesk.core.parse_plan import ParseJob, parse_context, run_parse_job
-from datadesk.core.tables import bib_fund_summary
+from datadesk.core.tables import bib_fund_summary, bib_revenue_schedule
 from datadesk.shell.adapters.cache_dir import DirCache
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.adapters.s3 import s3_store
@@ -27,10 +27,24 @@ from datadesk.shell.settings import MissingSettings, load_settings
 
 DATASET = "bib_fund_statements"
 SUMMARY = bib_fund_summary.TABLE
-TABLES = (SUMMARY,)
+SCHEDULE = bib_revenue_schedule.TABLE
+TABLES = (SUMMARY, SCHEDULE)
 BOOKS = (2009, 2010, *range(2016, 2028))
 SUMMARY_FIXTURES = {2009: 19, 2017: 21, 2018: 21, 2024: 19, 2025: 44, 2027: 17}
-STATEMENT_PAGES = set(SUMMARY_FIXTURES.items())
+SCHEDULE_FIXTURES = (
+    (2009, 48),
+    (2010, 55),
+    (2016, 55),
+    (2018, 52),
+    (2021, 23),
+    (2022, 25),
+    (2023, 70),
+    (2024, 69),
+    (2027, 19),
+    (2027, 26),
+    (2027, 27),
+)
+STATEMENT_PAGES = {*SUMMARY_FIXTURES.items(), *SCHEDULE_FIXTURES}
 VALUES = ("actual", "original_budget", "current_estimate", "budget", "increase", "percent")
 
 

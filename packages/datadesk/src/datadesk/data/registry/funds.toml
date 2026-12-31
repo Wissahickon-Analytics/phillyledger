@@ -101,3 +101,21 @@ codes = [{ value = "17" }]
 id = "phl_fund_residual"
 names = [{ value = "Water Residual" }]
 codes = [{ value = "69" }]
+
+# Funds that print no statement and pay into another fund, as the Budget in Brief's schedules of
+# revenue from other funds name them.
+[[fund]]
+id = "phl_fund_bond"
+names = [{ value = "Bond Fund" }]
+
+[[fund]]
+id = "phl_fund_capital_projects"
+names = [{ value = "Capital Projects Fund" }]
+
+[[fund]]
+id = "phl_fund_employee_benefits"
+names = [{ value = "Employee Benefits Fund" }]
+
+[[fund]]
+id = "phl_fund_water_rate_stabilization"
+names = [{ value = "Water Rate Stabilization Fund" }]
