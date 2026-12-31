@@ -1,0 +1,7 @@
+table	edition	page	column	cells	old_year	year	prints	note	read_by
+sales_sector	sales_sector:2017-06-30:none	1	pct_prior1	29	2017	2016	12-Month Growth Rate FY 16	The caption names FY2016, so each rate is that year's growth. The old release dates it by the year of the report.	agent opus 2026-12-30
+sales_sector	sales_sector:2017-06-30:none	1	pct_prior2	29	2017	2015	12-Month Growth Rate FY 15	The caption names FY2015, so each rate is that year's growth. The old release dates it by the year of the report.	agent opus 2026-12-30
+sales_sector	sales_sector:2018-06-30:none	1	pct_prior1	29	2018	2017	12-Month Growth Rate FY 17	The caption names FY2017, so each rate is that year's growth. The old release dates it by the year of the report.	agent opus 2026-12-30
+sales_sector	sales_sector:2018-06-30:none	1	pct_prior2	29	2018	2016	12-Month Growth Rate FY 16	The caption names FY2016, so each rate is that year's growth. The old release dates it by the year of the report.	agent opus 2026-12-30
+sales_sector	sales_sector:2020-06-30:none	1	pct_prior1	31	2020	2019	12-Month Growth Rate FY 19	The caption names FY2019, so each rate is that year's growth. The old release dates it by the year of the report.	agent opus 2026-12-30
+sales_sector	sales_sector:2020-06-30:none	1	pct_prior2	31	2020	2018	12-Month Growth Rate FY 18	The caption names FY2018, so each rate is that year's growth. The old release dates it by the year of the report.	agent opus 2026-12-30
