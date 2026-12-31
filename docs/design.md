@@ -2778,7 +2778,7 @@ def evaluate(check: Check, tables: Sequence[Table]) -> tuple[Result, ...]: ...
     # expands a check into instances, reads operands, computes the residual exactly in Decimal,
     # compares with the bound. No operand value is ever changed. A None tolerance is EXACT.
     # A RowSum, a ColumnSum or a ChildrenSum leaves out a Blank cell of a SPARSE column
-    # (step 8, S8-A and S8-D).
+    # (step 8, S8-A and S8-D), and a CellsEqual a Blank part of any column (step 11, S11-D).
 
 
 # checkedtables/checks/coverage.py
@@ -6815,6 +6815,11 @@ that passed in every edition. The owner promotes one by changing its severity in
    its `total_alone` when all are blank, so a total printed over no part misses its operands
    and does not fail by its whole amount (MCITY-Q32; step 9, S9-D). `ChildrenSum` sums children
    whose additivity is `ADDITIVE` or `COMPONENT`; `AdditiveRows` selects `ADDITIVE` only.
+   A blank part of a `CellsEqual` is dropped in a column of either density (step 11, S11-D). The
+   Budget in Brief for FY2018 leaves the General Fund's Other Sources blank (page 21) and prints
+   what the other funds add up to for all funds (page 70), and six such cells of the FY2011 to
+   FY2013 scans stand in dense columns. A blank of a dense column with no note stops its edition as
+   a finding of its own, and an `Unreadable` part is a missing operand.
 4. `FirstPresent` resolves once per table: the first listed column the table printed. A table that
    prints none of them gives the check no instance, so every edition should print one. Each saved
    City report prints a budget, a revised budget or both, or the estimate (step 9, S9-D).

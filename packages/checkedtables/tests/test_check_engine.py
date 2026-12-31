@@ -589,6 +589,64 @@ def test_cells_equal_of_file_cells_compares_one_cell_of_two_files_once() -> None
     assert evaluate(check, [later, other]) == ()
 
 
+def other_sources(density: Density, total: Cell, *funds: Cell) -> tuple[Result, ...]:
+    whole, *parts = (
+        table(row("other_sources", cell), columns=("actual",), table_id=TableId(f"statement_{at}"))
+        for at, cell in enumerate((total, *funds))
+    )
+    check = CellsEqual(
+        "funds_add_up",
+        left=(CellSel(whole.id, key("other_sources"), "actual"),),
+        right=tuple(CellSel(part.id, key("other_sources"), "actual") for part in parts),
+        tolerance=EXACT,
+    )
+    sparse_or_dense = [
+        replace(each, columns=tuple(replace(column, density=density) for column in each.columns))
+        for each in (whole, *parts)
+    ]
+    return evaluate(check, sparse_or_dense)
+
+
+# The Other Sources of FY2018: page 21 leaves the General Fund's blank, page 33 prints a dash for
+# the Water Fund, and page 70 prints 119,556 for all funds.
+FUNDS_OF_FY2018 = (BLANK, ZERO, n("116669"), n("-4133"), n("8298"), n("-1278"), BLANK)
+
+
+@pytest.mark.parametrize("density", Density)
+def test_cells_equal_leaves_out_a_blank_part_of_a_sparse_or_a_dense_column(
+    density: Density,
+) -> None:
+    (added,) = other_sources(density, n("119556"), *FUNDS_OF_FY2018)
+    assert added.outcome is Outcome.PASS
+    assert [part.value for part in added.parts] == [0, 116669, -4133, 8298, -1278]
+    (off,) = other_sources(density, n("119557"), *FUNDS_OF_FY2018)
+    assert (off.outcome, off.residual) == (Outcome.FAIL, 1)
+    (alone,) = other_sources(density, n("5"), BLANK, BLANK)
+    assert (alone.outcome, alone.residual, alone.parts) == (Outcome.FAIL, 5, ())
+
+
+@pytest.mark.parametrize(
+    "missing",
+    [Unreadable("", WORDS, UnreadableReason.NOT_A_NUMBER), DASH, NA, Text("x", WORDS)],
+    ids=lambda cell: type(cell).__name__,
+)
+def test_a_cells_equal_part_with_no_value_that_is_not_blank_is_a_missing_operand(
+    missing: Cell,
+) -> None:
+    (result,) = other_sources(Density.SPARSE, n("119556"), *FUNDS_OF_FY2018, missing)
+    assert (result.outcome, result.residual) == (Outcome.MISSING_OPERAND, None)
+
+
+@pytest.mark.parametrize("density", Density)
+def test_a_blank_total_of_a_cells_equal_is_judged_by_the_parts_that_print(
+    density: Density,
+) -> None:
+    (valued,) = other_sources(density, BLANK, n("3"), BLANK)
+    (zero,) = other_sources(density, BLANK, ZERO, BLANK)
+    assert (valued.outcome, zero.outcome) == (Outcome.MISSING_TOTAL, Outcome.MISSING_OPERAND)
+    assert other_sources(density, BLANK, BLANK, BLANK) == ()
+
+
 def test_run_checks_holds_a_cells_equal_of_file_cells_to_the_files_it_names_alone() -> None:
     earlier = table(root(n("5")), row("a", n("5")))
     later = replace(earlier, doc_sha256=Sha256("b" * 64))

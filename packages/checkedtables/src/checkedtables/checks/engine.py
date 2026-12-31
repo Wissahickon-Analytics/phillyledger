@@ -365,9 +365,10 @@ def evaluate(check: Check, tables: Sequence[Table]) -> tuple[Result, ...]:
     with a child and each column, and a `CellsEqual` once in each file whose tables hold every
     cell it names. A total row is never one of its own parts, whatever a selector says, and a
     blank cell of a column that its table declares sparse is no part of a `RowSum` or a
-    `ColumnSum`. An instance whose total and parts all have no value gives no result
-    (SUPOP-Q23). A column the table lacks, a total row it lacks and a `FirstPresent` with no
-    printed column give no instance. A tolerance of None reads as `EXACT`.
+    `ColumnSum`. A blank cell of any column is no part of a `CellsEqual`. An instance whose total
+    and parts all have no value gives no result (SUPOP-Q23). A column the table lacks, a total row
+    it lacks and a `FirstPresent` with no printed column give no instance. A tolerance of None
+    reads as `EXACT`.
 
     Sums, residuals and bounds are exact, and a `Ratio`'s quotient is rounded half even to 28
     significant digits. The engine computes in decimal contexts it owns, so the caller's context
@@ -545,7 +546,8 @@ def _cells_equal(check: CellsEqual, tables: Sequence[Table]) -> Iterable[_Instan
     A `CellsEqual` of `FileCellSel` cells is read once instead, from the files they name, and
     its result is keyed on the file of its first left cell. The first left cell is the total.
     The other left cells come off the right cells, so the residual is the left sum less the
-    right sum.
+    right sum. A blank cell is no part, in a dense column too: a note names each one that is not
+    a fault, and one with no note stops its edition as a finding of its own.
     """
     match check.left[0]:
         case FileCellSel(doc_sha256=doc):
@@ -564,7 +566,11 @@ def _cells_equal(check: CellsEqual, tables: Sequence[Table]) -> Iterable[_Instan
             continue
         total, *rest = cells
         lefts = len(check.left) - 1
-        parts = (*((part, -1) for part in rest[:lefts]), *((part, 1) for part in rest[lefts:]))
+        parts = tuple(
+            (part, -1 if at < lefts else 1)
+            for at, part in enumerate(rest)
+            if part.cell is not CellKind.BLANK
+        )
         key = FailureKey(doc, check.id, total.table, total.row, total.column)
         yield _Instance(key, total, parts, _column_rule(check))
 
