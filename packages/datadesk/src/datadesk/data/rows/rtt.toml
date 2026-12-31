@@ -1,0 +1,328 @@
+# The lines of the realty transfer reports, for all six printed forms. `rtt.py` keeps the rows of
+# the zone it reads: its sections, and the lines with no section, which both zones print (RTT-Q33).
+#
+# A line that the City renames keeps its key: Residential Wards became Single/Multi-family Homes in
+# 2020, and the assessment codes left the labels in 2024 (RTT-Q35). The classes that the City split
+# in September 2024 take new keys, with no tie to the ones before (RTT-Q36).
+table = "rtt"
+root = "line=total"
+
+[[row]]
+key = "line=heading|section=non_residential"
+kind = "heading"
+labels = ["Non-residential"]
+
+[[row]]
+key = "class=general_commercial|section=non_residential"
+labels = ["General Commercial (88-2)", "General Commercial"]
+parent = "line=total|section=non_residential"
+within = "line=heading|section=non_residential"
+
+# RTT-Q23: page 2 of January 2020 prints no label beside the first line of its block.
+  [[row.edition_labels]]
+  label = ""
+  editions = ["bd11e220ec059ee73f36e0d9b33fb4137c9915f93a3d3eb570d7dc84f7d91f47"]
+
+[[row]]
+key = "class=large_apartments|section=non_residential"
+labels = ["Large apartment"]
+parent = "line=total|section=non_residential"
+within = "line=heading|section=non_residential"
+since = "2024-09-30"
+
+[[row]]
+key = "class=office_hotels_garages|section=non_residential"
+labels = ["Office Bldgs, hotels and garages (88-3)", "Office Bldgs, hotels and garages"]
+parent = "line=total|section=non_residential"
+within = "line=heading|section=non_residential"
+
+[[row]]
+key = "class=industrial|section=non_residential"
+labels = ["Industrial (88-4)", "Industrial"]
+parent = "line=total|section=non_residential"
+within = "line=heading|section=non_residential"
+
+[[row]]
+key = "class=mixed_use|section=non_residential"
+labels = ["Mixed Use", "Mixed used"]
+parent = "line=total|section=non_residential"
+within = "line=heading|section=non_residential"
+since = "2024-09-30"
+
+[[row]]
+key = "class=other_non_residential|section=non_residential"
+labels = ["Other Non-residential (88-5,88-6,77,78)", "Other Non-residential (88-5,88-6, 87, 77,78)"]
+parent = "line=total|section=non_residential"
+within = "line=heading|section=non_residential"
+until = "2024-06-30"
+
+[[row]]
+key = "line=total|section=non_residential"
+kind = "subtotal"
+labels = ["Total Non-residential"]
+
+[[row]]
+key = "line=heading|section=residential"
+kind = "heading"
+labels = ["Residential"]
+
+[[row]]
+key = "class=condominiums|section=residential"
+labels = ["Condominiums (88-8)"]
+parent = "line=total|section=residential"
+within = "line=heading|section=residential"
+until = "2024-06-30"
+
+[[row]]
+key = "class=apartments|section=residential"
+labels = ["Apartments (88-1)"]
+parent = "line=total|section=residential"
+within = "line=heading|section=residential"
+until = "2024-06-30"
+
+[[row]]
+key = "class=small_condominiums|section=residential"
+labels = ["Small Condominiums"]
+parent = "line=total|section=residential"
+within = "line=heading|section=residential"
+since = "2024-09-30"
+
+[[row]]
+key = "class=small_apartments|section=residential"
+labels = ["Small Apartments"]
+parent = "line=total|section=residential"
+within = "line=heading|section=residential"
+since = "2024-09-30"
+
+[[row]]
+key = "class=single_multi_family_homes|section=residential"
+labels = ["Residential Wards (01 thur 76)", "Residential Wards (01 thru 76)", "Single/Multi-family Homes (01 thur 76)", "Single/Multi-family Homes"]
+parent = "line=total|section=residential"
+within = "line=heading|section=residential"
+
+[[row]]
+key = "class=mixed_use|section=residential"
+labels = ["Mixed Use", "Mixed used"]
+parent = "line=total|section=residential"
+within = "line=heading|section=residential"
+since = "2024-09-30"
+
+[[row]]
+key = "line=total|section=residential"
+kind = "subtotal"
+labels = ["Total Residential"]
+
+[[row]]
+key = "line=heading|section=vacant_land"
+kind = "heading"
+labels = ["Vacant Land"]
+since = "2024-09-30"
+
+[[row]]
+key = "class=non_residential|section=vacant_land"
+labels = ["Vacant Land - NonResidential"]
+parent = "line=total|section=vacant_land"
+within = "line=heading|section=vacant_land"
+since = "2024-09-30"
+
+[[row]]
+key = "class=residential|section=vacant_land"
+labels = ["Vacant Land - Residential"]
+parent = "line=total|section=vacant_land"
+within = "line=heading|section=vacant_land"
+since = "2024-09-30"
+
+[[row]]
+key = "class=other|section=vacant_land"
+labels = ["Other Vacant Land", "Vacant Land"]
+parent = "line=total|section=vacant_land"
+within = "line=heading|section=vacant_land"
+since = "2024-09-30"
+
+[[row]]
+key = "line=total|section=vacant_land"
+kind = "subtotal"
+labels = ["Total Vacant Land"]
+since = "2024-09-30"
+
+[[row]]
+key = "line=heading|section=center_city"
+kind = "heading"
+labels = ["Center City (19102, 03, 06, 07, 08, 09, 10, 23, 30, 46, 47, 92)"]
+
+[[row]]
+key = "class=residential|section=center_city"
+labels = ["Center City Residential"]
+parent = "line=total|section=center_city"
+within = "line=heading|section=center_city"
+until = "2019-12-31"
+
+[[row]]
+key = "class=condominiums|section=center_city"
+labels = ["Center City Condominiums"]
+parent = "line=total|section=center_city"
+within = "line=heading|section=center_city"
+since = "2020-01-31"
+until = "2024-06-30"
+
+[[row]]
+key = "class=apartments|section=center_city"
+labels = ["Center City Apartments"]
+parent = "line=total|section=center_city"
+within = "line=heading|section=center_city"
+since = "2020-01-31"
+until = "2024-06-30"
+
+[[row]]
+key = "class=small_condominiums|section=center_city"
+labels = ["Center City Small Condominiums"]
+parent = "line=total|section=center_city"
+within = "line=heading|section=center_city"
+since = "2024-09-30"
+
+[[row]]
+key = "class=small_apartments|section=center_city"
+labels = ["Center City Small Apartments"]
+parent = "line=total|section=center_city"
+within = "line=heading|section=center_city"
+since = "2024-09-30"
+
+[[row]]
+key = "class=large_apartments|section=center_city"
+labels = ["Center City Large Apartments"]
+parent = "line=total|section=center_city"
+within = "line=heading|section=center_city"
+since = "2024-09-30"
+
+[[row]]
+key = "class=single_multi_family_homes|section=center_city"
+labels = ["Center City Single/Multi-family Homes"]
+parent = "line=total|section=center_city"
+within = "line=heading|section=center_city"
+since = "2020-01-31"
+
+[[row]]
+key = "class=non_residential|section=center_city"
+labels = ["Center City Non-residential"]
+parent = "line=total|section=center_city"
+within = "line=heading|section=center_city"
+
+[[row]]
+key = "class=mixed_use|section=center_city"
+labels = ["Center City Mixed Use"]
+parent = "line=total|section=center_city"
+within = "line=heading|section=center_city"
+since = "2024-09-30"
+
+[[row]]
+key = "class=vacant_land|section=center_city"
+labels = ["Center City Other Vacant Land", "Centery City Vacant Land"]
+parent = "line=total|section=center_city"
+within = "line=heading|section=center_city"
+since = "2024-09-30"
+
+[[row]]
+key = "line=total|section=center_city"
+kind = "subtotal"
+labels = ["Total Center City"]
+
+[[row]]
+key = "line=heading|section=other_neighborhoods"
+kind = "heading"
+labels = ["Other Neighborhoods"]
+
+[[row]]
+key = "class=residential|section=other_neighborhoods"
+labels = ["Other Neighborhoods Residential"]
+parent = "line=total|section=other_neighborhoods"
+within = "line=heading|section=other_neighborhoods"
+until = "2019-12-31"
+
+[[row]]
+key = "class=condominiums|section=other_neighborhoods"
+labels = ["Other Neighborhoods Condominiums"]
+parent = "line=total|section=other_neighborhoods"
+within = "line=heading|section=other_neighborhoods"
+since = "2020-01-31"
+until = "2024-06-30"
+
+[[row]]
+key = "class=apartments|section=other_neighborhoods"
+labels = ["Other Neighborhoods Apartments"]
+parent = "line=total|section=other_neighborhoods"
+within = "line=heading|section=other_neighborhoods"
+since = "2020-01-31"
+until = "2024-06-30"
+
+[[row]]
+key = "class=small_condominiums|section=other_neighborhoods"
+labels = ["Other Neighborhoods Small Condominiums"]
+parent = "line=total|section=other_neighborhoods"
+within = "line=heading|section=other_neighborhoods"
+since = "2024-09-30"
+
+[[row]]
+key = "class=small_apartments|section=other_neighborhoods"
+labels = ["Other Neighborhoods Small Apartments"]
+parent = "line=total|section=other_neighborhoods"
+within = "line=heading|section=other_neighborhoods"
+since = "2024-09-30"
+
+[[row]]
+key = "class=large_apartments|section=other_neighborhoods"
+labels = ["Other Neighborhoods Large Apartments"]
+parent = "line=total|section=other_neighborhoods"
+within = "line=heading|section=other_neighborhoods"
+since = "2024-09-30"
+
+[[row]]
+key = "class=single_multi_family_homes|section=other_neighborhoods"
+labels = ["Other Neighborhoods Single/Multi-family Homes", "Other Neighborhds Single/Multi-family Ho"]
+parent = "line=total|section=other_neighborhoods"
+within = "line=heading|section=other_neighborhoods"
+since = "2020-01-31"
+
+[[row]]
+key = "class=non_residential|section=other_neighborhoods"
+labels = ["Other Neighborhoods Non-residential"]
+parent = "line=total|section=other_neighborhoods"
+within = "line=heading|section=other_neighborhoods"
+
+[[row]]
+key = "class=mixed_use|section=other_neighborhoods"
+labels = ["Other Neighborhoods Mixed Use"]
+parent = "line=total|section=other_neighborhoods"
+within = "line=heading|section=other_neighborhoods"
+since = "2024-09-30"
+
+[[row]]
+key = "class=vacant_land|section=other_neighborhoods"
+labels = ["Other Neighborhoods Other Vacant Land", "Other Vacant Land"]
+parent = "line=total|section=other_neighborhoods"
+within = "line=heading|section=other_neighborhoods"
+since = "2024-09-30"
+
+[[row]]
+key = "line=total|section=other_neighborhoods"
+kind = "subtotal"
+labels = ["Total Other Neighborhoods"]
+
+[[row]]
+key = "line=unclassified_heading"
+kind = "heading"
+labels = ["Unclassified"]
+
+[[row]]
+key = "line=unclassified"
+labels = ["Unclassified", "Unclassified (garb the most recent period from assessment file)"]
+within = "line=unclassified_heading"
+
+[[row]]
+key = "line=total"
+kind = "total"
+labels = ["Total RTT records"]
+
+[[row]]
+key = "line=voided"
+kind = "memo"
+labels = ["Void accounts", "Voided transactions"]

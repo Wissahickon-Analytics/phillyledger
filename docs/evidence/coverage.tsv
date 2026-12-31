@@ -95,7 +95,7 @@ BSALES-Q52	datadesk.core.registry.lint_registry	An alias whose years hold no edi
 BSALES-Q54	datadesk.core.tables.birt.parse	One table per page from the Period line; the right half is OPTIONAL, so an odd count of years gives a page of one half.
 ENT-Q01	checkedtables.rows.match_rows	Row schemas are per table, so a label can only match inside its own table.
 ENT-Q02	DATA:RowSchema	Two RowDefs with disjoint periods; labels come from each entity in the registry; the lint rejects overlap.
-ENT-Q03	datadesk.core.tables.rtt.split_zones	Property and location zones are separate table instances with separate schemas.
+ENT-Q03	datadesk.core.tables.rtt.split_zones	Property and location zones are separate table instances, and each reads its own sections of the rows.
 ENT-Q04	checkedtables.rows.match_rows	Block context separates the two "Other Services" rows; marks are not needed.
 ENT-Q05	DATA:RowSchema	Edition-bound labels (RowDef label with editions) for HOTEL TAX and the 2020-06 PILOT row.
 ENT-Q06	DATA:RowSchema	OCR spellings of table lines are edition-bound labels ([[row.edition_labels]]); OCR spellings of departments are registry aliases with an editions list. Never global, but for Table O-3's metric labels, which are code: their misreadings on FY2008 Q2 and FY2014 Q2 are labels of every block, and a held test pins the scans that print each (S8-H).
@@ -376,17 +376,17 @@ RTT-Q05	datadesk.core.listings.titles.tax_month_title	All 60 listed titles name 
 RTT-Q06	datadesk.core.watch.plan_watch	Same-period later link supersedes.
 RTT-Q10	datadesk.core.watch.plan_watch	404 for a future year page is not a gap.
 RTT-Q11	datadesk.core.tables.rtt.split_zones	Split each page at the property, location and FAMIS headings.
-RTT-Q13	datadesk.core.tables.rtt.parse	Seven title patterns map to a Window value.
+RTT-Q13	datadesk.core.tables.rtt.parse	The title over a zone names one of six forms, each a table with one window.
 RTT-Q14	datadesk.core.tables.rtt.parse	Top transactions pages are recognised and skipped.
-RTT-Q15	checkedtables.table.Additivity	FAMIS zone rows are MEMO with no total.
+RTT-Q15	datadesk.core.tables.rtt.split_zones	The FAMIS zone is cut off at its heading and not read.
 RTT-Q19	DATA:Era	Legacy grid era with month 1 to 3 and quarter pairs.
 RTT-Q20	DATA:Era	14-column monthly comparison era.
 RTT-Q21	checkedtables.columns.bind_columns	A lost column is a binding finding; a fused cell is Unreadable.
-RTT-Q22	checkedtables.lex.split_numeric_runs	Two percents in one cell split into two words, then bind by lane.
-RTT-Q23	DATA:RowSchema	Edition-bound label for January 2020.
-RTT-Q24	DATA:EditionNote	PRINTED_PERIOD note on the August 2020 FYTD header.
-RTT-Q25	checkedtables.checks.dsl.Tolerance	Tolerance.absolute(2) on difference checks.
-RTT-Q26	checkedtables.checks.dsl.Tolerance	Same.
+RTT-Q22	checkedtables.lex.split_numeric_runs	No held line fuses two percents: each prints as a word of its own and binds its own lane.
+RTT-Q23	DATA:RowSchema	Edition-bound blank label for January 2020, whose page 2 prints no label on that line.
+RTT-Q24	DATA:EditionNote	HEADER_MISPRINT notes on the year to date of August 2020 and six more reports, 13 in all.
+RTT-Q25	checkedtables.checks.dsl.Tolerance	PerOperand(1) on each difference: half a dollar for each of the three amounts.
+RTT-Q26	checkedtables.checks.dsl.Tolerance	The same on differences and quarters, and Absolute(3) on the sums of the rows.
 RTT-Q27	DATA:Acknowledgment	Pinned per cell.
 RTT-Q28	DATA:Acknowledgment	Pinned on the later edition.
 RTT-Q29	checkedtables.checks.dsl.CheckSet	Location difference total declared as grand-total difference.
@@ -397,11 +397,11 @@ RTT-Q33	datadesk.core.tables.rtt.split_zones	Zone gives the table instance, so s
 RTT-Q34	datadesk.core.tables.rtt.split_zones	Zones are split by headings for every window.
 RTT-Q35	DATA:RowSchema	Alternate labels with periods.
 RTT-Q36	DATA:RowSchema	New classes with periods, no relation.
-RTT-Q37	DATA:RowSchema	Typos are alternate labels; truncation handled as edition-bound labels.
+RTT-Q37	DATA:RowSchema	Typos are alternate labels, and so is the label that January 2020 cuts short.
 RTT-Q38	checkedtables.text.parse_label	"**1" split off as a mark.
-RTT-Q39	checkedtables.lex.lex_cell	Dash lexes to Dash(no value).
+RTT-Q39	checkedtables.lex.lex_cell	Dash lexes to Dash(no value). A dash rule reads zero where a sum or a difference of the page proves it, and never on the voided line.
 RTT-Q40	checkedtables.columns.NumberFormat	PercentSign.OPTIONAL where the sign may be absent.
-RTT-Q41	datadesk.core.periods.fiscal_period	Window and year basis per table: calendar for month, quarter and calendar year; fiscal for FYTD and fiscal year.
+RTT-Q41	datadesk.core.tables.rtt.measures	Window and year basis per table: calendar for month, quarter and calendar year; fiscal for FYTD and fiscal year.
 RTT-Q48	datadesk.core.vintage.select_canonical	CURRENT_COLUMN policy per window; 2020 quarters are not derived.
 RTT-Q49	datadesk.core.checks.series.cross_edition_checks	Not declared until a cross-family check is wanted; listed as an open question.
 SUPCAP-Q01	DATA:SourceCatalog	Supplemental source in the document-finder feed plus a manual import command that writes the same index line.

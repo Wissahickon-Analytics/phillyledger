@@ -1,0 +1,17 @@
+[[dash_rule]]
+id = "rtt_2015_09_30_monthly_grid_zero"
+doc_sha256 = "863b49f3103f70f4d0501a591e8bbbfe6b3a620e39fe9580210963233d9c8338"
+table = "rtt_monthly_grid"
+columns = ["tax_month1", "tax_month2", "tax_month3", "tax_quarter"]
+rows = ["line=unclassified"]
+meaning = "zero"
+evidence = "Page 1, by property type: the tax_month1 of Total RTT records, 24,939,961, is the sum of the 7,332,506 of Total Non-residential and 17,607,455 of Total Residential, so Unclassified adds zero. A passing sum or difference of the page reads each of the 8 dashes the same way."
+
+[[dash_rule]]
+id = "rtt_2015_09_30_quarter_zero"
+doc_sha256 = "863b49f3103f70f4d0501a591e8bbbfe6b3a620e39fe9580210963233d9c8338"
+table = "rtt_quarter"
+columns = ["tax"]
+rows = ["line=unclassified"]
+meaning = "zero"
+evidence = "Page 2, by property type: the tax of Total RTT records, 66,761,236, is the sum of the 17,860,325 of Total Non-residential and 48,900,911 of Total Residential, so Unclassified adds zero. A passing sum or difference of the page reads each of the 2 dashes the same way."

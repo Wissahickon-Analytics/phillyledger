@@ -1,0 +1,28 @@
+[[note]]
+id = "rtt_2020_08_31_fytd"
+kind = "header_misprint"
+doc_sha256 = "f99ff20e5159b2d3245aaa76fc753b38d0e6cd9245684cd941dbd3299dd965f7"
+table = "rtt_fytd"
+page = 2
+printed = "2019"
+value = "2020"
+reason = "The first year is that of July 2020: the pair's total tax, 48,927,604, is the 24,578,238 of July 2020 and the 24,349,366 of August 2020 (RTT-Q24)."
+
+[[note]]
+id = "rtt_2020_08_31_fytd_prior"
+kind = "header_misprint"
+doc_sha256 = "f99ff20e5159b2d3245aaa76fc753b38d0e6cd9245684cd941dbd3299dd965f7"
+table = "rtt_fytd"
+page = 2
+printed = "2018"
+value = "2019"
+reason = "The first year is that of July 2019: the pair's total tax, 61,027,154, is the 30,696,916 of July 2019 and the 30,330,238 of August 2019 in the reports of a year later."
+
+[[dash_rule]]
+id = "rtt_2020_08_31_monthly_comparison_zero"
+doc_sha256 = "f99ff20e5159b2d3245aaa76fc753b38d0e6cd9245684cd941dbd3299dd965f7"
+table = "rtt_monthly_comparison"
+columns = ["tax_prior1", "records_change2"]
+rows = ["class=office_hotels_garages|section=non_residential", "line=unclassified"]
+meaning = "zero"
+evidence = "Page 1, by property type: the records_change2 of Total Non-residential, -94, is the sum of the -30 of General Commercial (88-2), -10 of Industrial (88-4) and -54 of Other Non-residential (88-5,88-6,77,78), so Office Bldgs, hotels and garages (88-3) adds zero. A passing sum or difference of the page reads each of the 3 dashes the same way."

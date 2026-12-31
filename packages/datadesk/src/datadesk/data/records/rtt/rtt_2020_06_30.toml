@@ -1,0 +1,8 @@
+[[dash_rule]]
+id = "rtt_2020_06_30_monthly_comparison_zero"
+doc_sha256 = "1f6a2211608ef26b11be902cb653a8136e7c08bbec3e8b37365fd099705c0736"
+table = "rtt_monthly_comparison"
+columns = ["tax", "records_change1"]
+rows = ["class=office_hotels_garages|section=non_residential", "line=unclassified"]
+meaning = "zero"
+evidence = "Page 1, by property type: the records_change1 of Total Non-residential, -96, is the sum of the -20 of General Commercial (88-2), -20 of Industrial (88-4) and -56 of Other Non-residential (88-5,88-6,77,78), so Office Bldgs, hotels and garages (88-3) adds zero. A passing sum or difference of the page reads each of the 3 dashes the same way."

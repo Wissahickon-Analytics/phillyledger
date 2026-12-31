@@ -1,0 +1,17 @@
+[[dash_rule]]
+id = "rtt_2017_06_30_monthly_grid_zero"
+doc_sha256 = "03e5f80a900c5b69d129bce917286d98c307e342b9cb8bc95ec08db537b5cced"
+table = "rtt_monthly_grid"
+columns = ["tax_month2"]
+rows = ["line=unclassified"]
+meaning = "zero"
+evidence = "Page 1, by property type: the tax_month2 of Total RTT records, 22,605,307, is within 1 dollar of rounding, the sum of the 3,311,029 of Total Non-residential and 19,294,279 of Total Residential, so Unclassified adds zero. A passing sum or difference of the page reads each of the 2 dashes the same way."
+
+[[dash_rule]]
+id = "rtt_2017_06_30_quarter_zero"
+doc_sha256 = "03e5f80a900c5b69d129bce917286d98c307e342b9cb8bc95ec08db537b5cced"
+table = "rtt_quarter"
+columns = ["records_change1"]
+rows = ["class=industrial|section=non_residential"]
+meaning = "zero"
+evidence = "Page 2, by property type: the records_change1 of Total Non-residential, 10, is the sum of the -35 of General Commercial (88-2), 1 of Office Bldgs, hotels and garages (88-3) and 44 of Other Non-residential (88-5,88-6,77,78), so Industrial (88-4) adds zero."

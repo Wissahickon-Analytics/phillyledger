@@ -1,0 +1,8 @@
+[[dash_rule]]
+id = "rtt_2017_12_31_monthly_grid_zero"
+doc_sha256 = "e6eb2c79c4420d7dafb6079f816457e02de2d6c49572cd4d08326b2f3ec3966d"
+table = "rtt_monthly_grid"
+columns = ["tax_month1", "tax_month3"]
+rows = ["line=unclassified"]
+meaning = "zero"
+evidence = "Page 1, by property type: the tax_month1 of Total RTT records, 25,865,250, is within 1 dollar of rounding, the sum of the 9,560,732 of Total Non-residential and 16,304,517 of Total Residential, so Unclassified adds zero. A passing sum or difference of the page reads each of the 4 dashes the same way."

@@ -1,0 +1,28 @@
+[[note]]
+id = "rtt_2018_12_31_fytd"
+kind = "header_misprint"
+doc_sha256 = "70b280c15f2f95059d79889d2effe9dac149301c1cb44b6e9df53ccf9a6be243"
+table = "rtt_fytd"
+page = 3
+printed = "2019"
+value = "2018"
+reason = "The pair under July to December 2019 is of 2018: its total tax, 165,680,155, is the 87,217,966 of the quarter of September 2018 and the 78,462,189 of this report's own."
+
+[[note]]
+id = "rtt_2018_12_31_fytd_prior"
+kind = "header_misprint"
+doc_sha256 = "70b280c15f2f95059d79889d2effe9dac149301c1cb44b6e9df53ccf9a6be243"
+table = "rtt_fytd"
+page = 3
+printed = "2018"
+value = "2017"
+reason = "The pair under July to December 2018 is of 2017: its total tax, 165,189,505, is the year to date of the report of December 2017."
+
+[[dash_rule]]
+id = "rtt_2018_12_31_monthly_grid_zero"
+doc_sha256 = "70b280c15f2f95059d79889d2effe9dac149301c1cb44b6e9df53ccf9a6be243"
+table = "rtt_monthly_grid"
+columns = ["tax_month1", "tax_month2"]
+rows = ["line=unclassified"]
+meaning = "zero"
+evidence = "Page 1, by property type: the tax_month1 of Total RTT records, 29,306,332, is within 1 dollar of rounding, the sum of the 5,427,153 of Total Non-residential and 23,879,178 of Total Residential, so Unclassified adds zero. A passing sum or difference of the page reads each of the 4 dashes the same way."

@@ -1,0 +1,8 @@
+[[dash_rule]]
+id = "rtt_2025_06_30_quarter_zero"
+doc_sha256 = "0643a566ce8ae854592785ea25ffce8de0be4b69c30872483ebb4d9723145098"
+table = "rtt_quarter"
+columns = ["records_change1"]
+rows = ["class=large_apartments|section=non_residential"]
+meaning = "zero"
+evidence = "Page 1, by property type: the records_change1 of Total Non-residential, 54, is the sum of the 7 of General Commercial, 4 of Office Bldgs, hotels and garages, 9 of Industrial and 34 of mixed used, so Large apartment adds zero."

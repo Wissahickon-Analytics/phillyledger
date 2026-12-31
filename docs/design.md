@@ -3638,7 +3638,8 @@ def plan_parse(snapshot: ParseSnapshot) -> ParsePlan: ...
     # OcrPage names its config and its archive key, and the ocr command prints it (step 7, S7-D)
 CONFIDENCE_FLOOR = 95.0                  # decision 8: one OCR floor for every series
 def parse_context(job: ParseJob, repo: RepoSnapshot) -> ParseContext: ...
-    # the file's index entry (KeyError for a sha the index lacks), the job's row schema
+    # the file's index entry (KeyError for a sha the index lacks), the job's row schema, which is
+    # that of its table's dataset where the dataset's tables share one (step 10, S10-D),
     # narrowed by schema_for, the registry, and the file's notes and TablePages records from
     # records_for, with CellRecords(readings, rules, CONFIDENCE_FLOOR, pinned_floor) of the file's
     # readings (step 7, S7-E) and dash rules (step 9, S9-C), whose pinned_floor is the job's
@@ -3988,8 +3989,21 @@ def cross_checks(tables: Sequence[Table]) -> CheckSet: ...
 
 
 # datadesk/core/tables/rtt.py
-def split_zones(lines: Sequence[Line]) -> tuple[tuple[str, tuple[Line, ...]], ...] | Finding: ...
-def cross_checks(tables: Sequence[Table]) -> CheckSet: ...   # property total = location total
+def table_name(era: str) -> str: ...                 # "rtt_quarter", one table for each form
+def split_zones(lines: Sequence[Line]) -> tuple[tuple[str, tuple[Line, ...]], ...]: ...
+    # each heading's zone, "property", "location" or "famis", with its lines to the next heading
+def printed_on(era: str, doc: Document) -> frozenset[int]: ...
+def parse(era: Era, doc: Document, ctx: ParseContext) -> ParseResult: ...
+    # one table for each zone of the form, its instance (("zone", zone),), and none in a file that
+    # does not print the form. The lanes are the spaces between the vertical rules that cross the
+    # captions, so no word of the body seeds one (F019). A page with no zone of a named form and
+    # no list of top transactions is BLOCK unnamed_form. A caption over a pair that names another
+    # period than the pair's own is BLOCK heading_mismatch, unless a HEADER_MISPRINT note of the
+    # page gives the year it prints and the right one (RTT-Q24)
+def cross_checks(tables: Sequence[Table]) -> CheckSet: ...
+    # zone_totals_agree: the total of the property zone is that of the location zone in every
+    # printed column of every form, the percents too. grid_quarter_is_the_quarter: the quarter of
+    # the monthly grid is the first pair of rtt_quarter on every line but the voided one
 
 
 # datadesk/core/tables/wage_industry.py
@@ -6269,7 +6283,7 @@ Column eras per table, as they will be declared:
 | Wage residency, each of its two tables | `first` (10 columns on the summary and 16 on the detail), `rolling` (17 and 18). The 2023 file has no detail page, so it gives the summary alone | none | WAGE-Q52, Q54 |
 | BIRT | `two_halves` (8 columns, or the 4 of the left half) | the four columns of the right half: a file of an odd count of years ends on a page of one half | BSALES-Q23, Q54 |
 | Sales | `three` and `eleven` (growth captions) | none | BSALES-Q35 |
-| RTT | `monthly_grid`, `monthly_comparison` (14), `quarter`, `fytd`, `fiscal_year`, `calendar_year` | percent pair | RTT-Q19, Q20 |
+| RTT | `monthly_grid`, `monthly_comparison` (14), `quarter`, `fytd`, `fiscal_year`, `calendar_year`, each the one era of a table of its own, `rtt_monthly_grid` and so on, chosen by the title over a zone. A column's caption is the period printed over its pair and its own words | none: a grid prints no percents and each other form does | RTT-Q19, Q20 |
 | BiB obligation history | `five`, `six` ("Prior Adopted"), `seven` ("Prior Increase") | none | BIB-Q32 |
 | BiB fund summary and schedules | `ruled`, with LINE NO. as a CODE column and the schedule reference as TEXT | percent | BIB-Q26, Q29, Q30 |
 | Supplemental activity | `seven`, with FAMIS and "Fd BAL/AP Adjs" optional | FAMIS, adjustments | SUPOP-Q15 (unsure) |
@@ -6472,7 +6486,7 @@ spellings (change 11).
 | Wage industry and residency | closed | `industry`, `sub_industry`, `line` | none (ENT-Q51) |
 | BIRT | closed | `sector`, `sub_sector`, `line` | none |
 | Sales | closed, by period | `sector`, `store_type`, `line` | none |
-| RTT | closed per zone | zone in the table instance; `section`, `class`, `line` | none |
+| RTT | closed, by period, with blocks: one rows file, `rtt`, for the six tables, of which a zone reads its own sections and the lines with no section | zone in the table instance; `section`, `class`, `line`. A class that the City split in September 2024 ends, and its parts are new keys (RTT-Q36) | none |
 | BiB obligation history | grammar | `dept` (the registry id of the running section's department), `class` (a class id), `line` for `total` and `total_general_fund` | department, class |
 | BiB fund summary | closed, by period | fund in the table instance; `line` | fund |
 | BiB revenue schedule | grammar, text or scan | fund, schedule and category in the instance; `agency`, `refine`, `label` | fund, department |
@@ -6610,7 +6624,8 @@ or page 1's closing as page 2's General, which joins two tables.
 Cross-table checks are built by code from the set of parsed tables and their keys:
 
 - `bib_cross.cross_checks` for Budget in Brief (section 5.4);
-- `rtt.cross_checks`, property total against location total;
+- `rtt.cross_checks`, property total against location total in each printed column, and the monthly
+  grid's quarter against the quarterly comparison, both exact;
 - `qcmr_cash.cross_checks`, page 1 CLOSING BALANCE against page 2 General, at WARN until confirmed;
 - `qsmr_cross.cross_checks`, OF-3 section totals against OF-1 rows (added with the QSMR).
 
@@ -7524,7 +7539,7 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `core/tables/wage_residency.py` | wage by resident status | 110 |
 | `core/tables/birt.py` | BIRT by sector, two tax years per page | 110 |
 | `core/tables/sales.py` | sales tax by sector | 100 |
-| `core/tables/rtt.py` | realty transfer tax, `split_zones`, `cross_checks` | 150 |
+| `core/tables/rtt.py` | realty transfer tax, six tables: `table_name`, `split_zones`, `parse`, `cross_checks` | 150 |
 | `core/tables/bib_common.py` | Budget in Brief title band, body rule and the join of a wrapped heading | 60 |
 | `core/tables/bib_history.py` | general fund obligation history: its eras, `measures`, `checks_for` and `parse` | 100 |
 | `core/tables/bib_fund_summary.py` | operating fund summary | 100 |
@@ -7819,7 +7834,7 @@ the 438 inherent quirks of `docs/evidence/coverage.tsv`, with the number each ca
 | `datadesk.core.fetch.confirm_period` | 9 | MCITY 4, MSCH 2, QCASH 1, QOBL 1, WAGE 1 |
 | `checkedtables.pages.slice_body` | 8 | BIB 1, BSALES 1, QOBL 1, SUPCAP 1, SUPOP 2, VAL 1, WAGE 1 |
 | `DATA:MeasureSpec` | 7 | BIB 1, MSCH 1, QCASH 1, QOBL 1, QPOS 1, SUPOP 1, VAL 1 |
-| `checkedtables.table.Additivity` | 7 | BSALES 1, ENT 1, QCASH 1, QPOS 1, RTT 1, WAGE 2 |
+| `checkedtables.table.Additivity` | 6 | BSALES 1, ENT 1, QCASH 1, QPOS 1, WAGE 2 |
 | `datadesk.core.vintage.select_canonical` | 7 | BSALES 2, QCASH 1, QOBL 1, RTT 1, WAGE 2 |
 | `DATA:WordSourcePlan` | 6 | BIB 1, MSCH 1, SUPCAP 1, VAL 3 |
 | `checkedtables.checks.engine.run_checks` | 6 | BIB 1, MCITY 1, MSCH 1, QOBL 1, SUPOP 1, VAL 1 |
@@ -7838,11 +7853,11 @@ the 438 inherent quirks of `docs/evidence/coverage.tsv`, with the number each ca
 | `DATA:DashRule` | 3 | MCITY 1, MSCH 1, VAL 1 |
 | `DATA:ReviewedReading` | 3 | MSCH 1, QCASH 2 |
 | `checkedtables.text.normalize_label` | 3 | BSALES 2, SUPOP 1 |
-| `datadesk.core.periods.fiscal_period` | 3 | RTT 1, WAGE 2 |
+| `datadesk.core.periods.fiscal_period` | 2 | WAGE 2 |
 | `datadesk.core.tables.bib_revenue_schedule.parse` | 3 | BIB 3 |
 | `datadesk.core.tables.qcmr_personal_services.block_schema` | 3 | QOBL 3 |
 | `datadesk.core.tables.qcmr_personal_services.parse` | 3 | ENT 2, VAL 1 |
-| `datadesk.core.tables.rtt.split_zones` | 3 | ENT 1, RTT 2 |
+| `datadesk.core.tables.rtt.split_zones` | 4 | ENT 1, RTT 3 |
 | `datadesk.core.tables.sales.parse` | 3 | BSALES 3 |
 | `checkedtables.checks.acks.match_acknowledgments` | 2 | QCASH 1, VAL 1 |
 | `checkedtables.records.apply_reading` | 2 | VAL 2 |
@@ -7854,6 +7869,7 @@ the 438 inherent quirks of `docs/evidence/coverage.tsv`, with the number each ca
 | `datadesk.core.tables.qcmr_obligations.parse` | 2 | QOBL 2 |
 | `datadesk.core.tables.rtt.parse` | 2 | RTT 2 |
 | `datadesk.core.tables.wage_residency.detail_pages` | 2 | WAGE 2 |
+| `datadesk.core.tables.rtt.measures` | 1 | RTT 1 |
 | `DATA:GlyphNames` | 1 | QPOS 1 |
 | `NOT_HANDLED` | 1 | SUPOP 1 |
 | `checkedtables.checks.coverage.check_coverage` | 1 | SUPOP 1 |

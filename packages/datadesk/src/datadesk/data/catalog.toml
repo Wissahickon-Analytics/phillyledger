@@ -559,3 +559,25 @@ notes = [
   "On the lines Health and Social Services and Professional Services, the shares of 2020 that the detail prints are up to 0.2 points from the shares of the dollars beside them. They are published as printed.",
   "Every page notes that its data is incomplete for the federal government, since some federal agencies do not say which of their employees are residents. The report of 2019 to 2021 says so of 2019 and 2020.",
 ]
+
+[[dataset]]
+id = "rtt"
+tables = [
+  "rtt_monthly_grid",
+  "rtt_monthly_comparison",
+  "rtt_quarter",
+  "rtt_fytd",
+  "rtt_fiscal_year",
+  "rtt_calendar_year",
+]
+vintage = "current_column"
+notes = [
+  "Every check of the release compares cells within one edition. Comparisons across editions run at WARN and decide nothing.",
+  "The canonical rows of a period are those of its own report. The columns of earlier years are published as the later report prints them, and some differ from the report of that year.",
+  "Each report says that a count of transactions holds those for one dollar and others with no local tax due, and that several properties transferred in one transaction count once. From January 2021 the reports say that they leave out delinquent collections from the audits and discovery of the Revenue Department, and from December 2024 that they leave out the 1% that goes to the Commonwealth.",
+  "The City changed the classes twice. The location tables print the classes of homes, condominiums and apartments from January 2020, where one residential line stood before. The reports from September 2024 split condominiums and apartments into small and large, and other property and vacant land into lines of their own. A class that keeps its name keeps its key, though the property in it may differ, and a new class has a key with no tie to the old.",
+  "The line of voided transactions is published and is part of no total. Its dashes have no value.",
+  "Every other dash is zero, since a sum or a difference of its page gives it that.",
+  "A percent is published as printed. No check holds it to the numbers beside it.",
+  "The comparison with FAMIS, the City's accounting system, and the lists of top transactions are not published. Nor is the quarter's total of the monthly grid, which the quarterly comparison of the same report prints again.",
+]

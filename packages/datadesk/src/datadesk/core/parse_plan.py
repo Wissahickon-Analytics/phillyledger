@@ -285,6 +285,9 @@ def parse_context(job: ParseJob, repo: RepoSnapshot) -> ParseContext:
     pinned floor of the table's catalog entry keeps for a check to pin (decision 46). A table
     with no entry keeps none.
 
+    The tables of a dataset that print the same lines share the schema file of the dataset, as the
+    six forms of the realty transfer reports do.
+
     Raises
     ------
     KeyError
@@ -293,14 +296,14 @@ def parse_context(job: ParseJob, repo: RepoSnapshot) -> ParseContext:
     version = repo.index.by_sha(job.doc_sha256)
     if version is None:
         raise KeyError(job.doc_sha256)
+    table = next((table for table in TABLES if table.name == job.table), None)
+    named = {job.table} if table is None else {job.table, table.dataset}
     schemas = tuple(
-        schema_for(source, version, repo.registry)
-        for source in repo.rows
-        if source.table == job.table
+        schema_for(source, version, repo.registry) for source in repo.rows if source.table in named
     )
     records = records_for(repo.records, version.sha256, version.edition.period)
     records = records.of_tables(frozenset({job.table}))
-    pinned_floor = next((t.pinned_floor for t in TABLES if t.name == job.table), None)
+    pinned_floor = None if table is None else table.pinned_floor
     rules = tuple(record.rule for record in records.dash_rules)
     cell_records = CellRecords(records.readings, rules, CONFIDENCE_FLOOR, pinned_floor)
     return ParseContext(

@@ -1,0 +1,8 @@
+[[dash_rule]]
+id = "rtt_2024_09_30_quarter_zero"
+doc_sha256 = "ca2a4fe4bda0b7b9028eea7c339f8239d6ed279db3533d224ac084ea11b08139"
+table = "rtt_quarter"
+columns = ["records_change1"]
+rows = ["class=small_apartments|section=center_city", "class=non_residential|section=other_neighborhoods"]
+meaning = "zero"
+evidence = "Page 1, by location: the records_change1 of Total Center City, 155, is the sum of the 76 of Center City Small Condominiums, 1 of Center City Large Apartments, 39 of Center City Single/Multi-family Homes, 5 of Center City Non-residential, 10 of Center City Mixed Use and 24 of Center City Other Vacant Land, so Center City Small Apartments adds zero. A passing sum or difference of the page reads each of the 2 dashes the same way."

@@ -1,0 +1,8 @@
+[[dash_rule]]
+id = "rtt_2013_09_30_quarter_zero"
+doc_sha256 = "e348439232d3821cce5534e58286487badb9ee6c0ad89619a28b3ac1739ed07d"
+table = "rtt_quarter"
+columns = ["records_change1"]
+rows = ["class=non_residential|section=center_city"]
+meaning = "zero"
+evidence = "Page 2, by location: the records_change1 of Total Center City, 144, is the 144 of Center City Residential, so Center City Non-residential adds zero."
