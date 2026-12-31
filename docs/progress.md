@@ -1071,9 +1071,13 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   `core/tables/common.py` holds 112 (estimate 59) with `dedupe_overprint`, and
   `collections_common.py` is shorter by as much.
 - **The prior years of wage by industry warn on nine cells in ten** (December 30, 2026, S10-E). On the
-  107 reports with a text layer `same_subject_agrees` pairs 41,796 cells, 774 on each of the 54
-  rows. 4,262 agree and 37,534 warn. Against the report of the year before, 1,289 cells of the first
-  prior column agree and 12,535 differ, 10,341 of them by less than one percent. The City restates
+  108 reports `same_subject_agrees` pairs 42,228 cells, 782 on each of the 54 rows. 4,271 agree and
+  37,957 warn. Against the report of the year before, 1,298 cells of the first prior column agree
+  and 12,742 differ, 10,519 of them by less than one percent. The City restates
   its taxpayer database (WAGE-Q47). Each table prints all 54 rows, so no line stands under two keys.
-- **Four sums of March 2022 wait for an acknowledgment** (December 30, 2026, S10-E, WAGE-Q46). They
-  are Education and Health in both tables, each pair off by equal and opposite amounts.
+- **109 growths of the wage report of December 2023 wait for a reading** (December 30, 2026, S10-E,
+  WAGE-Q15). Every amount of the scan is read, and every sum passes. OCR read the point of 14
+  growths of its first page as a comma, and it gave 95 growths of both pages less than 95 percent
+  confidence. So the gate holds the edition. No check reads a growth, and the panel cannot take one
+  as it stands: `parse_read` takes no `%`, and `rule.py` drops a value without one, since the column
+  needs the sign. To change that is to change the panel's rule, which is the owner's call.

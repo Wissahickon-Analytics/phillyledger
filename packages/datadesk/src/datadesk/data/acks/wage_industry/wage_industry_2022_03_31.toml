@@ -1,0 +1,79 @@
+[[acknowledgment]]
+id = "wage-industry-2022-03-penn-fiscal-ytd"
+kind = "source_arithmetic"
+root = "wage-industry-2022-03-penn"
+reason = "On page 1, Education prints 161,847,172 for July to March of 2022, and its three lines add to 145,870,615, which is 15,976,557 less. Health and Social Services prints 335,369,092, and its five lines add to 351,345,649, which is 15,976,557 more. The page notes that the split of U of Penn revenues between college and hospital accounts is not yet in PRISM, and that \"amounts are allocated between college and hospital based on historical data\". So the likely cause is that the two totals and their lines split U of Penn's tax in two ways. The page does not say which of them is right."
+reviewed_by = "S10-E"
+reviewed_on = 2026-12-30
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "1c2ec05ef27a1cf97da2d9d16067fe9c736a2da0c19dc98605036e8eeaf04f33"
+  check = "lines_add_up"
+  table = "wage_industry|window=fiscal_ytd"
+  row = "industry=education"
+  column = "local_tax"
+  residual = "15976557"
+  page = 1
+  operands = [
+    ["wage_industry|window=fiscal_ytd", "industry=education", "local_tax", "161847172"],
+    ["wage_industry|window=fiscal_ytd", "industry=education|sub_industry=college_and_universities", "local_tax", "111123224"],
+    ["wage_industry|window=fiscal_ytd", "industry=education|sub_industry=elementary_and_secondary_schools", "local_tax", "24338714"],
+    ["wage_industry|window=fiscal_ytd", "industry=education|sub_industry=other_educational_services", "local_tax", "10408677"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "1c2ec05ef27a1cf97da2d9d16067fe9c736a2da0c19dc98605036e8eeaf04f33"
+  check = "lines_add_up"
+  table = "wage_industry|window=fiscal_ytd"
+  row = "industry=health_and_social_services"
+  column = "local_tax"
+  residual = "-15976557"
+  page = 1
+  operands = [
+    ["wage_industry|window=fiscal_ytd", "industry=health_and_social_services", "local_tax", "335369092"],
+    ["wage_industry|window=fiscal_ytd", "industry=health_and_social_services|sub_industry=doctors_dentists_and_other_health_practitioners", "local_tax", "38703463"],
+    ["wage_industry|window=fiscal_ytd", "industry=health_and_social_services|sub_industry=hospitals", "local_tax", "171974265"],
+    ["wage_industry|window=fiscal_ytd", "industry=health_and_social_services|sub_industry=nursing_and_personal_care_facilities", "local_tax", "31631515"],
+    ["wage_industry|window=fiscal_ytd", "industry=health_and_social_services|sub_industry=outpatient_care_centers_and_other_health_services", "local_tax", "55247568"],
+    ["wage_industry|window=fiscal_ytd", "industry=health_and_social_services|sub_industry=social_services", "local_tax", "53788838"],
+  ]
+
+[[acknowledgment]]
+id = "wage-industry-2022-03-penn-quarter"
+kind = "source_arithmetic"
+root = "wage-industry-2022-03-penn"
+reason = "On page 2, Education prints 61,444,500 for January to March of 2022, and its three lines add to 51,201,966, which is 10,242,534 less. Health and Social Services prints 111,867,571, and its five lines add to 122,110,104, which is 10,242,533 more. The page notes that the split of U of Penn revenues between college and hospital accounts is not yet in PRISM, and that \"amounts are allocated between college and hospital based on historical data\". So the likely cause is that the two totals and their lines split U of Penn's tax in two ways. The page does not say which of them is right."
+reviewed_by = "S10-E"
+reviewed_on = 2026-12-30
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "1c2ec05ef27a1cf97da2d9d16067fe9c736a2da0c19dc98605036e8eeaf04f33"
+  check = "lines_add_up"
+  table = "wage_industry|window=quarter"
+  row = "industry=education"
+  column = "local_tax"
+  residual = "10242534"
+  page = 2
+  operands = [
+    ["wage_industry|window=quarter", "industry=education", "local_tax", "61444500"],
+    ["wage_industry|window=quarter", "industry=education|sub_industry=college_and_universities", "local_tax", "38945102"],
+    ["wage_industry|window=quarter", "industry=education|sub_industry=elementary_and_secondary_schools", "local_tax", "8648044"],
+    ["wage_industry|window=quarter", "industry=education|sub_industry=other_educational_services", "local_tax", "3608820"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "1c2ec05ef27a1cf97da2d9d16067fe9c736a2da0c19dc98605036e8eeaf04f33"
+  check = "lines_add_up"
+  table = "wage_industry|window=quarter"
+  row = "industry=health_and_social_services"
+  column = "local_tax"
+  residual = "-10242533"
+  page = 2
+  operands = [
+    ["wage_industry|window=quarter", "industry=health_and_social_services", "local_tax", "111867571"],
+    ["wage_industry|window=quarter", "industry=health_and_social_services|sub_industry=doctors_dentists_and_other_health_practitioners", "local_tax", "13753892"],
+    ["wage_industry|window=quarter", "industry=health_and_social_services|sub_industry=hospitals", "local_tax", "57986053"],
+    ["wage_industry|window=quarter", "industry=health_and_social_services|sub_industry=nursing_and_personal_care_facilities", "local_tax", "11046438"],
+    ["wage_industry|window=quarter", "industry=health_and_social_services|sub_industry=outpatient_care_centers_and_other_health_services", "local_tax", "19790079"],
+    ["wage_industry|window=quarter", "industry=health_and_social_services|sub_industry=social_services", "local_tax", "19533642"],
+  ]

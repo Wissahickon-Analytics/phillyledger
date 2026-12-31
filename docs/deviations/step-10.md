@@ -185,12 +185,13 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   page does not show, so the `p` and the `y` over `Taxpayer` are pieces like any other. The 804
   cached pages of the City and School collections give the same words with the old rule and the new
   one. `test_a_piece_of_a_label_is_dropped_and_a_mark_under_a_joined_one_stays` in
-  `test_wage_industry.py`. Design section 5.3.
+  `tests/test_wage_industry.py`. Design section 5.3.
 - **`period_kind` takes no notes** (December 30, 2026, S10-E). It gives no way to say which note it
   used, and an unused note blocks. So `parse` corrects the captions of the four taxes from the
   `HEADER_MISPRINT` notes of the page first, gives `period_kind` the first one, and holds the year
   over each. Such a note names the whole caption, as `Oct-Dec 2023` for `Oct-Dec 2022`.
-  `test_a_note_corrects_the_caption_that_the_window_is_read_from`. Design section 3.2.
+  `test_a_note_corrects_the_caption_that_the_window_is_read_from` in `tests/test_wage_industry.py`.
+  Design section 3.2.
 - **Four more tables print wrong captions over their taxes** (December 30, 2026, S10-E, WAGE-Q31, a
   choice of the build). The dossier names the scan of December 2023 alone. Table 2 of December 2022
   prints `Oct-Dec 2023` to `2020` and Table 2 of December 2025 `Oct-Dec 2026` to `2023`, each year
@@ -198,6 +199,14 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   the month, as `Aug 2014`. The FAMIS totals stand under the right captions in other reports, and
   each note quotes them. So the cells publish under the window and the years of the title and the
   file.
+- **The four sums of March 2022 are acknowledged as the City's own split of U of Penn** (December 30,
+  2026, S10-E, WAGE-Q46, a choice of the build). In both tables the lines of Education fall short of
+  its total, and the lines of Health and Social Services exceed theirs by as much: 15,976,557 for the
+  year to date, and 10,242,534 and 10,242,533 for the quarter. Each page notes that U of Penn's
+  revenues are "allocated between college and hospital based on historical data". So each reason
+  quotes the note and calls two different splits the likely cause, since the page does not say so.
+  One record holds the two sums of a table.
+  `test_the_acknowledgments_cover_the_four_sums_that_fail_and_no_other` in `tests/test_wage_names.py`.
 - **A growth is dated by the taxes it divides, not by its own caption** (December 30, 2026, S10-E, a
   choice of the build). 47 tables print the three growth years one too early, such as the three
   tables of April 2016, and 15 more print a wrong year over the annual growth or the difference.

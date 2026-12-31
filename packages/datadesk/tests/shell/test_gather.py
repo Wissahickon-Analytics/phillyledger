@@ -268,6 +268,7 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
         ("rtt", "rtt_2022_12_31"),
         ("rtt", "rtt_2023_03_31"),
         ("rtt", "rtt_2025_03_31"),
+        ("wage_industry", "wage_industry_2022_03_31"),
         ("wage_residency", "wage_residency_2020_12_31"),
         ("wage_residency", "wage_residency_2021_12_31"),
         ("wage_residency", "wage_residency_2022_12_31"),
