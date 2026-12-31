@@ -527,19 +527,19 @@ WAGE-Q23	datadesk.core.tables.wage_industry.period_kind	Table number is evidence
 WAGE-Q24	datadesk.core.tables.wage_industry.period_kind	Header line "FYTD" sets the period kind when the title has none.
 WAGE-Q25	datadesk.core.tables.wage_industry.period_kind	Title regexes cover spacing and wording variants.
 WAGE-Q26	datadesk.core.tables.wage_industry.parse	A bare Table 2 must match a declared type or it is a finding.
-WAGE-Q29	checkedtables.pages.only_run	Two runs of one type are a finding.
-WAGE-Q31	DATA:EditionNote	HEADER_MISPRINT note for 2023_12 Table 2.
+WAGE-Q29	datadesk.core.tables.wage_industry.parse	A second table of one window fails the file. None of the 107 files with a text layer prints one.
+WAGE-Q31	DATA:EditionNote	HEADER_MISPRINT notes for Table 2 of 2022_12, 2023_12 and 2025_12.
 WAGE-Q33	datadesk.core.tables.wage_industry.period_kind	FYTD value year is the fiscal year printed; no special case needed.
 WAGE-Q34	datadesk.core.periods.fiscal_period	Basis per period kind.
-WAGE-Q35	datadesk.core.tables.wage_industry.period_kind	Printed range must agree with the assigned period, else a finding that needs a note.
+WAGE-Q35	datadesk.core.tables.wage_industry.period_kind	The first and last month of the title must be the period's, else the file fails.
 WAGE-Q36	checkedtables.pages.slice_body	Body runs to the last total label.
-WAGE-Q37	checkedtables.columns.NumberFormat	PercentSign.OPTIONAL.
+WAGE-Q37	checkedtables.columns.NumberFormat	PercentSign.REQUIRED: every growth of the 107 files with a text layer prints its sign.
 WAGE-Q38	DATA:RowSchema	Parents and sub-industries with parent links.
 WAGE-Q39	checkedtables.table.Additivity	Sub-industries are BREAKDOWN rows, additivity COMPONENT.
 WAGE-Q40	checkedtables.table.Additivity	Database total TOTAL, FAMIS total MEMO.
 WAGE-Q41	DATA:RowSchema	Alternate labels.
 WAGE-Q42	DATA:RowSchema	Alternate labels.
-WAGE-Q43	checkedtables.rows.match_rows	Damaged labels fail matching until an edition-bound label is declared.
+WAGE-Q43	datadesk.core.tables.common.dedupe_overprint	The second print of a word and the pieces printed over it are dropped. A label still damaged fails matching.
 WAGE-Q44	checkedtables.text.parse_label	"see note" split off as a mark.
 WAGE-Q45	checkedtables.rows.match_rows	Wage schema is its own scope.
 WAGE-Q46	DATA:Acknowledgment	Equal and opposite residuals pinned once the parent check runs.

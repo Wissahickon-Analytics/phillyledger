@@ -1,0 +1,39 @@
+[[note]]
+id = "wage_industry_2022_12_31_quarter_2022"
+kind = "header_misprint"
+doc_sha256 = "58e39f1d0cf7d49c12a757a82fee069a72308d2354f952d567aa97024e258c55"
+table = "wage_industry"
+page = 2
+printed = "Oct-Dec 2023"
+value = "Oct-Dec 2022"
+reason = "Table 2 prints Oct-Dec 2023 over the quarter of 2022, as it prints each of its four years one too late. The file is the report of December 2022, whose Table 1 runs July to December of FY2023. The report of December 2021 prints the FAMIS total of its own quarter as 529,428,630, which stands here under Oct-Dec 2022, and the report of December 2024 prints that of 2022 as 602,423,886, which stands here under Oct-Dec 2023."
+
+[[note]]
+id = "wage_industry_2022_12_31_quarter_2021"
+kind = "header_misprint"
+doc_sha256 = "58e39f1d0cf7d49c12a757a82fee069a72308d2354f952d567aa97024e258c55"
+table = "wage_industry"
+page = 2
+printed = "Oct-Dec 2022"
+value = "Oct-Dec 2021"
+reason = "Table 2 prints Oct-Dec 2022 over the quarter of 2021, as it prints each of its four years one too late. The file is the report of December 2022, whose Table 1 runs July to December of FY2023. The report of December 2021 prints the FAMIS total of its own quarter as 529,428,630, which stands here under Oct-Dec 2022, and the report of December 2024 prints that of 2022 as 602,423,886, which stands here under Oct-Dec 2023."
+
+[[note]]
+id = "wage_industry_2022_12_31_quarter_2020"
+kind = "header_misprint"
+doc_sha256 = "58e39f1d0cf7d49c12a757a82fee069a72308d2354f952d567aa97024e258c55"
+table = "wage_industry"
+page = 2
+printed = "Oct-Dec 2021"
+value = "Oct-Dec 2020"
+reason = "Table 2 prints Oct-Dec 2021 over the quarter of 2020, as it prints each of its four years one too late. The file is the report of December 2022, whose Table 1 runs July to December of FY2023. The report of December 2021 prints the FAMIS total of its own quarter as 529,428,630, which stands here under Oct-Dec 2022, and the report of December 2024 prints that of 2022 as 602,423,886, which stands here under Oct-Dec 2023."
+
+[[note]]
+id = "wage_industry_2022_12_31_quarter_2019"
+kind = "header_misprint"
+doc_sha256 = "58e39f1d0cf7d49c12a757a82fee069a72308d2354f952d567aa97024e258c55"
+table = "wage_industry"
+page = 2
+printed = "Oct-Dec 2020"
+value = "Oct-Dec 2019"
+reason = "Table 2 prints Oct-Dec 2020 over the quarter of 2019, as it prints each of its four years one too late. The file is the report of December 2022, whose Table 1 runs July to December of FY2023. The report of December 2021 prints the FAMIS total of its own quarter as 529,428,630, which stands here under Oct-Dec 2022, and the report of December 2024 prints that of 2022 as 602,423,886, which stands here under Oct-Dec 2023."

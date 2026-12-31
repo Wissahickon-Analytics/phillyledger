@@ -297,9 +297,6 @@ labels = [
   "Total from Taxpayer Database (PRISM/TIPS)",
   "Total from Taxpayer Database (PRISM)",
 ]
-[[row.edition_labels]]
-label = "Total from Taxpayer p y Database (TIPS)"
-editions = ["eb380e177892d1ae95030b0a908fccd96a821aa5d7c676f4a1e6c016fe1382a4"]
 
 [[row]]
 key = "line=famis"

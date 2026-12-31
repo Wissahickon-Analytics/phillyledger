@@ -1,0 +1,9 @@
+[[note]]
+id = "wage_industry_2014_09_30_calendar_ytd"
+kind = "header_misprint"
+doc_sha256 = "e2746140964a10b958d37c2f8e0c24397e99c2a495443d0dad10638c754e93ce"
+table = "wage_industry"
+page = 4
+printed = "Sep 2014"
+value = "CYTD 2014"
+reason = "Table 3 is titled Calendar Year to Date (January thru September) and prints Sep 2014 over its first column, as it prints the month over each of its four years. The column is the year to date: its FAMIS total, 1,244,242,252, stands under CYTD 2014 in Table 3 of September 2015. Table 1 of this file prints 123,039,750 for the month."

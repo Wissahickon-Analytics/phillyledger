@@ -4006,8 +4006,10 @@ def cross_checks(tables: Sequence[Table]) -> CheckSet: ...
 
 
 # datadesk/core/tables/wage_industry.py
-def period_kind(title: str, header: str, version: DocumentVersion,
-                notes: Sequence[EditionNote]) -> tuple[Window, Period] | Finding: ...
+def period_kind(title: str, header: str, version: DocumentVersion
+                ) -> tuple[Window, Period] | Finding: ...
+    # the window of the title and its days. `header` is the first tax's caption, as a
+    # HEADER_MISPRINT note of its page corrects it (step 10, S10-E)
 
 
 # datadesk/core/tables/bib_revenue_schedule.py
@@ -6279,7 +6281,7 @@ Column eras per table, as they will be declared:
 | QCMR O-3 | `in_year` ("YEAR TO DATE" and "Departmental Projection"; eleven columns), `year_end` ("Departmental Projection", excludes "YEAR TO DATE"; eight columns, in every Q4 from FY2011); the captions choose the form, never the quarter (step 8, fact 19). Each form has a second era, `in_year_qualified` and `year_end_qualified`, whose signature adds "Original" or "Current" and whose target is `Original Target Budget` or `Current Target Budget`; the first two exclude those words (section 6.2). The three prior years share the caption `FY nn Year End Actual`, `FY nn Unaudited Actual` or `FY nn Actual`, bind left to right, and must print the three years before the edition's; the projection is `Year End Departmental Projection`. A column's caption is the words printed over its own values, and the projection's two differences add the heading `Departmental Projection (Over) Under`, printed once over both, as their group, as O-2's do. `YEAR TO DATE`, `FULL YEAR` and the fiscal year join no caption | none: all 50 text editions print the three prior years, so FY-3 and FY-2 wait for a scan that lacks one (S8-H) | QOBL-Q28, Q30, Q31 |
 | QCMR P-1 | `p1_ten_columns`, from January 1, 2007. The two reports of 2006 print the General Fund alone, in the columns of Table O-3, and match no era | none | QPOS-Q01, Q39 |
 | Collections, City and School | `ordinary`, `june_close` ("NET ACCRUALS") | final, budget, current estimate, revised | MCITY-Q14 to Q16, MSCH-Q09 to Q13 |
-| Wage by industry | `nine` | none; the period kind comes from the title | WAGE-Q19, Q23 |
+| Wage by industry | `nine` ("3-Yr Annualized") | none; the period kind comes from the title, and from the caption where the title names months alone | WAGE-Q19, Q23, Q24 |
 | Wage residency, each of its two tables | `first` (10 columns on the summary and 16 on the detail), `rolling` (17 and 18). The 2023 file has no detail page, so it gives the summary alone | none | WAGE-Q52, Q54 |
 | BIRT | `two_halves` (8 columns, or the 4 of the left half) | the four columns of the right half: a file of an odd count of years ends on a page of one half | BSALES-Q23, Q54 |
 | Sales | `three` and `eleven` (growth captions) | none | BSALES-Q35 |

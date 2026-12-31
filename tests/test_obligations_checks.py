@@ -192,6 +192,7 @@ def test_the_scans_of_table_o2_are_withheld_by_name_until_their_pages_are_read()
         "sales_sector",
         "wage_residency",
         "rtt",
+        "wage_industry",
     ]
     spec = repo().catalog.dataset(DATASET)
     assert (spec.tables, spec.withheld) == ((TABLE,), ())
