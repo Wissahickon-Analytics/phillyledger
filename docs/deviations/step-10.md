@@ -177,3 +177,38 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   `test_last_years_cells_meet_this_years_prior_columns` in `tests/test_held_reports.py`.
 - **The repeated quarter is 1,064 checks, not 1,176** (December 30, 2026, S10-D). Fact 8 of the plan
   counts the 112 cells of the voided lines too, whose dashes keep no value and which no check reads.
+- **`dedupe_overprint` drops a piece that has letters, and keeps a mark that a joined label and its
+  copy both print** (December 30, 2026, S10-E, WAGE-Q43). It moved to `core/tables/common.py` as the
+  plan says. Page 3 of January 2016 lost the `&` of `Nursing & Personal Care Facilities`, as a piece
+  of the joined `Nursing&Personal` that is dropped too. So no word is a piece of a joined label. The
+  plan binds that page's total to the label `Total from Taxpayer p y Database (TIPS)`, which the
+  page does not show, so the `p` and the `y` over `Taxpayer` are pieces like any other. The 804
+  cached pages of the City and School collections give the same words with the old rule and the new
+  one. `test_a_piece_of_a_label_is_dropped_and_a_mark_under_a_joined_one_stays` in
+  `test_wage_industry.py`. Design section 5.3.
+- **`period_kind` takes no notes** (December 30, 2026, S10-E). It gives no way to say which note it
+  used, and an unused note blocks. So `parse` corrects the captions of the four taxes from the
+  `HEADER_MISPRINT` notes of the page first, gives `period_kind` the first one, and holds the year
+  over each. Such a note names the whole caption, as `Oct-Dec 2023` for `Oct-Dec 2022`.
+  `test_a_note_corrects_the_caption_that_the_window_is_read_from`. Design section 3.2.
+- **Four more tables print wrong captions over their taxes** (December 30, 2026, S10-E, WAGE-Q31, a
+  choice of the build). The dossier names the scan of December 2023 alone. Table 2 of December 2022
+  prints `Oct-Dec 2023` to `2020` and Table 2 of December 2025 `Oct-Dec 2026` to `2023`, each year
+  one too late. Table 3 of August and of September 2014 is titled `Calendar Year to Date` and prints
+  the month, as `Aug 2014`. The FAMIS totals stand under the right captions in other reports, and
+  each note quotes them. So the cells publish under the window and the years of the title and the
+  file.
+- **A growth is dated by the taxes it divides, not by its own caption** (December 30, 2026, S10-E, a
+  choice of the build). 47 tables print the three growth years one too early, such as the three
+  tables of April 2016, and 15 more print a wrong year over the annual growth or the difference.
+  Each of the 64,368 growths of the 107 files was computed from the taxes beside it. All agree to
+  the tenth but one, which prints 1682.4% where the taxes give 1,682.34%. The dataset says so in a
+  note. The other choice is a note for each caption.
+- **`July-September` over `Jul - Sep 2021` is a quarter** (December 30, 2026, S10-E, WAGE-Q20,
+  WAGE-Q24, a choice of the build). Table 1 of September 2021 names months and no year to date, and
+  its captions do not say FYTD. September 2024 prints the same title over FYTD 2025, and there it is
+  the fiscal year to date. The two windows hold the same three months, so the amounts are the same.
+  The other choice is to call it a year to date, against its captions.
+- **The tests of the wage reports have files of their own** (December 30, 2026, S10-E). The plan puts
+  clause P1 in `tests/test_tax_names.py` and N1 in `tests/test_held_reports.py`. Three layers were
+  written at once, so both are in `tests/test_wage_names.py`, under the names of the plan.

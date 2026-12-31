@@ -1065,3 +1065,15 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   24 of fact 14 of `docs/plans/step-10.md`, and one that misses by 2 dollars, in seven files under
   `data/acks/rtt/`. Two blind reads by `gpt-6.3-astra` gave each operand as the words do, and both
   called the 2 dollars rounding. All 60 reports pass.
+- **Wage by industry against its estimate** (December 30, 2026, S10-E). `core/tables/wage_industry.py`
+  holds 207 lines (estimate 130). `period_kind` takes 25 of them, and the notes and the years of
+  the captions 26.
+  `core/tables/common.py` holds 112 (estimate 59) with `dedupe_overprint`, and
+  `collections_common.py` is shorter by as much.
+- **The prior years of wage by industry warn on nine cells in ten** (December 30, 2026, S10-E). On the
+  107 reports with a text layer `same_subject_agrees` pairs 41,796 cells, 774 on each of the 54
+  rows. 4,262 agree and 37,534 warn. Against the report of the year before, 1,289 cells of the first
+  prior column agree and 12,535 differ, 10,341 of them by less than one percent. The City restates
+  its taxpayer database (WAGE-Q47). Each table prints all 54 rows, so no line stands under two keys.
+- **Four sums of March 2022 wait for an acknowledgment** (December 30, 2026, S10-E, WAGE-Q46). They
+  are Education and Health in both tables, each pair off by equal and opposite amounts.
