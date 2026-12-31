@@ -212,7 +212,7 @@ def test_the_empty_text_is_the_empty_catalog() -> None:
             id="dataset_is_not_an_array_of_tables",
         ),
         pytest.param(
-            POSITIONS_TEXT.replace("all_vintages", "newest_covering"),
+            POSITIONS_TEXT.replace("all_vintages", "newest_upload"),
             [("catalog_bad_value", "qcmr_positions")],
             id="a_vintage_policy_that_is_no_member",
         ),

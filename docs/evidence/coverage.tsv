@@ -64,10 +64,10 @@ BSALES-Q10	datadesk.core.listings.titles.tax_year_title	The newest of the years 
 BSALES-Q11	datadesk.core.tables.sales.parse	Page title year must equal a listed year, each year exactly once, else a finding.
 BSALES-Q12	datadesk.core.watch.plan_watch	A repeated sales year is a new version of one edition; the later listing wins.
 BSALES-Q13	datadesk.core.vintage.select_canonical	Policy CURRENT_COLUMN with the FY2020 prior-year column as the canonical source for FY2019.
-BSALES-Q16	datadesk.core.tables.birt.parse	Title regex accepts BPT and BIRT forms.
-BSALES-Q17	datadesk.core.tables.birt.parse	Both tax years come from the "Period: 12/31/YYYY" line; "(Preliminary)" kept as a status field.
+BSALES-Q16	datadesk.core.tables.birt.parse	No parse reads the title, so a page of either name passes; the Period line names its years.
+BSALES-Q17	datadesk.core.tables.birt.parse	Both tax years come from the "Period: 12/31/YYYY" line; the dataset's notes say which report marks a year "(Preliminary)".
 BSALES-Q18	datadesk.core.tables.birt.parse	Caption line is evidence only and never sets a year, so the repeated caption is harmless.
-BSALES-Q21	datadesk.core.tables.birt.parse	Untitled pages fall outside every band run; any value on them is in no table.
+BSALES-Q21	datadesk.core.tables.birt.parse	A page with no Period line is a BLOCK page_years finding, so none passes in silence.
 BSALES-Q22	datadesk.core.tables.sales.parse	Title regex allows "Collections" and "Collections Report".
 BSALES-Q23	datadesk.core.tables.birt.parse	One table per page with two halves; each half becomes its own value_year from the Period line.
 BSALES-Q26	checkedtables.rows.match_rows	Child "Other Services" is eligible only inside the Professional Services block; the sector one only outside it.
@@ -76,13 +76,13 @@ BSALES-Q28	DATA:RowSchema	Retail SUBTOTAL row with store-type children declared 
 BSALES-Q29	DATA:RowSchema	FY2020 era row list; match_rows is order-free inside a block, so moved rentals still match.
 BSALES-Q30	DATA:RowSchema	Two new categories have periods; FY2020 restated columns are kept as their own vintage.
 BSALES-Q31	checkedtables.table.Additivity	FAMIS comparator row is RowKind.MEMO, so its additivity is NONE; never an operand in sums.
-BSALES-Q32	datadesk.core.release.rows.to_release_rows	DatasetSpec.withheld names the FAMIS percent memo key; the row is parsed and checked but not written.
+BSALES-Q32	datadesk.core.tables.sales.parse	The body ends at the FAMIS total, so the percent line under it is neither read nor published.
 BSALES-Q33	checkedtables.checks.dsl.CheckSet	Count column is simply not named in any sum check.
 BSALES-Q34	checkedtables.pages.slice_body	Body ends at the declared last label; footnote lines inside are dropped, so no box recovery is needed.
 BSALES-Q35	checkedtables.columns.choose_era	3-column and 11-column eras chosen by captions, cross-checked by year.
 BSALES-Q36	checkedtables.lex.split_numeric_runs	Fused percent and money tokens split at numeric boundaries into child words.
-BSALES-Q38	checkedtables.lex.lex_cell	Dash in the count column lexes to Dash(no value).
-BSALES-Q39	checkedtables.checks.dsl.CheckSet	Ratio check uses Total Philadelphia Sales Tax as the declared denominator.
+BSALES-Q38	datadesk.core.tables.sales.parse	The dash lexes to Dash(no value), and a page that prints nothing there gives no blank_cell.
+BSALES-Q39	datadesk.core.tables.sales.measures	How.SHARE of the tax, whose base is the row Total Philadelphia Sales Tax; no check reads a share.
 BSALES-Q40	checkedtables.checks.dsl.Tolerance	Tolerance.per_operand on whole dollars bounds the $2 residual.
 BSALES-Q41	DATA:Acknowledgment	2017 accounts residual pinned on the 2004-2017 page.
 BSALES-Q42	DATA:Acknowledgment	2018 total residual pinned on the 2018-2023 page.
@@ -92,7 +92,7 @@ BSALES-Q48	DATA:RowSchema	Each sector table has its own row schema and keys; no 
 BSALES-Q50	datadesk.core.vintage.select_canonical	CURRENT_COLUMN policy for sales; restated prior years publish as their own vintage.
 BSALES-Q51	checkedtables.pages.find_runs	The first corpus run parses FY2020 or reports why.
 BSALES-Q52	datadesk.core.registry.lint_registry	An alias whose years hold no edition is reported by the gate-year lint.
-BSALES-Q54	datadesk.core.tables.birt.parse	One table per page from the Period line; an odd year count gives a half page that fails era choice.
+BSALES-Q54	datadesk.core.tables.birt.parse	One table per page from the Period line; the right half is OPTIONAL, so an odd count of years gives a page of one half.
 ENT-Q01	checkedtables.rows.match_rows	Row schemas are per table, so a label can only match inside its own table.
 ENT-Q02	DATA:RowSchema	Two RowDefs with disjoint periods; labels come from each entity in the registry; the lint rejects overlap.
 ENT-Q03	datadesk.core.tables.rtt.split_zones	Property and location zones are separate table instances with separate schemas.
@@ -546,9 +546,9 @@ WAGE-Q46	DATA:Acknowledgment	Equal and opposite residuals pinned once the parent
 WAGE-Q47	datadesk.core.checks.series.cross_edition_checks	Prior-year columns compared with earlier editions at WARN.
 WAGE-Q49	datadesk.core.vintage.select_canonical	NEWEST_COVERING per calendar year.
 WAGE-Q50	datadesk.core.listings.titles.tax_year_title	The newest year of the title, in either order.
-WAGE-Q51	datadesk.core.tables.wage_residency.parse	Title regex for the residency pages accepts "by Industry".
+WAGE-Q51	datadesk.core.tables.wage_residency.detail_pages	No parse reads "by Industry": a page is the summary where its title says Summary Page, and the detail otherwise.
 WAGE-Q52	checkedtables.columns.choose_era	Residency eras by captions.
-WAGE-Q54	datadesk.core.tables.wage_residency.parse	Detail table optional for the summary-only era.
+WAGE-Q54	datadesk.core.tables.wage_residency.detail_pages	The entry's printed_on, so a file whose one page is the summary passes without the detail.
 WAGE-Q55	datadesk.core.vintage.select_canonical	NEWEST_COVERING.
 WAGE-Q56	DATA:Acknowledgment	Pinned in each edition, one root.
 WAGE-Q57	DATA:Acknowledgment	Pinned in each edition.

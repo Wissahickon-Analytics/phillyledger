@@ -1,0 +1,9 @@
+[[note]]
+id = "wage_residency_2022_12_31_total_accounts_blank"
+kind = "blank_cell"
+doc_sha256 = "7715248bf6f3d140a48a5016799ab862110d4df1ded1997c3ef857361a5aa67e"
+table = "wage_residency_detail"
+page = 2
+printed = "Total"
+value = "accounts"
+reason = "The line Total prints 60,014 and 58,124 accounts for 2021 and 2020 and nothing under # of Distinct Accounts of 2022. S10-C saw the blank on a 200 dpi image of the page on December 30, 2026 (docs/plans/step-10.md, fact 7)."

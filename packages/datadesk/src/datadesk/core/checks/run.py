@@ -12,7 +12,7 @@ holds that no parse gave stops alone, with ``not_parsed``. Its gate matches the 
 its own dataset and edition (design section 8.4).
 """
 
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import assert_never
 
@@ -36,6 +36,7 @@ from checkedtables.records import (
 )
 from checkedtables.refs import Sha256
 from checkedtables.table import Finding, Row, Severity, Table, TableId
+from checkedtables.words import Document
 from datadesk.core.catalog import DatasetSpec
 from datadesk.core.context import Failed, Parsed, ParsedDocument, RepoSnapshot, Waiting
 from datadesk.core.domain import ArchiveIndex, DocumentVersion, EditionKey, Period
@@ -163,7 +164,9 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     checks, and the checks between the tables of each family (`cross_checks_for`), run on their
     tables alone. The gate holds every BLOCK finding of the parses, of coverage and of
     `verify_cell_provenance`, a BLOCK ``parse_failed`` finding for a parse that `Failed` and a
-    BLOCK ``no_table`` finding for a parse that gave no table. Each of the last
+    BLOCK ``no_table`` finding for a parse that gave no table. Where the table's entry gives
+    `printed_on`, that finding is instead one for each page whose title names the table and that
+    no parsed table holds, so a file with no such page passes without it. Each of the last
     two names the document's own file, so an edition whose parse `Failed` or gave no table
     never passes, whatever file the parse's own findings name. A check set that names no table
     of the edition, and holds a check that runs on its own table, is a BLOCK
@@ -959,11 +962,8 @@ def _blocks(document: ParsedDocument, records: EditionRecords) -> tuple[Finding,
     sha = document.version.sha256
     subject = f"{sha[:8]}:{document.table}"
     match document.result:
-        case Parsed(tables=(), findings=found):
-            message = f"the parse gave no table of {document.table}"
-            own = (*found, Finding(Severity.BLOCK, "no_table", subject, message, None, sha))
-        case Parsed(findings=found):
-            own = found
+        case Parsed(tables=tables, findings=found):
+            own = (*found, *_no_table(document, tables, table_entry.printed_on))
         case Failed(findings=found):
             message = f"the parse of {document.table} failed"
             own = (*found, Finding(Severity.BLOCK, "parse_failed", subject, message, None, sha))
@@ -982,6 +982,28 @@ def _blocks(document: ParsedDocument, records: EditionRecords) -> tuple[Finding,
         case _:
             assert_never(document.result)
     return (*(f for f in own if f.severity is Severity.BLOCK), *provenance)
+
+
+def _no_table(
+    document: ParsedDocument,
+    tables: Sequence[Table],
+    printed_on: Callable[[Document], frozenset[int]] | None,
+) -> tuple[Finding, ...]:
+    """Return a ``no_table`` finding for each place where a parse lacks a table its file prints.
+
+    The place is the file, for a table that every file prints, and otherwise each page whose
+    title names the table and that none of `tables` holds.
+    """
+    lacking: list[int | None] = [] if tables else [None]
+    if printed_on is not None:
+        held = {page for table in tables for page in table.pages}
+        lacking = [*sorted(printed_on(document.doc) - held)]
+    sha = document.version.sha256
+    subject = f"{sha[:8]}:{document.table}"
+    message = f"the parse gave no table of {document.table}"
+    return tuple(
+        Finding(Severity.BLOCK, "no_table", subject, message, page, sha) for page in lacking
+    )
 
 
 def _unused(

@@ -40,7 +40,7 @@ from datadesk.core.release.encode import (
 )
 from datadesk.core.release.proof import ProofMap, proof_of
 from datadesk.core.release.rows import ReleaseRow, to_release_rows
-from datadesk.core.tables.catalog import entry
+from datadesk.core.tables.catalog import entry, series_of
 from datadesk.core.vintage import select_canonical
 from phillyledger.manifest import (
     FORMAT,
@@ -302,7 +302,8 @@ def plan_release(inputs: ReleaseInputs) -> ReleasePlanned | ReleaseBlocked:
         not in UTC, the previous release has two rows of one key, or `to_release_rows` or
         `select_canonical` raises.
     KeyError
-        When a table's entry has no era of the name the table gives, a bug of its parser.
+        When a table's entry has no era of the name the table gives, a bug of its parser, or
+        when `checked` lacks a kept edition of a dataset whose policy reads upload stamps.
     """
     released = sorted(
         (e for e in inputs.checked if e.gate.passed),
@@ -310,8 +311,9 @@ def plan_release(inputs: ReleaseInputs) -> ReleasePlanned | ReleaseBlocked:
     )
     specs = sorted(inputs.datasets, key=lambda spec: spec.id)
     repeats = _repeats(inputs.checked, inputs.notes)
+    listed_at = {each.version.edition.id(): each.version.listed_at for each in inputs.checked}
     rows = {
-        spec.id: _release_rows(spec, released, _previous(inputs), inputs.notes, repeats)
+        spec.id: _release_rows(spec, released, _previous(inputs), inputs.notes, repeats, listed_at)
         for spec in specs
     }
     diff = diff_rows(_previous(inputs), [row for each in rows.values() for row in each])
@@ -440,6 +442,7 @@ def _release_rows(
     previous: Sequence[ReleaseRow],
     notes: Sequence[EditionNote],
     repeats: Mapping[tuple[str, str, str], str],
+    listed_at: Mapping[str, str],
 ) -> tuple[ReleaseRow, ...]:
     """Return every row one dataset's release holds, with its canonical marks.
 
@@ -467,7 +470,7 @@ def _release_rows(
         if each.dataset == spec.id
         for row in edition_rows(each, spec, notes)
     )
-    return select_canonical(spec.vintage, (*new, *kept), repeats)
+    return select_canonical(spec.vintage, (*new, *kept), repeats, listed_at, series_of)
 
 
 def _repeats(

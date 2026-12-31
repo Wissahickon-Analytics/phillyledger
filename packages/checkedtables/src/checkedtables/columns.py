@@ -8,7 +8,14 @@ from re import compile
 from statistics import median
 
 from checkedtables.kinds import DashMeaning, Density, PercentSign, Pieces, Presence, ValueKind
-from checkedtables.lines import _MARK_WORD, Line, _are_pieces, _is_raised_digit, _value_words
+from checkedtables.lines import (
+    _DOLLAR,
+    _MARK_WORD,
+    Line,
+    _are_pieces,
+    _is_raised_digit,
+    _value_words,
+)
 from checkedtables.refs import Box
 from checkedtables.rows import RawRow
 from checkedtables.table import Finding, Severity
@@ -223,19 +230,21 @@ def lanes_from_values(body: Sequence[Line]) -> tuple[Lane, ...]:
     """Return the lanes that the right edges of the cells of a page's value words make.
 
     A value word is a number, a dash placeholder or N/A with no word right of it on its line
-    but other value words and mark words, so "Class 100 Total" seeds no lane. A cell is a run
-    of words, each closer than its line's median word height to the word on its left, that
-    holds a value word and no other word with a letter. A value word opens a new run when the
-    open run holds one, unless it is a raised digit after the word before it, which `lex_cell`
-    reads as a mark. So two amounts that stand close are two cells, and "$ 2.8 1" with a raised
-    mark is one (VAL-Q28). A mark beside a label, such as the "(1)" about 2 points after "Human
-    Services", is in the label's run and seeds no lane (QPOS-Q11). A lone "(1)" set smaller
-    than the lettered word before it is a mark too and seeds no lane, though it prints nearly 7
-    points after its label (QOBL-Q48). Sorted, a right edge joins the open lane when it is
-    within the median height of the cells of the lane's last edge and within twice that height
-    of its first edge. So a column whose edges drift down a skewed scan stays one lane, as the
-    edges of one column of Table O-2 of FY2013 Q2 run 6.4 points from 628.2 to 634.6 against a
-    height of 5.86, and a lane never chains wider than twice the height.
+    but other value words, mark words and a "$" that opens one, so "Class 100 Total" seeds no
+    lane. A cell is a run of words, each closer than its line's median word height to the word
+    on its left, that holds a value word and no other word with a letter. A value word opens a
+    new run when the open run holds one, unless it is a raised digit after the word before it,
+    which `lex_cell` reads as a mark. A "$" always opens a new run, and the value word after it
+    joins that run however far it stands, so "75 $ 3,035,468" is two cells (F015). So two
+    amounts that stand close are two cells, and "$ 2.8 1" with a raised mark is one (VAL-Q28).
+    A mark beside a label, such as the "(1)" about 2 points after "Human Services", is in the
+    label's run and seeds no lane (QPOS-Q11). A lone "(1)" set smaller than the lettered word
+    before it is a mark too and seeds no lane, though it prints nearly 7 points after its label
+    (QOBL-Q48). Sorted, a right edge joins the open lane when it is within the median height of
+    the cells of the lane's last edge and within twice that height of its first edge. So a
+    column whose edges drift down a skewed scan stays one lane, as the edges of one column of
+    Table O-2 of FY2013 Q2 run 6.4 points from 628.2 to 634.6 against a height of 5.86, and a
+    lane never chains wider than twice the height.
 
     Parameters
     ----------
@@ -577,7 +586,14 @@ def _seeds(line: Line) -> list[list[Word]]:
     height = median(_height(word) for word in line.words)
     runs: list[list[Word]] = []
     for word in line.words:
-        joins = bool(runs) and word.box.x0 - runs[-1][-1].box.x1 < height
+        joins = (
+            bool(runs)
+            and word.text != _DOLLAR
+            and (
+                word.box.x0 - runs[-1][-1].box.x1 < height
+                or (runs[-1][-1].text == _DOLLAR and word in values)
+            )
+        )
         if joins and word in values and any(other in values for other in runs[-1]):
             joins = _is_raised_digit((runs[-1][-1], word))
         if joins:

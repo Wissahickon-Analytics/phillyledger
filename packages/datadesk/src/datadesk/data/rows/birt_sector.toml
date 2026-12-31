@@ -1,0 +1,178 @@
+# The 35 lines of a page of the business income and receipts tax by sector (BSALES.md, section 4),
+# in print order. The kit reads ", subtotal" and the footnote marks "**1" and "**2" as marks of a
+# label (BSALES-Q27).
+table = "birt_sector"
+root = "line=total"
+
+[[row]]
+key = "sector=construction"
+labels = ["Construction"]
+
+[[row]]
+key = "sector=manufacturing"
+kind = "subtotal"
+labels = ["Manufacturing"]
+
+[[row]]
+key = "sector=manufacturing|sub_sector=food_and_beverage_products"
+kind = "breakdown"
+labels = ["Food and Beverage Products"]
+parent = "sector=manufacturing"
+
+[[row]]
+key = "sector=manufacturing|sub_sector=chemicals_pharmaceuticals_petroleum"
+kind = "breakdown"
+labels = ["Chemicals, Pharmaceuticals & Petroleum"]
+parent = "sector=manufacturing"
+
+[[row]]
+key = "sector=manufacturing|sub_sector=other_manufacturing"
+kind = "breakdown"
+labels = ["Other Manufacturing"]
+parent = "sector=manufacturing"
+
+[[row]]
+key = "sector=wholesale_trade"
+labels = ["Wholesale Trade"]
+
+[[row]]
+key = "sector=retail_trade"
+labels = ["Retail Trade"]
+
+[[row]]
+key = "sector=transportation_and_storage"
+labels = ["Transportation and Storage"]
+
+[[row]]
+key = "sector=information"
+kind = "subtotal"
+labels = ["Information"]
+
+[[row]]
+key = "sector=information|sub_sector=publishing"
+kind = "breakdown"
+labels = ["Publishing"]
+parent = "sector=information"
+
+[[row]]
+key = "sector=information|sub_sector=broadcasting"
+kind = "breakdown"
+labels = ["Broadcasting (TV and Radio)"]
+parent = "sector=information"
+
+[[row]]
+key = "sector=information|sub_sector=telecommunications"
+kind = "breakdown"
+labels = ["Telecommunications"]
+parent = "sector=information"
+
+[[row]]
+key = "sector=information|sub_sector=other_information"
+kind = "breakdown"
+labels = ["Other Information"]
+parent = "sector=information"
+
+[[row]]
+key = "sector=banking"
+labels = ["Banking and Related Activities"]
+
+[[row]]
+key = "sector=financial_investment_services"
+labels = ["Financial Investment Services"]
+
+[[row]]
+key = "sector=insurance"
+labels = ["Insurance"]
+
+[[row]]
+key = "sector=real_estate"
+labels = ["Real Estate (including REITS)"]
+
+[[row]]
+key = "sector=professional_services"
+kind = "subtotal"
+labels = ["Professional Services"]
+
+[[row]]
+key = "sector=professional_services|sub_sector=legal_services"
+kind = "breakdown"
+labels = ["Legal Services"]
+parent = "sector=professional_services"
+
+[[row]]
+key = "sector=professional_services|sub_sector=accounting_tax_payroll_services"
+kind = "breakdown"
+labels = ["Accounting, Tax and Payroll Services"]
+parent = "sector=professional_services"
+
+[[row]]
+key = "sector=professional_services|sub_sector=architect_and_engineering"
+kind = "breakdown"
+labels = ["Architect and Engineering"]
+parent = "sector=professional_services"
+
+[[row]]
+key = "sector=professional_services|sub_sector=computer_services"
+kind = "breakdown"
+labels = ["Computer Services"]
+parent = "sector=professional_services"
+
+[[row]]
+key = "sector=professional_services|sub_sector=management_and_technical_consulting"
+kind = "breakdown"
+labels = ["Management and Technical Consulting"]
+parent = "sector=professional_services"
+
+[[row]]
+key = "sector=professional_services|sub_sector=advertising"
+kind = "breakdown"
+labels = ["Advertising"]
+parent = "sector=professional_services"
+
+[[row]]
+key = "sector=professional_services|sub_sector=other_services"
+kind = "breakdown"
+labels = ["Other Services"]
+parent = "sector=professional_services"
+
+[[row]]
+key = "sector=business_support_services"
+labels = ["Business Support Services"]
+
+[[row]]
+key = "sector=educational_services"
+labels = ["Educational Services"]
+
+[[row]]
+key = "sector=health_and_social_services"
+labels = ["Health and Social Services"]
+
+[[row]]
+key = "sector=sports"
+labels = ["Sports"]
+
+[[row]]
+key = "sector=hotels_and_other_accommodations"
+labels = ["Hotels and Other Accommodations"]
+
+[[row]]
+key = "sector=restaurants_bars_and_other_food_services"
+labels = ["Restaurants, Bars, and Other Food Services"]
+
+# BSALES-Q26: Professional Services has a part of the same name, which matches in its block alone.
+[[row]]
+key = "sector=other_services"
+labels = ["Other Services"]
+
+[[row]]
+key = "sector=all_other_sectors"
+labels = ["All Other Sectors"]
+
+[[row]]
+key = "sector=unclassified"
+labels = ["Unclassified"]
+
+[[row]]
+key = "line=total"
+kind = "total"
+labels = ["Total"]

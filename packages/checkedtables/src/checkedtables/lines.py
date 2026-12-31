@@ -15,6 +15,7 @@ _TOLERANCE = 0.35
 _RAISED_SIZE = 0.7
 _GRAZE = 0.1
 _DIGITS = "0123456789"
+_DOLLAR = "$"
 _MARKS = "*\u2020\u2021\xa7#`\u2070\xb9\xb2\xb3\u2074-\u2079"
 _VALUE_GLYPHS = r"\d,.$%()\-\u2212\u2013\u2014"
 _MARK_WORD = compile(f"[{_MARKS}]+")
@@ -295,13 +296,15 @@ def has_values(line: Line) -> bool:
 
 
 def _value_words(words: Sequence[Word]) -> tuple[Word, ...]:
-    """Return the value words that end a line, left to right, without its mark words.
+    """Return the value words that end a line, left to right, without its mark and ``$`` words.
 
-    A value word joins only while no word right of it is neither a value word nor a mark word.
+    A value word joins only while each word right of it is a value word, a mark word or a ``$``
+    that opens an amount, as between the count and the amount of a sales tax row (F015). A ``$``
+    with no value word right of it opens none, and ends the walk.
     """
     found: list[Word] = []
     for word in reversed(words):
-        if _MARK_WORD.fullmatch(word.text):
+        if _MARK_WORD.fullmatch(word.text) or (found and word.text == _DOLLAR):
             continue
         if not _VALUE_WORD.fullmatch(word.text):
             break

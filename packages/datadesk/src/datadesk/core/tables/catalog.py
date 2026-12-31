@@ -9,19 +9,22 @@ from dataclasses import dataclass
 
 from checkedtables.checks.dsl import CheckSet
 from checkedtables.columns import Era
-from checkedtables.table import Table
+from checkedtables.table import Table, TableId
 from checkedtables.words import Document
 from datadesk.core.context import ParseContext, ParseResult
 from datadesk.core.domain import Period
 from datadesk.core.measures import MeasureSet, Scope
 from datadesk.core.tables import (
     bib_history,
+    birt,
     collections_city,
     collections_school,
     qcmr_cash,
     qcmr_obligations,
     qcmr_personal_services,
     qcmr_positions,
+    sales,
+    wage_residency,
 )
 
 
@@ -54,6 +57,14 @@ class TableEntry:
         The least OCR confidence at which a number under the floor keeps its value until a
         check pins it or a reading reads it (decision 46), or None for a table whose every word
         under the floor needs a reading, as Table P-1's does.
+    printed_on : Callable[[Document], frozenset[int]] or None
+        Gives the 1-based pages of a file whose titles name the table, for a table that some
+        files of its series lack. Each such page that no parsed table holds blocks the gate, and
+        a file with none passes without the table. None for a table that every file prints.
+    series_id : Callable[[TableId], TableId] or None
+        Names the table's lines across editions, for a table whose own id differs from one
+        edition to the next, such as one whose instance is its year. None where the id itself
+        names them.
     """
 
     name: str
@@ -65,6 +76,13 @@ class TableEntry:
     measures: Callable[[Era, Scope], MeasureSet]
     cross_checks: Callable[[Sequence[Table]], CheckSet] | None = None
     pinned_floor: float | None = None
+    printed_on: Callable[[Document], frozenset[int]] | None = None
+    series_id: Callable[[TableId], TableId] | None = None
+
+
+def _across_years(table: TableId) -> TableId:
+    """Name the lines of a table whose instance is the year of its page (`read_annual`)."""
+    return TableId(table.name)
 
 
 # The numbers that Tables O-2 and O-3 and the cash tables keep under the floor of 95 need no
@@ -172,6 +190,45 @@ TABLES: tuple[TableEntry, ...] = (
         collections_school.ERAS,
         collections_school.measures,
     ),
+    TableEntry(
+        birt.TABLE,
+        "birt_sector",
+        "birt_sector",
+        birt.parse,
+        birt.checks_for,
+        birt.ERAS,
+        birt.measures,
+        series_id=_across_years,
+    ),
+    TableEntry(
+        sales.TABLE,
+        "sales_sector",
+        "sales_sector",
+        sales.parse,
+        sales.checks_for,
+        sales.ERAS,
+        sales.measures,
+        series_id=_across_years,
+    ),
+    TableEntry(
+        wage_residency.SUMMARY,
+        "wage_residency",
+        "wage_residency",
+        wage_residency.parse_summary,
+        wage_residency.summary_checks,
+        wage_residency.SUMMARY_ERAS,
+        wage_residency.measures,
+    ),
+    TableEntry(
+        wage_residency.DETAIL,
+        "wage_residency",
+        "wage_residency",
+        wage_residency.parse_detail,
+        wage_residency.detail_checks,
+        wage_residency.DETAIL_ERAS,
+        wage_residency.measures,
+        printed_on=wage_residency.detail_pages,
+    ),
 )
 
 
@@ -187,3 +244,18 @@ def entry(name: str) -> TableEntry:
         if table.name == name:
             return table
     raise KeyError(name)
+
+
+def series_of(table: TableId) -> TableId:
+    """Return what names a table's lines across editions: its entry's `series_id`, or its id.
+
+    `same_subject_agrees` and the vintage policies of the tax families group cells by it, and
+    each cell keeps its own table's id.
+
+    Raises
+    ------
+    KeyError
+        When no entry has the table's name.
+    """
+    series_id = entry(table.name).series_id
+    return table if series_id is None else series_id(table)

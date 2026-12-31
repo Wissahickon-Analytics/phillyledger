@@ -369,7 +369,8 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - `_value_words` in `checkedtables/lines.py` stops at a `$` word, so a row that prints `$` in two
     columns, such as `Parks 120 $ 30`, seeds a lane for its last cell only, and the cut stops with
     `columns_tie`. The note "Split amounts and `$` words" of `docs/plan-notes.md` names this cause on
-    realty transfer pages, for step 10 (F015, pull request 55).
+    realty transfer pages, for step 10 (F015, pull request 55). Closed by S10-C: a `$` before a
+    value opens that value's cell and ends no run.
   - No test covers a later grid page whose header lost a caption. With `cut_pages` changed to ignore
     a `choose_era` finding after the first page, `test_pipeline.py` and the P-1 tests still pass.
     Only a first page that lost a caption is tested (F016, pull request 55).
@@ -405,7 +406,8 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     fails the gate. This is for the step 7 plan (F028, pull request 57).
   - A BIRT row inside Professional Services matches both the child and the sector, since a `RowDef`
     cannot say "only outside a block", so Other Services is a BLOCK `ambiguous_row` (BSALES-Q26).
-    This is for the step 10 plan (F030, pull request 57).
+    This is for the step 10 plan (F030, pull request 57). Closed by S10-C: the row bound to the
+    innermost open block wins.
   - The `truncated_label` warning in `rows.py` quotes the first alias that the print starts, so its
     text follows the order of the aliases, not the label printed. The row key is right either way
     (F032, pull request 57).

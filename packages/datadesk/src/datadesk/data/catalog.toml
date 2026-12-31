@@ -527,3 +527,35 @@ notes = [
   "Every check of the release compares cells within one edition. Comparisons across editions run at WARN and decide nothing.",
   "Some amounts are printed under another month, year or line than their own, and each is published where it prints. Footnotes say so in 28 reports: 19 of August 2020 to May 2022, seven of July 2022 to February 2023, and those of March and April 2024.",
 ]
+
+[[dataset]]
+id = "birt_sector"
+tables = ["birt_sector"]
+vintage = "newest_covering"
+notes = [
+  "Every check of the release compares cells within one edition. Comparisons across editions run at WARN and decide nothing.",
+  "The reports overlap, and each prints its years as they stood when it was made. The canonical rows of a tax year are those of the report that the City uploaded last among the reports that print the year. The report of tax years 2018 to 2022 marks 2022 as preliminary, and the report of 2018 to 2023 prints 2022 again without the mark.",
+]
+
+[[dataset]]
+id = "sales_sector"
+tables = ["sales_sector"]
+vintage = "current_column"
+notes = [
+  "Every check of the release compares cells within one edition. Comparisons across editions run at WARN and decide nothing.",
+  "The canonical tax of a fiscal year is that of its own report. No report of FY2019 is held, so its canonical tax is the FY 19 Tax column of the report of FY2020. The reports of FY2017, FY2018 and FY2020 print the tax of earlier years again, some of it with other amounts, and those rows are published and not canonical. Every share, growth rate and difference is canonical. The tax of Delivery/couriers and Online retailers in FY2017 and FY2018 is printed in the report of FY2020 alone, so no canonical row holds it.",
+  "The total per FAMIS, the City's accounting system, is on the accrual basis, and the lines above it come from the State. Its label names FY2017 in the reports of FY2018 and FY2020 too. The line under it, FAMIS as a percent of the total, is not published.",
+  "Growth rates are published as printed, and no check reads them. On Total Retail and its 11 store types the report of FY2018 prints the four rates of FY2017's report again, 48 cells. On those lines 12 rates of the report of FY2017, seven for FY2017 and five over three years, do not follow from the tax it prints.",
+]
+
+[[dataset]]
+id = "wage_residency"
+tables = ["wage_residency_summary", "wage_residency_detail"]
+vintage = "newest_covering"
+notes = [
+  "Every check of the release compares cells within one edition. Comparisons across editions run at WARN and decide nothing.",
+  "The reports overlap. The canonical accounts and dollars of a year in a table are those of the report that the City uploaded last among the reports that print the year there. The report of 2021 to 2023 prints the summary alone, so those of the detail end with 2022. Every share and change is canonical.",
+  "On page 1 of the report of 2019 to 2021 (wage_residency:2021-12-31:none), the column Change in Nonresident Total under 2020 less 2019 is on none of its 53 lines the difference of the nonresident tax of those years, which page 2 prints. For Construction it prints 1,758,136, and page 2 prints 33,083,179 for 2020 and 37,826,474 for 2019. The column nonresident_change_prior1 is published as printed, and no check reads a change of dollars of the summary.",
+  "On the lines Health and Social Services and Professional Services, the shares of 2020 that the detail prints are up to 0.2 points from the shares of the dollars beside them. They are published as printed.",
+  "Every page notes that its data is incomplete for the federal government, since some federal agencies do not say which of their employees are residents. The report of 2019 to 2021 says so of 2019 and 2020.",
+]

@@ -1,5 +1,7 @@
 import os
 from collections import Counter
+from collections.abc import Sequence
+from csv import DictReader
 from dataclasses import replace
 from datetime import date
 from decimal import Decimal
@@ -10,10 +12,12 @@ from pathlib import Path
 from re import compile
 
 import pytest
+from packages.datadesk.tests.core.residency import SERIES as RESIDENCY
 from packages.datadesk.tests.fixtures.p1 import ALL_RUNS, P1Run
 from packages.datadesk.tests.shell.fakes import DictCache, DictStore
 from packages.datadesk.tests.shell.test_glyphs_command import ENVIRON
 from tests.collections_reports import archived
+from tests.tax_reports import BIRT, SALES
 from tests.test_collections_common import CITY, SCHOOL
 from tests.test_collections_names import differences, old_rows, resolve, resolved
 from tests.test_fy2007_pages import FY2007
@@ -44,6 +48,7 @@ from tests.test_qcmr_personal_services import (
 from tests.test_qcmr_positions import BY_EDITION, checked_table, context, repo
 from tests.test_registry_data import REPO, versions
 
+from checkedtables.cells import Amount
 from checkedtables.checks.engine import Outcome, Result, run_checks
 from checkedtables.checks.report import render_text
 from checkedtables.refs import Sha256
@@ -51,6 +56,7 @@ from checkedtables.table import Finding, RowKey, Severity, Table
 from checkedtables.text import normalize_label
 from checkedtables.words import Document
 from datadesk.core.checks.run import CheckedEdition, check_all
+from datadesk.core.checks.series import SeriesReport, compare_editions, fixed_cells
 from datadesk.core.context import Failed, Parsed, RepoSnapshot
 from datadesk.core.domain import DocumentVersion, EditionKey, Period
 from datadesk.core.fetch import confirm_period, pdf_key
@@ -694,3 +700,59 @@ def test_the_use_and_occupancy_sums_of_april_and_november_2016_need_no_acknowled
         assert {result.outcome for result in sums} == {Outcome.PASS}
         assert len(sums) == 9
         assert report.gate.covered == ()
+
+
+NEW_LINES = REPO / "docs/evidence/step-10/new-lines.tsv"
+
+
+def new_lines(report: SeriesReport, editions: Sequence[CheckedEdition]) -> set[tuple[str, ...]]:
+    """Name each cell that meets no earlier one, though an earlier report prints its year."""
+    met = {
+        (key.doc_sha256, key.table, key.row, key.column)
+        for key in (each.result.key for each in report.comparisons)
+    }
+    first: dict[date, str] = {}
+    lines: set[tuple[str, ...]] = set()
+    for edition in sorted(editions, key=lambda each: each.version.edition.period.end):
+        name = edition.version.edition.id()
+        for table in (table for document in edition.parsed for table in document.tables):
+            for row, column, cell, subject in fixed_cells(edition.version, table, ()):
+                known = first.setdefault(subject.end, name)
+                at = edition.version.sha256, table.id, row.key, column
+                if known != name and isinstance(cell, Amount) and at not in met:
+                    lines.add((name, str(row.page), str(row.key), column, str(subject.end.year)))
+    return lines
+
+
+@pytest.mark.enable_socket
+@pytest.mark.parametrize(
+    ("series", "equal", "differ"), [(BIRT, 60, 4_280), (SALES, 213, 19), (RESIDENCY, 1_163, 3)]
+)
+def test_last_years_cells_meet_this_years_prior_columns(
+    series: str, equal: int, differ: int
+) -> None:
+    editions = tuple(archived(series).values())
+    (report,) = compare_editions(editions, ())
+    outcomes = Counter(each.result.outcome for each in report.comparisons)
+    assert outcomes == {Outcome.PASS: equal, Outcome.FAIL: differ}
+    assert {each.result.severity for each in report.comparisons} == {Severity.WARN}
+    if series == SALES:
+        own, restated = f"{SALES}:2018-06-30:none", f"{SALES}:2020-06-30:none"
+        (wholesale,) = [
+            each.result
+            for each in report.comparisons
+            if (each.earlier.edition.id(), each.later.edition.id()) == (own, restated)
+            and each.result.key.row == RowKey.of(sector="wholesale")
+        ]
+        assert (wholesale.outcome, wholesale.total.value, wholesale.residual) == (
+            Outcome.FAIL,
+            Decimal(25_816_577),
+            Decimal(25_816_577 - 25_816_922),
+        )
+    with NEW_LINES.open(encoding="utf-8", newline="") as file:
+        listed = {
+            (line["edition"], line["page"], line["row"], line["column"], line["year"])
+            for line in DictReader(file, delimiter="\t")
+            if line["edition"].startswith(f"{series}:")
+        }
+    assert new_lines(report, editions) == listed

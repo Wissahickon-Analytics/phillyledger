@@ -1,0 +1,5 @@
+edition	page	row	column	year	note	read_by
+sales_sector:2020-06-30:none	1	sector=delivery_couriers	local_tax_prior2	2018	The report of FY2018 prints no line Delivery/couriers.	agent opus 2026-12-30
+sales_sector:2020-06-30:none	1	sector=delivery_couriers	local_tax_prior3	2017	The report of FY2017 prints no line Delivery/couriers.	agent opus 2026-12-30
+sales_sector:2020-06-30:none	1	sector=retail|store_type=online_retailers	local_tax_prior2	2018	The report of FY2018 prints no line Online retailers.	agent opus 2026-12-30
+sales_sector:2020-06-30:none	1	sector=retail|store_type=online_retailers	local_tax_prior3	2017	The report of FY2017 prints no line Online retailers.	agent opus 2026-12-30

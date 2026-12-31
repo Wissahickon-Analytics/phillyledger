@@ -87,7 +87,8 @@ class RowDef:
         The key of the row it adds into. None hangs it under the schema's root.
     within : RowKey or None
         The block that must be open for the row to match: the row of that key has matched and
-        no row outside its block has matched since.
+        no row outside its block has matched since. In that block the row takes a line whose
+        label an unbound row prints too.
     follows : RowKey or None
         For a row with no label alone: it matches only the line right after the row of this
         key.
@@ -275,7 +276,9 @@ def match_rows(raws: Sequence[RawRow], schema: RowSchema) -> RowMatch:
     row just before, and one of its labels matches. A label matches in three stages, and the
     first stage with a candidate decides, so an exact match always beats a prefix: by
     normalized form, then by squashed form, then, under ``Truncation.UNIQUE_PREFIX`` and for a
-    label that is not empty, as the start of a normalized label. A line of footnote marks
+    label that is not empty, as the start of a normalized label. Of the candidates of that stage
+    those bound to the innermost open block win, so ``Other Services`` is a part inside
+    Professional Services and a sector outside it (BSALES-Q26, F030). A line of footnote marks
     alone, such as ``*`` under Parks, has no candidate, so it never takes the empty label of a
     row that prints none (F031, QCASH-Q27). A row with no value and no candidate joins the next
     row of its page when the joined label has exactly one candidate, as a label that wraps. A row
@@ -450,8 +453,18 @@ def _candidates(
     for holds, truncated in stages:
         found = tuple(row for row in allowed if any(holds(norm) for norm in forms[row.key]))
         if found:
-            return found, truncated
+            return _innermost(found, blocks), truncated
     return (), False
+
+
+def _innermost(found: tuple[RowDef, ...], blocks: Sequence[RowKey]) -> tuple[RowDef, ...]:
+    """Return the candidates bound to the innermost open block that binds one, or all of them.
+
+    A BIRT page prints ``Other Services`` as a part of Professional Services and as a sector, so
+    inside that block the part alone matches, and outside it the sector alone (BSALES-Q26, F030).
+    """
+    bound = (tuple(row for row in found if row.within == block) for block in reversed(blocks))
+    return next(filter(None, bound), found)
 
 
 def _ended_by(

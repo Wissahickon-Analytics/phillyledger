@@ -1,0 +1,409 @@
+edition	year	entity_id	label	entities	local_tax	share	local_tax_prior1	local_tax_prior2	local_tax_prior3	pct_current	pct_prior1	pct_prior2	annualized	change
+sales_sector:2009-06-30:none	2006	phl_sales_tax_sector_construction	Construction	737	2,191,945	1.7%								
+sales_sector:2009-06-30:none	2006	phl_sales_tax_sector_manufacturing	Manufacturing	1,419	5,449,253	4.2%								
+sales_sector:2009-06-30:none	2006	phl_sales_tax_sector_public_utilities	Public Utilities	25	6,797,808	5.3%								
+sales_sector:2009-06-30:none	2006	phl_sales_tax_sector_telecommunications	Telecommunications	219	11,018,957	8.5%								
+sales_sector:2009-06-30:none	2006	phl_sales_tax_sector_wholesale	Wholesale	1,995	9,659,286	7.5%								
+sales_sector:2009-06-30:none	2006	phl_sales_tax_sector_retail	Total Retail	7,507	36,834,801	28.5%								
+sales_sector:2009-06-30:none	2006	phl_sales_tax_subindustry_furniture_stores	Furniture stores retail	205	1,987,973	1.5%								
+sales_sector:2009-06-30:none	2006	phl_sales_tax_subindustry_appliance_and_electronics_stores	Appliance, other electronics, retail	182	1,911,381	1.5%								
+sales_sector:2009-06-30:none	2006	phl_sales_tax_subindustry_computer_and_software_stores	Computer and software stores, retail	125	1,691,849	1.3%								
+sales_sector:2009-06-30:none	2006	phl_sales_tax_subindustry_home_centers	Home centers, retail	21	3,640,328	2.8%								
+sales_sector:2009-06-30:none	2006	phl_sales_tax_subindustry_supermarkets	Supermarkets, retail	886	2,501,649	1.9%								
+sales_sector:2009-06-30:none	2006	phl_sales_tax_subindustry_convenience_stores	Convenience stores, retail	289	1,536,296	1.2%								
+sales_sector:2009-06-30:none	2006	phl_sales_tax_subindustry_liquor_and_beer_stores	Liquor and beer stores, retail	111	2,656,264	2.1%								
+sales_sector:2009-06-30:none	2006	phl_sales_tax_subindustry_pharmacies	Pharmacies, retail	135	2,118,187	1.6%								
+sales_sector:2009-06-30:none	2006	phl_sales_tax_subindustry_department_stores	Department stores, retail	27	4,668,405	3.6%								
+sales_sector:2009-06-30:none	2006	phl_sales_tax_subindustry_office_supplies_stores	Office supplies stores, retail	85	1,314,346	1.0%								
+sales_sector:2009-06-30:none	2006	phl_sales_tax_subindustry_other_retail	Other retail	5,441	12,808,121	9.9%								
+sales_sector:2009-06-30:none	2006	phl_sales_tax_sector_car_and_truck_rental	Car and truck rental	142	3,319,012	2.6%								
+sales_sector:2009-06-30:none	2006	phl_sales_tax_sector_other_rentals	Rentals except car and truck rentals	519	2,437,671	1.9%								
+sales_sector:2009-06-30:none	2006	phl_sales_tax_sector_repair_services	Repair services	1,258	2,152,131	1.7%								
+sales_sector:2009-06-30:none	2006	phl_sales_tax_sector_other_services	Services other than repair services	3,282	6,574,410	5.1%								
+sales_sector:2009-06-30:none	2006	phl_sales_tax_sector_hotels	Hotels	94	6,704,547	5.2%								
+sales_sector:2009-06-30:none	2006	phl_sales_tax_sector_restaurants_bars_concessionaires_and_caterers	Restaurants, bars, concessionaires and caterers	3,986	13,979,342	10.8%								
+sales_sector:2009-06-30:none	2006	phl_sales_tax_sector_all_other_sectors	All Other Sectors	1,592	5,662,624	4.4%								
+sales_sector:2009-06-30:none	2006	phl_sales_tax_sector_unclassified	Unclassified	2,222	1,573,830	1.2%								
+sales_sector:2009-06-30:none	2006	phl_sales_tax_sector_subtotal	Subtotal **3	24,992	114,355,618	88.6%								
+sales_sector:2009-06-30:none	2006	phl_motor_vehicle_sales_tax	Motor Vehicle Sales Tax **1		14,737,500	11.4%								
+sales_sector:2009-06-30:none	2006	phl_total_sales_tax	Total Philadelphia Sales T ax		129,093,118	100.0%								
+sales_sector:2009-06-30:none	2006	phl_sales_tax_famis	Total FY06 Sales Tax per FAMIS (Accrual Basis) **2		127,817,072									
+sales_sector:2009-06-30:none	2007	phl_sales_tax_sector_construction	Construction	747	2,217,423	1.6%								
+sales_sector:2009-06-30:none	2007	phl_sales_tax_sector_manufacturing	Manufacturing	1,434	5,232,133	3.8%								
+sales_sector:2009-06-30:none	2007	phl_sales_tax_sector_public_utilities	Public Utilities	30	7,154,915	5.3%								
+sales_sector:2009-06-30:none	2007	phl_sales_tax_sector_telecommunications	Telecommunications	200	11,829,971	8.7%								
+sales_sector:2009-06-30:none	2007	phl_sales_tax_sector_wholesale	Wholesale	2,001	10,342,313	7.6%								
+sales_sector:2009-06-30:none	2007	phl_sales_tax_sector_retail	Total Retail	7,452	38,135,565	28.0%								
+sales_sector:2009-06-30:none	2007	phl_sales_tax_subindustry_furniture_stores	Furniture stores retail	196	2,068,631	1.5%								
+sales_sector:2009-06-30:none	2007	phl_sales_tax_subindustry_appliance_and_electronics_stores	Appliance, other electronics, retail	185	1,985,264	1.5%								
+sales_sector:2009-06-30:none	2007	phl_sales_tax_subindustry_computer_and_software_stores	Computer and software stores, retail	129	2,121,907	1.6%								
+sales_sector:2009-06-30:none	2007	phl_sales_tax_subindustry_home_centers	Home centers, retail	22	3,788,219	2.8%								
+sales_sector:2009-06-30:none	2007	phl_sales_tax_subindustry_supermarkets	Supermarkets, retail	926	2,561,856	1.9%								
+sales_sector:2009-06-30:none	2007	phl_sales_tax_subindustry_convenience_stores	Convenience stores, retail	317	1,611,185	1.2%								
+sales_sector:2009-06-30:none	2007	phl_sales_tax_subindustry_liquor_and_beer_stores	Liquor and beer stores, retail	118	2,795,347	2.1%								
+sales_sector:2009-06-30:none	2007	phl_sales_tax_subindustry_pharmacies	Pharmacies, retail	130	2,130,955	1.6%								
+sales_sector:2009-06-30:none	2007	phl_sales_tax_subindustry_department_stores	Department stores, retail	23	4,619,850	3.4%								
+sales_sector:2009-06-30:none	2007	phl_sales_tax_subindustry_office_supplies_stores	Office supplies stores, retail	80	1,458,355	1.1%								
+sales_sector:2009-06-30:none	2007	phl_sales_tax_subindustry_other_retail	Other retail	5,326	12,993,997	9.5%								
+sales_sector:2009-06-30:none	2007	phl_sales_tax_sector_car_and_truck_rental	Car and truck rental	143	3,659,370	2.7%								
+sales_sector:2009-06-30:none	2007	phl_sales_tax_sector_other_rentals	Rentals except car and truck rentals	517	2,809,679	2.1%								
+sales_sector:2009-06-30:none	2007	phl_sales_tax_sector_repair_services	Repair services	1,234	2,258,781	1.7%								
+sales_sector:2009-06-30:none	2007	phl_sales_tax_sector_other_services	Services other than repair services	3,287	7,212,284	5.3%								
+sales_sector:2009-06-30:none	2007	phl_sales_tax_sector_hotels	Hotels	98	7,055,084	5.2%								
+sales_sector:2009-06-30:none	2007	phl_sales_tax_sector_restaurants_bars_concessionaires_and_caterers	Restaurants, bars, concessionaires and caterers	3,987	14,705,596	10.8%								
+sales_sector:2009-06-30:none	2007	phl_sales_tax_sector_all_other_sectors	All Other Sectors	1,628	5,996,139	4.4%								
+sales_sector:2009-06-30:none	2007	phl_sales_tax_sector_unclassified	Unclassified	2,395	2,077,418	1.5%								
+sales_sector:2009-06-30:none	2007	phl_sales_tax_sector_subtotal	Subtotal **3	25,150	120,686,671	88.6%								
+sales_sector:2009-06-30:none	2007	phl_motor_vehicle_sales_tax	Motor Vehicle Sales Tax **1		15,522,500	11.4%								
+sales_sector:2009-06-30:none	2007	phl_total_sales_tax	Total Philadelphia Sales T ax		136,209,171	100.0%								
+sales_sector:2009-06-30:none	2007	phl_sales_tax_famis	Total FY07 Sales Tax per FAMIS (Accrual Basis) **2		132,572,245									
+sales_sector:2009-06-30:none	2008	phl_sales_tax_sector_construction	Construction	734	2,617,621	1.9%								
+sales_sector:2009-06-30:none	2008	phl_sales_tax_sector_manufacturing	Manufacturing	1,454	5,349,771	3.8%								
+sales_sector:2009-06-30:none	2008	phl_sales_tax_sector_public_utilities	Public Utilities	26	6,872,573	4.9%								
+sales_sector:2009-06-30:none	2008	phl_sales_tax_sector_telecommunications	Telecommunications	200	12,459,213	8.9%								
+sales_sector:2009-06-30:none	2008	phl_sales_tax_sector_wholesale	Wholesale	1,988	11,023,248	7.9%								
+sales_sector:2009-06-30:none	2008	phl_sales_tax_sector_retail	Total Retail	7,412	38,711,993	27.7%								
+sales_sector:2009-06-30:none	2008	phl_sales_tax_subindustry_furniture_stores	Furniture stores retail	181	2,071,848	1.5%								
+sales_sector:2009-06-30:none	2008	phl_sales_tax_subindustry_appliance_and_electronics_stores	Appliance, other electronics, retail	173	1,955,382	1.4%								
+sales_sector:2009-06-30:none	2008	phl_sales_tax_subindustry_computer_and_software_stores	Computer and software stores, retail	127	1,665,295	1.2%								
+sales_sector:2009-06-30:none	2008	phl_sales_tax_subindustry_home_centers	Home centers, retail	27	3,966,638	2.8%								
+sales_sector:2009-06-30:none	2008	phl_sales_tax_subindustry_supermarkets	Supermarkets, retail	925	2,615,931	1.9%								
+sales_sector:2009-06-30:none	2008	phl_sales_tax_subindustry_convenience_stores	Convenience stores, retail	343	1,640,702	1.2%								
+sales_sector:2009-06-30:none	2008	phl_sales_tax_subindustry_liquor_and_beer_stores	Liquor and beer stores, retail	127	2,880,217	2.1%								
+sales_sector:2009-06-30:none	2008	phl_sales_tax_subindustry_pharmacies	Pharmacies, retail	124	2,117,123	1.5%								
+sales_sector:2009-06-30:none	2008	phl_sales_tax_subindustry_department_stores	Department stores, retail	25	5,024,792	3.6%								
+sales_sector:2009-06-30:none	2008	phl_sales_tax_subindustry_office_supplies_stores	Office supplies stores, retail	75	1,461,642	1.0%								
+sales_sector:2009-06-30:none	2008	phl_sales_tax_subindustry_other_retail	Other retail	5,285	13,312,423	9.5%								
+sales_sector:2009-06-30:none	2008	phl_sales_tax_sector_car_and_truck_rental	Car and truck rental	139	3,852,800	2.8%								
+sales_sector:2009-06-30:none	2008	phl_sales_tax_sector_other_rentals	Rentals except car and truck rentals	498	2,743,962	2.0%								
+sales_sector:2009-06-30:none	2008	phl_sales_tax_sector_repair_services	Repair services	1,219	2,353,849	1.7%								
+sales_sector:2009-06-30:none	2008	phl_sales_tax_sector_other_services	Services other than repair services	3,328	8,064,773	5.8%								
+sales_sector:2009-06-30:none	2008	phl_sales_tax_sector_hotels	Hotels	87	7,356,408	5.3%								
+sales_sector:2009-06-30:none	2008	phl_sales_tax_sector_restaurants_bars_concessionaires_and_caterers	Restaurants, bars, concessionaires and caterers	3,876	15,272,622	10.9%								
+sales_sector:2009-06-30:none	2008	phl_sales_tax_sector_all_other_sectors	All Other Sectors	1,629	6,161,715	4.4%								
+sales_sector:2009-06-30:none	2008	phl_sales_tax_sector_unclassified	Unclassified	2,628	2,553,912	1.8%								
+sales_sector:2009-06-30:none	2008	phl_sales_tax_sector_subtotal	Subtotal **3	25,215	125,394,459	89.9%								
+sales_sector:2009-06-30:none	2008	phl_motor_vehicle_sales_tax	Motor Vehicle Sales Tax **1		14,133,833	10.1%								
+sales_sector:2009-06-30:none	2008	phl_total_sales_tax	Total Philadelphia Sales T ax		139,528,292	100.0%								
+sales_sector:2009-06-30:none	2008	phl_sales_tax_famis	Total FY08 Sales Tax per FAMIS (Accrual Basis) **2		137,275,154									
+sales_sector:2009-06-30:none	2009	phl_sales_tax_sector_construction	Construction	730	2,382,068	1.8%								
+sales_sector:2009-06-30:none	2009	phl_sales_tax_sector_manufacturing	Manufacturing	1452	4,542,686	3.5%								
+sales_sector:2009-06-30:none	2009	phl_sales_tax_sector_public_utilities	Public Utilities	25	7,043,684	5.4%								
+sales_sector:2009-06-30:none	2009	phl_sales_tax_sector_telecommunications	Telecommunications	196	12,860,272	9.8%								
+sales_sector:2009-06-30:none	2009	phl_sales_tax_sector_wholesale	Wholesale	1951	9,875,544	7.6%								
+sales_sector:2009-06-30:none	2009	phl_sales_tax_sector_retail	Total Retail	7,144	37,091,340	28.4%								
+sales_sector:2009-06-30:none	2009	phl_sales_tax_subindustry_furniture_stores	Furniture stores retail	179	1,771,447	1.4%								
+sales_sector:2009-06-30:none	2009	phl_sales_tax_subindustry_appliance_and_electronics_stores	Appliance, other electronics, retail	170	1,808,465	1.4%								
+sales_sector:2009-06-30:none	2009	phl_sales_tax_subindustry_computer_and_software_stores	Computer and software stores, retail	119	1,308,309	1.0%								
+sales_sector:2009-06-30:none	2009	phl_sales_tax_subindustry_home_centers	Home centers, retail	29	3,673,516	2.8%								
+sales_sector:2009-06-30:none	2009	phl_sales_tax_subindustry_supermarkets	Supermarkets, retail	923	2,683,482	2.1%								
+sales_sector:2009-06-30:none	2009	phl_sales_tax_subindustry_convenience_stores	Convenience stores, retail	347	1,726,382	1.3%								
+sales_sector:2009-06-30:none	2009	phl_sales_tax_subindustry_liquor_and_beer_stores	Liquor and beer stores, retail	117	3,007,299	2.3%								
+sales_sector:2009-06-30:none	2009	phl_sales_tax_subindustry_pharmacies	Pharmacies, retail	127	2,109,596	1.6%								
+sales_sector:2009-06-30:none	2009	phl_sales_tax_subindustry_department_stores	Department stores, retail	25	5,118,072	3.9%								
+sales_sector:2009-06-30:none	2009	phl_sales_tax_subindustry_office_supplies_stores	Office supplies stores, retail	72	1,339,761	1.0%								
+sales_sector:2009-06-30:none	2009	phl_sales_tax_subindustry_other_retail	Other retail	5036	12,545,011	9.6%								
+sales_sector:2009-06-30:none	2009	phl_sales_tax_sector_car_and_truck_rental	Car and truck rental	142	3,539,988	2.7%								
+sales_sector:2009-06-30:none	2009	phl_sales_tax_sector_other_rentals	Rentals except car and truck rentals	467	2,593,370	2.0%								
+sales_sector:2009-06-30:none	2009	phl_sales_tax_sector_repair_services	Repair services	1166	2,257,780	1.7%								
+sales_sector:2009-06-30:none	2009	phl_sales_tax_sector_other_services	Services other than repair services	3179	7,006,597	5.4%								
+sales_sector:2009-06-30:none	2009	phl_sales_tax_sector_hotels	Hotels	90	6,643,065	5.1%								
+sales_sector:2009-06-30:none	2009	phl_sales_tax_sector_restaurants_bars_concessionaires_and_caterers	Restaurants, bars, concessionaires and caterers	3754	15,124,380	11.6%								
+sales_sector:2009-06-30:none	2009	phl_sales_tax_sector_all_other_sectors	All Other Sectors	1580	6,142,000	4.7%								
+sales_sector:2009-06-30:none	2009	phl_sales_tax_sector_unclassified	Unclassified	2800	2,364,742	1.8%								
+sales_sector:2009-06-30:none	2009	phl_sales_tax_sector_subtotal	Subtotal **3	24,555	119,467,517	91.4%								
+sales_sector:2009-06-30:none	2009	phl_motor_vehicle_sales_tax	Motor Vehicle Sales Tax **1		11,297,000	8.6%								
+sales_sector:2009-06-30:none	2009	phl_total_sales_tax	Total Philadelphia Sales T ax		130,764,517	100.0%								
+sales_sector:2009-06-30:none	2009	phl_sales_tax_famis	Total FY09 Sales Tax per FAMIS (Accrual Basis) **2		128,231,890									
+sales_sector:2014-06-30:none	2010	phl_sales_tax_sector_construction	Construction	760	2,953,054	1.4%								
+sales_sector:2014-06-30:none	2010	phl_sales_tax_sector_manufacturing	Manufacturing	1,510	7,608,119	3.6%								
+sales_sector:2014-06-30:none	2010	phl_sales_tax_sector_public_utilities	Public Utilities	26	10,918,589	5.1%								
+sales_sector:2014-06-30:none	2010	phl_sales_tax_sector_telecommunications	Telecommunications	209	21,072,437	9.9%								
+sales_sector:2014-06-30:none	2010	phl_sales_tax_sector_wholesale	Wholesale	1,986	14,869,947	7.0%								
+sales_sector:2014-06-30:none	2010	phl_sales_tax_sector_retail	Total Retail	7,419	64,991,132	30.6%								
+sales_sector:2014-06-30:none	2010	phl_sales_tax_subindustry_furniture_stores	Furniture stores retail	182	3,010,184	1.4%								
+sales_sector:2014-06-30:none	2010	phl_sales_tax_subindustry_appliance_and_electronics_stores	Appliance, other electronics, retail	172	3,122,292	1.5%								
+sales_sector:2014-06-30:none	2010	phl_sales_tax_subindustry_computer_and_software_stores	Computer and software stores, retail	118	2,222,927	1.0%								
+sales_sector:2014-06-30:none	2010	phl_sales_tax_subindustry_home_centers	Home centers, retail	30	6,390,923	3.0%								
+sales_sector:2014-06-30:none	2010	phl_sales_tax_subindustry_supermarkets	Supermarkets, retail	966	4,579,733	2.2%								
+sales_sector:2014-06-30:none	2010	phl_sales_tax_subindustry_convenience_stores	Convenience stores, retail	360	3,432,948	1.6%								
+sales_sector:2014-06-30:none	2010	phl_sales_tax_subindustry_liquor_and_beer_stores	Liquor and beer stores, retail	105	5,266,111	2.5%								
+sales_sector:2014-06-30:none	2010	phl_sales_tax_subindustry_pharmacies	Pharmacies, retail	139	2,749,274	1.3%								
+sales_sector:2014-06-30:none	2010	phl_sales_tax_subindustry_department_stores	Department stores, retail	27	9,399,438	4.4%								
+sales_sector:2014-06-30:none	2010	phl_sales_tax_subindustry_office_supplies_stores	Office supplies stores, retail	65	2,135,557	1.0%								
+sales_sector:2014-06-30:none	2010	phl_sales_tax_subindustry_other_retail	Other retail	5,255	22,681,743	10.7%								
+sales_sector:2014-06-30:none	2010	phl_sales_tax_sector_car_and_truck_rental	Car and truck rental	133	5,445,996	2.6%								
+sales_sector:2014-06-30:none	2010	phl_sales_tax_sector_other_rentals	Rentals except car and truck rentals	490	3,471,335	1.6%								
+sales_sector:2014-06-30:none	2010	phl_sales_tax_sector_repair_services	Repair services	1,183	4,081,198	1.9%								
+sales_sector:2014-06-30:none	2010	phl_sales_tax_sector_other_services	Services other than repair services	3,272	10,790,009	5.1%								
+sales_sector:2014-06-30:none	2010	phl_sales_tax_sector_hotels	Hotels	95	7,480,178	3.5%								
+sales_sector:2014-06-30:none	2010	phl_sales_tax_sector_restaurants_bars_concessionaires_and_caterers	Restaurants, bars, concessionaires and caterers	3,864	25,944,562	12.2%								
+sales_sector:2014-06-30:none	2010	phl_sales_tax_sector_all_other_sectors	All Other Sectors	1,660	9,210,313	4.3%								
+sales_sector:2014-06-30:none	2010	phl_sales_tax_sector_unclassified	Unclassified	2,836	3,404,577	1.6%								
+sales_sector:2014-06-30:none	2010	phl_sales_tax_sector_subtotal	Subtotal **3	25,321	192,241,445	90.5%								
+sales_sector:2014-06-30:none	2010	phl_motor_vehicle_sales_tax	Motor Vehicle Sales Tax **1		20,242,778	9.5%								
+sales_sector:2014-06-30:none	2010	phl_total_sales_tax	Total Philadelphia Sales Tax		212,484,223	100.0%								
+sales_sector:2014-06-30:none	2010	phl_sales_tax_famis	Total FY10 Sales Tax per FAMIS (Accrual Basis) **2		207,157,829									
+sales_sector:2014-06-30:none	2011	phl_sales_tax_sector_construction	Construction	928	4,248,240	1.7%								
+sales_sector:2014-06-30:none	2011	phl_sales_tax_sector_manufacturing	Manufacturing	1,607	8,823,226	3.5%								
+sales_sector:2014-06-30:none	2011	phl_sales_tax_sector_public_utilities	Public Utilities	37	11,902,150	4.7%								
+sales_sector:2014-06-30:none	2011	phl_sales_tax_sector_telecommunications	Telecommunications	249	22,924,916	9.0%								
+sales_sector:2014-06-30:none	2011	phl_sales_tax_sector_wholesale	Wholesale	2,322	19,120,539	7.5%								
+sales_sector:2014-06-30:none	2011	phl_sales_tax_sector_retail	Total Retail	7,756	76,770,489	30.2%								
+sales_sector:2014-06-30:none	2011	phl_sales_tax_subindustry_furniture_stores	Furniture stores retail	178	3,572,782	1.4%								
+sales_sector:2014-06-30:none	2011	phl_sales_tax_subindustry_appliance_and_electronics_stores	Appliance, other electronics, retail	165	3,628,924	1.4%								
+sales_sector:2014-06-30:none	2011	phl_sales_tax_subindustry_computer_and_software_stores	Computer and software stores, retail	128	3,165,114	1.2%								
+sales_sector:2014-06-30:none	2011	phl_sales_tax_subindustry_home_centers	Home centers, retail	25	7,377,143	2.9%								
+sales_sector:2014-06-30:none	2011	phl_sales_tax_subindustry_supermarkets	Supermarkets, retail	1,022	5,164,155	2.0%								
+sales_sector:2014-06-30:none	2011	phl_sales_tax_subindustry_convenience_stores	Convenience stores, retail	460	4,166,098	1.6%								
+sales_sector:2014-06-30:none	2011	phl_sales_tax_subindustry_liquor_and_beer_stores	Liquor and beer stores, retail	118	6,158,290	2.4%								
+sales_sector:2014-06-30:none	2011	phl_sales_tax_subindustry_pharmacies	Pharmacies, retail	157	4,118,805	1.6%								
+sales_sector:2014-06-30:none	2011	phl_sales_tax_subindustry_department_stores	Department stores, retail	29	10,597,402	4.2%								
+sales_sector:2014-06-30:none	2011	phl_sales_tax_subindustry_office_supplies_stores	Office supplies stores, retail	71	2,425,463	1.0%								
+sales_sector:2014-06-30:none	2011	phl_sales_tax_subindustry_other_retail	Other retail	5,403	26,396,313	10.4%								
+sales_sector:2014-06-30:none	2011	phl_sales_tax_sector_car_and_truck_rental	Car and truck rental	113	6,608,755	2.6%								
+sales_sector:2014-06-30:none	2011	phl_sales_tax_sector_other_rentals	Rentals except car and truck rentals	503	4,457,656	1.8%								
+sales_sector:2014-06-30:none	2011	phl_sales_tax_sector_repair_services	Repair services	1,253	4,994,463	2.0%								
+sales_sector:2014-06-30:none	2011	phl_sales_tax_sector_other_services	Services other than repair services	3,460	13,363,853	5.3%								
+sales_sector:2014-06-30:none	2011	phl_sales_tax_sector_hotels	Hotels	97	7,862,702	3.1%								
+sales_sector:2014-06-30:none	2011	phl_sales_tax_sector_restaurants_bars_concessionaires_and_caterers	Restaurants, bars, concessionaires and caterers	3,993	32,105,063	12.6%								
+sales_sector:2014-06-30:none	2011	phl_sales_tax_sector_all_other_sectors	All Other Sectors	1,700	10,094,147	4.0%								
+sales_sector:2014-06-30:none	2011	phl_sales_tax_sector_unclassified	Unclassified	2,538	3,348,140	1.3%								
+sales_sector:2014-06-30:none	2011	phl_sales_tax_sector_subtotal	Subtotal **3	26,408	226,624,340	89.3%								
+sales_sector:2014-06-30:none	2011	phl_motor_vehicle_sales_tax	Motor Vehicle Sales Tax **1		27,212,667	10.7%								
+sales_sector:2014-06-30:none	2011	phl_total_sales_tax	Total Philadelphia Sales Tax		253,837,007	100.0%								
+sales_sector:2014-06-30:none	2011	phl_sales_tax_famis	Total FY11 Sales Tax per FAMIS (Accrual Basis) **2		244,404,322									
+sales_sector:2014-06-30:none	2012	phl_sales_tax_sector_construction	Construction	952	4,752,542	1.8%								
+sales_sector:2014-06-30:none	2012	phl_sales_tax_sector_manufacturing	Manufacturing	1,610	8,667,519	3.3%								
+sales_sector:2014-06-30:none	2012	phl_sales_tax_sector_public_utilities	Public Utilities	40	10,715,371	4.1%								
+sales_sector:2014-06-30:none	2012	phl_sales_tax_sector_telecommunications	Telecommunications	245	22,373,760	8.5%								
+sales_sector:2014-06-30:none	2012	phl_sales_tax_sector_wholesale	Wholesale	2,313	19,591,059	7.4%								
+sales_sector:2014-06-30:none	2012	phl_sales_tax_sector_retail	Total Retail	7,746	79,906,703	30.3%								
+sales_sector:2014-06-30:none	2012	phl_sales_tax_subindustry_furniture_stores	Furniture stores retail	172	3,769,204	1.4%								
+sales_sector:2014-06-30:none	2012	phl_sales_tax_subindustry_appliance_and_electronics_stores	Appliance, other electronics, retail	165	3,367,280	1.3%								
+sales_sector:2014-06-30:none	2012	phl_sales_tax_subindustry_computer_and_software_stores	Computer and software stores, retail	129	3,420,984	1.3%								
+sales_sector:2014-06-30:none	2012	phl_sales_tax_subindustry_home_centers	Home centers, retail	27	7,559,585	2.9%								
+sales_sector:2014-06-30:none	2012	phl_sales_tax_subindustry_supermarkets	Supermarkets, retail	961	5,212,783	2.0%								
+sales_sector:2014-06-30:none	2012	phl_sales_tax_subindustry_convenience_stores	Convenience stores, retail	500	4,412,519	1.7%								
+sales_sector:2014-06-30:none	2012	phl_sales_tax_subindustry_liquor_and_beer_stores	Liquor and beer stores, retail	124	6,495,728	2.5%								
+sales_sector:2014-06-30:none	2012	phl_sales_tax_subindustry_pharmacies	Pharmacies, retail	163	4,184,027	1.6%								
+sales_sector:2014-06-30:none	2012	phl_sales_tax_subindustry_department_stores	Department stores, retail	28	10,704,285	4.1%								
+sales_sector:2014-06-30:none	2012	phl_sales_tax_subindustry_office_supplies_stores	Office supplies stores, retail	68	2,396,272	0.9%								
+sales_sector:2014-06-30:none	2012	phl_sales_tax_subindustry_other_retail	Other retail	5,409	28,384,036	10.8%								
+sales_sector:2014-06-30:none	2012	phl_sales_tax_sector_car_and_truck_rental	Car and truck rental	105	6,656,542	2.5%								
+sales_sector:2014-06-30:none	2012	phl_sales_tax_sector_other_rentals	Rentals except car and truck rentals	501	4,301,008	1.6%								
+sales_sector:2014-06-30:none	2012	phl_sales_tax_sector_repair_services	Repair services	1,235	4,899,075	1.9%								
+sales_sector:2014-06-30:none	2012	phl_sales_tax_sector_other_services	Services other than repair services	3,505	14,709,668	5.6%								
+sales_sector:2014-06-30:none	2012	phl_sales_tax_sector_hotels	Hotels	98	8,716,582	3.3%								
+sales_sector:2014-06-30:none	2012	phl_sales_tax_sector_restaurants_bars_concessionaires_and_caterers	Restaurants, bars, concessionaires and caterers	3,925	33,652,634	12.8%								
+sales_sector:2014-06-30:none	2012	phl_sales_tax_sector_all_other_sectors	All Other Sectors	1,747	10,597,614	4.0%								
+sales_sector:2014-06-30:none	2012	phl_sales_tax_sector_unclassified	Unclassified	2,746	3,762,841	1.4%								
+sales_sector:2014-06-30:none	2012	phl_sales_tax_sector_subtotal	Subtotal **3	26,627	233,302,918	88.5%								
+sales_sector:2014-06-30:none	2012	phl_motor_vehicle_sales_tax	Motor Vehicle Sales Tax **1		30,297,333	11.5%								
+sales_sector:2014-06-30:none	2012	phl_total_sales_tax	Total Philadelphia Sales Tax		263,600,252	100.0%								
+sales_sector:2014-06-30:none	2012	phl_sales_tax_famis	Total FY12 Sales Tax per FAMIS (Accrual Basis) **2		253,487,415									
+sales_sector:2014-06-30:none	2013	phl_sales_tax_sector_construction	Construction	941	5,288,153	1.96%								
+sales_sector:2014-06-30:none	2013	phl_sales_tax_sector_manufacturing	Manufacturing	1,665	8,721,426	3.23%								
+sales_sector:2014-06-30:none	2013	phl_sales_tax_sector_public_utilities	Public Utilities	65	10,223,598	3.79%								
+sales_sector:2014-06-30:none	2013	phl_sales_tax_sector_telecommunications	Telecommunications	218	21,439,312	7.95%								
+sales_sector:2014-06-30:none	2013	phl_sales_tax_sector_wholesale	Wholesale	1,916	19,926,665	7.38%								
+sales_sector:2014-06-30:none	2013	phl_sales_tax_sector_retail	Total Retail	8,073	81,519,557	30.21%								
+sales_sector:2014-06-30:none	2013	phl_sales_tax_subindustry_furniture_stores	Furniture stores retail	178	3,777,417	1.40%								
+sales_sector:2014-06-30:none	2013	phl_sales_tax_subindustry_appliance_and_electronics_stores	Appliance, other electronics, retail	181	3,108,159	1.15%								
+sales_sector:2014-06-30:none	2013	phl_sales_tax_subindustry_computer_and_software_stores	Computer and software stores, retail	135	4,609,463	1.71%								
+sales_sector:2014-06-30:none	2013	phl_sales_tax_subindustry_home_centers	Home centers, retail	27	7,516,080	2.79%								
+sales_sector:2014-06-30:none	2013	phl_sales_tax_subindustry_supermarkets	Supermarkets, retail	957	5,299,520	1.96%								
+sales_sector:2014-06-30:none	2013	phl_sales_tax_subindustry_convenience_stores	Convenience stores, retail	567	4,672,396	1.73%								
+sales_sector:2014-06-30:none	2013	phl_sales_tax_subindustry_liquor_and_beer_stores	Liquor and beer stores, retail	136	6,649,195	2.46%								
+sales_sector:2014-06-30:none	2013	phl_sales_tax_subindustry_pharmacies	Pharmacies, retail	165	4,052,227	1.50%								
+sales_sector:2014-06-30:none	2013	phl_sales_tax_subindustry_department_stores	Department stores, retail	28	10,441,722	3.87%								
+sales_sector:2014-06-30:none	2013	phl_sales_tax_subindustry_office_supplies_stores	Office supplies stores, retail	61	2,217,776	0.82%								
+sales_sector:2014-06-30:none	2013	phl_sales_tax_subindustry_other_retail	Other retail	5,638	29,175,602	10.81%								
+sales_sector:2014-06-30:none	2013	phl_sales_tax_sector_car_and_truck_rental	Car and truck rental	103	7,020,024	2.60%								
+sales_sector:2014-06-30:none	2013	phl_sales_tax_sector_other_rentals	Rentals except car and truck rentals	565	4,356,993	1.61%								
+sales_sector:2014-06-30:none	2013	phl_sales_tax_sector_repair_services	Repair services	1,301	5,198,143	1.93%								
+sales_sector:2014-06-30:none	2013	phl_sales_tax_sector_other_services	Services other than repair services	3,801	16,139,439	5.98%								
+sales_sector:2014-06-30:none	2013	phl_sales_tax_sector_hotels	Hotels	92	9,104,480	3.37%								
+sales_sector:2014-06-30:none	2013	phl_sales_tax_sector_restaurants_bars_concessionaires_and_caterers	Restaurants, bars, concessionaires and caterers	3,963	34,543,037	12.80%								
+sales_sector:2014-06-30:none	2013	phl_sales_tax_sector_all_other_sectors	All Other Sectors	1,827	11,798,043	4.37%								
+sales_sector:2014-06-30:none	2013	phl_sales_tax_sector_unclassified	Unclassified	2,891	4,173,867	1.55%								
+sales_sector:2014-06-30:none	2013	phl_sales_tax_sector_subtotal	Subtotal	27,420	239,452,738	88.74%								
+sales_sector:2014-06-30:none	2013	phl_motor_vehicle_sales_tax	Motor Vehicle Sales Tax **1	-	30,390,000	11.26%								
+sales_sector:2014-06-30:none	2013	phl_total_sales_tax	Total Philadelphia Sales Tax		269,842,738	100.00%								
+sales_sector:2014-06-30:none	2013	phl_sales_tax_famis	Total FY13 Sales Tax per FAMIS (Accrual Basis) **2		258,336,586									
+sales_sector:2014-06-30:none	2014	phl_sales_tax_sector_construction	Construction	920	5,357,120	1.93%								
+sales_sector:2014-06-30:none	2014	phl_sales_tax_sector_manufacturing	Manufacturing	1,661	8,932,703	3.22%								
+sales_sector:2014-06-30:none	2014	phl_sales_tax_sector_public_utilities	Public Utilities	67	10,851,898	3.92%								
+sales_sector:2014-06-30:none	2014	phl_sales_tax_sector_telecommunications	Telecommunications	218	20,149,577	7.27%								
+sales_sector:2014-06-30:none	2014	phl_sales_tax_sector_wholesale	Wholesale	1,880	20,712,701	7.47%								
+sales_sector:2014-06-30:none	2014	phl_sales_tax_sector_retail	Total Retail	8,008	81,687,868	29.48%								
+sales_sector:2014-06-30:none	2014	phl_sales_tax_subindustry_furniture_stores	Furniture stores retail	176	3,691,712	1.33%								
+sales_sector:2014-06-30:none	2014	phl_sales_tax_subindustry_appliance_and_electronics_stores	Appliance, other electronics, retail	176	2,788,700	1.01%								
+sales_sector:2014-06-30:none	2014	phl_sales_tax_subindustry_computer_and_software_stores	Computer and software stores, retail	120	4,770,548	1.72%								
+sales_sector:2014-06-30:none	2014	phl_sales_tax_subindustry_home_centers	Home centers, retail	24	7,583,726	2.74%								
+sales_sector:2014-06-30:none	2014	phl_sales_tax_subindustry_supermarkets	Supermarkets, retail	902	5,418,350	1.96%								
+sales_sector:2014-06-30:none	2014	phl_sales_tax_subindustry_convenience_stores	Convenience stores, retail	590	4,657,493	1.68%								
+sales_sector:2014-06-30:none	2014	phl_sales_tax_subindustry_liquor_and_beer_stores	Liquor and beer stores, retail	147	6,688,387	2.41%								
+sales_sector:2014-06-30:none	2014	phl_sales_tax_subindustry_pharmacies	Pharmacies, retail	177	4,087,461	1.47%								
+sales_sector:2014-06-30:none	2014	phl_sales_tax_subindustry_department_stores	Department stores, retail	28	10,240,481	3.70%								
+sales_sector:2014-06-30:none	2014	phl_sales_tax_subindustry_office_supplies_stores	Office supplies stores, retail	60	1,979,784	0.71%								
+sales_sector:2014-06-30:none	2014	phl_sales_tax_subindustry_other_retail	Other retail	5,608	29,781,228	10.75%								
+sales_sector:2014-06-30:none	2014	phl_sales_tax_sector_car_and_truck_rental	Car and truck rental	104	7,401,468	2.67%								
+sales_sector:2014-06-30:none	2014	phl_sales_tax_sector_other_rentals	Rentals except car and truck rentals	540	4,554,141	1.64%								
+sales_sector:2014-06-30:none	2014	phl_sales_tax_sector_repair_services	Repair services	1,289	5,260,564	1.90%								
+sales_sector:2014-06-30:none	2014	phl_sales_tax_sector_other_services	Services other than repair services	3,797	17,996,498	6.49%								
+sales_sector:2014-06-30:none	2014	phl_sales_tax_sector_hotels	Hotels	92	9,276,074	3.35%								
+sales_sector:2014-06-30:none	2014	phl_sales_tax_sector_restaurants_bars_concessionaires_and_caterers	Restaurants, bars, concessionaires and caterers	3,922	35,812,278	12.92%								
+sales_sector:2014-06-30:none	2014	phl_sales_tax_sector_all_other_sectors	All Other Sectors	1,842	12,626,415	4.56%								
+sales_sector:2014-06-30:none	2014	phl_sales_tax_sector_unclassified	Unclassified	3,055	3,688,456	1.33%								
+sales_sector:2014-06-30:none	2014	phl_sales_tax_sector_subtotal	Subtotal	27,394	244,307,761	88.16%								
+sales_sector:2014-06-30:none	2014	phl_motor_vehicle_sales_tax	Motor Vehicle Sales Tax **1	-	$32,823,000	11.84%								
+sales_sector:2014-06-30:none	2014	phl_total_sales_tax	Total Philadelphia Sales Tax		277,130,761	100.00%								
+sales_sector:2014-06-30:none	2014	phl_sales_tax_famis	Total FY14 Sales Tax per FAMIS (Accrual Basis) **2		263,902,806									
+sales_sector:2015-06-30:none	2015	phl_sales_tax_sector_construction	Construction	695	5,843,015	2.14%								
+sales_sector:2015-06-30:none	2015	phl_sales_tax_sector_manufacturing	Manufacturing	1,088	8,962,672	3.29%								
+sales_sector:2015-06-30:none	2015	phl_sales_tax_sector_public_utilities	Public Utilities	53	9,112,258	3.34%								
+sales_sector:2015-06-30:none	2015	phl_sales_tax_sector_telecommunications	Telecommunications	187	19,010,115	6.98%								
+sales_sector:2015-06-30:none	2015	phl_sales_tax_sector_wholesale	Wholesale	1,568	21,849,869	8.02%								
+sales_sector:2015-06-30:none	2015	phl_sales_tax_sector_retail	Total Retail	3,578	80,905,723	29.70%								
+sales_sector:2015-06-30:none	2015	phl_sales_tax_subindustry_furniture_stores	Furniture stores retail	128	4,020,509	1.48%								
+sales_sector:2015-06-30:none	2015	phl_sales_tax_subindustry_appliance_and_electronics_stores	Appliance, other electronics, retail	94	2,766,941	1.02%								
+sales_sector:2015-06-30:none	2015	phl_sales_tax_subindustry_computer_and_software_stores	Computer and software stores, retail	93	4,636,969	1.70%								
+sales_sector:2015-06-30:none	2015	phl_sales_tax_subindustry_home_centers	Home centers, retail	23	8,382,955	3.08%								
+sales_sector:2015-06-30:none	2015	phl_sales_tax_subindustry_supermarkets	Supermarkets, retail	228	5,062,136	1.86%								
+sales_sector:2015-06-30:none	2015	phl_sales_tax_subindustry_convenience_stores	Convenience stores, retail	154	4,026,074	1.48%								
+sales_sector:2015-06-30:none	2015	phl_sales_tax_subindustry_liquor_and_beer_stores	Liquor and beer stores, retail	99	6,563,944	2.41%								
+sales_sector:2015-06-30:none	2015	phl_sales_tax_subindustry_pharmacies	Pharmacies, retail	38	3,863,442	1.42%								
+sales_sector:2015-06-30:none	2015	phl_sales_tax_subindustry_department_stores	Department stores, retail	19	10,226,457	3.75%								
+sales_sector:2015-06-30:none	2015	phl_sales_tax_subindustry_office_supplies_stores	Office supplies stores, retail	42	1,903,074	0.70%								
+sales_sector:2015-06-30:none	2015	phl_sales_tax_subindustry_other_retail	Other retail	2,660	29,453,222	10.81%								
+sales_sector:2015-06-30:none	2015	phl_sales_tax_sector_car_and_truck_rental	Car and truck rental	87	7,698,409	2.83%								
+sales_sector:2015-06-30:none	2015	phl_sales_tax_sector_other_rentals	Rentals except car and truck rentals	385	4,553,050	1.67%								
+sales_sector:2015-06-30:none	2015	phl_sales_tax_sector_repair_services	Repair services	886	5,308,800	1.95%								
+sales_sector:2015-06-30:none	2015	phl_sales_tax_sector_other_services	Services other than repair services	2,203	16,518,774	6.06%								
+sales_sector:2015-06-30:none	2015	phl_sales_tax_sector_hotels	Hotels	89	9,195,607	3.38%								
+sales_sector:2015-06-30:none	2015	phl_sales_tax_sector_restaurants_bars_concessionaires_and_caterers	Restaurants, bars, concessionaires and caterers	2,637	34,502,428	12.66%								
+sales_sector:2015-06-30:none	2015	phl_sales_tax_sector_all_other_sectors	All Other Sectors	1,010	12,466,313	4.58%								
+sales_sector:2015-06-30:none	2015	phl_sales_tax_sector_unclassified	Unclassified	933	710,179	0.26%								
+sales_sector:2015-06-30:none	2015	phl_sales_tax_sector_subtotal	Subtotal	15,399	236,637,212	86.86%								
+sales_sector:2015-06-30:none	2015	phl_motor_vehicle_sales_tax	Motor Vehicle Sales Tax **1	-	$35,806,085	13.14%								
+sales_sector:2015-06-30:none	2015	phl_total_sales_tax	Total Philadelphia Sales Tax		272,443,297	100.00%								
+sales_sector:2015-06-30:none	2015	phl_sales_tax_famis	Total FY15 Sales Tax per FAMIS (Accrual Basis) **2		270,976,516									
+sales_sector:2016-06-30:none	2016	phl_sales_tax_sector_construction	Construction	772	7,151,643	2.49%								
+sales_sector:2016-06-30:none	2016	phl_sales_tax_sector_manufacturing	Manufacturing	1,135	8,254,960	2.87%								
+sales_sector:2016-06-30:none	2016	phl_sales_tax_sector_public_utilities	Public Utilities	57	8,390,502	2.92%								
+sales_sector:2016-06-30:none	2016	phl_sales_tax_sector_telecommunications	Telecommunications	201	18,774,299	6.53%								
+sales_sector:2016-06-30:none	2016	phl_sales_tax_sector_wholesale	Wholesale	1,706	24,290,939	8.44%								
+sales_sector:2016-06-30:none	2016	phl_sales_tax_sector_retail	Total Retail	3,914	83,878,313	29.16%								
+sales_sector:2016-06-30:none	2016	phl_sales_tax_subindustry_furniture_stores	Furniture stores retail	127	4,273,710	1.49%								
+sales_sector:2016-06-30:none	2016	phl_sales_tax_subindustry_appliance_and_electronics_stores	Appliance, other electronics, retail	110	2,623,905	0.91%								
+sales_sector:2016-06-30:none	2016	phl_sales_tax_subindustry_computer_and_software_stores	Computer and software stores, retail	95	5,020,270	1.75%								
+sales_sector:2016-06-30:none	2016	phl_sales_tax_subindustry_home_centers	Home centers, retail	22	8,841,116	3.07%								
+sales_sector:2016-06-30:none	2016	phl_sales_tax_subindustry_supermarkets	Supermarkets, retail	255	4,892,492	1.70%								
+sales_sector:2016-06-30:none	2016	phl_sales_tax_subindustry_convenience_stores	Convenience stores, retail	185	4,229,249	1.47%								
+sales_sector:2016-06-30:none	2016	phl_sales_tax_subindustry_liquor_and_beer_stores	Liquor and beer stores, retail	114	6,706,075	2.33%								
+sales_sector:2016-06-30:none	2016	phl_sales_tax_subindustry_pharmacies	Pharmacies, retail	38	3,839,583	1.33%								
+sales_sector:2016-06-30:none	2016	phl_sales_tax_subindustry_department_stores	Department stores, retail	18	9,338,267	3.25%								
+sales_sector:2016-06-30:none	2016	phl_sales_tax_subindustry_office_supplies_stores	Office supplies stores, retail	40	1,587,149	0.55%								
+sales_sector:2016-06-30:none	2016	phl_sales_tax_subindustry_other_retail	Other retail	2,910	32,526,497	11.31%								
+sales_sector:2016-06-30:none	2016	phl_sales_tax_sector_car_and_truck_rental	Car and truck rental	91	8,167,644	2.84%								
+sales_sector:2016-06-30:none	2016	phl_sales_tax_sector_other_rentals	Rentals except car and truck rentals	410	4,861,893	1.69%								
+sales_sector:2016-06-30:none	2016	phl_sales_tax_sector_repair_services	Repair services	925	5,552,811	1.93%								
+sales_sector:2016-06-30:none	2016	phl_sales_tax_sector_other_services	Services other than repair services	2,444	18,213,468	6.33%								
+sales_sector:2016-06-30:none	2016	phl_sales_tax_sector_hotels	Hotels	85	9,142,810	3.18%								
+sales_sector:2016-06-30:none	2016	phl_sales_tax_sector_restaurants_bars_concessionaires_and_caterers	Restaurants, bars, concessionaires and caterers	2,800	37,504,746	13.04%								
+sales_sector:2016-06-30:none	2016	phl_sales_tax_sector_all_other_sectors	All Other Sectors	1,119	14,063,737	4.89%								
+sales_sector:2016-06-30:none	2016	phl_sales_tax_sector_unclassified	Unclassified	1,358	1,270,512	0.44%								
+sales_sector:2016-06-30:none	2016	phl_sales_tax_sector_subtotal	Subtotal	17,017	249,518,276	86.74%								
+sales_sector:2016-06-30:none	2016	phl_motor_vehicle_sales_tax	Motor Vehicle Sales Tax **1	-	$38,127,602	13.26%								
+sales_sector:2016-06-30:none	2016	phl_total_sales_tax	Total Philadelphia Sales Tax		287,645,878	100.00%								
+sales_sector:2016-06-30:none	2016	phl_sales_tax_famis	Total FY16 Sales Tax per FAMIS (Accrual Basis) **2		294,250,709									
+sales_sector:2017-06-30:none	2017	phl_sales_tax_sector_construction	Construction	811	7,068,524	2.3%	7,151,643	5,843,015	5,357,120	-1.2%	22.4%	9.1%	9.7%	(83,120)
+sales_sector:2017-06-30:none	2017	phl_sales_tax_sector_manufacturing	Manufacturing	1286	9,555,044	3.1%	8,254,960	8,962,672	8,932,703	15.7%	-7.9%	0.3%	2.3%	1,300,084
+sales_sector:2017-06-30:none	2017	phl_sales_tax_sector_public_utilities	Public Utilities	71	9,806,327	3.2%	8,390,502	9,112,258	10,851,898	16.9%	-7.9%	-16.0%	-3.3%	1,415,825
+sales_sector:2017-06-30:none	2017	phl_sales_tax_sector_telecommunications	Telecommunications	225	22,068,353	7.2%	18,774,299	19,010,115	20,149,577	17.5%	-1.2%	-5.7%	3.1%	3,294,054
+sales_sector:2017-06-30:none	2017	phl_sales_tax_sector_wholesale	Wholesale	1799	24,732,979	8.1%	24,290,939	21,849,869	20,712,701	1.8%	11.2%	5.5%	6.1%	442,039
+sales_sector:2017-06-30:none	2017	phl_sales_tax_sector_car_and_truck_rental	Car and truck rental	88	8,569,943	2.8%	8,167,644	7,698,409	7,401,468	4.9%	6.1%	4.0%	5.0%	402,299
+sales_sector:2017-06-30:none	2017	phl_sales_tax_sector_other_rentals	Rentals except car and truck rentals	432	5,377,770	1.8%	4,861,893	4,553,050	4,554,141	10.6%	6.8%	0.0%	5.7%	515,877
+sales_sector:2017-06-30:none	2017	phl_sales_tax_sector_repair_services	Repair services	984	5,880,400	1.9%	5,552,811	5,308,800	5,260,564	5.9%	4.6%	0.9%	3.8%	327,589
+sales_sector:2017-06-30:none	2017	phl_sales_tax_sector_other_services	Services other than repair services	2708	19,480,856	6.4%	18,213,468	16,518,774	17,996,498	7.0%	10.3%	-8.2%	2.7%	1,267,388
+sales_sector:2017-06-30:none	2017	phl_sales_tax_sector_hotels	Hotels	89	10,231,551	3.4%	9,142,810	9,195,607	9,276,074	11.9%	-0.6%	-0.9%	3.3%	1,088,741
+sales_sector:2017-06-30:none	2017	phl_sales_tax_sector_restaurants_bars_concessionaires_and_caterers	Restaurants, bars, concessionaires and caterers	2978	40,533,460	13.3%	37,504,746	34,502,428	35,812,278	8.1%	8.7%	-3.7%	4.2%	3,028,714
+sales_sector:2017-06-30:none	2017	phl_sales_tax_sector_all_other_sectors	All Other Sectors	1213	15,375,457	5.0%	14,063,737	12,466,313	12,626,415	9.3%	12.8%	-1.3%	6.8%	1,311,719
+sales_sector:2017-06-30:none	2017	phl_sales_tax_sector_retail	Total Retail	4068	86,433,765	28.4%	83,878,313	80,905,723	81,687,868	11.2%	3.7%	-1.0%	4.5%	2,555,452
+sales_sector:2017-06-30:none	2017	phl_sales_tax_subindustry_furniture_stores	Furniture stores retail	140	4,160,946	1.4%	4,273,710	4,020,509	3,691,712	-2.7%	6.3%	8.9%	4.1%	(112,765)
+sales_sector:2017-06-30:none	2017	phl_sales_tax_subindustry_appliance_and_electronics_stores	Appliance, other electronics, retail	124	2,450,915	0.8%	2,623,905	2,766,941	2,788,700	-6.6%	-5.2%	-0.8%	-4.2%	(172,990)
+sales_sector:2017-06-30:none	2017	phl_sales_tax_subindustry_computer_and_software_stores	Computer and software stores, retail	102	5,745,257	1.9%	5,020,270	4,636,969	4,770,548	23.5%	8.3%	-2.8%	9.1%	724,986
+sales_sector:2017-06-30:none	2017	phl_sales_tax_subindustry_home_centers	Home centers, retail	23	9,066,800	3.0%	8,841,116	8,382,955	7,583,726	2.6%	5.5%	10.5%	6.1%	225,684
+sales_sector:2017-06-30:none	2017	phl_sales_tax_subindustry_supermarkets	Supermarkets, retail	239	4,906,762	1.6%	4,892,492	5,062,136	5,418,350	5.3%	-3.4%	-6.6%	-1.7%	14,270
+sales_sector:2017-06-30:none	2017	phl_sales_tax_subindustry_convenience_stores	Convenience stores, retail	186	4,518,142	1.5%	4,229,249	4,026,074	4,657,493	7.2%	5.0%	-13.6%	-0.9%	288,893
+sales_sector:2017-06-30:none	2017	phl_sales_tax_subindustry_liquor_and_beer_stores	Liquor and beer stores, retail	126	6,935,684	2.3%	6,706,075	6,563,944	6,688,387	3.4%	2.2%	-1.9%	1.2%	229,609
+sales_sector:2017-06-30:none	2017	phl_sales_tax_subindustry_pharmacies	Pharmacies, retail	38	3,891,345	1.3%	3,839,583	3,863,442	4,087,461	1.3%	-0.6%	-5.5%	-1.6%	51,762
+sales_sector:2017-06-30:none	2017	phl_sales_tax_subindustry_department_stores	Department stores, retail	19	10,460,051	3.4%	9,338,267	10,226,457	10,240,481	12.0%	-8.7%	-0.1%	0.7%	1,121,784
+sales_sector:2017-06-30:none	2017	phl_sales_tax_subindustry_office_supplies_stores	Office supplies stores, retail	42	1,819,252	0.6%	1,587,149	1,903,074	1,979,784	14.5%	-16.6%	-3.9%	-2.8%	232,103
+sales_sector:2017-06-30:none	2017	phl_sales_tax_subindustry_other_retail	Other retail	3029	32,478,611	10.7%	32,526,497	29,453,222	29,781,228	18.6%	10.4%	-1.1%	9.0%	(47,885)
+sales_sector:2017-06-30:none	2017	phl_sales_tax_sector_unclassified	Unclassified	1434	935,113	0.3%	1,270,512	710,179	3,688,456	-26.4%	78.9%	-80.7%	-36.7%	(335,399)
+sales_sector:2017-06-30:none	2017	phl_sales_tax_sector_subtotal	Subtotal	22254	266,049,540	87.4%	249,518,276	236,637,212	244,307,761	6.6%	5.4%	-3.1%	2.9%	16,531,264
+sales_sector:2017-06-30:none	2017	phl_motor_vehicle_sales_tax	Motor Vehicle Sales Tax **1		38,444,000	12.6%	38,127,602	35,806,085	32,823,000	0.8%	6.5%	9.1%	5.4%	316,398
+sales_sector:2017-06-30:none	2017	phl_total_sales_tax	Total Philadelphia Sales Tax		304,493,540	100.0%	287,645,878	272,443,297	277,130,761	5.9%	5.6%	-1.7%	3.2%	16,847,662
+sales_sector:2017-06-30:none	2017	phl_sales_tax_famis	Total FY17 Sales Tax per FAMIS (Accrual Basis) **2		309,017,296		294,250,709	270,976,516	263,902,806	5.0%	8.6%	2.7%	5.4%	14,766,587
+sales_sector:2018-06-30:none	2018	phl_sales_tax_sector_construction	Construction	819	7,084,417	2.2%	7,068,524	7,151,643	5,843,015	0.2%	-1.2%	22.4%	6.6%	15,894
+sales_sector:2018-06-30:none	2018	phl_sales_tax_sector_manufacturing	Manufacturing	1343	10,001,620	3.1%	9,555,044	8,254,960	8,962,672	4.7%	15.7%	-7.9%	3.7%	446,576
+sales_sector:2018-06-30:none	2018	phl_sales_tax_sector_public_utilities	Public Utilities	71	11,275,477	3.5%	9,806,327	8,390,502	9,112,258	15.0%	16.9%	-7.9%	7.4%	1,469,151
+sales_sector:2018-06-30:none	2018	phl_sales_tax_sector_telecommunications	Telecommunications	223	21,337,194	6.7%	22,068,353	18,774,299	19,010,115	-3.3%	17.5%	-1.2%	3.9%	(731,159)
+sales_sector:2018-06-30:none	2018	phl_sales_tax_sector_wholesale	Wholesale	1871	25,816,922	8.1%	24,732,979	24,290,939	21,849,869	4.4%	1.8%	11.2%	5.7%	1,083,943
+sales_sector:2018-06-30:none	2018	phl_sales_tax_sector_car_and_truck_rental	Car and truck rental	92	9,069,465	2.8%	8,569,943	8,167,644	7,698,409	5.8%	4.9%	6.1%	5.6%	499,522
+sales_sector:2018-06-30:none	2018	phl_sales_tax_sector_other_rentals	Rentals except car and truck rentals	422	5,967,776	1.9%	5,377,770	4,861,893	4,553,050	11.0%	10.6%	6.8%	9.4%	590,005
+sales_sector:2018-06-30:none	2018	phl_sales_tax_sector_repair_services	Repair services	980	5,996,920	1.9%	5,880,400	5,552,811	5,308,800	2.0%	5.9%	4.6%	4.1%	116,520
+sales_sector:2018-06-30:none	2018	phl_sales_tax_sector_other_services	Services other than repair services	2851	22,136,605	6.9%	19,480,856	18,213,468	16,518,774	13.6%	7.0%	10.3%	10.2%	2,655,749
+sales_sector:2018-06-30:none	2018	phl_sales_tax_sector_hotels	Hotels	105	10,459,737	3.3%	10,231,551	9,142,810	9,195,607	2.2%	11.9%	-0.6%	4.4%	228,187
+sales_sector:2018-06-30:none	2018	phl_sales_tax_sector_restaurants_bars_concessionaires_and_caterers	Restaurants, bars, concessionaires and caterers	3024	42,624,988	13.4%	40,533,460	37,504,746	34,502,428	5.2%	8.1%	8.7%	7.3%	2,091,528
+sales_sector:2018-06-30:none	2018	phl_sales_tax_sector_all_other_sectors	All Other Sectors	1244	17,619,835	5.5%	15,375,457	14,063,737	12,466,313	14.6%	9.3%	12.8%	12.2%	2,244,379
+sales_sector:2018-06-30:none	2018	phl_sales_tax_sector_retail	Total Retail	4105	91,144,786	28.6%	86,433,765	83,878,313	80,905,723	11.2%	3.7%	-1.0%	4.5%	4,711,020
+sales_sector:2018-06-30:none	2018	phl_sales_tax_subindustry_furniture_stores	Furniture stores retail	140	4,290,334	1.3%	4,160,946	4,273,710	4,020,509	-2.7%	6.3%	8.9%	4.1%	129,388
+sales_sector:2018-06-30:none	2018	phl_sales_tax_subindustry_appliance_and_electronics_stores	Appliance, other electronics, retail	136	2,645,119	0.8%	2,450,915	2,623,905	2,766,941	-6.6%	-5.2%	-0.8%	-4.2%	194,204
+sales_sector:2018-06-30:none	2018	phl_sales_tax_subindustry_computer_and_software_stores	Computer and software stores, retail	97	6,002,813	1.9%	5,745,257	5,020,270	4,636,969	23.5%	8.3%	-2.8%	9.1%	257,556
+sales_sector:2018-06-30:none	2018	phl_sales_tax_subindustry_home_centers	Home centers, retail	18	9,338,358	2.9%	9,066,800	8,841,116	8,382,955	2.6%	5.5%	10.5%	6.1%	271,558
+sales_sector:2018-06-30:none	2018	phl_sales_tax_subindustry_supermarkets	Supermarkets, retail	238	4,905,719	1.5%	4,906,762	4,892,492	5,062,136	5.3%	-3.4%	-6.6%	-1.7%	(1,043)
+sales_sector:2018-06-30:none	2018	phl_sales_tax_subindustry_convenience_stores	Convenience stores, retail	184	4,553,224	1.4%	4,518,142	4,229,249	4,026,074	7.2%	5.0%	-13.6%	-0.9%	35,082
+sales_sector:2018-06-30:none	2018	phl_sales_tax_subindustry_liquor_and_beer_stores	Liquor and beer stores, retail	127	7,197,060	2.3%	6,935,684	6,706,075	6,563,944	3.4%	2.2%	-1.9%	1.2%	261,376
+sales_sector:2018-06-30:none	2018	phl_sales_tax_subindustry_pharmacies	Pharmacies, retail	39	3,849,583	1.2%	3,891,345	3,839,583	3,863,442	1.3%	-0.6%	-5.5%	-1.6%	(41,762)
+sales_sector:2018-06-30:none	2018	phl_sales_tax_subindustry_department_stores	Department stores, retail	21	10,960,210	3.4%	10,460,051	9,338,267	10,226,457	12.0%	-8.7%	-0.1%	0.7%	500,159
+sales_sector:2018-06-30:none	2018	phl_sales_tax_subindustry_office_supplies_stores	Office supplies stores, retail	44	1,699,118	0.5%	1,819,252	1,587,149	1,903,074	14.5%	-16.6%	-3.9%	-2.8%	(120,134)
+sales_sector:2018-06-30:none	2018	phl_sales_tax_subindustry_other_retail	Other retail	3061	35,703,248	11.2%	32,478,611	32,526,497	29,453,222	18.6%	10.4%	-1.1%	9.0%	3,224,636
+sales_sector:2018-06-30:none	2018	phl_sales_tax_sector_unclassified	Unclassified	1659	1,138,323	0.4%	935,113	1,270,512	710,179	21.7%	-26.4%	78.9%	17.0%	203,210
+sales_sector:2018-06-30:none	2018	phl_sales_tax_sector_subtotal	Subtotal	22914	281,674,065	88.3%	266,049,540	249,518,276	236,637,212	5.9%	6.6%	5.4%	6.0%	15,624,524
+sales_sector:2018-06-30:none	2018	phl_motor_vehicle_sales_tax	Motor Vehicle Sales Tax **1		37,386,667	11.7%	38,444,000	38,127,602	35,806,085	-2.8%	0.8%	6.5%	1.5%	(1,057,333)
+sales_sector:2018-06-30:none	2018	phl_total_sales_tax	Total Philadelphia Sales Tax		319,060,731	100.0%	304,493,540	287,645,878	272,443,297	4.8%	5.9%	5.6%	5.4%	14,567,191
+sales_sector:2018-06-30:none	2018	phl_sales_tax_famis	Total FY17 Sales Tax per FAMIS (Accrual Basis) **2		318,819,875		309,017,296	294,250,709	270,976,516	3.2%	5.0%	8.6%	5.6%	9,802,579
+sales_sector:2020-06-30:none	2020	phl_sales_tax_sector_construction	Construction	880	8,127,422	2.6%	7,549,540	7,084,417	7,068,524	7.7%	6.6%	0.2%	4.8%	577,881
+sales_sector:2020-06-30:none	2020	phl_sales_tax_sector_manufacturing	Manufacturing	1,534	8,752,633	2.8%	10,316,162	10,001,620	9,542,387	-15.2%	3.1%	4.8%	-2.8%	(1,563,529)
+sales_sector:2020-06-30:none	2020	phl_sales_tax_sector_public_utilities	Public Utilities	68	10,163,227	3.2%	11,043,555	11,275,477	9,806,030	-8.0%	-2.1%	15.0%	1.2%	(880,328)
+sales_sector:2020-06-30:none	2020	phl_sales_tax_sector_telecommunications	Telecommunications	233	15,217,548	4.8%	19,769,830	21,337,194	22,061,211	-23.0%	-7.3%	-3.3%	-11.6%	(4,552,282)
+sales_sector:2020-06-30:none	2020	phl_sales_tax_sector_wholesale	Wholesale	2,125	25,551,096	8.1%	27,212,911	25,816,577	24,714,724	-6.1%	5.4%	4.5%	1.1%	(1,661,815)
+sales_sector:2020-06-30:none	2020	phl_sales_tax_sector_delivery_couriers	Delivery/couriers	11	3,750,962	1.2%	2,088,850	138,567	148,644	79.6%	1407.5%	-6.8%	193.3%	1,662,112
+sales_sector:2020-06-30:none	2020	phl_sales_tax_sector_car_and_truck_rental	Car and truck rental	92	9,032,457	2.9%	9,613,251	9,069,465	8,569,943	-6.0%	6.0%	5.8%	1.8%	(580,794)
+sales_sector:2020-06-30:none	2020	phl_sales_tax_sector_other_rentals	Rentals except car and truck rentals	441	6,222,784	2.0%	6,621,012	5,967,776	5,375,533	-6.0%	10.9%	11.0%	5.0%	(398,227)
+sales_sector:2020-06-30:none	2020	phl_sales_tax_sector_repair_services	Repair services	963	5,825,373	1.8%	6,171,974	5,996,920	5,880,400	-5.6%	2.9%	2.0%	-0.3%	(346,601)
+sales_sector:2020-06-30:none	2020	phl_sales_tax_sector_other_services	Services other than repair services	3,196	25,643,836	8.1%	24,712,140	22,136,605	19,409,781	3.8%	11.6%	14.0%	9.7%	931,696
+sales_sector:2020-06-30:none	2020	phl_sales_tax_sector_hotels	Hotels	101	7,573,820	2.4%	10,666,750	10,459,737	10,231,551	-29.0%	2.0%	2.2%	-9.5%	(3,092,930)
+sales_sector:2020-06-30:none	2020	phl_sales_tax_sector_restaurants_bars_concessionaires_and_caterers	Restaurants, bars, concessionaires and caterers	3,105	37,163,779	11.7%	44,199,126	42,624,988	40,526,443	-15.9%	3.7%	5.2%	-2.8%	(7,035,347)
+sales_sector:2020-06-30:none	2020	phl_sales_tax_sector_all_other_sectors	All Other Sectors	1,439	19,655,498	6.2%	19,835,504	17,481,268	15,186,302	-0.9%	13.5%	15.1%	9.0%	(180,006)
+sales_sector:2020-06-30:none	2020	phl_sales_tax_sector_retail	Total Retail	4,262	94,819,642	29.9%	95,845,441	91,144,786	86,417,845	-1.1%	5.2%	5.5%	3.1%	(1,025,800)
+sales_sector:2020-06-30:none	2020	phl_sales_tax_subindustry_furniture_stores	Furniture stores retail	148	3,792,959	1.2%	4,418,173	4,290,334	4,159,160	-14.2%	3.0%	3.2%	-3.0%	(625,214)
+sales_sector:2020-06-30:none	2020	phl_sales_tax_subindustry_appliance_and_electronics_stores	Appliance, other electronics, retail	103	2,416,040	0.8%	2,800,544	2,645,119	2,450,915	-13.7%	5.9%	7.9%	-0.5%	(384,504)
+sales_sector:2020-06-30:none	2020	phl_sales_tax_subindustry_computer_and_software_stores	Computer and software stores, retail	74	6,996,528	2.2%	6,795,308	6,002,813	5,745,257	3.0%	13.2%	4.5%	6.8%	201,220
+sales_sector:2020-06-30:none	2020	phl_sales_tax_subindustry_home_centers	Home centers, retail	23	10,062,116	3.2%	9,903,253	9,338,358	9,066,800	1.6%	6.0%	3.0%	3.5%	158,862
+sales_sector:2020-06-30:none	2020	phl_sales_tax_subindustry_supermarkets	Supermarkets, retail	236	5,452,867	1.7%	5,114,271	4,905,719	4,906,762	6.6%	4.3%	0.0%	3.6%	338,597
+sales_sector:2020-06-30:none	2020	phl_sales_tax_subindustry_convenience_stores	Convenience stores, retail	221	4,748,447	1.5%	5,224,370	4,553,224	4,518,142	-9.1%	14.7%	0.8%	1.7%	(475,922)
+sales_sector:2020-06-30:none	2020	phl_sales_tax_subindustry_liquor_and_beer_stores	Liquor and beer stores, retail	130	6,579,066	2.1%	7,402,205	7,197,060	6,935,684	-11.1%	2.9%	3.8%	-1.7%	(823,139)
+sales_sector:2020-06-30:none	2020	phl_sales_tax_subindustry_pharmacies	Pharmacies, retail	37	3,453,697	1.1%	3,695,587	3,849,583	3,891,345	-6.5%	-4.0%	-1.1%	-3.9%	(241,890)
+sales_sector:2020-06-30:none	2020	phl_sales_tax_subindustry_department_stores	Department stores, retail	23	11,571,213	3.7%	11,314,611	10,960,210	10,460,051	2.3%	3.2%	4.8%	3.4%	256,602
+sales_sector:2020-06-30:none	2020	phl_sales_tax_subindustry_office_supplies_stores	Office supplies stores, retail	42	1,461,537	0.5%	1,626,082	1,699,118	1,817,668	-10.1%	-4.3%	-6.5%	-7.0%	(164,545)
+sales_sector:2020-06-30:none	2020	phl_sales_tax_subindustry_online_retailers	Online retailers	84	4,244,587	1.3%	2,859,237	1,999,084	1,311,519	48.5%	43.0%	52.4%	47.9%	1,385,350
+sales_sector:2020-06-30:none	2020	phl_sales_tax_subindustry_other_retail	Other retail	3,141	34,040,584	10.8%	34,691,800	33,704,164	31,154,543	-1.9%	2.9%	8.2%	3.0%	(651,216)
+sales_sector:2020-06-30:none	2020	phl_sales_tax_sector_unclassified	Unclassified	2,636	2,154,541	0.7%	1,398,879	1,138,667	1,110,233	54.0%	22.9%	2.6%	24.7%	755,661
+sales_sector:2020-06-30:none	2020	phl_sales_tax_sector_subtotal	Subtotal	25,348	279,654,616	88.3%	297,044,925	281,674,065	266,049,550	-5.9%	5.5%	5.9%	1.7%	(17,390,308)
+sales_sector:2020-06-30:none	2020	phl_motor_vehicle_sales_tax	Motor Vehicle Sales Tax **1		37,000,000	11.7%	41,000,000	37,386,667	38,444,000	-9.8%	9.7%	-2.8%	-1.3%	(4,000,000)
+sales_sector:2020-06-30:none	2020	phl_total_sales_tax	Total Philadelphia Sales Tax		316,654,616	100.0%	338,044,925	319,060,731	304,493,550	-6.3%	6.0%	4.8%	1.3%	(21,390,308)
+sales_sector:2020-06-30:none	2020	phl_sales_tax_famis	Total FY17 Sales Tax per FAMIS (Accrual Basis) **2		324,602,023		345,053,859	318,819,875	309,017,296	-5.9%	8.2%	3.2%	1.7%	(20,451,836)

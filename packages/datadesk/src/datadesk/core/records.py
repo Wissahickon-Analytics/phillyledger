@@ -859,7 +859,9 @@ def lane_box(page: CutPage, row: Row, column: str) -> Box | None:
 
 
 def blank_cells(
-    table: Table, notes: Sequence[EditionNote]
+    table: Table,
+    notes: Sequence[EditionNote],
+    unprinted: frozenset[tuple[RowKey, str]] = frozenset(),
 ) -> tuple[tuple[Finding, ...], frozenset[str]]:
     """Return a BLOCK blank_cell finding for each value cell that prints no word, unless noted.
 
@@ -869,7 +871,9 @@ def blank_cells(
     as `label_printed` gives it, and its column. QPOS-Q21: the FY2010 scans print twelve truly
     blank variance cells. A heading row holds no value to add (`RowKind.HEADING`), so its cells
     are never blank cells, and nor is a cell of a column that the table declares sparse, which
-    prints a value on some rows alone (fact 12 of ``docs/plans/step-08.md``).
+    prints a value on some rows alone (fact 12 of ``docs/plans/step-08.md``). `unprinted` names
+    the row and column of each other cell that no page of the table prints, such as the count of
+    a sales report's Motor Vehicle Sales Tax (BSALES-Q38), and such a cell is no finding.
 
     A note that names a row excuses that row alone. A note that names none excuses the cell
     only where the page prints the label on one row of the table. Where it prints the label on
@@ -896,6 +900,8 @@ def blank_cells(
             continue
         for column, cell in zip(table.columns, row.cells, strict=True):
             if not (column.printed and isinstance(cell, Blank)) or column.density is Density.SPARSE:
+                continue
+            if (row.key, column.name) in unprinted:
                 continue
             label = label_printed(row.label)
             times = printed_on[(row.page, label)]

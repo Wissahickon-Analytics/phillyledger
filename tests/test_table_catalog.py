@@ -79,6 +79,7 @@ OTHER = ((Dim.FUND, "phl_fund_other"),)
 EVERY_FUND = ((Dim.FUND, ALL),)
 ANY_ROW = RowKey.of(row="any")
 UNDATED = "over_under reads columns of more than one period and names none to date it"
+INSTANCE_PARTS = {"birt_sector": "tax_year", "sales_sector": "fiscal_year"}
 Declared = tuple[RowKey, RowKind]
 
 
@@ -106,6 +107,13 @@ def cutoff(version: DocumentVersion, table: str, months: int) -> EditionNote:
     )
 
 
+def table_of(table: TableEntry, version: DocumentVersion) -> TableId:
+    """Return the id of the table on the first page of an edition."""
+    part = INSTANCE_PARTS.get(table.name)
+    year = str(version.edition.period.end.year)
+    return TableId(table.name, () if part is None else ((part, year),))
+
+
 def scopes(table: TableEntry, era: Era) -> Iterator[Scope]:
     every = frozenset(column.name for column in era.columns)
     optional = [column.name for column in era.columns if column.presence is Presence.OPTIONAL]
@@ -113,7 +121,7 @@ def scopes(table: TableEntry, era: Era) -> Iterator[Scope]:
     for version in edition_versions(table, era):
         for notes in ((), (cutoff(version, table.name, -1),), (cutoff(version, table.name, 1),)):
             for printed in printed_sets:
-                yield scope_for(version, TableId(table.name), printed, notes)[0]
+                yield scope_for(version, table_of(table, version), printed, notes)[0]
 
 
 def scope_of(table: TableEntry, end: str) -> Scope:
@@ -428,6 +436,10 @@ def test_every_table_of_the_catalog_keeps_the_catalog_rules() -> None:
         "bib_history",
         "collections_city",
         "collections_school",
+        "birt_sector",
+        "sales_sector",
+        "wage_residency_summary",
+        "wage_residency_detail",
     ]
     for table in TABLES:
         assert catalog_problems(table, fund_ids()) == [], table.name
@@ -466,6 +478,13 @@ def test_two_columns_of_one_table_never_share_a_description() -> None:
         ("collections_city", "june_close"),
         ("collections_school", "ordinary"),
         ("collections_school", "june_close"),
+        ("birt_sector", "two_halves"),
+        ("sales_sector", "three"),
+        ("sales_sector", "eleven"),
+        ("wage_residency_summary", "first"),
+        ("wage_residency_summary", "rolling"),
+        ("wage_residency_detail", "first"),
+        ("wage_residency_detail", "rolling"),
     }
 
 

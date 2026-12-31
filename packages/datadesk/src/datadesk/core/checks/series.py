@@ -1,11 +1,11 @@
 """Checks across editions: two editions that print one fact should print one value.
 
 The first relation, `same_subject_agrees`, groups the printed cells of a dataset's editions by
-table, instance, row key and `Subject`, which leaves the window out, so a year-end actual meets
-the next year's prior-year column (design section 6.4). Each later edition's cell is compared
-with the cell of the earliest edition that prints the subject. Comparing each edition with the
-one before it would hide a restatement that later editions repeat: on Table P-1 it gives 4 of
-the 16 known differences, where the earliest edition gives all 16.
+the `series_of` their table, row key and `Subject`, which leaves the window out, so a year-end
+actual meets the next year's prior-year column (design section 6.4). Each later edition's cell is
+compared with the cell of the earliest edition that prints the subject. Comparing each edition
+with the one before it would hide a restatement that later editions repeat: on Table P-1 it gives
+4 of the 16 known differences, where the earliest edition gives all 16.
 
 Only facts that do not move are compared: actuals, and the adopted and proposed budgets. A
 projection, a target or a revised budget is restated by each edition on purpose, so comparing
@@ -34,7 +34,7 @@ from datadesk.core.checks.run import CheckedEdition
 from datadesk.core.domain import DocumentVersion
 from datadesk.core.measures import Subject, measure_for, scope_for, subject_of
 from datadesk.core.records import EditionNote
-from datadesk.core.tables.catalog import entry
+from datadesk.core.tables.catalog import entry, series_of
 from datadesk.core.vocab import Kind, Version
 
 RELATION = "same_subject_agrees"
@@ -255,19 +255,20 @@ def _same_subjects(
         rounding[(version, table.id)] = declared.default_tolerance
         for row, column, cell, subject in fixed_cells(version, table, notes):
             if isinstance(cell, Amount):
-                found.setdefault((table.id, row.key, subject), []).append((version, table, column))
+                line = (series_of(table.id), row.key, subject)
+                found.setdefault(line, []).append((version, table, column))
     pairs: list[_Pair] = []
-    for (table_id, row_key, subject), cells in found.items():
+    for (_, row_key, subject), cells in found.items():
         (earlier, first, earlier_column), *later_cells = cells
-        right = (FileCellSel(earlier.sha256, table_id, row_key, earlier_column),)
+        right = (FileCellSel(earlier.sha256, first.id, row_key, earlier_column),)
         for later, table, column in later_cells:
             if later.sha256 == earlier.sha256:
                 continue
             check = CellsEqual(
                 RELATION,
-                (FileCellSel(later.sha256, table_id, row_key, column),),
+                (FileCellSel(later.sha256, table.id, row_key, column),),
                 right,
-                rounding[(later, table_id)],
+                rounding[(later, table.id)],
                 Severity.WARN,
             )
             pairs.append(_Pair(subject, earlier, later, (first, table), check))

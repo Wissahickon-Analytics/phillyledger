@@ -15,7 +15,7 @@ Every session reads this file first, so it stays short.
 | 7 | Older QCMR positions | check passed; release `2026.12.11` was published on December 11, 2026, release `2026.12.12`, which adds FY2008 Q2, on December 12, 2026, and release `2026.12.15`, which gives its 40 blank cells their values, on December 15, 2026 | `step-07/a-archive`, `step-07/b-reader`, `step-07/c-text-editions`, `step-07/d-ocr`, `step-07/e-ocr-pages`, `step-07/f-scans`, `step-07/g-acks`, `step-07/h-names`, `step-07/i-release` | December 11, 2026, head `dafef61`, run 48902311527 |
 | 8 | Cash, O-2, O-3, `suggest` | check passed, without the two parts that decision 43 moved to the FY2007 reports and decision 65 retired, and with the five FY2008 gates that decision 48 held, of which one still stops (Table O-2 of FY2008 Q1); the stack landed on December 21, 2026, and release `2026.12.21`, the first with the three tables, was published the same day | `step-08/a-checks`, `step-08/b-obligations`, `step-08/c-personal-services`, `step-08/d-cash`, `step-08/e-series`, `step-08/f-ocr`, `step-08/g-scans`, `step-08/h-scans-o3`, `step-08/h2-fy2010-q4-cash`, `step-08/i-names`, `step-08/j-release`, `step-08/n-fy2008-cash`, `step-08/o-untested-readings`, `step-08/p-o3-fy2008-q1` | December 20, 2026, head `7b83101`, run 50720274371 |
 | 9 | Monthly City and School collections | check passed; release `2026.12.31` adds both tables | `step-09/a-plan`, `step-09/b-archive`, `step-09/c-cut`, `step-09/d-city`, `step-09/e-school` | December 30, 2026, pull requests 145, 146, 147 and 148 |
-| 10 | Five tax families | in build | `step-10/a-plan`, `step-10/b-archive` | |
+| 10 | Five tax families | in build | `step-10/a-plan`, `step-10/b-archive`, `step-10/c-years` | |
 | 11 | Budget in Brief | not passed; one of its four tables, the obligation history, is in release `2026.12.14`, published on December 14, 2026 (`docs/plans/bib-obligation-history.md`) | | |
 | 12 | Supplemental reports, one statement at a time | not started | | |
 | 13 | `watch`, the reader, first full release | not started | | |
@@ -1047,3 +1047,13 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
 - **The School table against its estimate** (December 30, 2026, S9-E). `collections_school.py` holds
   142 lines (estimate 120). `read_statement` came out of `collections_city.py`, which holds 214
   (from 276), and into `collections_common.py`, which holds 363 (from 298).
+- **BIRT and sales against their estimates** (December 30, 2026, S10-C). `core/tables/birt.py`
+  holds 88 lines (estimate 110), `sales.py` 158 (100), most of them the eleven columns and their
+  measures, and `common.py` 151 (59) with `read_annual`.
+- **Twenty sums of BIRT and residency have an acknowledgment** (December 30, 2026, S10-C): the 19 of
+  fact 14 of `docs/plans/step-10.md` for those two, and the blank total of accounts of 2022. Two
+  blind reads by `gpt-6.3-astra` gave each operand as the words do. Every sum of the sales reports
+  passes.
+- **Wage tax by residency against its estimate** (December 30, 2026, S10-C).
+  `core/tables/wage_residency.py` holds 229 lines (estimate 110): two tables with their own
+  eras, measures and checks.

@@ -36,3 +36,102 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   what page 1 prints, read from the drawn page.
   `test_the_scanned_wage_report_needs_the_record_that_gives_it_to_ocr` in `core/test_fetch.py`. Design
   section 6.3.
+- **A `$` opens the cell of the value after it** (December 30, 2026, S10-C, F015). The plan says a
+  `$` between two amounts ends no run. That alone put the `$` of `75 $ 3,035,468` in the cell of
+  the 75, since the two stand closer than the line is high, as 1,496 `$` of realty transfer and
+  207 of sales do. So a `$` also starts a new cell, and the next value joins it however far off it
+  stands. The 878 parses of the ten released tables are equal with the old rule and the new one.
+  `test_a_dollar_word_between_amounts_keeps_the_run` in
+  `packages/checkedtables/tests/test_lines.py`. Design section 3.1.
+- **The row bound to the innermost open block wins its label** (December 30, 2026, S10-C, F030).
+  `RowDef` keeps its fields. `within` already bound a part to its block, and what was missing is
+  that the sector of the same name must not match inside it. Before this such a line always
+  blocked as `ambiguous_row`, so no released row can change.
+  `test_a_row_bound_to_its_block_matches_only_there` in
+  `packages/checkedtables/tests/test_rows.py`. Design section 3.1.
+- **Two policies choose one edition for a whole period** (December 30, 2026, S10-C). The rule of
+  section 6.4 did not say whether a line that the chosen report lacks may come from another. It may
+  not, so a year's lines and their total come from one report. `CURRENT_COLUMN` needs to know which
+  column is a report's own, and the sales file of FY2010 to FY2014 binds five reports in one
+  edition, so the edition's period cannot say. A table's own columns are those of the latest year
+  it prints in the window. `select_canonical` takes `listed_at` and `series_of` as parameters with
+  defaults, so no existing test changed. `tests/test_tax_vintages.py`. Design sections 2.2, 3.2
+  and 6.4.
+- **A table may be missing from a file, and may change its id between editions** (December 30, 2026,
+  S10-C). `TableEntry.printed_on` and `TableEntry.series_id`, both None for every released table.
+  `test_a_page_whose_title_names_a_table_that_no_parsed_table_holds_blocks` in
+  `packages/datadesk/tests/core/test_check_run.py` and
+  `test_tables_of_one_series_are_compared_though_each_edition_names_its_own` in
+  `tests/test_series_checks.py`. Design sections 2.2 and 3.2.
+- **BIRT and sales are read by one function** (December 30, 2026, S10-C). Both print one table on
+  each page and must print each year of their title once, so `read_annual` of
+  `core/tables/common.py` cuts, matches and assembles a page and holds the years, and each table's
+  module gives it an `AnnualTable`. `tests/test_sector_taxes.py`. Design sections 5.2 and 12.
+- **The first column of a yearly tax page starts where the labels end** (December 30, 2026, S10-C).
+  `caption_printed` lost words that the page prints over ten columns, such as the `#` of
+  `# Entities`. Section 2.1 asks that a column's regex match on the first printed line of its
+  caption, and several matched a later one. The `#` stands up to 47 points left of the numbers that
+  give the first lane, so `lanes_from_labels` starts that lane at the end of the widest label. No
+  word changes its cell. The box of a blank cell is its lane's, so it starts further left on 39 rows
+  that print no count. The growth rates of sales take the heading over them as their group.
+  `test_each_fixture_page_cuts_the_cells_of_its_labeled_file` in `tests/test_sector_taxes.py` and in
+  `tests/test_wage_residency.py`. Design section 5.2.
+- **The right half of a BIRT page is optional** (December 30, 2026, S10-C, BSALES-Q54). The table of
+  eras gave `two_halves` no optional column. The files of 2008 to 2018, 2009 to 2019 and 2018 to 2022
+  hold an odd count of years, and the last page of each prints one half. `COLUMNS` of
+  `tests/test_sector_taxes.py` holds a page of each kind to its columns. Design section 6.1.
+- **The right half of a BIRT page of one year reads the left half in its row sum** (December 30,
+  2026, S10-C). `taxes_add_to_total_prior` finds no column on the last page of three files, and a
+  declared sum that reads nothing stops the gate. An era for each kind of page would give one file
+  two check sets of one table name, which `run_checks` refuses. So each operand is a
+  `FirstPresent` of the right column and the left one, and on such a page the sum repeats
+  `taxes_add_to_total`. `test_each_fixture_page_passes_its_sums_with_no_finding` in
+  `tests/test_sector_taxes.py`.
+- **`datadesk acks migrate` moves no record of the tax families** (December 30, 2026, S10-C).
+  `load_legacy_acks` refuses their old file, `config/layouts/collections-tax-details.yml`, as
+  `legacy_bad_value`: it finds no fiscal quarter and no month in the id
+  `collections_wage_tax_residency_2020_12`. No clause asks for a change to that shared loader. Each
+  acknowledgment is written from the failure of the new check, and `docs/evidence/step-10/acks.tsv`
+  lists each of the 14 old records beside the failure that has its residual. Design section 8.4.
+- **A table may name the cells that no page prints** (December 30, 2026, S10-C, BSALES-Q38). No
+  sales page prints a count of entities on the total or the FAMIS line, or a share on the FAMIS
+  line, and 10 of 14 leave the count of the Motor Vehicle Sales Tax empty. `blank_cells` stopped
+  each one. A `BLANK_CELL` note for each would be 52 records, and a sparse column would hide a
+  count that the words miss, which no sum reads. `test_a_page_that_loses_a_count_blocks` in
+  `tests/test_sector_taxes.py`. Design section 3.2.
+- **The FAMIS percent line is below the body** (December 30, 2026, S10-C, BSALES-Q32). The plan
+  withholds its row. Its percents stand in the columns of dollars, where the lexer refuses them,
+  so to read a row that nothing publishes would open those columns to a percent. No check reads
+  the line, and the old release held none of it.
+- **The growth rates of 24 sales lines do not follow from the tax beside them** (December 30, 2026,
+  S10-C, a choice of the build). On Total Retail and its 11 store types the report of FY2018
+  prints the 48 rates of FY2017's report again, and 12 rates of FY2017's own report miss its tax
+  columns. The kit has no relation for a growth (section 17), so no check says so. They are
+  published as printed, with a note of the dataset. The other choice is to withhold the 60 cells.
+- **Residency is two tables with a parse each, and does not use `read_annual`** (December 30, 2026,
+  S10-C). Each page names every year of its file, and `read_annual` gives a page one year. The year
+  of a column is part of its name, as of the edition's newest year, and the years printed over the
+  columns are held to it. `test_a_page_whose_columns_are_of_other_years_blocks` in
+  `tests/test_wage_residency.py`. Design section 6.1.
+- **A page that is not the summary is held to the detail's columns** (December 30, 2026, S10-C,
+  WAGE-Q51, Q54). The titles say no more than that one page is the Summary Page, so a page of a
+  title not yet seen blocks and is not passed over. The 2023 file has no other page, so it passes
+  with its summary alone. `test_the_2023_report_of_residency_passes_with_its_summary_alone` and
+  `test_the_2022_report_of_residency_blocks_when_its_detail_page_gives_no_table` in
+  `packages/datadesk/tests/core/test_check_run.py`. Design sections 6.1 and 13.
+- **A difference may name a part of its operands** (December 30, 2026, S10-C, call 12). The summary
+  prints the change in the nonresident dollars and no nonresident dollars, so the column is a
+  difference of the combined tax with `dims` of nonresident. `Derived.dims` was for shares alone.
+  `test_a_change_of_the_summary_is_a_part_of_the_change_in_the_combined_total` in
+  `tests/test_wage_residency.py`. Design section 2.2.
+- **The changes of a share are checked** (December 30, 2026, S10-C). Section 17.3 counted eight
+  columns of the residency summary that no relation reads. `RowDifference` reads four of them, to
+  a tenth of a point and rounding, and all 742 pass. The four changes in dollars stay unchecked.
+  Design section 17.3.
+- **A share of the detail that is not the ratio of its dollars is reported and does not hold the
+  edition** (December 30, 2026, S10-C, a choice of the build). On two industry lines the shares of
+  2020 are up to 0.2 points from the dollars beside them, in all three files that print them: 12
+  cells. The `Ratio` runs at `WARN`, as that of `collections_city` does. The other choice is
+  `BLOCK` with 12 more acknowledgments, which the plan does not count. A note of the dataset names
+  the two lines. `test_the_shares_of_two_lines_of_2020_are_not_those_of_their_dollars` in
+  `tests/test_wage_residency.py`.

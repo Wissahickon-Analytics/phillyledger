@@ -1,0 +1,35 @@
+[[acknowledgment]]
+id = "birt-sector-2019-total-of-2016"
+kind = "source_arithmetic"
+root = "birt-sector-total-of-2016"
+reason = "On page 2, Real Estate prints a total of 57,999,812 for tax year 2016, and its net income and gross receipts taxes add to 57,957,399. The Total line prints 422,299,725 where the two add to 422,257,312, and each is 42,413 over its parts."
+reviewed_by = "S10-C"
+reviewed_on = 2026-12-30
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "e022c852cafd79ac016d66c533b8797fc06d059b4a9f4121e3c2f80cd17e9ee7"
+  check = "taxes_add_to_total_prior"
+  table = "birt_sector|tax_year=2017"
+  row = "line=total"
+  column = "total_prior"
+  residual = "42413"
+  page = 2
+  operands = [
+    ["birt_sector|tax_year=2017", "line=total", "total_prior", "422299725"],
+    ["birt_sector|tax_year=2017", "line=total", "gross_receipts_prior", "113616983"],
+    ["birt_sector|tax_year=2017", "line=total", "net_income_prior", "308640329"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "e022c852cafd79ac016d66c533b8797fc06d059b4a9f4121e3c2f80cd17e9ee7"
+  check = "taxes_add_to_total_prior"
+  table = "birt_sector|tax_year=2017"
+  row = "sector=real_estate"
+  column = "total_prior"
+  residual = "42413"
+  page = 2
+  operands = [
+    ["birt_sector|tax_year=2017", "sector=real_estate", "total_prior", "57999812"],
+    ["birt_sector|tax_year=2017", "sector=real_estate", "gross_receipts_prior", "7290348"],
+    ["birt_sector|tax_year=2017", "sector=real_estate", "net_income_prior", "50667051"],
+  ]

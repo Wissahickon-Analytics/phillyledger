@@ -1,0 +1,151 @@
+[[acknowledgment]]
+id = "wage-residency-2021-combined-of-2019"
+kind = "source_arithmetic"
+root = "wage-residency-combined-of-2019"
+reason = "On pages 1 and 2, the Total line prints 2,095,224,215 as the tax of 2019. Its 22 industry lines add to 2,095,224,663, which is 448 more."
+reviewed_by = "S10-C"
+reviewed_on = 2026-12-30
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "549f38c7c187baee101acbdac267cc94f726d21ee524c77ec5ea22010dc2a6f9"
+  check = "lines_add_up"
+  table = "wage_residency_detail"
+  row = "line=total"
+  column = "combined_prior2"
+  residual = "-448"
+  page = 2
+  operands = [
+    ["wage_residency_detail", "line=total", "combined_prior2", "2095224215"],
+    ["wage_residency_detail", "industry=arts_entertainment_and_other_recreation", "combined_prior2", "17163568"],
+    ["wage_residency_detail", "industry=banking_and_credit_unions", "combined_prior2", "39979272"],
+    ["wage_residency_detail", "industry=construction", "combined_prior2", "72880062"],
+    ["wage_residency_detail", "industry=education", "combined_prior2", "198021330"],
+    ["wage_residency_detail", "industry=government", "combined_prior2", "223055664"],
+    ["wage_residency_detail", "industry=health_and_social_services", "combined_prior2", "445761142"],
+    ["wage_residency_detail", "industry=hotels", "combined_prior2", "12351413"],
+    ["wage_residency_detail", "industry=insurance", "combined_prior2", "69944467"],
+    ["wage_residency_detail", "industry=manufacturing", "combined_prior2", "119402291"],
+    ["wage_residency_detail", "industry=other_sectors", "combined_prior2", "153105094"],
+    ["wage_residency_detail", "industry=professional_services", "combined_prior2", "249051881"],
+    ["wage_residency_detail", "industry=public_utilities", "combined_prior2", "15441743"],
+    ["wage_residency_detail", "industry=publishing_broadcasting_and_other_information", "combined_prior2", "29062085"],
+    ["wage_residency_detail", "industry=real_estate_rental_and_leasing", "combined_prior2", "31195566"],
+    ["wage_residency_detail", "industry=restaurants", "combined_prior2", "58977706"],
+    ["wage_residency_detail", "industry=retail_trade", "combined_prior2", "101729914"],
+    ["wage_residency_detail", "industry=securities_financial_investments", "combined_prior2", "56314705"],
+    ["wage_residency_detail", "industry=sport_teams", "combined_prior2", "25759864"],
+    ["wage_residency_detail", "industry=telecommunication", "combined_prior2", "59418714"],
+    ["wage_residency_detail", "industry=transportation_and_warehousing", "combined_prior2", "72102406"],
+    ["wage_residency_detail", "industry=unclassified", "combined_prior2", "1118575"],
+    ["wage_residency_detail", "industry=wholesale_trade", "combined_prior2", "43387201"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "549f38c7c187baee101acbdac267cc94f726d21ee524c77ec5ea22010dc2a6f9"
+  check = "lines_add_up"
+  table = "wage_residency_summary"
+  row = "line=total"
+  column = "combined_prior2"
+  residual = "-448"
+  page = 1
+  operands = [
+    ["wage_residency_summary", "line=total", "combined_prior2", "2095224215"],
+    ["wage_residency_summary", "industry=arts_entertainment_and_other_recreation", "combined_prior2", "17163568"],
+    ["wage_residency_summary", "industry=banking_and_credit_unions", "combined_prior2", "39979272"],
+    ["wage_residency_summary", "industry=construction", "combined_prior2", "72880062"],
+    ["wage_residency_summary", "industry=education", "combined_prior2", "198021330"],
+    ["wage_residency_summary", "industry=government", "combined_prior2", "223055664"],
+    ["wage_residency_summary", "industry=health_and_social_services", "combined_prior2", "445761142"],
+    ["wage_residency_summary", "industry=hotels", "combined_prior2", "12351413"],
+    ["wage_residency_summary", "industry=insurance", "combined_prior2", "69944467"],
+    ["wage_residency_summary", "industry=manufacturing", "combined_prior2", "119402291"],
+    ["wage_residency_summary", "industry=other_sectors", "combined_prior2", "153105094"],
+    ["wage_residency_summary", "industry=professional_services", "combined_prior2", "249051881"],
+    ["wage_residency_summary", "industry=public_utilities", "combined_prior2", "15441743"],
+    ["wage_residency_summary", "industry=publishing_broadcasting_and_other_information", "combined_prior2", "29062085"],
+    ["wage_residency_summary", "industry=real_estate_rental_and_leasing", "combined_prior2", "31195566"],
+    ["wage_residency_summary", "industry=restaurants", "combined_prior2", "58977706"],
+    ["wage_residency_summary", "industry=retail_trade", "combined_prior2", "101729914"],
+    ["wage_residency_summary", "industry=securities_financial_investments", "combined_prior2", "56314705"],
+    ["wage_residency_summary", "industry=sport_teams", "combined_prior2", "25759864"],
+    ["wage_residency_summary", "industry=telecommunication", "combined_prior2", "59418714"],
+    ["wage_residency_summary", "industry=transportation_and_warehousing", "combined_prior2", "72102406"],
+    ["wage_residency_summary", "industry=unclassified", "combined_prior2", "1118575"],
+    ["wage_residency_summary", "industry=wholesale_trade", "combined_prior2", "43387201"],
+  ]
+
+[[acknowledgment]]
+id = "wage-residency-2021-combined-of-2020"
+kind = "source_arithmetic"
+root = "wage-residency-combined-of-2020"
+reason = "On pages 1 and 2, the Total line prints 2,005,207,553 as the tax of 2020. Its 22 industry lines add to 2,005,094,791, which is 112,762 less."
+reviewed_by = "S10-C"
+reviewed_on = 2026-12-30
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "549f38c7c187baee101acbdac267cc94f726d21ee524c77ec5ea22010dc2a6f9"
+  check = "lines_add_up"
+  table = "wage_residency_detail"
+  row = "line=total"
+  column = "combined_prior1"
+  residual = "112762"
+  page = 2
+  operands = [
+    ["wage_residency_detail", "line=total", "combined_prior1", "2005207553"],
+    ["wage_residency_detail", "industry=arts_entertainment_and_other_recreation", "combined_prior1", "12653814"],
+    ["wage_residency_detail", "industry=banking_and_credit_unions", "combined_prior1", "40158332"],
+    ["wage_residency_detail", "industry=construction", "combined_prior1", "67349208"],
+    ["wage_residency_detail", "industry=education", "combined_prior1", "174262196"],
+    ["wage_residency_detail", "industry=government", "combined_prior1", "231839762"],
+    ["wage_residency_detail", "industry=health_and_social_services", "combined_prior1", "454053308"],
+    ["wage_residency_detail", "industry=hotels", "combined_prior1", "6508276"],
+    ["wage_residency_detail", "industry=insurance", "combined_prior1", "59990879"],
+    ["wage_residency_detail", "industry=manufacturing", "combined_prior1", "124365192"],
+    ["wage_residency_detail", "industry=other_sectors", "combined_prior1", "141797767"],
+    ["wage_residency_detail", "industry=professional_services", "combined_prior1", "236848610"],
+    ["wage_residency_detail", "industry=public_utilities", "combined_prior1", "15198170"],
+    ["wage_residency_detail", "industry=publishing_broadcasting_and_other_information", "combined_prior1", "28115942"],
+    ["wage_residency_detail", "industry=real_estate_rental_and_leasing", "combined_prior1", "31308207"],
+    ["wage_residency_detail", "industry=restaurants", "combined_prior1", "41126022"],
+    ["wage_residency_detail", "industry=retail_trade", "combined_prior1", "100350649"],
+    ["wage_residency_detail", "industry=securities_financial_investments", "combined_prior1", "54311848"],
+    ["wage_residency_detail", "industry=sport_teams", "combined_prior1", "23013314"],
+    ["wage_residency_detail", "industry=telecommunication", "combined_prior1", "51971653"],
+    ["wage_residency_detail", "industry=transportation_and_warehousing", "combined_prior1", "66709153"],
+    ["wage_residency_detail", "industry=unclassified", "combined_prior1", "1934348"],
+    ["wage_residency_detail", "industry=wholesale_trade", "combined_prior1", "41228141"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "549f38c7c187baee101acbdac267cc94f726d21ee524c77ec5ea22010dc2a6f9"
+  check = "lines_add_up"
+  table = "wage_residency_summary"
+  row = "line=total"
+  column = "combined_prior1"
+  residual = "112762"
+  page = 1
+  operands = [
+    ["wage_residency_summary", "line=total", "combined_prior1", "2005207553"],
+    ["wage_residency_summary", "industry=arts_entertainment_and_other_recreation", "combined_prior1", "12653814"],
+    ["wage_residency_summary", "industry=banking_and_credit_unions", "combined_prior1", "40158332"],
+    ["wage_residency_summary", "industry=construction", "combined_prior1", "67349208"],
+    ["wage_residency_summary", "industry=education", "combined_prior1", "174262196"],
+    ["wage_residency_summary", "industry=government", "combined_prior1", "231839762"],
+    ["wage_residency_summary", "industry=health_and_social_services", "combined_prior1", "454053308"],
+    ["wage_residency_summary", "industry=hotels", "combined_prior1", "6508276"],
+    ["wage_residency_summary", "industry=insurance", "combined_prior1", "59990879"],
+    ["wage_residency_summary", "industry=manufacturing", "combined_prior1", "124365192"],
+    ["wage_residency_summary", "industry=other_sectors", "combined_prior1", "141797767"],
+    ["wage_residency_summary", "industry=professional_services", "combined_prior1", "236848610"],
+    ["wage_residency_summary", "industry=public_utilities", "combined_prior1", "15198170"],
+    ["wage_residency_summary", "industry=publishing_broadcasting_and_other_information", "combined_prior1", "28115942"],
+    ["wage_residency_summary", "industry=real_estate_rental_and_leasing", "combined_prior1", "31308207"],
+    ["wage_residency_summary", "industry=restaurants", "combined_prior1", "41126022"],
+    ["wage_residency_summary", "industry=retail_trade", "combined_prior1", "100350649"],
+    ["wage_residency_summary", "industry=securities_financial_investments", "combined_prior1", "54311848"],
+    ["wage_residency_summary", "industry=sport_teams", "combined_prior1", "23013314"],
+    ["wage_residency_summary", "industry=telecommunication", "combined_prior1", "51971653"],
+    ["wage_residency_summary", "industry=transportation_and_warehousing", "combined_prior1", "66709153"],
+    ["wage_residency_summary", "industry=unclassified", "combined_prior1", "1934348"],
+    ["wage_residency_summary", "industry=wholesale_trade", "combined_prior1", "41228141"],
+  ]

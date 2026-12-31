@@ -61,6 +61,7 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
     assert repo.index == parse_index(text(INDEX_PATH))
     assert repo.registry == load_registry(texts(REGISTRY_PATH))
     assert repo.rows == (
+        load_row_schema("birt_sector", text(f"{ROWS_PATH}/birt_sector.toml")),
         load_row_schema("collections_city", text(f"{ROWS_PATH}/collections_city.toml")),
         load_row_schema("collections_school", text(f"{ROWS_PATH}/collections_school.toml")),
         *(
@@ -70,6 +71,13 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
         load_row_schema("qcmr_obligations", text(OBLIGATIONS_ROWS_FILE)),
         load_row_schema("qcmr_personal_services", text(PERSONAL_SERVICES_ROWS_FILE)),
         load_row_schema("qcmr_positions", text(ROWS_FILE)),
+        load_row_schema("sales_sector", text(f"{ROWS_PATH}/sales_sector.toml")),
+        *(
+            load_row_schema(
+                f"wage_residency_{page}", text(f"{ROWS_PATH}/wage_residency_{page}.toml")
+            )
+            for page in ("detail", "summary")
+        ),
     )
     tables = frozenset(
         {
@@ -80,6 +88,10 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
             "bib_history",
             "collections_city",
             "collections_school",
+            "birt_sector",
+            "sales_sector",
+            "wage_residency_summary",
+            "wage_residency_detail",
         }
     )
     assert repo.records == load_records(texts(RECORDS_PATH), repo.index, tables)
@@ -87,7 +99,7 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
         "qcmr": 34,
         "bib": 8,
         "collections": 7,
-        "wage": 1,
+        "wage": 2,
     }
     assert (ACKS_FILE, text(ACKS_FILE)) in texts(ACKS_PATH)
     assert repo.acks == load_acks(texts(ACKS_PATH), repo.index)
@@ -95,6 +107,10 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
         ("bib_obligation_history", "bib_2009_06_30_adopted"),
         ("bib_obligation_history", "bib_2010_06_30_adopted"),
         ("bib_obligation_history", "bib_2012_06_30_adopted"),
+        ("birt_sector", "birt_sector_2017_12_31"),
+        ("birt_sector", "birt_sector_2018_12_31"),
+        ("birt_sector", "birt_sector_2019_12_31"),
+        ("birt_sector", "birt_sector_2023_12_31"),
         ("collections_city", "collections_city_2016_02_29"),
         ("collections_city", "collections_city_2017_01_31"),
         ("collections_city", "collections_city_2017_02_28"),
@@ -239,6 +255,9 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
         ("qcmr_positions", "qcmr_2008_06_30"),
         ("qcmr_positions", "qcmr_2010_12_31"),
         ("qcmr_positions", "qcmr_2011_03_31"),
+        ("wage_residency", "wage_residency_2020_12_31"),
+        ("wage_residency", "wage_residency_2021_12_31"),
+        ("wage_residency", "wage_residency_2022_12_31"),
     ]
 
 
