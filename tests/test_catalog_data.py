@@ -301,6 +301,7 @@ def test_each_tax_dataset_names_its_policy() -> None:
         "sales_sector": VintagePolicy.CURRENT_COLUMN,
         "wage_residency": VintagePolicy.NEWEST_COVERING,
         "rtt": VintagePolicy.CURRENT_COLUMN,
+        "wage_industry": VintagePolicy.CURRENT_COLUMN,
     }
 
 
