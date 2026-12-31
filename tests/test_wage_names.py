@@ -20,8 +20,10 @@ from tests.test_positions_names import ARCHIVE, MANIFEST_SHA256, OLD_RELEASE
 from tests.test_registry_data import REPO
 from tests.test_tax_names import (
     YEARS_OF_COLUMNS,
+    At,
     listed_differences,
     old_text,
+    pages_cited,
     released_otherwise,
     settled,
     year_line,
@@ -50,6 +52,7 @@ HELD = re.compile(r"resolved/collections_wage_tax_industry_(\d{4})_(\d\d)/\w+\.p
 def baseline_lines(edition: str, cells: Sequence[dict[str, Any]]) -> Iterator[str]:
     rows: dict[tuple[int, int], list[dict[str, Any]]] = defaultdict(list)
     for cell in cells:
+        assert cell["value_unit"] == ("percent" if 5 <= cell["column_index"] <= 8 else "USD"), cell
         rows[cell["source_page"], cell["row_index"]].append(cell)
     for (page, _), row in sorted(rows.items()):
         texts = [old_text(cell) for cell in sorted(row, key=lambda each: each["column_index"])]
@@ -96,14 +99,24 @@ def plain(text: str) -> str:
     return re.sub(r"[\s$]", "", text)
 
 
-def compared(editions: Iterable[CheckedEdition]) -> tuple[Counter[str], Counter[str]]:
+def compared(
+    editions: Iterable[CheckedEdition],
+) -> tuple[Counter[str], Counter[str], dict[str, set[tuple[str, str]]]]:
     """Hold each release row to the old release, and count the cells and each listed difference.
 
-    Each old entity is held to one row key.
+    With the count comes each edition and page that shows a difference. Each old entity is held to
+    one row key.
     """
     old = baseline()
     counts: Counter[str] = Counter()
     differences: Counter[str] = Counter()
+    shown_on: dict[str, set[tuple[str, str]]] = defaultdict(set)
+
+    def differ(at: At, page: str, field: str, prints: str, held: str) -> None:
+        found = settled(WAGE, at, field, prints, held)
+        differences[found] += 1
+        shown_on[found].add((at[0], page))
+
     keys: dict[str, set[str]] = defaultdict(set)
     for edition in editions:
         name = edition.version.edition.id()
@@ -120,13 +133,13 @@ def compared(editions: Iterable[CheckedEdition]) -> tuple[Counter[str], Counter[
                     prints, text = plain(own.printed or ""), plain(line[place])
                     if prints != text:
                         assert prints.replace(",", ".") == text, (at, prints, text)
-                        differences[settled(WAGE, at, "printed", prints, text)] += 1
+                        differ(at, page, "printed", prints, text)
                     for field, held in released_otherwise(own, text, years[place]):
-                        differences[settled(WAGE, at, field, prints, held)] += 1
+                        differ(at, page, field, prints, held)
                     counts["cells"] += 1
     assert {len(each) for each in keys.values()} == {1}
     assert len({key for each in keys.values() for key in each}) == len(keys) == 54
-    return counts, differences
+    return counts, differences, shown_on
 
 
 def test_the_baseline_is_the_pinned_old_release() -> None:
@@ -137,7 +150,7 @@ def test_the_baseline_is_the_pinned_old_release() -> None:
 
 
 def test_every_cell_of_the_table_matches_the_old_release() -> None:
-    assert compared(map(checked, REPORTS)) == (
+    assert compared(map(checked, REPORTS))[:2] == (
         {"tables": 4, "cells": 4 * 54 * 9},
         {
             "growth_of_the_year_before": 3 * 54,
@@ -146,7 +159,7 @@ def test_every_cell_of_the_table_matches_the_old_release() -> None:
             "growth_after_june_of_two_years_before": 54,
         },
     )
-    assert compared(map(checked, SCAN)) == (
+    assert compared(map(checked, SCAN))[:2] == (
         {"tables": 2, "cells": 2 * 54 * 9},
         {
             "growth_of_the_year_before": 54,
@@ -161,9 +174,10 @@ def test_every_cell_of_the_table_matches_the_old_release() -> None:
 
 @pytest.mark.enable_socket
 def test_every_cell_of_the_archived_reports_matches_the_old_release() -> None:
-    counts, differences = compared(archived(WAGE).values())
+    counts, differences, shown_on = compared(archived(WAGE).values())
     assert counts == {"tables": 300, "cells": 300 * 54 * 9}
     assert differences == {line["id"]: int(line["cells"]) for line in listed_differences(WAGE)}
+    assert [each for each, page in pages_cited(WAGE).items() if page not in shown_on[each]] == []
 
 
 @pytest.mark.enable_socket

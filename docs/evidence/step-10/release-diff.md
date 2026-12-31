@@ -1,7 +1,8 @@
 # What the release of step 10 adds
 
-The dry run of `datadesk release` on top of release `2026.12.31` at `@@HEAD@@`. The diff's sha is
-`@@SHA@@`.
+The dry run of `datadesk release 2026.12.31.2` on top of release `2026.12.31`, on December 31, 2026,
+at `9d3b25d7`. The commits after it change no file under `packages/`. The diff's sha is
+`4c741a46472a4f6b8dfb548742acca89a7502455a69c60a8f6fc224aff89f5ee`.
 
 | Dataset | Editions | Added rows |
 | --- | --- | --- |

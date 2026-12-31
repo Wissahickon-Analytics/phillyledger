@@ -236,7 +236,7 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
 - **The tests of the wage reports have files of their own** (December 30, 2026, S10-E). The plan puts
   clause P1 in `tests/test_tax_names.py` and N1 in `tests/test_held_reports.py`. Three layers were
   written at once, so both are in `tests/test_wage_names.py`, under the names of the plan.
-- **P1 holds the value and the year of each release row, for wage by industry and realty transfer**
+- **P1 holds the value, unit and year of each release row, for wage by industry and realty transfer**
   (December 31, 2026, S10-E, from the review). The test compared printed text alone, so it missed
   37,584 cells of wage by industry and 4,336 of realty transfer that the old release gives another
   year. It dates each growth by its report and a quarter after June by its calendar year. It also
@@ -246,6 +246,9 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   a table one year. So a baseline takes one line for each table, `value_year`, with the year of each
   column. Its number is always the one its text prints, so no value is stored. Weighed: a year beside
   each of the 170,276 cells.
+  The second round added the unit: 9,380 counts of realty transfer are `transactions` here and
+  `count` there, and every other unit is the same. It also holds a dash to zero and a cell that the
+  old release leaves out to its own print, and the page that a cause cites must show the cause.
   `test_every_cell_of_the_archived_reports_matches_the_old_release` in `tests/test_wage_names.py` and
   `test_every_cell_of_the_archived_transfer_reports_matches_the_old_release` in
   `tests/test_tax_names.py`.
