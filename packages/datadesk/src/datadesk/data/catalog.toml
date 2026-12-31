@@ -579,5 +579,7 @@ notes = [
   "The line of voided transactions is published and is part of no total. Its dashes have no value.",
   "Every other dash is zero, since a sum or a difference of its page gives it that.",
   "A percent is published as printed. No check holds it to the numbers beside it.",
+  "On page 3 of the report of March 2018 (rtt:2018-03-31:none), the tax of July 2016 to March 2017 stands on the wrong line for two classes: 7,437,646 for Office Bldgs, hotels and garages and 18,808,136 for Industrial. The report of March 2017 prints them the other way round, and so do its three quarters. The changes and percents beside them in the report of March 2018 follow from the wrong line. All are published as printed.",
+  "On page 2 of the report of March 2025 (rtt:2025-03-31:none), the location table prints $ (0) as the percent change of the records of Unclassified, where the property table above it prints -42.4%. It is published as printed.",
   "The comparison with FAMIS, the City's accounting system, and the lists of top transactions are not published. Nor is the quarter's total of the monthly grid, which the quarterly comparison of the same report prints again.",
 ]
