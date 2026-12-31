@@ -1,3 +1,4 @@
+from collections import Counter
 from csv import DictReader
 from dataclasses import replace
 from datetime import date
@@ -12,6 +13,7 @@ from tests.wage_reports import (
     JANUARY_2014,
     JANUARY_2016,
     REPORTS,
+    SCAN,
     SEPTEMBER_2021,
     WAGE,
     Report,
@@ -25,12 +27,15 @@ from tests.wage_reports import (
     with_text,
 )
 
+from checkedtables.cells import Blank, Unreadable
+from checkedtables.kinds import UnreadableReason
 from checkedtables.table import Finding, RowKind, Severity
 from datadesk.core.context import Failed, Parsed, ParseResult
 from datadesk.core.domain import EditionKey, Period
+from datadesk.core.measures import dated_as, period_of, scope_for
 from datadesk.core.release.plan import edition_rows
 from datadesk.core.release.rows import ReleaseRow
-from datadesk.core.tables.wage_industry import parse, period_kind
+from datadesk.core.tables.wage_industry import ERAS, measures, parse, period_kind
 from datadesk.core.vocab import How, Window
 
 COLUMNS = (
@@ -44,6 +49,7 @@ COLUMNS = (
     "annualized",
     "change",
 )
+GROWTHS = COLUMNS[4:8]
 FAMIS = "line=famis"
 
 
@@ -64,7 +70,16 @@ def labeled(report: Report) -> list[dict[str, str]]:
     path = REPO / f"docs/evidence/labeled/{WAGE}.tsv"
     with path.open(encoding="utf-8", newline="") as file:
         lines = DictReader(file, delimiter="\t")
-        return [line for line in lines if line["edition"] == report.edition()]
+        own = report.edition(), str(report.page)
+        return [line for line in lines if (line["edition"], line["page"]) == own]
+
+
+def periods(report: Report) -> list[str]:
+    built = table(report)
+    scope, _ = scope_for(version(report), built.id, frozenset(COLUMNS), ())
+    own = measures(ERAS[0], scope)
+    spans = [period_of(dated_as(own, built.rows[0].key, column), scope) for column in COLUMNS]
+    return [f"{span.start}/{span.end}" for span in spans]
 
 
 def released(report: Report) -> dict[tuple[str, str], ReleaseRow]:
@@ -91,6 +106,27 @@ def test_each_fixture_page_cuts_the_cells_of_its_labeled_file(report: Report) ->
             assert (rows[str(row.key), column].printed or "") == line[str(place)], (row.key, column)
 
 
+@pytest.mark.parametrize(("report", "commas"), [(SCAN[0], 14), (SCAN[1], 0)])
+def test_each_page_of_the_scan_cuts_the_cells_of_its_labeled_file(
+    report: Report, commas: int
+) -> None:
+    captions, dated, *lines = labeled(report)
+    built = table(report)
+    assert [line["row_label"] for line in lines] == [row.label.printed for row in built.rows]
+    for place, column in enumerate(built.columns, 1):
+        assert captions[str(place)].endswith(column.caption), column
+    assert [dated[str(place)] for place in range(1, 10)] == periods(report)
+    misread = []
+    for line, row in zip(lines, built.rows, strict=True):
+        for place, cell in enumerate(row.cells, 1):
+            seen, printed = "" if isinstance(cell, Blank) else cell.text, line[str(place)]
+            if seen != printed:
+                assert COLUMNS[place - 1] in GROWTHS, (row.key, place)
+                misread.append((seen, printed))
+    assert [seen for seen, _ in misread] == [text.replace(".", ",") for _, text in misread]
+    assert len(misread) == commas
+
+
 @pytest.mark.parametrize("report", REPORTS, ids=window_of)
 def test_each_fixture_page_passes_its_sums_with_no_finding(report: Report) -> None:
     edition = checked(report)
@@ -99,6 +135,30 @@ def test_each_fixture_page_passes_its_sums_with_no_finding(report: Report) -> No
     assert parsed.result.findings == ()
     assert edition.gate.passed, edition.gate
     assert edition.gate.covered == ()
+
+
+def test_the_scan_passes_its_sums_and_leaves_only_growths_to_a_reading() -> None:
+    pages = tuple(page for report in SCAN for page in document(report).pages)
+    edition = checked_as(SCAN[0], replace(document(SCAN[0]), pages=pages))
+    ((first, second),) = (each.tables for each in edition.parsed)
+    assert (len(first.rows), len(second.rows)) == (54, 54)
+    assert (edition.gate.blocking, edition.gate.unused) == ((), ())
+    assert {found.code for found in edition.gate.findings} == {"unreadable_cell"}
+    unread = Counter(
+        (row.page, cell.reason)
+        for table in (first, second)
+        for row in table.rows
+        for cell in row.cells
+        if isinstance(cell, Unreadable)
+    )
+    assert unread == {
+        (1, UnreadableReason.GROUPING): 14,
+        (1, UnreadableReason.LOW_CONFIDENCE): 47,
+        (2, UnreadableReason.LOW_CONFIDENCE): 48,
+    }
+    assert len(edition.gate.findings) == unread.total()
+    named = Counter(found.message.partition(":")[0] for found in edition.gate.findings)
+    assert named == {"pct_current": 29, "pct_prior1": 31, "pct_prior2": 25, "annualized": 24}
 
 
 MANUFACTURING, TOTAL = "industry=manufacturing", "line=total"

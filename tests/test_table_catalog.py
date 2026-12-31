@@ -501,6 +501,7 @@ def test_two_columns_of_one_table_never_share_a_description() -> None:
         ("rtt_fytd", "fytd"),
         ("rtt_fiscal_year", "fiscal_year"),
         ("rtt_calendar_year", "calendar_year"),
+        ("wage_industry", "nine"),
     }
 
 
