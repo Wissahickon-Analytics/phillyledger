@@ -6910,6 +6910,9 @@ Moving the 215 old records. `datadesk acks migrate <file> --reviewed-by <name>` 
 layout file with `load_legacy_acks`, parses and checks every edition as `datadesk check` does,
 then calls the pure function below for each record and prints the proposed files with
 `render_migration`. A person reviews each proposal against the page before it becomes a file.
+The 14 old records of the tax families do not move this way: `load_legacy_acks` refuses their file
+as `legacy_bad_value`, and their acknowledgments are written from the failures of the new checks
+(step 10).
 
 ```python
 def propose_rekey(old: LegacyAck, checked: Sequence[CheckedEdition], reviewed_by: str,
@@ -9094,7 +9097,7 @@ here with the section that answers it.
 | SUPOP-Q46 comparison with budget books | Budget detail stays in gov-budget-data (section 13). |
 | QSMR era boundaries, VOID position, OF-3 margin numbers | From two editions read through a summarising fetch; placeholders until the corpus is held. |
 | QSMR P-1 FY2016 extracts scrambled (QSMR-Q13) | It depends on OCR quality. No design choice settles it. |
-| Percent change, share and annual growth columns cannot be checked | None of the six check relations expresses them; `Ratio` covers only one column over another. These columns publish as `unchecked`: 25 of the 272 declared columns, in wage by industry (4), the residency summary (4, its changes in dollars, since step 10), sales (5), RTT (6) and Budget in Brief (2). A seventh relation in the kit would be a reviewed kit change. |
+| Percent change, share and annual growth columns cannot be checked | None of the six check relations expresses them; `Ratio` covers only one column over another. These columns publish as `unchecked`: in wage by industry (4), the residency summary (4, its changes in dollars, since step 10), sales (5), RTT (6) and Budget in Brief (2). A seventh relation in the kit would be a reviewed kit change. |
 | 47 of 272 column descriptions are provisional | The dossiers give the caption and not the meaning: QCMR cash endpoint columns, the three capital tables, residency change columns, the June close "before accruals" columns, and a few more. Each is settled when its table is built, by reading one page. |
 | Supplemental "FAMIS" and "Fd BAL/AP Adjs" columns | `NotPublished` until a page shows what they hold (SUPOP-Q15). They are read and can be operands of checks. |
 | Supplemental FY2007 to FY2009 | Not found on the City's site (section 16.1). The series has those holes until the documents turn up. |

@@ -87,6 +87,12 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   `FirstPresent` of the right column and the left one, and on such a page the sum repeats
   `taxes_add_to_total`. `test_each_fixture_page_passes_its_sums_with_no_finding` in
   `tests/test_sector_taxes.py`.
+- **`datadesk acks migrate` moves no record of the tax families** (December 30, 2026, S10-C).
+  `load_legacy_acks` refuses their old file, `config/layouts/collections-tax-details.yml`, as
+  `legacy_bad_value`: it finds no fiscal quarter and no month in the id
+  `collections_wage_tax_residency_2020_12`. No clause asks for a change to that shared loader. Each
+  acknowledgment is written from the failure of the new check, and `docs/evidence/step-10/acks.tsv`
+  lists each of the 14 old records beside the failure that has its residual. Design section 8.4.
 - **A table may name the cells that no page prints** (December 30, 2026, S10-C, BSALES-Q38). No
   sales page prints a count of entities on the total or the FAMIS line, or a share on the FAMIS
   line, and 10 of 14 leave the count of the Motor Vehicle Sales Tax empty. `blank_cells` stopped
