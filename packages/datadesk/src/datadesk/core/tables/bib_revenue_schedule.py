@@ -12,7 +12,7 @@ any other by the closed list of refining names. Both give the same rows.
 """
 
 from collections.abc import Callable, Sequence
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from datetime import date
 from re import compile, escape
 
@@ -474,12 +474,108 @@ def schedule_lines(
     return tuple(joined), tuple(finding for _, found in read for finding in found)
 
 
-# The sources that books print under two labels, by owner, each with the label its key takes. Each
-# carries its money across: the budget of the last book with the first label is the original budget
-# of the first book with the second. Two have no budget to carry, the S.S.I. payments, which budget
-# nothing in both books, and the FEMA reimbursements, plural in FY2023 and singular in FY2026. Two
-# labels with nothing to show that they are one source stay two, as "Reimbursement - SCAAP Program"
-# of FY2010 page 28 and "State Criminal Alien Assist. Program" of FY2016 page 32 do.
+@dataclass(frozen=True, slots=True)
+class _OwnerChange:
+    """An owner's lines that the books go on to print under another owner, with their money.
+
+    Attributes
+    ----------
+    last_fy : int
+        The last book that prints the lines under `older`. A later book that prints `older` again,
+        as FY2026 does the Office of Education, prints lines of its own.
+    older : str
+        The id of the owner that the books to `last_fy` print.
+    newer : str
+        The id of the owner that the next book prints, which the key of each line takes.
+    schedules : tuple[tuple[str, str], ...]
+        The fund and the category of each schedule where the money shows the change.
+    lines : tuple[tuple[str, str], ...]
+        The key part of each line that moved beside its owner, or none where every line did.
+    """
+
+    last_fy: int
+    older: str
+    newer: str
+    schedules: tuple[tuple[str, str], ...]
+    lines: tuple[tuple[str, str], ...] = ()
+
+
+_OWN_REVENUE = "locally_generated_non_tax"
+_GOVERNMENTS = "revenue_from_other_governments"
+# BIB-Q77: the owners that change between two books while the money carries across, as the budget of
+# the one and the original budget of the other. A schedule where no money does keeps two owners.
+_OWNER_CHANGES = (
+    # 250 (page 25 of both books), 80 (page 46), 15,000 (page 51) and 17,903 (page 59).
+    _OwnerChange(
+        2009,
+        "phl_group_city_representative_commerce",
+        "phl_dept_commerce",
+        (
+            ("phl_fund_general", _OWN_REVENUE),
+            ("phl_fund_hotel_tax", _OWN_REVENUE),
+            ("phl_fund_grants_revenue", _GOVERNMENTS),
+            ("phl_fund_community_development", _GOVERNMENTS),
+        ),
+    ),
+    # 339,644 (page 54) and 2,500 (page 55).
+    _OwnerChange(
+        2009,
+        "phl_group_city_representative_commerce",
+        "phl_dept_aviation",
+        (("phl_fund_aviation", _OWN_REVENUE), ("phl_fund_aviation", _GOVERNMENTS)),
+    ),
+    # 397 (page 50 of FY2020 and page 52 of FY2021).
+    _OwnerChange(
+        2020,
+        "phl_dept_office_of_education",
+        "phl_dept_office_of_children_and_families",
+        (("phl_fund_grants_revenue", _GOVERNMENTS),),
+    ),
+    # 125 (page 33), 10,524 (page 34), 600 (page 36), 34,000 (page 37), 3,680 (page 45), 122,237
+    # (page 46), 8,640 (page 68) and 3,325 (page 69). The General Fund has no budget to carry, and
+    # the estimates of 14 and 27 of the FY2025 book are the actuals of FY2026 (page 24 of both).
+    _OwnerChange(
+        2025,
+        "phl_group_streets_sanitation",
+        "phl_dept_streets",
+        (
+            ("phl_fund_general", _GOVERNMENTS),
+            ("phl_fund_county_liquid_fuels", _OWN_REVENUE),
+            ("phl_fund_county_liquid_fuels", _GOVERNMENTS),
+            ("phl_fund_special_gasoline_tax", _OWN_REVENUE),
+            ("phl_fund_special_gasoline_tax", _GOVERNMENTS),
+            ("phl_fund_grants_revenue", _OWN_REVENUE),
+            ("phl_fund_grants_revenue", _GOVERNMENTS),
+            ("phl_fund_transportation", _OWN_REVENUE),
+            ("phl_fund_transportation", _GOVERNMENTS),
+        ),
+    ),
+    # 23,060 (page 19). The other lines of Streets, its permits and fees, moved to the
+    # Transportation Fund in FY2024.
+    _OwnerChange(
+        2025,
+        "phl_group_streets_sanitation",
+        "phl_dept_streets_sanitation",
+        (("phl_fund_general", _OWN_REVENUE),),
+        (
+            ("label", "collection fees housing authority"),
+            ("label", "commercial property collection fee"),
+            ("label", "disposal of salvage recyclables"),
+            ("label", "disposal of salvage recycling"),
+            ("label", "other"),
+            ("line", "subtotal"),
+        ),
+    ),
+)
+
+
+# BIB-Q77: the sources that books print under two labels, by the owner that their keys take, each
+# with the label its key takes. Each carries its money across: the budget of the last book with the
+# first label is the original budget of the first book with the second. Two have no budget to carry,
+# the S.S.I. payments, which budget nothing in both books, and the FEMA reimbursements, plural in
+# FY2023 and singular in FY2026. Two labels with nothing to show that they are one source stay two,
+# as "Reimbursement - SCAAP Program" of FY2010 page 28 and "State Criminal Alien Assist. Program" of
+# FY2016 page 32 do.
 _WATER_CHARGES = "water and sewer charges for city facilities"
 _FOR_THE_GENERAL_FUND = "services performed and costs borne by the general fund"
 _RELABELED = (
@@ -494,7 +590,7 @@ _RELABELED = (
     # FY2012 to FY2013: 3,000, 1,100, none, 200, 308, 1,300, 3,000, 2,422, 5,420 with 4,436 of the
     # State's, 32,000 and 250.
     (
-        "phl_group_streets_sanitation",
+        "phl_dept_streets_sanitation",
         "disposal of salvage recyclables",
         "disposal of salvage recycling",
     ),
@@ -546,7 +642,8 @@ _RELABELED = (
         "payments for patient care health ctrs",
         "payments for patient care health ctrs pnh",
     ),
-    # FY2025 to FY2026: 2,115.
+    # FY2025 to FY2026: 25 of the Transportation Fund, and 2,115.
+    ("phl_dept_streets", "prior year reimbursements", "other"),
     (
         "phl_dept_managing_directors_office",
         "emergency management performance",
@@ -585,8 +682,20 @@ _ONE_LINE = (
 )
 
 
-def _key_of_line(key: RowKey) -> RowKey:
-    """Return the one key of a source that books print under two labels, its refinement kept."""
+def _key_of_line(key: RowKey, table: TableId, fiscal_year: int) -> RowKey:
+    """Return the one key of a source that books print under two owners or two labels.
+
+    The key takes the newer owner's id first and then the one label, and keeps its refinement.
+    """
+    schedule = table.part(FUND), table.part(CATEGORY)
+    for change in _OWNER_CHANGES:
+        if (
+            schedule in change.schedules
+            and fiscal_year <= change.last_fy
+            and ("agency", change.older) in key.parts
+            and (not change.lines or set(change.lines) & set(key.parts))
+        ):
+            key = RowKey.of(**{**dict(key.parts), "agency": change.newer})
     refine = tuple(part for part in key.parts if part[0] == "refine")
     source = tuple(part for part in key.parts if part[0] != "refine")
     return next(
@@ -669,7 +778,14 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
         find = _owner_of(table.part(CATEGORY), scope, ctx)
         rows, linked = link_sections(_named_agencies(matched.rows), "agency", scope, find)
         unknown = [each for each in linked if each.code == "unknown_department"]
-        lines = [replace(row, key=_key_of_line(row.key)) for row in rows]
+        lines = [
+            replace(
+                row,
+                key=_key_of_line(row.key, table, ctx.fiscal_year),
+                parent=row.parent and _key_of_line(row.parent, table, ctx.fiscal_year),
+            )
+            for row in rows
+        ]
         built = assemble(table, cut, lines, ctx.cell_records)
         findings += (
             *cut.findings,

@@ -6544,11 +6544,16 @@ against `Label.text`, the label with its marks off and its spacing as printed:
 
 A line of a fund statement has one key through every book too (step 11). The fund summary's keys
 are in its rows file. A source of a revenue schedule is keyed by its owner's id, the name that
-refines it and its own label, so a new label would start a new series. Where the budget of the
-last book with one label is the original budget of the first book with another, `_ONE_LINE` of
-`bib_revenue_schedule.py` gives both one key. Two labels with nothing on the page to show that
-they are one source stay two, and `docs/evidence/step-11/new-lines.tsv` lists each line that
-starts or stops (BIB-Q77).
+refines it and its own label, so a new owner or a new label would start a new series. Where the
+budget of the last book with one label is the original budget of the first book with another,
+`_ONE_LINE` of `bib_revenue_schedule.py` gives both one key. Where the money of a schedule carries
+across from one owner to another in the same way, `_OWNER_CHANGES` gives every line that the older
+owner has there the newer owner's id, its Subtotal too, up to the last book before the change. The
+General Fund's own revenue goes line by line, since only the collection lines of Streets moved to
+Sanitation in FY2026. So an owner's id in a key may be newer than the book. The row's entity is the
+owner that its own book prints. Two labels or two owners with nothing on the page to show that they
+are one source stay two, and `docs/evidence/step-11/new-lines.tsv` lists each line that starts or
+stops (BIB-Q77).
 
 ### 7.2 The registry
 

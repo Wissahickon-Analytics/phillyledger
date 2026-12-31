@@ -42,6 +42,7 @@ from datadesk.core.registry.model import Resolved
 from datadesk.core.registry.resolve import resolve_fund
 from datadesk.core.release.plan import edition_rows
 from datadesk.core.release.rows import ReleaseRow
+from datadesk.core.vintage import select_canonical
 
 OLD_KINDS = {SUMMARY: "operating_fund_summary", SCHEDULE: "operating_revenue_schedule"}
 OLD_CELLS_AND_ROWS = {SUMMARY: (34_875, 6_309), SCHEDULE: (36_261, 6_178)}
@@ -101,7 +102,7 @@ RESTATED_FIELDS = (
     "budget",
 )
 # The lines whose original budget is the budget that the book before prints for them.
-UNCHANGED = {SUMMARY: 5_254, SCHEDULE: 4_972}
+UNCHANGED = {SUMMARY: 5_254, SCHEDULE: 5_023}
 OPENING = {"line=fund_balance_prior_june_30", "line=adjusted_fund_balance_prior_june_30"}
 
 
@@ -413,6 +414,89 @@ def test_the_original_budget_is_the_budget_of_the_book_before(table: str) -> Non
         if each["table"] == table:
             assert len(shown_on[at]) == int(each["lines"]), each
             assert each["page"] in shown_on[at], each
+
+
+# The lines that hold one amount of one budget year and are two: the total that FY2018 prints a
+# second time (BIB-Q71), the aid of two acts, a source that FY2024 joins to another, and the PICA
+# City Account, which FY2027 prints as two sources with a Subtotal. new-lines.tsv has each.
+_GRANTS = "fund=phl_fund_grants_revenue|category=revenue_from_other_governments"
+_AVIATION = "fund=phl_fund_aviation|category=revenue_from_other_governments"
+_ARPA = "agency=phl_dept_aviation|label=crrsa and arpa grants|refine=federal"
+_ARPA_AND_SECURITY = (
+    "agency=phl_dept_aviation|label=crrsa arpa grants and airport security projects|refine=federal"
+)
+TWO_LINES = {
+    (2017, _GRANTS, "line=subtotal", "line=summary_total"),
+    (2018, _GRANTS, "line=summary_total", "line=subtotal"),
+    (2022, _AVIATION, "agency=phl_dept_aviation|label=cares act|refine=federal", _ARPA),
+    (2023, _AVIATION, _ARPA, _ARPA_AND_SECURITY),
+    (2023, _AVIATION, "agency=phl_dept_aviation|line=subtotal", _ARPA_AND_SECURITY),
+    (
+        2026,
+        "fund=phl_fund_general|category=revenue_from_other_governments",
+        "label=pica city account",
+        "agency=phl_pennsylvania_intergovernmental_cooperation_authority|line=subtotal",
+    ),
+}
+
+
+def two_keys(rows: Iterable[ReleaseRow]) -> set[tuple[int, str, str, str]]:
+    """Return each two keys that one amount of a budget year stands under in a schedule.
+
+    One is a line of the year's own book that the next book does not print, and the other a line
+    of the next book that the year's own does not print, whose original budget is that budget.
+    """
+    printed: dict[str, dict[tuple[int, str, str], Decimal | None]] = {
+        "budget": {},
+        "original_budget": {},
+    }
+    for row in rows:
+        if row.table == SCHEDULE and row.column in printed:
+            printed[row.column][row.value_year, row.table_instance, row.row_key] = row.value
+    own, following = printed["budget"], printed["original_budget"]
+    return {
+        (year, schedule, key, other)
+        for year, schedule, key in own.keys() - following.keys()
+        for its_year, its_schedule, other in following.keys() - own.keys()
+        if (its_year, its_schedule) == (year, schedule)
+        and own[year, schedule, key]
+        and own[year, schedule, key] == following[year, schedule, other]
+    }
+
+
+@pytest.mark.enable_socket
+def test_no_source_has_two_keys_for_one_budget_year() -> None:
+    catalog = repo().catalog.dataset(DATASET)
+    rows = [row for book in books().values() for row in edition_rows(book, catalog, ())]
+    assert two_keys(rows) == TWO_LINES
+
+
+def test_a_source_whose_owner_is_renamed_is_one_row_of_its_budget_year() -> None:
+    catalog = repo().catalog.dataset(DATASET)
+    rows = [
+        row
+        for year in (2025, 2026)
+        for row in edition_rows(
+            checked(parsed(SCHEDULE, year, statement_page(year, 34))), catalog, ()
+        )
+    ]
+    assert two_keys(rows) == set()
+    grant = "agency=phl_dept_streets|label=county liquid fuels tax grant|refine=state"
+    assert {(row.edition_id, row.row_key, row.entity_id) for row in rows} == {
+        (edition(2025), grant, "phl_group_streets_sanitation"),
+        (edition(2026), grant, "phl_dept_streets"),
+        (edition(2025), "line=total", None),
+        (edition(2026), "line=total", None),
+    }
+    assert [
+        (row.edition_id, row.row_key, row.value)
+        for row in select_canonical(catalog.vintage, rows, {})
+        if row.is_canonical
+        and (row.value_year, row.column) in ((2025, "budget"), (2025, "original_budget"))
+    ] == [
+        (edition(2026), grant, Decimal(10_524_000)),
+        (edition(2026), "line=total", Decimal(10_524_000)),
+    ]
 
 
 def test_one_label_under_two_funds_is_two_lines() -> None:

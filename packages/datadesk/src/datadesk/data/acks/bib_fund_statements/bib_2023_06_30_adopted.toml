@@ -36,7 +36,7 @@ reviewed_on = 2026-12-31
     ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_police|line=subtotal", "current_estimate", "18110"],
     ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_public_health|line=subtotal", "current_estimate", "250865"],
     ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_revenue|line=subtotal", "current_estimate", "16550"],
-    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_group_streets_sanitation|line=subtotal", "current_estimate", "37409"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_streets|line=subtotal", "current_estimate", "37409"],
   ]
 
   [[acknowledgment.expects]]
@@ -70,7 +70,7 @@ reviewed_on = 2026-12-31
     ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_police|line=subtotal", "increase", "-952"],
     ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_public_health|line=subtotal", "increase", "137277"],
     ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_revenue|line=subtotal", "increase", "0"],
-    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_group_streets_sanitation|line=subtotal", "increase", "13678"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_streets|line=subtotal", "increase", "13678"],
   ]
 
   [[acknowledgment.expects]]

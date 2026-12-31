@@ -199,9 +199,9 @@ to `docs/plans/bib-obligation-history.md`, and in the entries of S11-B to `docs/
   two wordings one key where the budget of the last book with one is the original budget of the
   first book with the other. Two have no budget to carry, the S.S.I. payments and the FEMA
   reimbursements. The rewordings of FY2011 to FY2013 rest on the amounts of the old release until
-  S11-C reads those scans. Labels that no amount joins stay apart. 4,972 original budgets equal the
+  S11-C reads those scans. Labels that no amount joins stay apart. 5,023 original budgets equal the
   budget of the book before. 22 that differ are rows of `docs/evidence/step-11/restated.tsv`, and
-  232 rows of `new-lines.tsv` are the schedules' lines that start or stop. As a choice of the
+  198 rows of `new-lines.tsv` are the schedules' lines that start or stop. As a choice of the
   build "Sales" of the General Fund keeps its key in FY2018, where the page prints it beside "Sales
   (Pension)" and "Sales (Debt Service)". The three add to the one line of FY2017, so the number
   under the key is a part of the tax from then on. Section 7.1.

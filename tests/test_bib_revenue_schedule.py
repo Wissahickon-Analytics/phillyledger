@@ -30,7 +30,7 @@ from checkedtables.grammar import RowGrammar, read_grammar
 from checkedtables.kinds import DashMeaning
 from checkedtables.pipeline import CutPages
 from checkedtables.rows import RawRow
-from checkedtables.table import Row, RowKey, RowKind, Severity, Table
+from checkedtables.table import Row, RowKind, Severity, Table
 from checkedtables.words import Page
 from datadesk.core.context import Parsed, ParsedDocument
 from datadesk.core.measures import Basis
@@ -117,11 +117,16 @@ def schedules_of_the_books() -> dict[int, ParsedDocument]:
 def shown(of: Table, row: Row, page: str) -> tuple[str, ...]:
     """Return a row as docs/evidence/labeled gives it, its owner and refinement as printed."""
     parts = dict(row.key.parts)
-    headings = {each.key: each.label.text for each in of.rows if each.kind is RowKind.HEADING}
+    printed = [each for each in of.rows if each.kind is RowKind.HEADING]
+    headings = {
+        (each.entity, *(part for part in each.key.parts if part[0] != "agency")): each.label.text
+        for each in printed
+    }
 
     def heading(*slots: str) -> str:
-        held = {slot: parts[slot] for slot in slots if slot in parts}
-        return headings.get(RowKey.of(**held), "") if held else ""
+        held = [(slot, parts[slot]) for slot in slots if slot in parts]
+        named = (part for part in held if part[0] != "agency")
+        return headings.get((row.entity, *named), "") if held else ""
 
     owner = " / ".join(
         dict.fromkeys(filter(None, (heading("agency"), heading("group"), heading("group", "tax"))))
@@ -206,7 +211,8 @@ def test_every_owner_is_the_entity_that_the_list_names() -> None:
         for of in tables_of(book, SCHEDULE):
             for row in of.rows:
                 if [name for name, _ in row.key.parts] == ["agency"]:
-                    owners[row.label.text, row.key.parts[0][1]][year].add(row.page)
+                    assert row.entity is not None, row
+                    owners[row.label.text, row.entity][year].add(row.page)
     listed = evidence(f"labeled/{SCHEDULE}_owners.tsv")
     assert {owner: ",".join(map(str, sorted(years))) for owner, years in owners.items()} == {
         (line["name"], line["entity"]): line["books"] for line in listed
@@ -293,6 +299,43 @@ def test_the_line_of_a_department_is_keyed_by_the_department() -> None:
     }
     assert printed_rows(of)["agency=phl_dept_law"][0] == "Law"
     assert {str(row.parent) for row in lines_of(of)[:-1]} == {"line=total"}
+
+
+def test_the_lines_that_sanitation_took_over_are_its_own_in_a_book_that_prints_streets() -> None:
+    of = table(2025, 19)
+    streets = [row for row in of.rows if row.entity == "phl_group_streets_sanitation"]
+    assert [row.label.text for row in streets if row.kind is RowKind.HEADING] == ["Streets"]
+    subtotal = "agency=phl_dept_streets_sanitation|line=subtotal"
+    assert {row.label.text: (str(row.key), str(row.parent)) for row in streets[1:-1]} == {
+        printed: (f"agency={owner}|label={label}", subtotal)
+        for printed, owner, label in (
+            ("Survey Charges", "phl_group_streets_sanitation", "survey charges"),
+            ("Street Permits", "phl_group_streets_sanitation", "street permits"),
+            (
+                "Prior Year Reimbursements",
+                "phl_group_streets_sanitation",
+                "prior year reimbursements",
+            ),
+            (
+                "Collection Fees - Housing Authority",
+                "phl_dept_streets_sanitation",
+                "collection fees housing authority",
+            ),
+            ("Right of Way Fees", "phl_group_streets_sanitation", "right of way fees"),
+            (
+                "Disposal of Salvage (Recycling)",
+                "phl_dept_streets_sanitation",
+                "disposal of salvage recycling",
+            ),
+            (
+                "Commercial Property Collection Fee",
+                "phl_dept_streets_sanitation",
+                "commercial property collection fee",
+            ),
+            ("Other", "phl_dept_streets_sanitation", "other"),
+        )
+    }
+    assert (str(streets[-1].key), streets[-1].kind) == (subtotal, RowKind.SUBTOTAL)
 
 
 def test_the_summary_of_fy2018_ends_in_the_total_it_follows() -> None:
