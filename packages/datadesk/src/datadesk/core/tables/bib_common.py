@@ -41,8 +41,8 @@ _ALL_FUNDS = compile(r"Summary All(?: Funds)?")
 _FY = Window.FISCAL_YEAR
 _NUMBERS = compile(r"(?:\(\d\) ?)+")
 COLUMN_NUMBERS = r"^\(1\) \(2\) "
-# The captions print the year of each column on three lines, and FY2025 page 66 a note's mark
-# after FISCAL 2024.
+# BIB-Q24: the captions print the year of each column on three lines, and FY2025 page 66 a note's
+# mark after FISCAL 2024.
 _ACTUAL_YEAR = r"FY \d{4}(?= FISCAL)"
 _LAST_YEAR = r"FISCAL \d{4}(?=(?: \*)? FY \d{4})"
 _BUDGET_YEAR = r"(?<=FISCAL \d{4} )FY \d{4}|(?<=FISCAL \d{4} \* )FY \d{4}"
@@ -178,7 +178,7 @@ def statement_columns(density: Density, dash: DashMeaning) -> tuple[ColumnSpec, 
         money("original_budget", r"ORIGINAL BUDGET", _LAST_YEAR),
         money("current_estimate", r"CURRENT ESTIMATE", _LAST_YEAR),
         money("budget", r"BUDGET$", _BUDGET_YEAR),
-        # Page 21 of the FY2018 book prints two backticks in place of AMOUNT.
+        # BIB-Q72: page 21 of the FY2018 book prints two backticks in place of AMOUNT.
         money("increase", r"AMOUNT|``", _CHANGE_YEAR),
         ColumnSpec(
             "percent",

@@ -1090,8 +1090,9 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   listed in `docs/evidence/step-11/failing-sums.tsv`, and five acknowledgments cover them. The five
   scans stop on `not_parsed` until S11-C.
 - **The fund statement modules against their estimates** (December 31, 2026, S11-B). Counted as design
-  section 12 counts: `bib_revenue_schedule.py` 529 lines (estimate 140), `bib_common.py` 184 (60, from
+  section 12 counts: `bib_revenue_schedule.py` 613 lines (estimate 140), `bib_common.py` 191 (60, from
   40), `bib_fund_summary.py` 207 (100), `core/tables/common.py` 219 (59, from 205),
   `core/registry/resolve.py` 109 (190, from 72) and `grammar.py` of the kit 242 (from 228).
-  `bib_revenue_schedule.py` runs 389 past its estimate: 209 lines are the rules of its two grammars, 90
-  the sources that keep one key under two labels, and 77 the imports, the banner and the eras.
+  `bib_revenue_schedule.py` runs 473 past its estimate: 209 lines are the rules of its two grammars, 91
+  the sources that keep one key under two labels, 73 the owner changes, and 77 the imports, the
+  banner and the eras.

@@ -205,6 +205,27 @@ to `docs/plans/bib-obligation-history.md`, and in the entries of S11-B to `docs/
   build "Sales" of the General Fund keeps its key in FY2018, where the page prints it beside "Sales
   (Pension)" and "Sales (Debt Service)". The three add to the one line of FY2017, so the number
   under the key is a part of the tax from then on. Section 7.1.
+- **A source keeps its key when its owner changes** (December 31, 2026, S11-B, the fix round,
+  BIB-Q77). The key held the id of the owner that each book prints, so 44 lines with money stood
+  under two keys in the budgets of FY2009, FY2020 and FY2025, and a reader who added them counted
+  each twice. `_OWNER_CHANGES` lists the owner changes by schedule, with the last book of the older
+  owner. As a choice of the build all of its lines in such a schedule take the newer id. Three other
+  ways were weighed. A pair in `_ONE_LINE` for each line with money would part an owner's other lines
+  from its Subtotal. The newer id for every line of Streets in the General Fund's own revenue
+  would put its permits and fees under Sanitation, though they moved to the Transportation Fund in
+  FY2024. The Subtotal goes with the collection lines, so in the books before that move the number
+  under Sanitation's key holds the permits and fees too. A change with no last book would join the Office of Education's grants of FY2026 to the
+  Office of Children and Families of FY2021. The aid of other governments to the General Fund for
+  Streets has no budget in FY2025, so its estimates of 14 and 27, the actuals of the next book (page
+  24 of both), join the two owners there. The Community Development Fund's own revenue budgets
+  nothing for Commerce in FY2009 or FY2010, so its two owners stay two. "Prior Year Reimbursements"
+  of the Transportation Fund, 25, is "Other" in FY2026, and they have one key too.
+  `test_no_source_has_two_keys_for_one_budget_year` reads the 14 books, and
+  `test_a_source_whose_owner_is_renamed_is_one_row_of_its_budget_year` runs in CI. Section 7.1.
+- **Two line repairs of the schedules join the table of repairs** (December 31, 2026, S11-B, the fix
+  round, BIB-Q74). The repair of a word beside an owner's name ran in every book, and the FY2027 book
+  alone needs it, so `WORDS_BESIDE_OWNERS` holds it to that book. The join of a wrapped label runs in
+  every book, since each of the 14 prints seven or eight of them, and its row says so. Section 6.1.
 - **New entities own sources** (December 31, 2026, S11-B). The Clerk of Courts and the Traffic Court
   are courts of the First Judicial District, and the Pennsylvania Intergovernmental Cooperation
   Authority is a department by kind though it is a state authority, since the registry has no kind for

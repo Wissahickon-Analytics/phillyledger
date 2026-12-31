@@ -58,8 +58,8 @@ TITLE = "SUMMARY OF OPERATING BUDGET"
 _BANNER = compile(r"(?m)^FUND NO\. TABLE\n(?P<fund>.+?)(?: (?P<code>(?:\d\d-)?\d{3}))? I[A-Z]?$")
 _SCHEDULE = ColumnSpec("schedule", r"SUPP\. SCHED\. NO\.", ValueKind.TEXT, density=Density.SPARSE)
 
-# A dash is zero in every book: on page 19 of the FY2009 book the statement of all funds prints 0
-# where each fund prints "--", and the sums of every statement read dashes (fact 9 of
+# BIB-Q50: a dash is zero in every book. On page 19 of the FY2009 book the statement of all funds
+# prints 0 where each fund prints "--", and the sums of every statement read dashes (fact 9 of
 # docs/plans/step-11.md). The books from FY2016 leave some cells blank (fact 7).
 ERAS = (
     Era(

@@ -44,7 +44,7 @@ from datadesk.core.tables.bib_revenue_schedule import (
     schedule_lines,
 )
 
-# Fact 8 of docs/plans/step-11.md: every schedule page of the FY2021 book, and these of FY2022.
+# Fact 13 of docs/plans/step-11.md: every schedule page of the FY2021 book, and these of FY2022.
 NOT_BOLD_OF_FY2022 = {25, 26, 27, 67}
 NOT_BOLD_FIXTURES = {(2021, 23), (2022, 25)}
 

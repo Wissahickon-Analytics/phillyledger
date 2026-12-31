@@ -72,10 +72,10 @@ _BANNER = compile(
     rf"(?P<category>{'|'.join(escape(printed) for printed, _ in CATEGORIES)}) I[A-Z]-\d$"
 )
 
-# A dash is no value to FY2018 and zero from FY2019: the Grants schedule of FY2009 prints "--" for
-# each source of an actual that it prints in the subtotal (page 49), and every sum of the books
-# from FY2019 reads one (fact 10 of docs/plans/step-11.md). The books from FY2016 leave some cells
-# blank.
+# BIB-Q50: a dash is no value to FY2018 and zero from FY2019. The Grants schedule of FY2009 prints
+# "--" for each source of an actual that it prints in the subtotal (page 49), and every sum of the
+# books from FY2019 reads one (fact 10 of docs/plans/step-11.md). The books from FY2016 leave some
+# cells blank.
 ERAS = (
     Era(
         "ruled",
@@ -108,8 +108,8 @@ _LINE_TOTAL = (("line", "total"),)
 _LINE_SUBTOTAL = (("line", "subtotal"),)
 _AGENCY_LINE = ("line", "agency")
 
-# The taxes that one owner prints beside another, each with a Subtotal that names none: the Hotel
-# Room Rental Tax fund's from FY2010 and the Transportation Fund's from FY2024.
+# BIB-Q43: the taxes that one owner prints beside another, each with a Subtotal that names none, the
+# Hotel Room Rental Tax fund's from FY2010 and the Transportation Fund's from FY2024.
 _LEVIES = (
     ("hotel_room_rental_tax", "Hotel Room Rental Tax"),
     ("hospitality_promotion_tax", "Hospitality Promotion Tax"),
@@ -117,9 +117,9 @@ _LEVIES = (
     ("parking_tax", "Parking Tax"),
     ("valet_parking_tax", "Valet Parking Tax"),
 )
-# The taxes that group D of the General Fund's outline prints on several lines, with a Subtotal
-# that names the tax in some books: "Subtotal Sales Tax" from FY2019, and "Subtotal Real Property
-# Transfer Tax" in FY2021.
+# BIB-Q43: the taxes that group D of the General Fund's outline prints on several lines, with a
+# Subtotal that names the tax in some books: "Subtotal Sales Tax" from FY2019, and "Subtotal Real
+# Property Transfer Tax" in FY2021.
 _SPLIT_TAXES = (
     ("sales", "Sales", "Sales Tax"),
     ("transfer", "Real Property Transfer", "Real Property Transfer Tax"),
@@ -238,9 +238,9 @@ def _rules(refinement: Style, banner: Style) -> tuple[RowRule, ...]:
     )
     source = r"(?!(?:Sub)?total\b).+"
     return (
-        # Page 52 of the FY2018 book prints the Grants schedule's total, then a "Summary" of it by
-        # source that ends in the same total, where every other book prints a subtotal and the
-        # sources under it.
+        # BIB-Q71: page 52 of the FY2018 book prints the Grants schedule's total, then a "Summary"
+        # of it by source that ends in the same total, where every other book prints a subtotal and
+        # the sources under it.
         RowRule(
             "summary_total",
             _MEMO,
@@ -280,8 +280,8 @@ def _rules(refinement: Style, banner: Style) -> tuple[RowRule, ...]:
             within="agency",
             opens="refine",
         ),
-        # Page 55 of the FY2010 book and page 59 of the FY2016 book add up the federal sources of
-        # Aviation on a line with no label.
+        # BIB-Q70: page 55 of the FY2010 book and page 59 of the FY2016 book add up the federal
+        # sources of Aviation on a line with no label.
         RowRule(
             "refined_subtotal",
             _SUBTOTAL,
@@ -323,11 +323,11 @@ def _rules(refinement: Style, banner: Style) -> tuple[RowRule, ...]:
     )
 
 
-# A line's number, and the letter or number of its place in the outline of the General Fund's
-# taxes, which changes from book to book: "6. Real Property Transfer (Homestead)" is 5. in FY2021.
-# "911 Surcharge" is a source of the Grants Revenue Fund.
+# BIB-Q26: a line's number, and the letter or number of its place in the outline of the General
+# Fund's taxes, which changes from book to book: "6. Real Property Transfer (Homestead)" is 5. in
+# FY2021. "911 Surcharge" is a source of the Grants Revenue Fund.
 _PREFIX = r"(?!911$)\d{1,3}|\d{1,2}\.|[A-Za-z]\."
-# BIB-Q21. The notes at a page's foot, and "Licenses & Permits:", which heads some of a
+# BIB-Q21, BIB-Q24: the notes at a page's foot, and "Licenses & Permits:", which heads some of a
 # department's sources and prints no word where they end (FY2009 page 24 to FY2025).
 _DROP = (r"^\*{0,2}N(?:OTE|ote)\*{0,2}:", r"^Licenses & Permits:$")
 TEXT_GRAMMAR = RowGrammar(TABLE, _SLOTS, _rules(Style.NOT_BOLD, Style.BOLD), _DROP)
@@ -675,8 +675,8 @@ _ONE_LINE = (
         RowKey.of(group="sweetened beverage tax", label="current"),
         RowKey.of(group="other taxes", label="philadelphia beverage"),
     ),
-    # FY2018 to FY2019: 6,800. The books of FY2016 to FY2018 print it under First Judicial District,
-    # over the Clerk of Courts.
+    # BIB-Q77, FY2018 to FY2019: 6,800. The books of FY2016 to FY2018 print it under First Judicial
+    # District, over the Clerk of Courts.
     (
         RowKey.of(agency="phl_dept_first_judicial_district", label="traffic court fines"),
         RowKey.of(
