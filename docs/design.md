@@ -6267,7 +6267,7 @@ Column eras per table, as they will be declared:
 | Collections, City and School | `ordinary`, `june_close` ("NET ACCRUALS") | final, budget, current estimate, revised | MCITY-Q14 to Q16, MSCH-Q09 to Q13 |
 | Wage by industry | `nine` | none; the period kind comes from the title | WAGE-Q19, Q23 |
 | Wage residency, each of its two tables | `first` (10 columns on the summary and 16 on the detail), `rolling` (17 and 18). The 2023 file has no detail page, so it gives the summary alone | none | WAGE-Q52, Q54 |
-| BIRT | `two_halves` (8 columns) | none | BSALES-Q23 |
+| BIRT | `two_halves` (8 columns, or the 4 of the left half) | the four columns of the right half: a file of an odd count of years ends on a page of one half | BSALES-Q23, Q54 |
 | Sales | `three` and `eleven` (growth captions) | none | BSALES-Q35 |
 | RTT | `monthly_grid`, `monthly_comparison` (14), `quarter`, `fytd`, `fiscal_year`, `calendar_year` | percent pair | RTT-Q19, Q20 |
 | BiB obligation history | `five`, `six` ("Prior Adopted"), `seven` ("Prior Increase") | none | BIB-Q32 |

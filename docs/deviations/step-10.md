@@ -76,6 +76,10 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   that print no count. The growth rates of sales take the heading over them as their group.
   `test_each_fixture_page_cuts_the_cells_of_its_labeled_file` in `tests/test_sector_taxes.py` and in
   `tests/test_wage_residency.py`. Design section 5.2.
+- **The right half of a BIRT page is optional** (December 30, 2026, S10-C, BSALES-Q54). The table of
+  eras gave `two_halves` no optional column. The files of 2008 to 2018, 2009 to 2019 and 2018 to 2022
+  hold an odd count of years, and the last page of each prints one half. `COLUMNS` of
+  `tests/test_sector_taxes.py` holds a page of each kind to its columns. Design section 6.1.
 - **The right half of a BIRT page of one year reads the left half in its row sum** (December 30,
   2026, S10-C). `taxes_add_to_total_prior` finds no column on the last page of three files, and a
   declared sum that reads nothing stops the gate. An era for each kind of page would give one file
