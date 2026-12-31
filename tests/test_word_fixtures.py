@@ -180,7 +180,7 @@ def test_each_word_fixture_is_the_text_render_fixture_writes_of_its_page() -> No
         "sales_sector": 3,
         "wage_residency": 5,
         "rtt": 8,
-        "wage_industry": 4 + 2,
+        "wage_industry": 5 + 2,
     }
     assert sum(map(len, held.values())) == len(list(FIXTURES.glob("*.py")))
     for names in held.values():

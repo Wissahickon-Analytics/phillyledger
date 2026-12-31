@@ -1,7 +1,8 @@
 """The wage reports, parsed and checked from word fixtures of single pages.
 
 `REPORTS` has a page of each window from a text layer, and `SCAN` the two pages of December 2023,
-whose words come from OCR (WAGE-Q15).
+whose words come from OCR (WAGE-Q15). Table 3 of `SEPTEMBER_2014` prints captions with no space
+between them.
 """
 
 from collections.abc import Mapping
@@ -40,6 +41,7 @@ class Report(NamedTuple):
 
 JANUARY_2014 = Report(date(2014, 1, 31), 1, Window.MONTH)
 JANUARY_2016 = Report(date(2016, 1, 31), 3, Window.FISCAL_YTD)
+SEPTEMBER_2014 = Report(date(2014, 9, 30), 4, Window.CALENDAR_YTD)
 SEPTEMBER_2021 = Report(date(2021, 9, 30), 3, Window.CALENDAR_YTD)
 DECEMBER_2022 = Report(date(2022, 12, 31), 2, Window.QUARTER)
 REPORTS = (JANUARY_2014, JANUARY_2016, SEPTEMBER_2021, DECEMBER_2022)

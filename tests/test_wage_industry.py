@@ -13,6 +13,7 @@ from tests.wage_reports import (
     JANUARY_2016,
     REPORTS,
     SCAN,
+    SEPTEMBER_2014,
     SEPTEMBER_2021,
     WAGE,
     Report,
@@ -213,6 +214,16 @@ def test_a_first_caption_that_starts_left_of_its_amounts_keeps_every_word() -> N
     result = parse(replace(doc, pages=(replace(page, words=words),)), context(JANUARY_2014))
     assert isinstance(result, Parsed)
     assert (result.findings, result.tables) == ((), checked(JANUARY_2014).parsed[0].tables)
+
+
+def test_captions_that_the_page_prints_with_no_space_between_them_are_read_apart() -> None:
+    texts = [word.text for page in document(SEPTEMBER_2014).pages for word in page.words]
+    assert {"2012(September", "14-11)(September"} <= set(texts)
+    assert [column.caption for column in table(SEPTEMBER_2014).columns][6:] == [
+        "CYTD Growth Rate (Jan - Sep) 2012",
+        "3-Yr Annualized (September 14-11)",
+        "Difference (September 14-13)",
+    ]
 
 
 def test_a_page_is_a_table_a_chart_or_a_finding() -> None:

@@ -228,6 +228,11 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   its captions do not say FYTD. September 2024 prints the same title over FYTD 2025, and there it is
   the fiscal year to date. The two windows hold the same three months, so the amounts are the same.
   The other choice is to call it a year to date, against its captions.
+- **The parser cuts apart captions that a page prints with no space between them** (December 31, 2026,
+  S10-E, found by the root). Table 3 of September 2014 prints `2012(September` and `14-11)(September`,
+  and three captions published garbled. The captions of the other 299 tables do not change.
+  `test_captions_that_the_page_prints_with_no_space_between_them_are_read_apart` in
+  `tests/test_wage_industry.py`.
 - **The tests of the wage reports have files of their own** (December 30, 2026, S10-E). The plan puts
   clause P1 in `tests/test_tax_names.py` and N1 in `tests/test_held_reports.py`. Three layers were
   written at once, so both are in `tests/test_wage_names.py`, under the names of the plan.

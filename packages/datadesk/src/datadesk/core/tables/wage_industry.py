@@ -31,7 +31,7 @@ from checkedtables.pages import BodyRule
 from checkedtables.pipeline import CutPages, Layout, cut_pages
 from checkedtables.rows import match_rows, starts_known_row, stray_findings
 from checkedtables.table import Finding, RowKind, Severity, Table, TableId
-from checkedtables.words import Document
+from checkedtables.words import Document, Page, Word
 from datadesk.core.context import Failed, ParseContext, Parsed, ParseResult
 from datadesk.core.domain import DocumentVersion, Period
 from datadesk.core.measures import Basis, Derived, Meaning, MeasureSet, MeasureSpec, Scope, Stated
@@ -51,6 +51,7 @@ _LAST_YEAR = compile(r"(?:20)?(\d\d)$")
 # The last caption line ends in the two years of Difference, as "(June 19-18)", and 19-18) reads
 # as a value.
 _SPAN = compile(r"\d\d ?- ?(Qtr )?\d\d\)?$")
+_JOINED = compile(r"(?<=[0-9)])\((?=[A-Z])")
 _TAXES = ("local_tax", "local_tax_prior1", "local_tax_prior2", "local_tax_prior3")
 _GROWTHS = ("pct_current", "pct_prior1", "pct_prior2")
 _ANNUALIZED = r"3-Yr Annualized"
@@ -153,7 +154,7 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
     findings: list[Finding] = []
     used = set(declared_run(ctx.table_pages, TABLE)[1])
     for page in doc.pages:
-        lines = page_lines(dedupe_overprint(page))
+        lines = page_lines(_captions_apart(dedupe_overprint(page)))
         title = _title_of(lines)
         if title is None:
             if not lines.lines or not _CHART.search(lines.lines[0].text):
@@ -240,6 +241,33 @@ def period_kind(
         message = f"{title!r} over {header!r} is no {window} table of {end:%B %Y}"
         return _block(version, "heading_mismatch", message)
     return window, fiscal_period(window, year, (first, last))
+
+
+def _captions_apart(page: Page) -> Page:
+    """Cut each word that joins two captions, as ``2012(September`` in Table 3 of September 2014.
+
+    That page prints no space between its last three captions. Each part keeps the word's ref with
+    a `child` and takes its share of the box by the count of its glyphs, as in `split_numeric_runs`.
+    """
+    return replace(page, words=tuple(part for word in page.words for part in _parts(word)))
+
+
+def _parts(word: Word) -> tuple[Word, ...]:
+    joined = _JOINED.search(word.text)
+    if joined is None:
+        return (word,)
+    at = joined.start()
+    x = word.box.x0 + (word.box.x1 - word.box.x0) * at / len(word.text)
+    ends = ((word.text[:at], word.box.x0, x), (word.text[at:], x, word.box.x1))
+    return tuple(
+        replace(
+            word,
+            ref=replace(word.ref, child=child),
+            text=text,
+            box=replace(word.box, x0=x0, x1=x1),
+        )
+        for child, (text, x0, x1) in enumerate(ends)
+    )
 
 
 def _lanes(body: Sequence[Line]) -> tuple[Lane, ...]:
