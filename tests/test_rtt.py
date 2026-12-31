@@ -271,6 +271,18 @@ def test_a_zone_with_no_total_row_stops_the_gate() -> None:
     assert not edition.gate.passed
 
 
+@pytest.mark.parametrize(
+    ("printed", "failed"),
+    [("24,106,595", set()), ("24,106,596", {"tax_add_to_totals", "tax_change1"})],
+)
+def test_three_amounts_may_miss_their_total_by_1_dollar_and_not_by_2(
+    printed: str, failed: set[str]
+) -> None:
+    doc = document(JUNE_2014)
+    (at,) = printed_at(doc, 1, "24,106,594")
+    assert failing(checked_as(JUNE_2014, with_words(doc, 1, {at: printed}))) == failed
+
+
 def test_a_changed_quarter_total_fails_the_repeat() -> None:
     doc = document(MARCH_2013)
     at = printed_at(doc, 1, "3,035,468")[0]

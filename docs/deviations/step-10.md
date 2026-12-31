@@ -155,10 +155,12 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
 - **`split_zones` returns no finding** (December 30, 2026, S10-D). The page it cuts knows its form
   only after the cut, so `parse` gives the finding of a page that names none. A page with no zone
   and no list of top transactions gives it too. Design section 3.2.
-- **The dollar sums of a section take a flat bound under 3** (December 30, 2026, S10-D, a choice of
-  the build). The kit's bound of half a dollar for each amount leaves no room for the 2 by which
-  Total Residential of June 2016 misses its three parts, and fact 14 calls that rounding. Weighed:
-  the kit's bound and a 25th acknowledgment. The next dollar sum that misses does so by 2,323. The
-  differences keep the kit's bound, and the counts are exact.
+- **A 25th sum of realty transfer takes an acknowledgment** (December 30, 2026, S10-D). Fact 14 of the
+  plan counts 24 and calls a miss of a few dollars rounding. The dollar sums take the kit's bound of
+  half a dollar for each amount, as those of the other tax tables do, and under it Total
+  Residential of June 2016 fails. Page 3 prints it as 32,017,942 under Difference, 2 over its three
+  lines. Weighed: a flat bound under 3 for the sums of a section, which would pass a digit misread
+  by 2 dollars in any of them. The counts are exact.
+  `test_three_amounts_may_miss_their_total_by_1_dollar_and_not_by_2` in `tests/test_rtt.py`.
 - **The repeated quarter is 1,064 checks, not 1,176** (December 30, 2026, S10-D). Fact 8 of the plan
   counts the 112 cells of the voided lines too, whose dashes keep no value and which no check reads.

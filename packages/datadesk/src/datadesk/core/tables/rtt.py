@@ -21,7 +21,6 @@ from typing import assert_never
 from checkedtables.assemble import assemble
 from checkedtables.checks.dsl import (
     EXACT,
-    Absolute,
     CellSel,
     CellsEqual,
     CheckSet,
@@ -417,29 +416,29 @@ def measures(era: Era, scope: Scope) -> MeasureSet:
 def checks_for(era: str, period: Period) -> CheckSet:
     """Declare the sums of one form: each section and the total by its rows, and each change.
 
-    The counts add exactly. The dollars are cents rounded one by one, and the section sums of the
-    60 reports miss by up to 2, once on three parts, where half a dollar for each amount leaves no
-    room for 2. So those sums take a flat bound under 3. The voided line adds into no total. The
-    percents are unchecked, as a rate has no relation that holds it (design section 17.3), but
-    `cross_checks` holds those of the total.
+    The counts add exactly. The dollars are cents rounded one by one, so each amount may be off by
+    half a dollar. The voided line adds into no total. The percents are unchecked, as a rate has no
+    relation that holds it (design section 17.3), but `cross_checks` holds those of the total.
     """
     (columns,) = (each.columns for each in ERAS if each.name == era)
     totals = Kinds((RowKind.SUBTOTAL, RowKind.TOTAL))
-    checks = declare(table_name(era), tolerance=PerOperand(Decimal(1)))
-    for of, kind, sums, across in (
-        ("records", ValueKind.COUNT, EXACT, EXACT),
-        ("tax", ValueKind.MONEY, Absolute(Decimal(3)), None),
+    checks = declare(table_name(era), tolerance=EXACT)
+    for of, kind, tolerance in (
+        ("records", ValueKind.COUNT, EXACT),
+        ("tax", ValueKind.MONEY, PerOperand(Decimal(1))),
     ):
         names = tuple(column.name for column in columns if column.kind is kind)
-        checks = checks.add(ChildrenSum(f"{of}_add_to_totals", totals, names, tolerance=sums))
+        checks = checks.add(ChildrenSum(f"{of}_add_to_totals", totals, names, tolerance=tolerance))
         if era == GRID:
             total = f"{of}_quarter"
             months = tuple(name for name in names if name != total)
-            checks = checks.add(RowSum(f"{total}_is_its_months", total, months, tolerance=across))
+            checks = checks.add(
+                RowSum(f"{total}_is_its_months", total, months, tolerance=tolerance)
+            )
         for back in (1, 2):
             if (change := f"{of}_change{back}") in names:
                 checks = checks.add(
-                    RowDifference(change, of, f"{of}_prior{back}", change, tolerance=across)
+                    RowDifference(change, of, f"{of}_prior{back}", change, tolerance=tolerance)
                 )
     return checks
 
