@@ -13,9 +13,34 @@ collections_wage_tax_residency_2022_12	1	112762	wage-residency-2022-combined-of-
 collections_wage_tax_residency_2022_12	2	112762	wage-residency-2022-combined-of-2020	lines_add_up	wage_residency_detail	line=total	combined_prior2
 collections_birt_sector_2004_2017	1	-1531	birt-sector-2017-accounts-of-2017	sectors_add_up_accounts	birt_sector|tax_year=2017	line=total	accounts
 collections_birt_sector_2018_2023	3	7336	birt-sector-2023-total-of-2018	sectors_add_up	birt_sector|tax_year=2019	line=total	total_prior
+collections_realty_transfer_tax_2021_12	1	-66632	rtt-2021-12-location-totals	tax_add_to_totals	rtt_quarter|zone=location	line=total	tax_change1
+collections_realty_transfer_tax_2021_12	1	66631	rtt-2021-12-location-totals	tax_add_to_totals	rtt_quarter|zone=location	line=total	tax_prior1
+collections_realty_transfer_tax_2022_03	1	10	rtt-2022-03-location-totals	records_add_to_totals	rtt_quarter|zone=location	line=total	records_prior1
+collections_realty_transfer_tax_2022_03	1	7868	rtt-2022-03-location-totals	tax_add_to_totals	rtt_quarter|zone=location	line=total	tax
+collections_realty_transfer_tax_2022_03	1	-91915	rtt-2022-03-location-totals	tax_add_to_totals	rtt_quarter|zone=location	line=total	tax_change1
+collections_realty_transfer_tax_2022_03	1	99782	rtt-2022-03-location-totals	tax_add_to_totals	rtt_quarter|zone=location	line=total	tax_prior1
+collections_realty_transfer_tax_2022_09	1	2323	rtt-2022-09-location-totals	tax_add_to_totals	rtt_quarter|zone=location	line=total	tax
+collections_realty_transfer_tax_2022_09	1	2323	rtt-2022-09-location-totals	tax_add_to_totals	rtt_quarter|zone=location	line=total	tax_change1
+collections_realty_transfer_tax_2022_12	1	2474	rtt-2022-12-location-totals	tax_add_to_totals	rtt_quarter|zone=location	line=total	tax
+collections_realty_transfer_tax_2022_12	1	2473	rtt-2022-12-location-totals	tax_add_to_totals	rtt_quarter|zone=location	line=total	tax_change1
+collections_realty_transfer_tax_2023_03	1	-7868	rtt-2023-03-location-totals	tax_add_to_totals	rtt_quarter|zone=location	line=total	tax_change1
+collections_realty_transfer_tax_2023_03	1	7868	rtt-2023-03-location-totals	tax_add_to_totals	rtt_quarter|zone=location	line=total	tax_prior1
+collections_realty_transfer_tax_2025_03	2	-8796307	rtt-2025-03-general-commercial-change	tax_add_to_totals	rtt_fytd|zone=property	line=total|section=non_residential	tax_change1
 	2	42413	birt-sector-2018-total-of-2016	taxes_add_to_total	birt_sector|tax_year=2016	line=total	total
 	2	42413	birt-sector-2018-total-of-2016	taxes_add_to_total	birt_sector|tax_year=2016	sector=real_estate	total
 	2	42413	birt-sector-2019-total-of-2016	taxes_add_to_total_prior	birt_sector|tax_year=2017	line=total	total_prior
 	2	42413	birt-sector-2019-total-of-2016	taxes_add_to_total_prior	birt_sector|tax_year=2017	sector=real_estate	total_prior
 	3	7336	birt-sector-2023-total-of-2018	taxes_add_to_total_prior	birt_sector|tax_year=2019	line=total	total_prior
 	2	blank	wage-residency-2022-accounts-of-2022	accounts_add_up	wage_residency_detail	line=total	accounts
+	3	2	rtt-2016-06-residential-change	tax_add_to_totals	rtt_fiscal_year|zone=property	line=total|section=residential	tax_change1
+	1	-5	rtt-2021-12-location-totals	records_add_to_totals	rtt_quarter|zone=location	line=total	records_change1
+	1	5	rtt-2021-12-location-totals	records_add_to_totals	rtt_quarter|zone=location	line=total	records_prior1
+	1	1	rtt-2022-03-location-totals	records_add_to_totals	rtt_quarter|zone=location	line=total	records
+	1	-9	rtt-2022-03-location-totals	records_add_to_totals	rtt_quarter|zone=location	line=total	records_change1
+	1	1	rtt-2022-09-location-totals	records_add_to_totals	rtt_quarter|zone=location	line=total	records
+	1	1	rtt-2022-09-location-totals	records_add_to_totals	rtt_quarter|zone=location	line=total	records_change1
+	1	2	rtt-2022-12-location-totals	records_add_to_totals	rtt_quarter|zone=location	line=total	records
+	1	2	rtt-2022-12-location-totals	records_add_to_totals	rtt_quarter|zone=location	line=total	records_change1
+	1	-1	rtt-2023-03-location-totals	records_add_to_totals	rtt_quarter|zone=location	line=total	records_change1
+	1	1	rtt-2023-03-location-totals	records_add_to_totals	rtt_quarter|zone=location	line=total	records_prior1
+	2	8796307	rtt-2025-03-general-commercial-change	tax_change1	rtt_fytd|zone=property	class=general_commercial|section=non_residential	tax_change1

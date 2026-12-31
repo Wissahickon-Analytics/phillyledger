@@ -1,0 +1,17 @@
+[[dash_rule]]
+id = "rtt_2020_01_31_monthly_comparison_zero"
+doc_sha256 = "bd11e220ec059ee73f36e0d9b33fb4137c9915f93a3d3eb570d7dc84f7d91f47"
+table = "rtt_monthly_comparison"
+columns = ["tax"]
+rows = ["line=unclassified"]
+meaning = "zero"
+evidence = "Page 1, by property type: the tax of Total RTT records, 22,125,711, is the sum of the 5,500,996 of Total Non-residential and 16,624,715 of Total Residential, so Unclassified adds zero. A passing sum or difference of the page reads each of the 2 dashes the same way."
+
+[[dash_rule]]
+id = "rtt_2020_01_31_fytd_zero"
+doc_sha256 = "bd11e220ec059ee73f36e0d9b33fb4137c9915f93a3d3eb570d7dc84f7d91f47"
+table = "rtt_fytd"
+columns = ["records_change1"]
+rows = ["class=apartments|section=center_city"]
+meaning = "zero"
+evidence = "Page 2, by location: the records_change1 of Total Center City, -189, is the sum of the -51 of Center City Condominiums, -84 of Center City Single/Multi-family Homes and -54 of Center City Non-residential, so Center City Apartments adds zero."

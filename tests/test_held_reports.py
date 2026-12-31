@@ -48,11 +48,11 @@ from tests.test_qcmr_personal_services import (
 from tests.test_qcmr_positions import BY_EDITION, checked_table, context, repo
 from tests.test_registry_data import REPO, versions
 
-from checkedtables.cells import Amount
+from checkedtables.cells import Amount, Dash
 from checkedtables.checks.engine import Outcome, Result, run_checks
 from checkedtables.checks.report import render_text
 from checkedtables.refs import Sha256
-from checkedtables.table import Finding, RowKey, Severity, Table
+from checkedtables.table import Finding, RowKey, Severity, Table, TableId
 from checkedtables.text import normalize_label
 from checkedtables.words import Document
 from datadesk.core.checks.run import CheckedEdition, check_all
@@ -706,18 +706,23 @@ NEW_LINES = REPO / "docs/evidence/step-10/new-lines.tsv"
 
 
 def new_lines(report: SeriesReport, editions: Sequence[CheckedEdition]) -> set[tuple[str, ...]]:
-    """Name each cell that meets no earlier one, though an earlier report prints its year."""
+    """Name each cell that meets no earlier one, though an earlier report prints its period.
+
+    A zone of the transfer tax is a table of its own, and one report prints months, quarters and
+    years that end on one day.
+    """
     met = {
         (key.doc_sha256, key.table, key.row, key.column)
         for key in (each.result.key for each in report.comparisons)
     }
-    first: dict[date, str] = {}
+    first: dict[tuple[str | None, date | None, date], str] = {}
     lines: set[tuple[str, ...]] = set()
     for edition in sorted(editions, key=lambda each: each.version.edition.period.end):
         name = edition.version.edition.id()
         for table in (table for document in edition.parsed for table in document.tables):
+            zone = dict(table.id.instance).get("zone")
             for row, column, cell, subject in fixed_cells(edition.version, table, ()):
-                known = first.setdefault(subject.end, name)
+                known = first.setdefault((zone, subject.start, subject.end), name)
                 at = edition.version.sha256, table.id, row.key, column
                 if known != name and isinstance(cell, Amount) and at not in met:
                     lines.add((name, str(row.page), str(row.key), column, str(subject.end.year)))
@@ -726,7 +731,8 @@ def new_lines(report: SeriesReport, editions: Sequence[CheckedEdition]) -> set[t
 
 @pytest.mark.enable_socket
 @pytest.mark.parametrize(
-    ("series", "equal", "differ"), [(BIRT, 60, 4_280), (SALES, 213, 19), (RESIDENCY, 1_163, 3)]
+    ("series", "equal", "differ"),
+    [(BIRT, 60, 4_280), (SALES, 213, 19), (RESIDENCY, 1_163, 3), ("rtt", 3_308, 263)],
 )
 def test_last_years_cells_meet_this_years_prior_columns(
     series: str, equal: int, differ: int
@@ -756,3 +762,68 @@ def test_last_years_cells_meet_this_years_prior_columns(
             if line["edition"].startswith(f"{series}:")
         }
     assert new_lines(report, editions) == listed
+
+
+@pytest.mark.enable_socket
+def test_each_report_of_the_transfer_tax_passes_with_its_acknowledged_sums() -> None:
+    gates = {
+        str(edition.version.edition.period.end): edition.gate
+        for edition in archived("rtt").values()
+    }
+    assert [end for end, gate in gates.items() if not gate.passed] == []
+    assert {end: len(gate.covered) for end, gate in gates.items() if gate.covered} == {
+        "2016-06-30": 1,
+        "2021-12-31": 4,
+        "2022-03-31": 6,
+        "2022-09-30": 4,
+        "2022-12-31": 4,
+        "2023-03-31": 4,
+        "2025-03-31": 2,
+    }
+    assert len(gates) == 60
+
+
+@pytest.mark.enable_socket
+def test_the_two_zone_totals_print_the_same_in_every_column() -> None:
+    with (REPO / "docs/evidence/step-10/rtt-pages.tsv").open(encoding="utf-8", newline="") as file:
+        listed = Counter(
+            {
+                (line["edition"], int(line["page"]), f"rtt_{line['form']}"): int(line["columns"])
+                for line in DictReader(file, delimiter="\t")
+            }
+        )
+    ties: Counter[tuple[str, int, str]] = Counter()
+    for name, edition in archived("rtt").items():
+        tables = [table for document in edition.parsed for table in document.tables]
+        pages = {table.id: {row.page for row in table.rows} for table in tables}
+        covered = {result.key for result, _ in edition.gate.covered}
+        for tie in edition.report.results:
+            if tie.key.check_id == "zone_totals_agree":
+                assert (tie.outcome, tie.residual, tie.key in covered) == (Outcome.PASS, 0, False)
+                ((page,),) = {tuple(pages[part.table]) for part in (tie.total, *tie.parts)}
+                ties[name, page, tie.total.table.name] += 1
+    assert ties == listed
+    assert (len(ties), ties.total()) == (126, 1_086)
+
+
+@pytest.mark.enable_socket
+def test_each_dash_read_as_zero_in_the_transfer_tax_is_in_a_passing_sum() -> None:
+    ruled = proven = 0
+    for edition in archived("rtt").values():
+        zeros = {
+            (table.id, row.key, column.name)
+            for document in edition.parsed
+            for table in document.tables
+            for row in table.rows
+            for column, cell in zip(table.columns, row.cells, strict=True)
+            if isinstance(cell, Dash) and cell.rule_id
+        }
+        alone: set[tuple[TableId, RowKey, str]] = set()
+        for result in edition.report.results:
+            operands = (result.total, *result.parts)
+            read = {(each.table, each.row, each.column) for each in operands} & zeros
+            if result.outcome is Outcome.PASS and any(each.value for each in operands):
+                alone |= read if len(read) == 1 else set()
+        ruled += len(zeros)
+        proven += len(alone)
+    assert (ruled, proven) == (157, 157)

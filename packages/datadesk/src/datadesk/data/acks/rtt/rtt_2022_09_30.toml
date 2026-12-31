@@ -1,0 +1,66 @@
+[[acknowledgment]]
+id = "rtt-2022-09-location-totals"
+kind = "source_arithmetic"
+reason = "On page 1, the location table prints 10,332 records and 149,434,832 of tax as its total for July to September 2022. Center City, Other Neighborhoods and Unclassified add to 10,331 and 149,432,509, which is 1 record and 2,323 less. A total under Difference is the difference of the two totals beside it, to a dollar, so those two are over their lines by the same. The property table above it prints the same totals and its lines add to them, so the location table likely leaves out that record."
+reviewed_by = "S10-D"
+reviewed_on = 2026-12-30
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "de4b701eb7bfc25b00cdf0f60b8d805b807bec85247909441e8c8dad4ac4ca95"
+  check = "records_add_to_totals"
+  table = "rtt_quarter|zone=location"
+  row = "line=total"
+  column = "records"
+  residual = "1"
+  page = 1
+  operands = [
+    ["rtt_quarter|zone=location", "line=total", "records", "10332"],
+    ["rtt_quarter|zone=location", "line=total|section=center_city", "records", "1474"],
+    ["rtt_quarter|zone=location", "line=total|section=other_neighborhoods", "records", "8707"],
+    ["rtt_quarter|zone=location", "line=unclassified", "records", "150"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "de4b701eb7bfc25b00cdf0f60b8d805b807bec85247909441e8c8dad4ac4ca95"
+  check = "records_add_to_totals"
+  table = "rtt_quarter|zone=location"
+  row = "line=total"
+  column = "records_change1"
+  residual = "1"
+  page = 1
+  operands = [
+    ["rtt_quarter|zone=location", "line=total", "records_change1", "3309"],
+    ["rtt_quarter|zone=location", "line=total|section=center_city", "records_change1", "421"],
+    ["rtt_quarter|zone=location", "line=total|section=other_neighborhoods", "records_change1", "2850"],
+    ["rtt_quarter|zone=location", "line=unclassified", "records_change1", "37"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "de4b701eb7bfc25b00cdf0f60b8d805b807bec85247909441e8c8dad4ac4ca95"
+  check = "tax_add_to_totals"
+  table = "rtt_quarter|zone=location"
+  row = "line=total"
+  column = "tax"
+  residual = "2323"
+  page = 1
+  operands = [
+    ["rtt_quarter|zone=location", "line=total", "tax", "149434832"],
+    ["rtt_quarter|zone=location", "line=total|section=center_city", "tax", "35658144"],
+    ["rtt_quarter|zone=location", "line=total|section=other_neighborhoods", "tax", "113771791"],
+    ["rtt_quarter|zone=location", "line=unclassified", "tax", "2574"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "de4b701eb7bfc25b00cdf0f60b8d805b807bec85247909441e8c8dad4ac4ca95"
+  check = "tax_add_to_totals"
+  table = "rtt_quarter|zone=location"
+  row = "line=total"
+  column = "tax_change1"
+  residual = "2323"
+  page = 1
+  operands = [
+    ["rtt_quarter|zone=location", "line=total", "tax_change1", "88568608"],
+    ["rtt_quarter|zone=location", "line=total|section=center_city", "tax_change1", "16337372"],
+    ["rtt_quarter|zone=location", "line=total|section=other_neighborhoods", "tax_change1", "72246321"],
+    ["rtt_quarter|zone=location", "line=unclassified", "tax_change1", "-17408"],
+  ]

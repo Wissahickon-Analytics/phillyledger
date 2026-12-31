@@ -1,0 +1,21 @@
+[[acknowledgment]]
+id = "rtt-2016-06-residential-change"
+kind = "source_arithmetic"
+reason = "On page 3, Total Residential prints 32,017,942 under Difference, and its three lines add to 32,017,940. The page rounds each amount to a dollar, and each change is the difference of the two rounded amounts beside it. The total is 1 over its lines for FY 2016 and 1 under them for FY 2015, so its change is 2 over."
+reviewed_by = "S10-D"
+reviewed_on = 2026-12-30
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "65da80b5069c1e1be5d12b4cc9a2414b598cbee7f585e792fd33c35d75ecdacd"
+  check = "tax_add_to_totals"
+  table = "rtt_fiscal_year|zone=property"
+  row = "line=total|section=residential"
+  column = "tax_change1"
+  residual = "2"
+  page = 3
+  operands = [
+    ["rtt_fiscal_year|zone=property", "line=total|section=residential", "tax_change1", "32017942"],
+    ["rtt_fiscal_year|zone=property", "class=apartments|section=residential", "tax_change1", "5911596"],
+    ["rtt_fiscal_year|zone=property", "class=condominiums|section=residential", "tax_change1", "832168"],
+    ["rtt_fiscal_year|zone=property", "class=single_multi_family_homes|section=residential", "tax_change1", "25274176"],
+  ]

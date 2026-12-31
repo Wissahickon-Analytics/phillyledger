@@ -1,0 +1,19 @@
+[[note]]
+id = "rtt_2020_12_31_fytd"
+kind = "header_misprint"
+doc_sha256 = "31bf60ec974852de57b49b4d226cf8fb9fb26583e4b06cb570228d7ec8b46bd2"
+table = "rtt_fytd"
+page = 2
+printed = "2019"
+value = "2020"
+reason = "The first year is that of July 2020: the pair's 19,423 transactions are those of the six months in their own reports: 3,052, 2,904, 3,153, 3,718, 2,996 and 3,600."
+
+[[note]]
+id = "rtt_2020_12_31_fytd_prior"
+kind = "header_misprint"
+doc_sha256 = "31bf60ec974852de57b49b4d226cf8fb9fb26583e4b06cb570228d7ec8b46bd2"
+table = "rtt_fytd"
+page = 2
+printed = "2018"
+value = "2019"
+reason = "The first year is that of July 2019: the pair's total tax, 172,422,612, is the year to date of the report of December 2019."

@@ -135,3 +135,45 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   `BLOCK` with 12 more acknowledgments, which the plan does not count. A note of the dataset names
   the two lines. `test_the_shares_of_two_lines_of_2020_are_not_those_of_their_dollars` in
   `tests/test_wage_residency.py`.
+- **The six transfer tables share one rows file** (December 30, 2026, S10-D). The forms print the
+  same lines, so `data/rows/rtt.toml` serves all six, and `parse_context` takes the rows of a
+  table's dataset beside those of the table. Weighed: six files that differ in one word, and a new
+  field of `TableEntry`. No released dataset shares a rows file's name with another table.
+  `tests/test_rtt.py`. Design sections 3.2 and 7.1.
+- **The lanes of a transfer table come from its vertical rules** (December 30, 2026, S10-D, F019).
+  A rule stands on each side of every column in all 252 zones. Lanes seeded from the body took the
+  ZIP codes that head Center City for columns, and an `n/a` that prints at the left of its column
+  moved one. `test_each_fixture_page_cuts_the_cells_of_its_labeled_file` in `tests/test_rtt.py`.
+  Design section 3.2.
+- **A wrong caption takes a `HEADER_MISPRINT` note** (December 30, 2026, S10-D, RTT-Q24). The plan
+  names `PRINTED_PERIOD`, which gives a file another period than its listing and which the fetch
+  reads. A caption with a wrong year is what `HEADER_MISPRINT` says. The notes number 13, on seven
+  reports, where risk 7 of the plan names four. The other three are December 2018 and March and
+  December 2019. Each note names the amounts of other reports that prove its year.
+  `test_the_wrong_years_over_the_year_to_date_of_august_2020_need_their_notes` in
+  `tests/test_rtt.py`. Design section 3.2.
+- **`split_zones` returns no finding** (December 30, 2026, S10-D). The page it cuts knows its form
+  only after the cut, so `parse` gives the finding of a page that names none. A page with no zone
+  and no list of top transactions gives it too. Design section 3.2.
+- **A 25th sum of realty transfer takes an acknowledgment** (December 30, 2026, S10-D). Fact 14 of the
+  plan counts 24 and calls a miss of a few dollars rounding. The dollar sums take the kit's bound of
+  half a dollar for each amount, as those of the other tax tables do, and under it Total
+  Residential of June 2016 fails. Page 3 prints it as 32,017,942 under Difference, 2 over its three
+  lines. Weighed: a flat bound under 3 for the sums of a section, which would pass a digit misread
+  by 2 dollars in any of them. The counts are exact.
+  `test_three_amounts_may_miss_their_total_by_1_dollar_and_not_by_2` in `tests/test_rtt.py`.
+- **Two of the 13 old realty transfer residuals are of another sum** (December 30, 2026, S10-D). For
+  the location table on page 1, the old release has 66,632 for the prior tax of December 2021 and
+  2,321 for the change in tax of September 2022. Each is the total less every line. Ours are the
+  total less its two subtotals and Unclassified, 66,631 and 2,323, and rounding makes up the rest.
+  `docs/evidence/step-10/acks.tsv` gives ours beside each old record.
+- **A prior year of realty transfer meets 3,571 earlier cells** (December 30, 2026, S10-D). Fact 10 of
+  the plan has 2,305 equal and 221 that differ. `compare_editions` finds 3,308 and 263, since a zone
+  has one name in every form, so a month of 2020 meets the grid of 2019. 173 of the 263 are in the
+  five reports from September 2024. The report of March 2018 prints the tax of July 2016 to
+  March 2017 for Industrial and for Office Bldgs, hotels and garages each on the other's line. The
+  three quarterly reports of those months add to what March 2017's own report prints. Both are
+  published as printed, and the report of March 2017 is the canonical one.
+  `test_last_years_cells_meet_this_years_prior_columns` in `tests/test_held_reports.py`.
+- **The repeated quarter is 1,064 checks, not 1,176** (December 30, 2026, S10-D). Fact 8 of the plan
+  counts the 112 cells of the voided lines too, whose dashes keep no value and which no check reads.

@@ -8,6 +8,7 @@ import pytest
 from datadesk.core.context import Refused, RepoSnapshot
 from datadesk.core.fetch import INDEX_PATH
 from datadesk.core.index import parse_index
+from datadesk.core.tables import rtt
 from datadesk.shell.gather import (
     ACKS_PATH,
     CATALOG_PATH,
@@ -71,6 +72,7 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
         load_row_schema("qcmr_obligations", text(OBLIGATIONS_ROWS_FILE)),
         load_row_schema("qcmr_personal_services", text(PERSONAL_SERVICES_ROWS_FILE)),
         load_row_schema("qcmr_positions", text(ROWS_FILE)),
+        load_row_schema("rtt", text(f"{ROWS_PATH}/rtt.toml")),
         load_row_schema("sales_sector", text(f"{ROWS_PATH}/sales_sector.toml")),
         *(
             load_row_schema(
@@ -92,6 +94,7 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
             "sales_sector",
             "wage_residency_summary",
             "wage_residency_detail",
+            *(rtt.table_name(era.name) for era in rtt.ERAS),
         }
     )
     assert repo.records == load_records(texts(RECORDS_PATH), repo.index, tables)
@@ -100,6 +103,7 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
         "bib": 8,
         "collections": 7,
         "wage": 2,
+        "rtt": 42,
     }
     assert (ACKS_FILE, text(ACKS_FILE)) in texts(ACKS_PATH)
     assert repo.acks == load_acks(texts(ACKS_PATH), repo.index)
@@ -255,6 +259,13 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
         ("qcmr_positions", "qcmr_2008_06_30"),
         ("qcmr_positions", "qcmr_2010_12_31"),
         ("qcmr_positions", "qcmr_2011_03_31"),
+        ("rtt", "rtt_2016_06_30"),
+        ("rtt", "rtt_2021_12_31"),
+        ("rtt", "rtt_2022_03_31"),
+        ("rtt", "rtt_2022_09_30"),
+        ("rtt", "rtt_2022_12_31"),
+        ("rtt", "rtt_2023_03_31"),
+        ("rtt", "rtt_2025_03_31"),
         ("wage_residency", "wage_residency_2020_12_31"),
         ("wage_residency", "wage_residency_2021_12_31"),
         ("wage_residency", "wage_residency_2022_12_31"),

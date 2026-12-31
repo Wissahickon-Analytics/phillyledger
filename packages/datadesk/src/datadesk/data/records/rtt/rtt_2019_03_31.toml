@@ -1,0 +1,19 @@
+[[note]]
+id = "rtt_2019_03_31_fytd"
+kind = "header_misprint"
+doc_sha256 = "63109ae97e0e2cf260dd2ad44ddfdb16f7e5a16c05f237c9f25a0173653aa2ef"
+table = "rtt_fytd"
+page = 3
+printed = "2019"
+value = "2018"
+reason = "The first year is that of July 2018: the pair's 31,756 transactions are the 11,353, 10,859 and 9,544 of the quarters of September 2018, December 2018 and March 2019."
+
+[[note]]
+id = "rtt_2019_03_31_fytd_prior"
+kind = "header_misprint"
+doc_sha256 = "63109ae97e0e2cf260dd2ad44ddfdb16f7e5a16c05f237c9f25a0173653aa2ef"
+table = "rtt_fytd"
+page = 3
+printed = "2018"
+value = "2017"
+reason = "The first year is that of July 2017: the pair's total tax, 248,567,253, is the year to date of the report of March 2018."

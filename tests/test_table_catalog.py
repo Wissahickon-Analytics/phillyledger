@@ -440,6 +440,12 @@ def test_every_table_of_the_catalog_keeps_the_catalog_rules() -> None:
         "sales_sector",
         "wage_residency_summary",
         "wage_residency_detail",
+        "rtt_monthly_grid",
+        "rtt_monthly_comparison",
+        "rtt_quarter",
+        "rtt_fytd",
+        "rtt_fiscal_year",
+        "rtt_calendar_year",
     ]
     for table in TABLES:
         assert catalog_problems(table, fund_ids()) == [], table.name
@@ -485,6 +491,12 @@ def test_two_columns_of_one_table_never_share_a_description() -> None:
         ("wage_residency_summary", "rolling"),
         ("wage_residency_detail", "first"),
         ("wage_residency_detail", "rolling"),
+        ("rtt_monthly_grid", "monthly_grid"),
+        ("rtt_monthly_comparison", "monthly_comparison"),
+        ("rtt_quarter", "quarter"),
+        ("rtt_fytd", "fytd"),
+        ("rtt_fiscal_year", "fiscal_year"),
+        ("rtt_calendar_year", "calendar_year"),
     }
 
 

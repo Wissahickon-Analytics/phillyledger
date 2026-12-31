@@ -1,0 +1,8 @@
+[[dash_rule]]
+id = "rtt_2020_02_29_monthly_comparison_zero"
+doc_sha256 = "27e9901b7deb7397180a30827b2aa278dc1ad10fa4acee130154ad2c190d574b"
+table = "rtt_monthly_comparison"
+columns = ["tax", "tax_prior2", "records_change1", "tax_change2"]
+rows = ["line=unclassified", "class=non_residential|section=center_city"]
+meaning = "zero"
+evidence = "Page 1, by property type: the tax of Total RTT records, 19,403,018, is the sum of the 4,538,871 of Total Non-residential and 14,864,147 of Total Residential, so Unclassified adds zero. A passing sum or difference of the page reads each of the 7 dashes the same way."

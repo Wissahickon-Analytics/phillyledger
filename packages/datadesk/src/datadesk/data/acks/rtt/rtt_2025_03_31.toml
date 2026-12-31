@@ -1,0 +1,37 @@
+[[acknowledgment]]
+id = "rtt-2025-03-general-commercial-change"
+kind = "source_typo"
+reason = "On page 2, General Commercial prints 9,383,277 under Difference, which is its tax of July 2024 to March 2025 again. That tax less the 8,796,307 of the year before is 586,970. Total Non-residential prints 23,792,795 under Difference, as its own two amounts give. Its five lines add to 32,589,102 there, which is 8,796,307 more, since one of them is the repeated amount."
+reviewed_by = "S10-D"
+reviewed_on = 2026-12-30
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "b110af399272ef36bd22ff5e091c834b95f78e483b59051b4b42535e2fca30a1"
+  check = "tax_add_to_totals"
+  table = "rtt_fytd|zone=property"
+  row = "line=total|section=non_residential"
+  column = "tax_change1"
+  residual = "-8796307"
+  page = 2
+  operands = [
+    ["rtt_fytd|zone=property", "line=total|section=non_residential", "tax_change1", "23792795"],
+    ["rtt_fytd|zone=property", "class=general_commercial|section=non_residential", "tax_change1", "9383277"],
+    ["rtt_fytd|zone=property", "class=industrial|section=non_residential", "tax_change1", "898924"],
+    ["rtt_fytd|zone=property", "class=large_apartments|section=non_residential", "tax_change1", "23659164"],
+    ["rtt_fytd|zone=property", "class=mixed_use|section=non_residential", "tax_change1", "104120"],
+    ["rtt_fytd|zone=property", "class=office_hotels_garages|section=non_residential", "tax_change1", "-1456383"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "b110af399272ef36bd22ff5e091c834b95f78e483b59051b4b42535e2fca30a1"
+  check = "tax_change1"
+  table = "rtt_fytd|zone=property"
+  row = "class=general_commercial|section=non_residential"
+  column = "tax_change1"
+  residual = "8796307"
+  page = 2
+  operands = [
+    ["rtt_fytd|zone=property", "class=general_commercial|section=non_residential", "tax_change1", "9383277"],
+    ["rtt_fytd|zone=property", "class=general_commercial|section=non_residential", "tax", "9383277"],
+    ["rtt_fytd|zone=property", "class=general_commercial|section=non_residential", "tax_prior1", "8796307"],
+  ]

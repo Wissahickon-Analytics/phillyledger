@@ -119,7 +119,7 @@ class Dash:
 
 @dataclass(frozen=True, slots=True)
 class NotApplicable:
-    """A cell that prints a not-applicable marker, such as "N/A" or "NA"."""
+    """A cell that prints a not-applicable marker, such as "N/A" or "n/a"."""
 
     text: str
     words: tuple[WordRef, ...]

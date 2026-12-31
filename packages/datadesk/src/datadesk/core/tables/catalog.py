@@ -1,7 +1,8 @@
 """The one static list of tables (design section 2.2, change 14).
 
 `TABLES` is a tuple literal, so importing the module runs no code beyond building it, and no
-code finds a table by the text of a module name. Each table module joins with one entry.
+code finds a table by the text of a module name. Each table module joins with one entry, and
+`rtt` with one for each form that its reports print.
 """
 
 from collections.abc import Callable, Sequence
@@ -23,6 +24,7 @@ from datadesk.core.tables import (
     qcmr_obligations,
     qcmr_personal_services,
     qcmr_positions,
+    rtt,
     sales,
     wage_residency,
 )
@@ -89,6 +91,24 @@ def _across_years(table: TableId) -> TableId:
 # least confidence, since a check pins each or a reading reads it: decision 46, and for Table
 # O-3 a choice of the build that the owner may overturn (docs/deviations/step-08.md).
 PINNED_FLOOR = 0.0
+
+
+def _transfer_form(era: Era) -> TableEntry:
+    """Return the entry of one form of the realty transfer reports, whose parse is of that form."""
+    return TableEntry(
+        rtt.table_name(era.name),
+        rtt.DATASET,
+        "rtt",
+        lambda doc, ctx: rtt.parse(era, doc, ctx),
+        rtt.checks_for,
+        (era,),
+        rtt.measures,
+        rtt.cross_checks,
+        printed_on=lambda doc: rtt.printed_on(era.name, doc),
+        series_id=rtt.series_id,
+    )
+
+
 TABLES: tuple[TableEntry, ...] = (
     TableEntry(
         qcmr_positions.TABLE,
@@ -229,6 +249,7 @@ TABLES: tuple[TableEntry, ...] = (
         wage_residency.measures,
         printed_on=wage_residency.detail_pages,
     ),
+    *map(_transfer_form, rtt.ERAS),
 )
 
 

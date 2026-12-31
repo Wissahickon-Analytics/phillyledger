@@ -1,0 +1,19 @@
+[[note]]
+id = "rtt_2021_12_31_fytd"
+kind = "header_misprint"
+doc_sha256 = "f03fc7b655acc37cc8ace8af81656d5ec6e6a566e0447896e84e2809cd474939"
+table = "rtt_fytd"
+page = 2
+printed = "2022"
+value = "2021"
+reason = "The pair under July to December 2022 is of 2021: its 18,110 transactions are the 7,023 of the quarter of September 2021 and the 11,087 of this report's own."
+
+[[note]]
+id = "rtt_2021_12_31_fytd_prior"
+kind = "header_misprint"
+doc_sha256 = "f03fc7b655acc37cc8ace8af81656d5ec6e6a566e0447896e84e2809cd474939"
+table = "rtt_fytd"
+page = 2
+printed = "2021"
+value = "2020"
+reason = "The pair under July to December 2021 is of 2020: its total tax, 159,401,627, is the year to date of the report of December 2020."
