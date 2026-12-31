@@ -440,6 +440,12 @@ def test_every_table_of_the_catalog_keeps_the_catalog_rules() -> None:
         "sales_sector",
         "wage_residency_summary",
         "wage_residency_detail",
+        "rtt_monthly_grid",
+        "rtt_monthly_comparison",
+        "rtt_quarter",
+        "rtt_fytd",
+        "rtt_fiscal_year",
+        "rtt_calendar_year",
     ]
     for table in TABLES:
         assert catalog_problems(table, fund_ids()) == [], table.name
