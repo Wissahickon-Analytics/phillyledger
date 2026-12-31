@@ -1,8 +1,6 @@
-# The 54 lines of a table of the wage tax by industry (WAGE.md), in print order: 22 industries, six
-# of them with their sub-industries, and two totals.
 table = "wage_industry"
 root = "line=total"
-# Two tables of March 2022 end in a note on how the University of Pennsylvania is split.
+# WAGE-Q46: two tables of March 2022 end in a note on how the University of Pennsylvania is split.
 drop = ['^note: distribution of U of Penn revenues']
 
 [[row]]
@@ -44,7 +42,7 @@ kind = "breakdown"
 labels = ["Machinery, Electronic, and Other Electric Equipment"]
 parent = "industry=manufacturing"
 
-# January 2014 misspells two labels, and November and December 2020 garble one.
+# WAGE-Q43: January 2014 misspells two labels, and November and December 2020 garble one.
 [[row]]
 key = "industry=manufacturing|sub_industry=metal_manufacturing"
 kind = "breakdown"

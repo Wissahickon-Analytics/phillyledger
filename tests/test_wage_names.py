@@ -2,27 +2,37 @@ import os
 import re
 from calendar import monthrange
 from collections import Counter, defaultdict
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Sequence
 from datetime import date
 from decimal import Decimal
 from hashlib import sha256
+from itertools import batched, groupby
 from json import loads
 from pathlib import Path
 from typing import Any
 
 import pyarrow.parquet as pq
 import pytest
+from packages.datadesk.tests.core.editions import repo
 from pyarrow import BufferReader
 from tests.collections_reports import archived
 from tests.test_positions_names import ARCHIVE, MANIFEST_SHA256, OLD_RELEASE
 from tests.test_registry_data import REPO
+from tests.test_tax_names import (
+    YEARS_OF_COLUMNS,
+    listed_differences,
+    old_text,
+    released_otherwise,
+    settled,
+    year_line,
+)
 from tests.wage_reports import REPORTS, SCAN, WAGE, checked
 
-from checkedtables.cells import Blank, Unreadable
 from checkedtables.checks.engine import Outcome
 from checkedtables.table import Severity
 from datadesk.core.checks.run import CheckedEdition
 from datadesk.core.checks.series import compare_editions
+from datadesk.core.release.plan import edition_rows
 
 BASELINE = REPO / f"docs/evidence/baseline/{WAGE}_2026.08.02.tsv"
 FIELDS = ("edition", "page", "entity_id", "label", *map(str, range(1, 10)))
@@ -37,14 +47,21 @@ DOUBLED = {
 HELD = re.compile(r"resolved/collections_wage_tax_industry_(\d{4})_(\d\d)/\w+\.parquet")
 
 
-def baseline_lines(edition: str, cells: Iterable[dict[str, Any]]) -> Iterator[str]:
+def baseline_lines(edition: str, cells: Sequence[dict[str, Any]]) -> Iterator[str]:
     rows: dict[tuple[int, int], list[dict[str, Any]]] = defaultdict(list)
     for cell in cells:
         rows[cell["source_page"], cell["row_index"]].append(cell)
     for (page, _), row in sorted(rows.items()):
-        texts = [cell["value_text"] for cell in sorted(row, key=lambda each: each["column_index"])]
+        texts = [old_text(cell) for cell in sorted(row, key=lambda each: each["column_index"])]
         ((entity, label),) = {(cell["entity_id"], cell["label"]) for cell in row}
         yield "\t".join((edition, str(page), entity, label, *texts))
+    for page in sorted({page for page, _ in rows}):
+        years = [
+            (str(cell["column_index"]), cell["value_year"])
+            for cell in cells
+            if cell["source_page"] == page
+        ]
+        yield year_line((edition, str(page)), FIELDS[4:], years)
 
 
 def baseline_bytes(folder: Path) -> bytes:
@@ -79,30 +96,37 @@ def plain(text: str) -> str:
     return re.sub(r"[\s$]", "", text)
 
 
-def compared(editions: Iterable[CheckedEdition]) -> Counter[str]:
-    """Hold each cell to the old release's text, and each old entity to one row key."""
+def compared(editions: Iterable[CheckedEdition]) -> tuple[Counter[str], Counter[str]]:
+    """Hold each release row to the old release, and count the cells and each listed difference.
+
+    Each old entity is held to one row key.
+    """
     old = baseline()
     counts: Counter[str] = Counter()
+    differences: Counter[str] = Counter()
     keys: dict[str, set[str]] = defaultdict(set)
     for edition in editions:
-        for document in edition.parsed:
-            for table in document.tables:
-                counts["tables"] += 1
-                theirs = old[edition.version.edition.id(), str(table.rows[0].page)]
-                for row, line in zip(table.rows, theirs, strict=True):
-                    label = DOUBLED.get(line["label"], line["label"])
-                    assert row.label.printed == label
-                    keys[line["entity_id"]].add(str(row.key))
-                    for place, cell in enumerate(row.cells, 1):
-                        printed = "" if isinstance(cell, Blank) else cell.text
-                        if isinstance(cell, Unreadable) and "," in cell.text:
-                            printed = cell.text.replace(",", ".")
-                            counts["commas"] += 1
-                        assert plain(printed) == plain(line[str(place)]), (line, place)
-                        counts["cells"] += 1
+        name = edition.version.edition.id()
+        released = edition_rows(edition, repo().catalog.dataset(WAGE), ())
+        for page, table in groupby(released, key=lambda row: str(row.page)):
+            counts["tables"] += 1
+            *lines, years = old[name, page]
+            assert years["label"] == YEARS_OF_COLUMNS
+            for line, cells in zip(lines, batched(table, 9), strict=True):
+                for place, own in zip(FIELDS[4:], cells, strict=True):
+                    assert own.label_printed == DOUBLED.get(line["label"], line["label"])
+                    keys[line["entity_id"]].add(own.row_key)
+                    at = name, f"{own.table}|{own.table_instance}", own.row_key, own.column
+                    prints, text = plain(own.printed or ""), plain(line[place])
+                    if prints != text:
+                        assert prints.replace(",", ".") == text, (at, prints, text)
+                        differences[settled(WAGE, at, "printed", prints, text)] += 1
+                    for field, held in released_otherwise(own, text, years[place]):
+                        differences[settled(WAGE, at, field, prints, held)] += 1
+                    counts["cells"] += 1
     assert {len(each) for each in keys.values()} == {1}
     assert len({key for each in keys.values() for key in each}) == len(keys) == 54
-    return counts
+    return counts, differences
 
 
 def test_the_baseline_is_the_pinned_old_release() -> None:
@@ -113,14 +137,33 @@ def test_the_baseline_is_the_pinned_old_release() -> None:
 
 
 def test_every_cell_of_the_table_matches_the_old_release() -> None:
-    assert compared(map(checked, REPORTS)) == {"tables": 4, "cells": 4 * 54 * 9}
-    assert compared(map(checked, SCAN)) == {"tables": 2, "cells": 2 * 54 * 9, "commas": 14}
+    assert compared(map(checked, REPORTS)) == (
+        {"tables": 4, "cells": 4 * 54 * 9},
+        {
+            "growth_of_the_year_before": 3 * 54,
+            "growth_of_two_years_before": 3 * 54,
+            "quarter_after_june": 7 * 54,
+            "growth_after_june_of_two_years_before": 54,
+        },
+    )
+    assert compared(map(checked, SCAN)) == (
+        {"tables": 2, "cells": 2 * 54 * 9},
+        {
+            "growth_of_the_year_before": 54,
+            "growth_of_two_years_before": 54,
+            "quarter_after_june": 7 * 54,
+            "growth_after_june_of_two_years_before": 54,
+            "scan_comma_for_the_point": 14,
+            "scan_growths_unread": 109,
+        },
+    )
 
 
 @pytest.mark.enable_socket
 def test_every_cell_of_the_archived_reports_matches_the_old_release() -> None:
-    counts = compared(archived(WAGE).values())
-    assert counts == {"tables": 300, "cells": 300 * 54 * 9, "commas": 14}
+    counts, differences = compared(archived(WAGE).values())
+    assert counts == {"tables": 300, "cells": 300 * 54 * 9}
+    assert differences == {line["id"]: int(line["cells"]) for line in listed_differences(WAGE)}
 
 
 @pytest.mark.enable_socket

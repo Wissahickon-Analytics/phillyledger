@@ -7857,6 +7857,7 @@ the 438 inherent quirks of `docs/evidence/coverage.tsv`, with the number each ca
 | `checkedtables.text.normalize_label` | 3 | BSALES 2, SUPOP 1 |
 | `datadesk.core.periods.fiscal_period` | 2 | WAGE 2 |
 | `datadesk.core.tables.bib_revenue_schedule.parse` | 3 | BIB 3 |
+| `datadesk.core.tables.common.dedupe_overprint` | 3 | MCITY 1, MSCH 2 |
 | `datadesk.core.tables.qcmr_personal_services.block_schema` | 3 | QOBL 3 |
 | `datadesk.core.tables.qcmr_personal_services.parse` | 3 | ENT 2, VAL 1 |
 | `datadesk.core.tables.rtt.split_zones` | 4 | ENT 1, RTT 3 |
@@ -7888,7 +7889,6 @@ the 438 inherent quirks of `docs/evidence/coverage.tsv`, with the number each ca
 | `datadesk.core.release.rows.to_release_rows` | 1 | BSALES 1 |
 | `datadesk.core.rowschemas.schema_for` | 1 | MSCH 1 |
 | `datadesk.core.tables.collections_city.checks_for` | 1 | MCITY 1 |
-| `datadesk.core.tables.common.dedupe_overprint` | 1 | MCITY 1 |
 | `datadesk.core.tables.collections_school.parse` | 1 | MSCH 1 |
 | `datadesk.core.tables.qcmr_cash.find_balance_page` | 1 | QCASH 1 |
 | `datadesk.core.measures.scope_for` | 1 | QCASH 1 |

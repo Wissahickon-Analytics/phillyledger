@@ -210,9 +210,11 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
 - **A growth is dated by the taxes it divides, not by its own caption** (December 30, 2026, S10-E, a
   choice of the build). 47 tables print the three growth years one too early, such as the three
   tables of April 2016, and 15 more print a wrong year over the annual growth or the difference.
-  Each of the 64,368 growths of the 107 files was computed from the taxes beside it. All agree to
-  the tenth but one, which prints 1682.4% where the taxes give 1,682.34%. The dataset says so in a
-  note. The other choice is a note for each caption.
+  Each of the 64,800 growths of the 300 tables was computed from the taxes beside it. Each is what
+  taxes within half a dollar of the printed ones give. In four the printed taxes themselves give
+  another tenth, as in Unclassified Accounts of March 2021, which prints 1682.4% where they give
+  1,682.34%. The dataset says in a note that a growth follows from its taxes. The other choice is a
+  note for each caption.
 - **The parser reads the heading over the three growths** (December 30, 2026, S10-E). `ColumnSpec.group`
   is the kit's way to put a heading over several columns in each caption, and it reads none of the
   300 tables right. It needs rules that bound the heading's own columns. 220 pages rule off all nine
@@ -229,6 +231,19 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
 - **The tests of the wage reports have files of their own** (December 30, 2026, S10-E). The plan puts
   clause P1 in `tests/test_tax_names.py` and N1 in `tests/test_held_reports.py`. Three layers were
   written at once, so both are in `tests/test_wage_names.py`, under the names of the plan.
+- **P1 holds the value and the year of each release row, for wage by industry and realty transfer**
+  (December 31, 2026, S10-E, from the review). The test compared printed text alone, so it missed
+  37,584 cells of wage by industry and 4,336 of realty transfer that the old release gives another
+  year. It dates each growth by its report and a quarter after June by its calendar year. It also
+  gives no value to 153 dashes that we publish as zero, and it holds the 1,176 quarter totals of the
+  monthly grid, which we leave out. `docs/evidence/resolved/wage_industry.tsv` and `rtt.tsv` list
+  each cause with its count, in a new column `field`. The old release gives every cell of a column of
+  a table one year. So a baseline takes one line for each table, `value_year`, with the year of each
+  column. Its number is always the one its text prints, so no value is stored. Weighed: a year beside
+  each of the 170,276 cells.
+  `test_every_cell_of_the_archived_reports_matches_the_old_release` in `tests/test_wage_names.py` and
+  `test_every_cell_of_the_archived_transfer_reports_matches_the_old_release` in
+  `tests/test_tax_names.py`.
 - **109 growths of the scan of December 2023 have no value** (December 30, 2026, S10-E, WAGE-Q15, a
   choice of the run). OCR read 95 of them under the floor of confidence and read the point of 14 as a
   comma. Each takes a `[[reading]]` record with no value, so the edition passes its gate and publishes

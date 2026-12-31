@@ -1698,7 +1698,7 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     no check changes. The two keys add three comparisons between months, and all three pass.
 - **What the pull requests of step 10 leave** (December 30, 2026, S10-B to S10-E). The first eight
   are of S10-B, the next seven are from the review of S10-C, five from the review of S10-D, and the
-  last two are of S10-E.
+  last four are of S10-E.
   - An unrelated file on a page of wage or realty transfer reports can be taken for the report. The
     title rule reads any title that opens with a month, and both series read page 1 the same way, so
     a transfer report listed on the wage page would be indexed as wage. The parse would then find no
@@ -1756,3 +1756,11 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     rule counts OCR as one read (design section 16.6, clause 2), so a batch of the panel would publish
     each as uncertain, on that one read. The models add none, since `parse_read` takes no `%`. The
     other 14 have no candidate either way.
+  - A tax of wage by industry whose caption names another month than the first tax's passes its
+    gate. `parse` in `core/tables/wage_industry.py` reads the window from the first caption, and
+    holds only the year of the other three. With the `Jan 2012` of January 2014 made `Feb 2012`,
+    the amount of January 2012 publishes under that caption. The review found no such caption in
+    the 108 reports that a note does not correct.
+  - A page that prints the head of a table of wage by industry and no line below it raises
+    `ValueError` in `_lanes`, where design section 9 asks for `Failed` with a finding. No held
+    report prints one.

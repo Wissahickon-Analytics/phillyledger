@@ -237,7 +237,7 @@ def blocks(result: ParseResult) -> list[tuple[str, int | None]]:
 
 
 def test_a_tax_captioned_with_another_year_blocks_unless_its_note_says_so() -> None:
-    # Table 2 of December 2022 prints Oct-Dec 2023 to 2020 over the quarters of 2022 to 2019.
+    # WAGE-Q31: Table 2 of December 2022 prints Oct-Dec 2023 to 2020 over 2022 to 2019.
     ctx, doc = context(DECEMBER_2022), document(DECEMBER_2022)
     result = parse(doc, ctx)
     assert isinstance(result, Parsed)
@@ -249,7 +249,7 @@ def test_a_tax_captioned_with_another_year_blocks_unless_its_note_says_so() -> N
 
 
 def test_a_note_corrects_the_caption_that_the_window_is_read_from() -> None:
-    # Table 3 of August and of September 2014 prints the month over each calendar year to date.
+    # WAGE-Q31: Table 3 of August and September 2014 prints the month over a year to date.
     ctx, doc = context(JANUARY_2014), document(JANUARY_2014)
     note = replace(context(DECEMBER_2022).notes[0], doc_sha256=doc.sha256, page=1)
     note = replace(note, printed="Jan 2014", value="CYTD 2014")
