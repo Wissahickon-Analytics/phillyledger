@@ -162,7 +162,11 @@ AT_THE_SEVENTH_BATCH = {
 PINNED = {
     **AT_THE_SEVENTH_BATCH,
     "batch_cells.tsv": "6b637dd83b1168abfbe2d5e339592abdf5ec09e5899b6fd261ccc8ad91100e82",
+    "reads/astra.tsv": "c166090335b06c56150ab3faaaa3793929ccecf193c37768878612629cbe95f9",
     "reads/ink.tsv": "0305d5b6bb149dc270b3206133d9e8114a8ed0d1b95642b266ed5674efed313d",
+    "reads/opus.tsv": "2c56dc349de194bb072130fb9242941d93687a31b28e14196534e3406a7ae176",
+    "reads/sol.tsv": "1bbeec68a6c7a93b02d7866d442ef99b98a0e203a2aa640eb4d67cb87dc12286",
+    "runs.tsv": "677a5ac6f93b9acca49bb822e695f9c02e702e80d1b7f67d83d926a93517c668",
 }
 FIRST_READS = {
     "reads/astra.tsv": "66b54aebeb1e2601d1267447f3991893178f4b570c65254e87f9190c13921023",
@@ -827,12 +831,17 @@ def test_the_seventh_batch_asks_for_no_cell_that_the_panel_has_read() -> None:
     assert read.isdisjoint(each.cell.name for each in batch(7))
 
 
-def test_the_eighth_batch_is_each_growth_that_ocr_left_unread() -> None:
-    assert counts_of(8) == EIGHTH_BATCH
+@cache
+def documents_of_2023() -> tuple[ParsedDocument, ...]:
     pages = tuple(page for report in SCAN for page in wage_document(report).pages)
     job = ParseJob(pages[0].doc_sha256, WAGE, ())
-    doc, before = Document(job.doc_sha256, pages), unread_repo(8)
-    scan = run_parse_job(job, doc, parse_context(job, before))
+    return (run_parse_job(job, Document(job.doc_sha256, pages), parse_context(job, repo())),)
+
+
+def test_the_eighth_batch_is_each_growth_that_ocr_left_unread() -> None:
+    assert counts_of(8) == EIGHTH_BATCH
+    before = unread_repo(8)
+    (scan,) = reparsed(documents_of_2023(), repo(), before)
     (edition,) = (each for each in check_all([scan], before) if each.parsed)
     assert edition.gate.blocking == ()
     assert Counter(each.code for each in edition.gate.findings) == {"unreadable_cell": 109}

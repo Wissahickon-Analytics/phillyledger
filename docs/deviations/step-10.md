@@ -246,10 +246,20 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   `tests/test_tax_names.py`.
 - **The panel reads 109 growths of the scan of December 2023** (December 31, 2026, S10-E, WAGE-Q15,
   from the review). OCR read 95 of them under the floor of confidence and read the point of 14 as a
-  comma. The build gave each a record with no value, and hard rule 4 gives them to the panel, so the
-  records are gone and batch 8 holds the 109. The edition is blocked until the panel's records are in.
+  comma. The build gave each a record with no value, and hard rule 4 gives them to the panel, so
+  batch 8 holds the 109. The rule publishes the 95 as uncertain and leaves the 14 blank. It takes no
+  value from a model's read of a percent, since `parse_read` knows no percent sign, so each of the 95
+  stands on OCR's read alone. A change of that is a change of the rule, which is the owner's (stop 7
+  of the standing go), and a later release can replace each record under its id.
   Batches 4 and 6 also hold each sure number that every other report prints otherwise. Batch 8 leaves
   out the 384 taxes that this would add, since later reports restate the taxes (WAGE-Q47) and every
   sum of the scan passes. The other choice is to read those too, in 20 more calls for each model and
-  run. `test_the_eighth_batch_is_each_growth_that_ocr_left_unread` in `tests/test_panel_reads.py`.
+  run. The batch has no page of its own, since `panel page` would list each restated tax as a figure
+  that another report prints otherwise, and the records give each grade.
+  `test_the_eighth_batch_is_each_growth_that_ocr_left_unread` in `tests/test_panel_reads.py`, and
+  `test_the_records_of_december_2023_are_what_decide_prints` in `tests/test_panel_release.py`.
   Design section 16.6.
+- **A panel record's id names the window of its table** (December 31, 2026, S10-E). The report of
+  December 2023 prints one row in two windows, so two records took one id. No table of an earlier
+  batch has a window, so no earlier id changes. `_new_id` in `core/panel/rule.py`, and
+  `test_the_panel_records_are_the_rule_s_and_no_other` in `tests/test_panel_release.py`.

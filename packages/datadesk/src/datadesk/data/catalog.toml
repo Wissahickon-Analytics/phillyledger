@@ -594,5 +594,5 @@ notes = [
   "The total per FAMIS, the City's accounting system, stands beside the total of the taxpayer database, and no check compares the two. The industries add to the taxpayer database's total.",
   "Growth rates are published as printed, and no check reads them. Each follows from the taxes beside it, which are rounded to the dollar, and is dated by the later one. The captions of 62 tables name another year over a growth or a difference, most of them one year early, and those captions are published as printed.",
   "Five tables print wrong captions over their taxes, and their cells are published under the window and the years of their title and report. The quarter tables of December 2022, 2023 and 2025 print each year one too late. The calendar year to date tables of August and September 2014 print the month.",
-  "The report of December 2023 (wage_industry:2023-12-31:none) is a scan, read by OCR.",
+  "The report of December 2023 (wage_industry:2023-12-31:none) is a scan, read by OCR. 14 of its growth rates have no value, since OCR read a comma for the point. Each follows from the taxes beside it, which are published.",
 ]

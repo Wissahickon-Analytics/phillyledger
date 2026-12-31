@@ -8921,7 +8921,9 @@ unpublished (decision 59), so no batch of the checkout holds a cell of it.
   record of a reading of them. It names the two reports of 2007 with batch 6, since their envelopes
   came after batch 5 was decided, and the wage report of December 2023 with batch 8, the first after
   its envelopes (step 10). Batch 8 is the 109 growths of that report that OCR left unread. It holds
-  no tax that another report prints otherwise, since later reports restate the taxes (WAGE-Q47).
+  no tax that another report prints otherwise, since later reports restate the taxes (WAGE-Q47). The
+  rule grades 95 of them uncertain and leaves 14 blank. A model's read of a percent gives no value,
+  since `parse_read` knows no percent sign.
 - **The second pass of a later piece comes straight from its sums, with no check.** In the piece of
   FY2008 Q2 the check read as held five numbers that the sums pointed to, and the panel then gave
   each another. `second_pass` gives each number that `unread_operands` names, less the score cells

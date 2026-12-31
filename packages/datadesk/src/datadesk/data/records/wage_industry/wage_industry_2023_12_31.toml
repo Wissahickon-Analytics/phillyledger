@@ -53,3 +53,1283 @@ page = 2
 printed = "Oct-Dec 2021"
 value = "Oct-Dec 2020"
 reason = "Table 2 prints Oct-Dec 2021 over the quarter of 2020, as it prints each of its four years one too late. The file is the report of December 2023, whose Table 1 runs July to December of FY2024. The FAMIS total here under Oct-Dec 2021 is 464,318,096, which the report of December 2021 prints under Oct-Dec 2020."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_manufacturing_pharmaceuticals_pct_current"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [507.02, 80.39, 525.81, 85.87]
+seen = "19.2%"
+reading = "19.2"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 19.2 and grades it uncertain. The reads are astra 19.2% and 19.2%, sol 19.2% and 19.2%, opus 19.2% and 19.2%, OCR 19.2% and no read of the classifier. With 19.2, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_manufacturing_pharmaceuticals_pct_prior1"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [553.35, 80.42, 569.08, 85.90]
+seen = "5.5%"
+reading = "5.5"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 5.5 and grades it uncertain. The reads are astra 5.5% and 5.5%, sol 5.5% and 5.5%, opus 5.5% and 5.5%, OCR 5.5% and no read of the classifier. With 5.5, no sum reads the cell."
+
+[[reading]]
+id = "wage_industry_2023_12_31_fiscal_ytd_manufacturing_food_and_beverage_products_annualized"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [675.11, 97.41, 690.45, 102.87]
+source = "ocr"
+seen = "7,0%"
+reason = "The panel rule finds no value that a read allows. The reads are astra 7.0% and 7.0%, sol 7.0% and 7.0%, opus 7.0% and 7.0%, OCR 7,0% and no read of the classifier."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_manufacturing_machinery_electronic_and_other_electric_equipment_pct_prior2"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [606.28, 105.70, 621.95, 111.18]
+seen = "5.0%"
+reading = "5.0"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 5.0 and grades it uncertain. The reads are astra 5.0% and 5.0%, sol 5.0% and 5.0%, opus 5.0% and 5.0%, OCR 5.0% and no read of the classifier. With 5.0, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_manufacturing_metal_manufacturing_pct_current"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [507.08, 114.45, 525.64, 119.99]
+seen = "12.6%"
+reading = "12.6"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 12.6 and grades it uncertain. The reads are astra 12.6% and 12.6%, sol 12.6% and 12.6%, opus 12.6% and 12.6%, OCR 12.6% and no read of the classifier. With 12.6, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_manufacturing_metal_manufacturing_annualized"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [674.78, 114.43, 690.23, 120.03]
+seen = "7.0%"
+reading = "7.0"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 7.0 and grades it uncertain. The reads are astra 7.0% and 7.0%, sol 7.0% and 7.0%, opus 7.0% and 7.0%, OCR 7.0% and no read of the classifier. With 7.0, no sum reads the cell."
+
+[[reading]]
+id = "wage_industry_2023_12_31_fiscal_ytd_public_utilities_pct_prior2"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [604.04, 131.98, 621.36, 137.56]
+source = "ocr"
+seen = "-9,6%"
+reason = "The panel rule finds no value that a read allows. The reads are astra -9.6% and -9.6%, sol -9.6% and -9.6%, opus -9.6% and -9.6%, OCR -9,6% and no read of the classifier."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_telecommunication_pct_current"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [509.99, 149.43, 525.60, 155.03]
+seen = "2.2%"
+reading = "2.2"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 2.2 and grades it uncertain. The reads are astra 2.2% and 2.2%, sol 2.2% and 2.2%, opus 2.2% and 2.2%, OCR 2.2% and no read of the classifier. With 2.2, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_telecommunication_pct_prior2"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [603.98, 149.42, 621.46, 155.05]
+seen = "-6.1%"
+reading = "-6.1"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads -6.1 and grades it uncertain. The reads are astra -6.1% and -6.1%, sol -6.1% and -6.1%, opus -6.1% and -6.1%, OCR -6.1% and no read of the classifier. With -6.1, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_telecommunication_annualized"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [671.66, 149.40, 690.43, 155.06]
+seen = "12.9%"
+reading = "12.9"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 12.9 and grades it uncertain. The reads are astra 12.9% and 12.9%, sol 12.9% and 12.9%, opus 12.9% and 12.9%, OCR 12.9% and no read of the classifier. With 12.9, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_retail_trade_pct_prior2"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [603.04, 175.69, 621.95, 181.36]
+seen = "14.2%"
+reading = "14.2"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 14.2 and grades it uncertain. The reads are astra 14.2% and 14.2%, sol 14.2% and 14.2%, opus 14.2% and 14.2%, OCR 14.2% and no read of the classifier. With 14.2, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_banking_and_credit_unions_pct_current"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [510.13, 184.48, 525.40, 190.11]
+seen = "4.9%"
+reading = "4.9"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 4.9 and grades it uncertain. The reads are astra 4.9% and 4.9%, sol 4.9% and 4.9%, opus 4.9% and 4.9%, OCR 4.9% and no read of the classifier. With 4.9, no sum reads the cell."
+
+[[reading]]
+id = "wage_industry_2023_12_31_fiscal_ytd_banking_and_credit_unions_pct_prior1"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [550.99, 184.43, 568.63, 190.21]
+source = "ocr"
+seen = "-9,1%"
+reason = "The panel rule finds no value that a read allows. The reads are astra -9.1% and -9.1%, sol -9.1% and -9.1%, opus -9.1% and -9.1%, OCR -9,1% and no read of the classifier."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_banking_and_credit_unions_annualized"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [672.53, 184.44, 689.99, 190.19]
+seen = "-1.0%"
+reading = "-1.0"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads -1.0 and grades it uncertain. The reads are astra -1.0% and -1.0%, sol -1.0% and -1.0%, opus -1.0% and -1.0%, OCR -1.0% and no read of the classifier. With -1.0, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_insurance_pct_prior1"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [550.26, 201.98, 569.13, 207.60]
+seen = "18.6%"
+reading = "18.6"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 18.6 and grades it uncertain. The reads are astra 18.6% and 18.6%, sol 18.6% and 18.6%, opus 18.6% and 18.6%, OCR 18.6% and no read of the classifier. With 18.6, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_insurance_annualized"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [671.72, 202.00, 690.04, 207.60]
+seen = "10.6%"
+reading = "10.6"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 10.6 and grades it uncertain. The reads are astra 10.6% and 10.6%, sol 10.6% and 10.6%, opus 10.6% and 10.6%, OCR 10.6% and no read of the classifier. With 10.6, no sum reads the cell."
+
+[[reading]]
+id = "wage_industry_2023_12_31_fiscal_ytd_health_and_social_services_hospitals_pct_prior1"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [553.60, 228.33, 568.74, 233.63]
+source = "ocr"
+seen = "8,3%"
+reason = "The panel rule finds no value that a read allows. The reads are astra 8.3% and 8.3%, sol 8.3% and 8.3%, opus 8.3% and 8.3%, OCR 8,3% and no read of the classifier."
+
+[[reading]]
+id = "wage_industry_2023_12_31_fiscal_ytd_health_and_social_services_doctors_dentists_and_other_health_practitioners_pct_current"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [510.20, 237.09, 525.36, 242.56]
+source = "ocr"
+seen = "3,9%"
+reason = "The panel rule finds no value that a read allows. The reads are astra 3.9% and 3.9%, sol 3.9% and 3.9%, opus 3.9% and 3.9%, OCR 3,9% and no read of the classifier."
+
+[[reading]]
+id = "wage_industry_2023_12_31_fiscal_ytd_health_and_social_services_doctors_dentists_and_other_health_practitioners_pct_prior1"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [553.55, 237.06, 569.00, 242.51]
+source = "ocr"
+seen = "5,0%"
+reason = "The panel rule finds no value that a read allows. The reads are astra 5.0% and 5.0%, sol 5.0% and 5.0%, opus 5.0% and 5.0%, OCR 5,0% and no read of the classifier."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_health_and_social_services_outpatient_care_centers_and_other_health_services_pct_current"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [507.19, 245.73, 525.91, 251.44]
+seen = "11.1%"
+reading = "11.1"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 11.1 and grades it uncertain. The reads are astra 11.1% and 11.1%, sol 11.1% and 11.1%, opus 11.1% and 11.1%, OCR 11.1% and no read of the classifier. With 11.1, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_health_and_social_services_outpatient_care_centers_and_other_health_services_pct_prior2"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [604.08, 245.76, 621.31, 251.44]
+seen = "-0.6%"
+reading = "-0.6"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads -0.6 and grades it uncertain. The reads are astra -0.6% and -0.6%, sol -0.6% and -0.6%, opus -0.6% and -0.6%, OCR -0.6% and no read of the classifier. With -0.6, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_health_and_social_services_nursing_and_personal_care_facilities_pct_current"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [510.36, 254.57, 525.72, 260.05]
+seen = "5.0%"
+reading = "5.0"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 5.0 and grades it uncertain. The reads are astra 5.0% and 5.0%, sol 5.0% and 5.0%, opus 5.0% and 5.0%, OCR 5.0% and no read of the classifier. With 5.0, no sum reads the cell."
+
+[[reading]]
+id = "wage_industry_2023_12_31_fiscal_ytd_health_and_social_services_nursing_and_personal_care_facilities_pct_prior1"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [553.48, 254.54, 568.83, 260.02]
+source = "ocr"
+seen = "7,6%"
+reason = "The panel rule finds no value that a read allows. The reads are astra 7.6% and 7.6%, sol 7.6% and 7.6%, opus 7.6% and 7.6%, OCR 7,6% and no read of the classifier."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_health_and_social_services_nursing_and_personal_care_facilities_pct_prior2"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [603.93, 254.44, 621.44, 260.29]
+seen = "-2.1%"
+reading = "-2.1"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads -2.1 and grades it uncertain. The reads are astra -2.1% and -2.1%, sol -2.1% and -2.1%, opus -2.1% and -2.1%, OCR -2.1% and no read of the classifier. With -2.1, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_education_pct_current"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [510.14, 272.01, 525.59, 277.41]
+seen = "6.6%"
+reading = "6.6"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 6.6 and grades it uncertain. The reads are astra 6.6% and 6.6%, sol 6.6% and 6.6%, opus 6.6% and 6.6%, OCR 6.6% and no read of the classifier. With 6.6, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_education_annualized"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [671.99, 272.14, 690.38, 277.53]
+seen = "11.1%"
+reading = "11.1"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 11.1 and grades it uncertain. The reads are astra 11.1% and 11.1%, sol 11.1% and 11.1%, opus 11.1% and 11.1%, OCR 11.1% and no read of the classifier. With 11.1, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_education_college_and_universities_pct_current"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [510.26, 280.91, 525.63, 286.34]
+seen = "7.9%"
+reading = "7.9"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 7.9 and grades it uncertain. The reads are astra 7.9% and 7.9%, sol 7.9% and 7.9%, opus 7.9% and 7.9%, OCR 7.9% and no read of the classifier. With 7.9, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_education_college_and_universities_pct_prior1"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [550.14, 280.91, 569.19, 286.54]
+seen = "12.0%"
+reading = "12.0"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 12.0 and grades it uncertain. The reads are astra 12.0% and 12.0%, sol 12.0% and 12.0%, opus 12.0% and 12.0%, OCR 12.0% and no read of the classifier. With 12.0, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_education_elementary_and_secondary_schools_pct_prior1"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [550.14, 289.60, 569.00, 295.19]
+seen = "13.3%"
+reading = "13.3"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 13.3 and grades it uncertain. The reads are astra 13.3% and 13.3%, sol 13.3% and 13.3%, opus 13.3% and 13.3%, OCR 13.3% and no read of the classifier. With 13.3, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_education_elementary_and_secondary_schools_pct_prior2"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [606.24, 289.63, 621.53, 295.16]
+seen = "7.5%"
+reading = "7.5"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 7.5 and grades it uncertain. The reads are astra 7.5% and 7.5%, sol 7.5% and 7.5%, opus 7.5% and 7.5%, OCR 7.5% and no read of the classifier. With 7.5, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_professional_services_pct_current"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [510.15, 307.06, 525.63, 312.64]
+seen = "5.9%"
+reading = "5.9"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 5.9 and grades it uncertain. The reads are astra 5.9% and 5.9%, sol 5.9% and 5.9%, opus 5.9% and 5.9%, OCR 5.9% and no read of the classifier. With 5.9, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_professional_services_legal_services_annualized"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [671.61, 315.72, 690.37, 321.58]
+seen = "12.6%"
+reading = "12.6"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 12.6 and grades it uncertain. The reads are astra 12.6% and 12.6%, sol 12.6% and 12.6%, opus 12.6% and 12.6%, OCR 12.6% and no read of the classifier. With 12.6, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_professional_services_management_consulting_pct_prior1"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [550.22, 324.46, 568.55, 330.24]
+seen = "10.3%"
+reading = "10.3"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 10.3 and grades it uncertain. The reads are astra 10.3% and 10.3%, sol 10.3% and 10.3%, opus 10.3% and 10.3%, OCR 10.3% and no read of the classifier. With 10.3, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_professional_services_management_consulting_pct_prior2"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [602.96, 324.57, 621.85, 330.27]
+seen = "12.1%"
+reading = "12.1"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 12.1 and grades it uncertain. The reads are astra 12.1% and 12.1%, sol 12.1% and 12.1%, opus 12.1% and 12.1%, OCR 12.1% and no read of the classifier. With 12.1, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_professional_services_computer_pct_prior2"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [602.84, 342.19, 622.04, 347.53]
+seen = "14.7%"
+reading = "14.7"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 14.7 and grades it uncertain. The reads are astra 14.7% and 14.7%, sol 14.7% and 14.7%, opus 14.7% and 14.7%, OCR 14.7% and no read of the classifier. With 14.7, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_professional_services_accounting_auditing_bookkeeping_annualized"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [674.87, 350.90, 690.42, 356.35]
+seen = "9.7%"
+reading = "9.7"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 9.7 and grades it uncertain. The reads are astra 9.7% and 9.7%, sol 9.7% and 9.7%, opus 9.7% and 9.7%, OCR 9.7% and no read of the classifier. With 9.7, no sum reads the cell."
+
+[[reading]]
+id = "wage_industry_2023_12_31_fiscal_ytd_professional_services_advertising_and_other_professional_services_pct_current"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [510.37, 359.61, 525.76, 365.12]
+source = "ocr"
+seen = "5,5%"
+reason = "The panel rule finds no value that a read allows. The reads are astra 5.5% and 5.5%, sol 5.5% and 5.5%, opus 5.5% and 5.5%, OCR 5,5% and no read of the classifier."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_professional_services_advertising_and_other_professional_services_pct_prior1"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [550.43, 359.66, 569.12, 365.21]
+seen = "10.9%"
+reading = "10.9"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 10.9 and grades it uncertain. The reads are astra 10.9% and 10.9%, sol 10.9% and 10.9%, opus 10.9% and 10.9%, OCR 10.9% and no read of the classifier. With 10.9, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_professional_services_advertising_and_other_professional_services_pct_prior2"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [602.78, 359.60, 621.89, 365.26]
+seen = "20.7%"
+reading = "20.7"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 20.7 and grades it uncertain. The reads are astra 20.7% and 20.7%, sol 20.7% and 20.7%, opus 20.7% and 20.7%, OCR 20.7% and no read of the classifier. With 20.7, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_professional_services_advertising_and_other_professional_services_annualized"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [671.69, 359.54, 690.54, 365.27]
+seen = "12.2%"
+reading = "12.2"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 12.2 and grades it uncertain. The reads are astra 12.2% and 12.2%, sol 12.2% and 12.2%, opus 12.2% and 12.2%, OCR 12.2% and no read of the classifier. With 12.2, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_sport_teams_pct_prior1"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [553.42, 385.97, 569.16, 391.38]
+seen = "0.9%"
+reading = "0.9"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 0.9 and grades it uncertain. The reads are astra 0.9% and 0.9%, sol 0.9% and 0.9%, opus 0.9% and 0.9%, OCR 0.9% and no read of the classifier. With 0.9, no sum reads the cell."
+
+[[reading]]
+id = "wage_industry_2023_12_31_fiscal_ytd_arts_entertainment_and_other_recreation_pct_current"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [510.28, 394.64, 525.65, 400.10]
+source = "ocr"
+seen = "5,8%"
+reason = "The panel rule finds no value that a read allows. The reads are astra 5.8% and 5.8%, sol 5.8% and 5.8%, opus 5.8% and 5.8%, OCR 5,8% and no read of the classifier."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_arts_entertainment_and_other_recreation_pct_prior2"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [602.45, 394.49, 621.65, 400.28]
+seen = "42.5%"
+reading = "42.5"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 42.5 and grades it uncertain. The reads are astra 42.5% and 42.5%, sol 42.5% and 42.5%, opus 42.5% and 42.5%, OCR 42.5% and no read of the classifier. With 42.5, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_arts_entertainment_and_other_recreation_annualized"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [671.23, 394.68, 690.36, 400.19]
+seen = "23.6%"
+reading = "23.6"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 23.6 and grades it uncertain. The reads are astra 23.6% and 23.6%, sol 23.6% and 23.6%, opus 23.6% and 23.6%, OCR 23.6% and no read of the classifier. With 23.6, no sum reads the cell."
+
+[[reading]]
+id = "wage_industry_2023_12_31_fiscal_ytd_other_sectors_membership_organizations_pct_prior1"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [551.27, 412.24, 568.39, 417.71]
+source = "ocr"
+seen = "-2,4%"
+reason = "The panel rule finds no value that a read allows. The reads are astra -2.4% and -2.4%, sol -2.4% and -2.4%, opus -2.4% and -2.4%, OCR -2,4% and no read of the classifier."
+
+[[reading]]
+id = "wage_industry_2023_12_31_fiscal_ytd_other_sectors_membership_organizations_pct_prior2"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [606.35, 412.41, 621.69, 417.63]
+source = "ocr"
+seen = "3,5%"
+reason = "The panel rule finds no value that a read allows. The reads are astra 3.5% and 3.5%, sol 3.5% and 3.5%, opus 3.5% and 3.5%, OCR 3,5% and no read of the classifier."
+
+[[reading]]
+id = "wage_industry_2023_12_31_fiscal_ytd_other_sectors_membership_organizations_annualized"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [674.85, 412.23, 690.09, 417.66]
+source = "ocr"
+seen = "6,3%"
+reason = "The panel rule finds no value that a read allows. The reads are astra 6.3% and 6.3%, sol 6.3% and 6.3%, opus 6.3% and 6.3%, OCR 6,3% and no read of the classifier."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_other_sectors_employment_outsourcing_agencies_annualized"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [671.63, 420.90, 690.22, 426.38]
+seen = "16.0%"
+reading = "16.0"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 16.0 and grades it uncertain. The reads are astra 16.0% and 16.0%, sol 16.0% and 16.0%, opus 16.0% and 16.0%, OCR 16.0% and no read of the classifier. With 16.0, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_other_sectors_security_and_investigation_services_pct_current"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [507.11, 429.66, 525.59, 435.20]
+seen = "11.5%"
+reading = "11.5"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 11.5 and grades it uncertain. The reads are astra 11.5% and 11.5%, sol 11.5% and 11.5%, opus 11.5% and 11.5%, OCR 11.5% and no read of the classifier. With 11.5, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_other_sectors_security_and_investigation_services_pct_prior1"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [553.42, 429.74, 568.98, 435.29]
+seen = "9.3%"
+reading = "9.3"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 9.3 and grades it uncertain. The reads are astra 9.3% and 9.3%, sol 9.3% and 9.3%, opus 9.3% and 9.3%, OCR 9.3% and no read of the classifier. With 9.3, no sum reads the cell."
+
+[[reading]]
+id = "wage_industry_2023_12_31_fiscal_ytd_other_sectors_miscellaneous_sectors_pct_prior2"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [602.72, 447.07, 622.11, 452.72]
+source = "ocr"
+seen = "21,7%"
+reason = "The panel rule finds no value that a read allows. The reads are astra 21.7% and 21.7%, sol 21.7% and 21.7%, opus 21.7% and 21.7%, OCR 21,7% and no read of the classifier."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_government_pct_prior1"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [551.26, 456.02, 568.40, 461.71]
+seen = "-1.9%"
+reading = "-1.9"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads -1.9 and grades it uncertain. The reads are astra -1.9% and -1.9%, sol -1.9% and -1.9%, opus -1.9% and -1.9%, OCR -1.9% and no read of the classifier. With -1.9, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_government_pct_prior2"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [604.00, 455.90, 621.28, 461.67]
+seen = "-1.4%"
+reading = "-1.4"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads -1.4 and grades it uncertain. The reads are astra -1.4% and -1.4%, sol -1.4% and -1.4%, opus -1.4% and -1.4%, OCR -1.4% and no read of the classifier. With -1.4, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_government_state_government_pct_prior1"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [553.33, 464.67, 568.88, 470.26]
+seen = "2.8%"
+reading = "2.8"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 2.8 and grades it uncertain. The reads are astra 2.8% and 2.8%, sol 2.8% and 2.8%, opus 2.8% and 2.8%, OCR 2.8% and no read of the classifier. With 2.8, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_government_federal_government_annualized"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [672.88, 482.02, 690.01, 487.91]
+seen = "-4.2%"
+reading = "-4.2"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads -4.2 and grades it uncertain. The reads are astra -4.2% and -4.2%, sol -4.2% and -4.2%, opus -4.2% and -4.2%, OCR -4.2% and no read of the classifier. With -4.2, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_government_other_governments_pct_current"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [510.28, 491.01, 525.78, 496.49]
+seen = "8.2%"
+reading = "8.2"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 8.2 and grades it uncertain. The reads are astra 8.2% and 8.2%, sol 8.2% and 8.2%, opus 8.2% and 8.2%, OCR 8.2% and no read of the classifier. With 8.2, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_government_other_governments_pct_prior1"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [549.76, 491.00, 569.25, 496.62]
+seen = "28.3%"
+reading = "28.3"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 28.3 and grades it uncertain. The reads are astra 28.3% and 28.3%, sol 28.3% and 28.3%, opus 28.3% and 28.3%, OCR 28.3% and no read of the classifier. With 28.3, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_government_other_governments_pct_prior2"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [604.11, 491.06, 621.29, 496.58]
+seen = "-3.3%"
+reading = "-3.3"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads -3.3 and grades it uncertain. The reads are astra -3.3% and -3.3%, sol -3.3% and -3.3%, opus -3.3% and -3.3%, OCR -3.3% and no read of the classifier. With -3.3, no sum reads the cell."
+
+[[reading]]
+id = "wage_industry_2023_12_31_fiscal_ytd_unclassified_pct_prior1"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [549.81, 499.77, 568.73, 505.36]
+source = "ocr"
+seen = "54,8%"
+reason = "The panel rule finds no value that a read allows. The reads are astra 54.8% and 54.8%, sol 54.8% and 54.8%, opus 54.8% and 54.8%, OCR 54,8% and no read of the classifier."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_unclassified_annualized"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [671.46, 499.76, 690.32, 505.44]
+seen = "35.4%"
+reading = "35.4"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 35.4 and grades it uncertain. The reads are astra 35.4% and 35.4%, sol 35.4% and 35.4%, opus 35.4% and 35.4%, OCR 35.4% and no read of the classifier. With 35.4, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_fiscal_ytd_famis_annualized"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 1
+box = [674.90, 517.21, 690.44, 523.05]
+seen = "8.0%"
+reading = "8.0"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 8.0 and grades it uncertain. The reads are astra 8.0% and 8.0%, sol 8.0% and 8.0%, opus 8.0% and 8.0%, OCR 8.0% and no read of the classifier. With 8.0, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_manufacturing_chemicals_petroleum_refining_pct_current"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [530.83, 60.67, 548.83, 66.55]
+seen = "-4.5%"
+reading = "-4.5"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads -4.5 and grades it uncertain. The reads are astra -4.5% and -4.5%, sol -4.5% and -4.5%, opus -4.5% and -4.5%, OCR -4.5% and no read of the classifier. With -4.5, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_manufacturing_chemicals_petroleum_refining_pct_prior1"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [577.79, 60.74, 593.70, 66.49]
+seen = "6.6%"
+reading = "6.6"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 6.6 and grades it uncertain. The reads are astra 6.6% and 6.6%, sol 6.6% and 6.6%, opus 6.6% and 6.6%, OCR 6.6% and no read of the classifier. With 6.6, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_manufacturing_chemicals_petroleum_refining_pct_prior2"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [624.56, 60.78, 640.25, 66.44]
+seen = "8.5%"
+reading = "8.5"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 8.5 and grades it uncertain. The reads are astra 8.5% and 8.5%, sol 8.5% and 8.5%, opus 8.5% and 8.5%, OCR 8.5% and no read of the classifier. With 8.5, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_manufacturing_chemicals_petroleum_refining_annualized"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [692.22, 60.77, 708.00, 66.52]
+seen = "3.4%"
+reading = "3.4"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 3.4 and grades it uncertain. The reads are astra 3.4% and 3.4%, sol 3.4% and 3.4%, opus 3.4% and 3.4%, OCR 3.4% and no read of the classifier. With 3.4, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_manufacturing_pharmaceuticals_pct_current"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [530.07, 69.50, 549.38, 75.38]
+seen = "14.8%"
+reading = "14.8"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 14.8 and grades it uncertain. The reads are astra 14.8% and 14.8%, sol 14.8% and 14.8%, opus 14.8% and 14.8%, OCR 14.8% and no read of the classifier. With 14.8, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_manufacturing_metal_manufacturing_pct_prior1"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [574.35, 105.42, 593.78, 111.37]
+seen = "14.2%"
+reading = "14.2"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 14.2 and grades it uncertain. The reads are astra 14.2% and 14.2%, sol 14.2% and 14.2%, opus 14.2% and 14.2%, OCR 14.2% and no read of the classifier. With 14.2, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_public_utilities_pct_current"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [529.94, 123.60, 549.31, 129.21]
+seen = "10.6%"
+reading = "10.6"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 10.6 and grades it uncertain. The reads are astra 10.6% and 10.6%, sol 10.6% and 10.6%, opus 10.6% and 10.6%, OCR 10.6% and no read of the classifier. With 10.6, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_transportation_and_warehousing_pct_prior2"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [621.51, 132.55, 640.52, 138.40]
+seen = "15.9%"
+reading = "15.9"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 15.9 and grades it uncertain. The reads are astra 15.9% and 15.9%, sol 15.9% and 15.9%, opus 15.9% and 15.9%, OCR 15.9% and no read of the classifier. With 15.9, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_transportation_and_warehousing_annualized"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [692.01, 132.56, 707.96, 138.27]
+seen = "8.9%"
+reading = "8.9"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 8.9 and grades it uncertain. The reads are astra 8.9% and 8.9%, sol 8.9% and 8.9%, opus 8.9% and 8.9%, OCR 8.9% and no read of the classifier. With 8.9, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_telecommunication_annualized"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [688.59, 141.40, 708.05, 147.42]
+seen = "11.0%"
+reading = "11.0"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 11.0 and grades it uncertain. The reads are astra 11.0% and 11.0%, sol 11.0% and 11.0%, opus 11.0% and 11.0%, OCR 11.0% and no read of the classifier. With 11.0, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_retail_trade_pct_current"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [533.16, 168.59, 549.09, 174.32]
+seen = "0.8%"
+reading = "0.8"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 0.8 and grades it uncertain. The reads are astra 0.8% and 0.8%, sol 0.8% and 0.8%, opus 0.8% and 0.8%, OCR 0.8% and no read of the classifier. With 0.8, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_retail_trade_pct_prior1"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [578.37, 168.56, 593.50, 174.42]
+seen = "1.7%"
+reading = "1.7"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 1.7 and grades it uncertain. The reads are astra 1.7% and 1.7%, sol 1.7% and 1.7%, opus 1.7% and 1.7%, OCR 1.7% and no read of the classifier. With 1.7, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_retail_trade_pct_prior2"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [621.36, 168.40, 640.65, 174.41]
+seen = "11.5%"
+reading = "11.5"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 11.5 and grades it uncertain. The reads are astra 11.5% and 11.5%, sol 11.5% and 11.5%, opus 11.5% and 11.5%, OCR 11.5% and no read of the classifier. With 11.5, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_retail_trade_annualized"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [691.81, 168.43, 708.07, 174.40]
+seen = "4.6%"
+reading = "4.6"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 4.6 and grades it uncertain. The reads are astra 4.6% and 4.6%, sol 4.6% and 4.6%, opus 4.6% and 4.6%, OCR 4.6% and no read of the classifier. With 4.6, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_securities_financial_investments_pct_prior1"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [571.37, 186.55, 593.03, 192.47]
+seen = "-17.4%"
+reading = "-17.4"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads -17.4 and grades it uncertain. The reads are astra -17.4% and -17.4%, sol -17.4% and -17.4%, opus -17.4% and -17.4%, OCR -17.4% and no read of the classifier. With -17.4, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_real_estate_rental_and_leasing_pct_current"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [533.21, 204.57, 549.00, 210.42]
+seen = "3.9%"
+reading = "3.9"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 3.9 and grades it uncertain. The reads are astra 3.9% and 3.9%, sol 3.9% and 3.9%, opus 3.9% and 3.9%, OCR 3.9% and no read of the classifier. With 3.9, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_real_estate_rental_and_leasing_pct_prior1"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [574.38, 204.62, 593.49, 210.50]
+seen = "11.1%"
+reading = "11.1"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 11.1 and grades it uncertain. The reads are astra 11.1% and 11.1%, sol 11.1% and 11.1%, opus 11.1% and 11.1%, OCR 11.1% and no read of the classifier. With 11.1, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_real_estate_rental_and_leasing_pct_prior2"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [621.10, 204.56, 640.80, 210.44]
+seen = "12.1%"
+reading = "12.1"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 12.1 and grades it uncertain. The reads are astra 12.1% and 12.1%, sol 12.1% and 12.1%, opus 12.1% and 12.1%, OCR 12.1% and no read of the classifier. With 12.1, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_health_and_social_services_pct_prior1"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [574.44, 213.53, 593.78, 219.38]
+seen = "12.3%"
+reading = "12.3"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 12.3 and grades it uncertain. The reads are astra 12.3% and 12.3%, sol 12.3% and 12.3%, opus 12.3% and 12.3%, OCR 12.3% and no read of the classifier. With 12.3, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_health_and_social_services_outpatient_care_centers_and_other_health_services_annualized"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [692.00, 240.53, 708.21, 246.42]
+seen = "5.7%"
+reading = "5.7"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 5.7 and grades it uncertain. The reads are astra 5.7% and 5.7%, sol 5.7% and 5.7%, opus 5.7% and 5.7%, OCR 5.7% and no read of the classifier. With 5.7, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_health_and_social_services_nursing_and_personal_care_facilities_pct_current"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [533.24, 249.53, 549.02, 255.26]
+seen = "5.9%"
+reading = "5.9"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 5.9 and grades it uncertain. The reads are astra 5.9% and 5.9%, sol 5.9% and 5.9%, opus 5.9% and 5.9%, OCR 5.9% and no read of the classifier. With 5.9, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_education_college_and_universities_pct_current"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [533.11, 279.05, 549.26, 285.00]
+seen = "6.0%"
+reading = "6.0"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 6.0 and grades it uncertain. The reads are astra 6.0% and 6.0%, sol 6.0% and 6.0%, opus 6.0% and 6.0%, OCR 6.0% and no read of the classifier. With 6.0, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_education_college_and_universities_pct_prior1"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [577.66, 279.03, 593.81, 284.85]
+seen = "6.2%"
+reading = "6.2"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 6.2 and grades it uncertain. The reads are astra 6.2% and 6.2%, sol 6.2% and 6.2%, opus 6.2% and 6.2%, OCR 6.2% and no read of the classifier. With 6.2, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_education_college_and_universities_annualized"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [688.75, 278.89, 708.15, 284.87]
+seen = "11.9%"
+reading = "11.9"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 11.9 and grades it uncertain. The reads are astra 11.9% and 11.9%, sol 11.9% and 11.9%, opus 11.9% and 11.9%, OCR 11.9% and no read of the classifier. With 11.9, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_education_elementary_and_secondary_schools_pct_current"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [532.89, 287.95, 549.30, 293.83]
+seen = "4.2%"
+reading = "4.2"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 4.2 and grades it uncertain. The reads are astra 4.2% and 4.2%, sol 4.2% and 4.2%, opus 4.2% and 4.2%, OCR 4.2% and no read of the classifier. With 4.2, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_education_elementary_and_secondary_schools_pct_prior1"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [574.45, 287.94, 593.61, 293.88]
+seen = "13.2%"
+reading = "13.2"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 13.2 and grades it uncertain. The reads are astra 13.2% and 13.2%, sol 13.2% and 13.2%, opus 13.2% and 13.2%, OCR 13.2% and no read of the classifier. With 13.2, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_education_elementary_and_secondary_schools_pct_prior2"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [624.64, 288.10, 640.56, 293.60]
+seen = "8.5%"
+reading = "8.5"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 8.5 and grades it uncertain. The reads are astra 8.5% and 8.5%, sol 8.5% and 8.5%, opus 8.5% and 8.5%, OCR 8.5% and no read of the classifier. With 8.5, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_professional_services_legal_services_pct_current"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [530.09, 315.01, 549.28, 321.04]
+seen = "18.1%"
+reading = "18.1"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 18.1 and grades it uncertain. The reads are astra 18.1% and 18.1%, sol 18.1% and 18.1%, opus 18.1% and 18.1%, OCR 18.1% and no read of the classifier. With 18.1, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_professional_services_management_consulting_pct_prior2"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [621.27, 323.96, 640.69, 329.77]
+seen = "17.0%"
+reading = "17.0"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 17.0 and grades it uncertain. The reads are astra 17.0% and 17.0%, sol 17.0% and 17.0%, opus 17.0% and 17.0%, OCR 17.0% and no read of the classifier. With 17.0, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_professional_services_management_consulting_annualized"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [691.90, 323.92, 708.12, 329.86]
+seen = "9.3%"
+reading = "9.3"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 9.3 and grades it uncertain. The reads are astra 9.3% and 9.3%, sol 9.3% and 9.3%, opus 9.3% and 9.3%, OCR 9.3% and no read of the classifier. With 9.3, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_professional_services_computer_pct_prior1"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [575.53, 342.05, 593.37, 347.86]
+seen = "-4.2%"
+reading = "-4.2"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads -4.2 and grades it uncertain. The reads are astra -4.2% and -4.2%, sol -4.2% and -4.2%, opus -4.2% and -4.2%, OCR -4.2% and no read of the classifier. With -4.2, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_professional_services_accounting_auditing_bookkeeping_pct_prior1"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [574.25, 350.97, 594.00, 356.94]
+seen = "51.0%"
+reading = "51.0"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 51.0 and grades it uncertain. The reads are astra 51.0% and 51.0%, sol 51.0% and 51.0%, opus 51.0% and 51.0%, OCR 51.0% and no read of the classifier. With 51.0, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_professional_services_accounting_auditing_bookkeeping_annualized"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [688.66, 351.06, 708.02, 356.79]
+seen = "19.3%"
+reading = "19.3"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 19.3 and grades it uncertain. The reads are astra 19.3% and 19.3%, sol 19.3% and 19.3%, opus 19.3% and 19.3%, OCR 19.3% and no read of the classifier. With 19.3, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_professional_services_advertising_and_other_professional_services_pct_current"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [532.90, 360.01, 549.27, 365.94]
+seen = "4.6%"
+reading = "4.6"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 4.6 and grades it uncertain. The reads are astra 4.6% and 4.6%, sol 4.6% and 4.6%, opus 4.6% and 4.6%, OCR 4.6% and no read of the classifier. With 4.6, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_professional_services_advertising_and_other_professional_services_pct_prior1"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [574.41, 360.13, 593.63, 366.00]
+seen = "12.3%"
+reading = "12.3"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 12.3 and grades it uncertain. The reads are astra 12.3% and 12.3%, sol 12.3% and 12.3%, opus 12.3% and 12.3%, OCR 12.3% and no read of the classifier. With 12.3, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_professional_services_advertising_and_other_professional_services_annualized"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [688.87, 360.25, 708.03, 365.79]
+seen = "12.1%"
+reading = "12.1"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 12.1 and grades it uncertain. The reads are astra 12.1% and 12.1%, sol 12.1% and 12.1%, opus 12.1% and 12.1%, OCR 12.1% and no read of the classifier. With 12.1, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_sport_teams_pct_current"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [529.80, 387.00, 549.31, 392.95]
+seen = "15.0%"
+reading = "15.0"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 15.0 and grades it uncertain. The reads are astra 15.0% and 15.0%, sol 15.0% and 15.0%, opus 15.0% and 15.0%, OCR 15.0% and no read of the classifier. With 15.0, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_other_sectors_employment_outsourcing_agencies_pct_prior1"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [574.02, 423.13, 593.82, 428.84]
+seen = "29.0%"
+reading = "29.0"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 29.0 and grades it uncertain. The reads are astra 29.0% and 29.0%, sol 29.0% and 29.0%, opus 29.0% and 29.0%, OCR 29.0% and no read of the classifier. With 29.0, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_other_sectors_employment_outsourcing_agencies_pct_prior2"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [621.54, 423.07, 640.74, 428.98]
+seen = "19.0%"
+reading = "19.0"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 19.0 and grades it uncertain. The reads are astra 19.0% and 19.0%, sol 19.0% and 19.0%, opus 19.0% and 19.0%, OCR 19.0% and no read of the classifier. With 19.0, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_other_sectors_security_and_investigation_services_pct_current"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [533.19, 432.07, 549.21, 437.92]
+seen = "9.1%"
+reading = "9.1"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 9.1 and grades it uncertain. The reads are astra 9.1% and 9.1%, sol 9.1% and 9.1%, opus 9.1% and 9.1%, OCR 9.1% and no read of the classifier. With 9.1, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_other_sectors_security_and_investigation_services_pct_prior2"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [621.18, 431.94, 640.65, 437.83]
+seen = "14.1%"
+reading = "14.1"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 14.1 and grades it uncertain. The reads are astra 14.1% and 14.1%, sol 14.1% and 14.1%, opus 14.1% and 14.1%, OCR 14.1% and no read of the classifier. With 14.1, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_government_state_government_pct_current"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [533.31, 468.10, 548.99, 473.79]
+seen = "8.3%"
+reading = "8.3"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 8.3 and grades it uncertain. The reads are astra 8.3% and 8.3%, sol 8.3% and 8.3%, opus 8.3% and 8.3%, OCR 8.3% and no read of the classifier. With 8.3, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_government_state_government_pct_prior1"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [577.99, 468.10, 594.01, 473.77]
+seen = "5.4%"
+reading = "5.4"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 5.4 and grades it uncertain. The reads are astra 5.4% and 5.4%, sol 5.4% and 5.4%, opus 5.4% and 5.4%, OCR 5.4% and no read of the classifier. With 5.4, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_government_federal_government_pct_prior2"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [622.53, 486.05, 640.08, 491.85]
+seen = "-4.3%"
+reading = "-4.3"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads -4.3 and grades it uncertain. The reads are astra -4.3% and -4.3%, sol -4.3% and -4.3%, opus -4.3% and -4.3%, OCR -4.3% and no read of the classifier. With -4.3, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_government_other_governments_pct_current"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [530.15, 495.07, 549.13, 500.94]
+seen = "11.4%"
+reading = "11.4"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 11.4 and grades it uncertain. The reads are astra 11.4% and 11.4%, sol 11.4% and 11.4%, opus 11.4% and 11.4%, OCR 11.4% and no read of the classifier. With 11.4, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_unclassified_pct_current"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [529.36, 504.24, 549.33, 510.04]
+seen = "76.6%"
+reading = "76.6"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 76.6 and grades it uncertain. The reads are astra 76.6% and 76.6%, sol 76.6% and 76.6%, opus 76.6% and 76.6%, OCR 76.6% and no read of the classifier. With 76.6, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_unclassified_pct_prior1"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [574.26, 504.24, 593.95, 510.08]
+seen = "52.1%"
+reading = "52.1"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads 52.1 and grades it uncertain. The reads are astra 52.1% and 52.1%, sol 52.1% and 52.1%, opus 52.1% and 52.1%, OCR 52.1% and no read of the classifier. With 52.1, no sum reads the cell."
+
+[[panel]]
+id = "wage_industry_2023_12_31_quarter_unclassified_pct_prior2"
+doc_sha256 = "6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"
+table = "wage_industry"
+page = 2
+box = [622.40, 504.22, 640.13, 510.10]
+seen = "-2.2%"
+reading = "-2.2"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads -2.2 and grades it uncertain. The reads are astra -2.2% and -2.2%, sol -2.2% and -2.2%, opus -2.2% and -2.2%, OCR -2.2% and no read of the classifier. With -2.2, no sum reads the cell."

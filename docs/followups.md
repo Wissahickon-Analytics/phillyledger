@@ -1754,6 +1754,10 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     holds only the year of the other three. With the `Jan 2012` of January 2014 made `Feb 2012`,
     the amount of January 2012 publishes under that caption. The review found no such caption in
     the 108 reports that a note does not correct.
+  - The generated note `_NULL_NOTE` of `core/release/plan.py` also counts the 14 blank growths of the
+    wage report of December 2023, and says that a reviewer could not read them. The panel rule takes
+    no value from a model's read of a percent. The note of the dataset in `data/catalog.toml` gives
+    OCR's comma as the reason (WAGE-Q15).
   - A page that prints the head of a table of wage by industry and no line below it raises
     `ValueError` in `_lanes`, where design section 9 asks for `Failed` with a finding. No held
     report prints one.

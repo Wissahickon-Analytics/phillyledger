@@ -154,7 +154,7 @@ def test_every_cell_of_the_table_matches_the_old_release() -> None:
             "quarter_after_june": 7 * 54,
             "growth_after_june_of_two_years_before": 54,
             "scan_comma_for_the_point": 14,
-            "scan_growths_unread": 109,
+            "scan_growths_unread": 14,
         },
     )
 

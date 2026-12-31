@@ -1079,7 +1079,8 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   37,957 warn. Against the report of the year before, 1,298 cells of the first prior column agree
   and 12,742 differ, 10,519 of them by less than one percent. The City restates
   its taxpayer database (WAGE-Q47). Each table prints all 54 rows, so no line stands under two keys.
-- **109 growths of the wage report of December 2023 are batch 8 of the panel** (December 31, 2026,
+- **The panel read 109 growths of the wage report of December 2023, its batch 8** (December 31, 2026,
   S10-E, WAGE-Q15). Every amount of the scan is read, and every sum passes. OCR read the point of 14
   growths of its first page as a comma, and it gave 95 growths of both pages less than 95 percent
-  confidence. The edition is blocked until the panel has read them and their records are in.
+  confidence. The rule publishes the 95 as uncertain and leaves the 14 blank, since it takes no value
+  from a model's read of a percent (`docs/deviations/step-10.md`).
