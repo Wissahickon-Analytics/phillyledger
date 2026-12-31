@@ -39,7 +39,7 @@ key = "line=subtotal_before_other_funds"
 kind = "subtotal"
 labels = ["Subtotal"]
 within = "section=revenues"
-periods = [["", "2017-06-30"]]
+until = "2017-06-30"
 
 [[row]]
 key = "line=revenue_from_other_funds"
@@ -79,31 +79,32 @@ within = "section=obligations"
 key = "line=personal_services_pensions"
 labels = ["Personal Services - Pensions"]
 within = "section=obligations"
-periods = [["", "2026-06-30"]]
+until = "2026-06-30"
 
 [[row]]
 key = "line=personal_services_pension_obligations"
 labels = ["Personal Services - Pension Obligations"]
 within = "section=obligations"
-periods = [["2026-07-01", ""]]
+since = "2026-07-01"
 
 [[row]]
 key = "line=personal_services_pension_obligation_bonds"
 labels = ["Personal Services - Pension Obligation Bonds"]
 within = "section=obligations"
-periods = [["2026-07-01", ""]]
+since = "2026-07-01"
 
 [[row]]
 key = "line=personal_services_pensions_sales_tax"
 labels = ["Personal Services - Pensions (Sales Tax)"]
 within = "section=obligations"
-periods = [["2014-07-01", ""]]
+since = "2014-07-01"
 
 [[row]]
 key = "line=personal_services_pensions_pgw_sale"
 labels = ["Personal Services - Pensions (PGW Sale)"]
 within = "section=obligations"
-periods = [["2014-07-01", "2016-06-30"]]
+since = "2014-07-01"
+until = "2016-06-30"
 
 [[row]]
 key = "line=personal_services_other_employee_benefits"
@@ -140,7 +141,7 @@ within = "section=obligations"
 key = "line=capital_budget_financing"
 labels = ["Capital Budget Financing"]
 within = "section=obligations"
-periods = [["", "2016-06-30"]]
+until = "2016-06-30"
 
 # The books from FY2023 set the labor reserve apart from the other advances. In FY2024 the
 # statements of the General Fund and of all funds alone do (BIB-Q41).
@@ -149,7 +150,7 @@ key = "line=advances_labor_reserve"
 labels = ["Advances & Misc. Pmts. Incl. Labor Reserve"]
 within = "section=obligations"
 presence = "optional"
-periods = [["2022-07-01", ""]]
+since = "2022-07-01"
 
 # The one advances line of each book to FY2022 and of most FY2024 statements, and from FY2023 the
 # line that holds every advance but the labor reserve, whatever reserve or provision its label
@@ -178,14 +179,15 @@ within = "section=obligations"
 key = "line=advances_federal_grants"
 labels = ["Advances & Misc. Pmts. / Federal Grants"]
 within = "section=obligations"
-periods = [["2017-07-01", "2018-06-30"]]
+since = "2017-07-01"
+until = "2018-06-30"
 
 [[row]]
 key = "line=subtotal_before_payments_to_other_funds"
 kind = "subtotal"
 labels = ["Subtotal", "Subtotal (12 thru 17)", "Subtotal (14 thru 20)"]
 within = "section=obligations"
-periods = [["", "2017-06-30"]]
+until = "2017-06-30"
 
 [[row]]
 key = "line=payments_to_other_funds"
@@ -196,7 +198,8 @@ within = "section=obligations"
 key = "line=payments_to_budget_stabilization_fund"
 labels = ["Payments to Budget Stabilization Fund"]
 within = "section=obligations"
-periods = [["2019-07-01", "2022-06-30"]]
+since = "2019-07-01"
+until = "2022-06-30"
 
 [[row]]
 key = "line=total_obligations"
@@ -236,7 +239,7 @@ labels = ["Other Adjustments - Net"]
 [[row]]
 key = "line=funding_for_future_obligations"
 labels = ["Funding for Future Obligations"]
-periods = [["", "2012-06-30"]]
+until = "2012-06-30"
 
 [[row]]
 key = "line=subtotal_net_adjustments"
@@ -259,7 +262,7 @@ labels = [
 [[row]]
 key = "line=residual_equity_transfer"
 labels = ["Residual Equity Transfer"]
-periods = [["", "2016-06-30"]]
+until = "2016-06-30"
 
 [[row]]
 key = "line=fund_balance_june_30"
