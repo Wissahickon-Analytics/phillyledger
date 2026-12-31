@@ -40,6 +40,7 @@ from datadesk.core.domain import Period
 from datadesk.core.measures import Basis, Derived, Meaning, MeasureSet, MeasureSpec, Scope, Stated
 from datadesk.core.records import blank_cells
 from datadesk.core.tables.collections_common import attach_stacked_labels
+from datadesk.core.tables.common import lanes_from_labels
 from datadesk.core.vocab import ALL, Dim, How, Kind, Quantity, Window
 
 SUMMARY = "wage_residency_summary"
@@ -73,7 +74,9 @@ def _summary_year(at: str) -> tuple[ColumnSpec, ...]:
 
 def _detail_year(at: str) -> tuple[ColumnSpec, ...]:
     return (
-        ColumnSpec(f"accounts{at}", r"\bAccounts\b", ValueKind.COUNT, group=_YEAR),
+        ColumnSpec(
+            f"accounts{at}", r"# of Distinct(?: Total)? Accounts\b", ValueKind.COUNT, group=_YEAR
+        ),
         _dollars(f"nonresident{at}", r"(?<!& )\bNonresident Total\b"),
         _percent(f"nonresident_share{at}", r"\bNonresident(?: Total)? Pct\b"),
         _dollars(f"resident{at}", r"\bResident Total\b"),
@@ -271,25 +274,17 @@ def _is_total(line: Line) -> bool:
     return line.text.startswith("Total ")
 
 
-def _summary_lanes(body: Sequence[Line]) -> tuple[Lane, ...]:
-    """Return the lanes of a summary, the first from a little left of its percents.
-
-    The 2020 file prints Pct, the end of that column's caption, 3 points left of them. Every label
-    ends more than 25 points left of them.
-    """
-    lanes = lanes_from_values(body)
-    return (*(replace(lane, x0=lane.x0 - 12) for lane in lanes[:1]), *lanes[1:])
+def _lanes(body: Sequence[Line]) -> tuple[Lane, ...]:
+    return lanes_from_labels(body, lanes_from_values(body))
 
 
 def _parse(table: str, pages: Sequence[PageLines], ctx: ParseContext) -> ParseResult:
     if not pages:
         return Parsed((), (), (), frozenset())
     schema = ctx.schema(table)
-    eras, lanes = (
-        (SUMMARY_ERAS, _summary_lanes) if table == SUMMARY else (DETAIL_ERAS, lanes_from_values)
-    )
+    eras = SUMMARY_ERAS if table == SUMMARY else DETAIL_ERAS
     body = BodyRule(starts_known_row(schema), _is_total, schema.drop)
-    cut = cut_pages(Layout(table, eras, body, lanes=lanes), pages, ctx.period.end)
+    cut = cut_pages(Layout(table, eras, body, lanes=_lanes), pages, ctx.period.end)
     if isinstance(cut, Finding):
         return Failed((cut,))
     matched = match_rows(attach_stacked_labels(cut.raws), schema)

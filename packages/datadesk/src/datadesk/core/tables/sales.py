@@ -5,14 +5,13 @@ total. From FY2017 eleven print, with the tax of the three years before, the gro
 the yearly growth over three and the change from the year before (BSALES-Q35). Two files bind
 several years, one to a page (BSALES-Q08), so a table's instance is its page's fiscal year.
 
-The rows are 16 or 17 sectors with the store types of Total Retail, Subtotal, the Motor Vehicle
-Sales Tax and Total Philadelphia Sales Tax, then the total of the City's own accounts, FAMIS, a memo
-row that no sum reads (BSALES-Q31). The line under it, FAMIS as a percent of the total, prints
-percents in the columns of dollars. It is below the body, so nothing reads it (BSALES-Q32).
+The rows are 14 sectors, 15 in the report of FY2020, with the store types of Total Retail, then
+Subtotal, the Motor Vehicle Sales Tax and Total Philadelphia Sales Tax, then the total of the City's
+own accounts, FAMIS, a memo row that no sum reads (BSALES-Q31). The line under it, FAMIS as a
+percent of the total, prints percents in the columns of dollars. It is below the body, so nothing
+reads it (BSALES-Q32).
 """
 
-from collections.abc import Sequence
-from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 from re import compile
@@ -25,7 +24,7 @@ from checkedtables.checks.dsl import (
     RowDifference,
     declare,
 )
-from checkedtables.columns import ColumnSpec, Era, Lane, NumberFormat, lanes_from_extents
+from checkedtables.columns import ColumnSpec, Era, NumberFormat, lanes_from_extents
 from checkedtables.kinds import PercentSign, ValueKind
 from checkedtables.lines import Line, PageLines
 from checkedtables.pipeline import CutPages
@@ -41,9 +40,13 @@ TABLE = "sales_sector"
 _YEAR = "fiscal_year"
 _TITLE = compile(r"\bFiscal Year (20\d\d) Collections")
 _CAPTION_YEAR = compile(r"FY (\d\d)")
-# FY2016 prints two decimals and the other years one.
+# FY2013 to FY2016 print two decimals and the other years one.
 _PERCENT = NumberFormat(None, PercentSign.REQUIRED)
-_ENTITIES = ColumnSpec("entities", "Entities", ValueKind.COUNT)
+# BSALES-Q35: the end of Annualized runs 3 points into this column's lane, and no rule closes the
+# column on the right, so it takes no group. The second form is for the whole caption row alone. It
+# ends in a year, so `cut_pages` asks that it match each column of the era.
+_CHANGE = r"Difference (?:Annualized )?From FY \d\d|FY \d\d Annualized From FY \d\d"
+_ENTITIES = ColumnSpec("entities", r"# Entities", ValueKind.COUNT)
 _FAMIS = RowKey.of(line="famis")
 # BSALES-Q38: the dash that FY2016 prints for the count of Motor Vehicle Sales Tax means no count.
 _UNPRINTED = frozenset(
@@ -71,8 +74,8 @@ def _tax(name: str) -> ColumnSpec:
     return ColumnSpec(name, r"FY \d\d Tax", ValueKind.MONEY)
 
 
-def _growth(name: str, caption: str) -> ColumnSpec:
-    return ColumnSpec(name, caption, ValueKind.PERCENT, _PERCENT)
+def _growth(name: str, caption: str, group: str) -> ColumnSpec:
+    return ColumnSpec(name, caption, ValueKind.PERCENT, _PERCENT, group=group)
 
 
 ERAS = (
@@ -96,11 +99,11 @@ ERAS = (
             _tax("local_tax_prior1"),
             _tax("local_tax_prior2"),
             _tax("local_tax_prior3"),
-            _growth("pct_current", r"FY \d\d(?! Tax)"),
-            _growth("pct_prior1", r"FY \d\d(?! Tax)"),
-            _growth("pct_prior2", r"FY \d\d(?! Tax)"),
-            _growth("annualized", r"Annualized"),
-            ColumnSpec("change", r"From FY \d\d", ValueKind.MONEY),
+            _growth("pct_current", r"FY \d\d", r"12-Month Growth Rate"),
+            _growth("pct_prior1", r"FY \d\d", r"12-Month Growth Rate"),
+            _growth("pct_prior2", r"FY \d\d", r"12-Month Growth Rate"),
+            _growth("annualized", r"Annualized", r"3-Year"),
+            ColumnSpec("change", _CHANGE, ValueKind.MONEY),
         ),
         expected=(date(2017, 6, 30), None),
     ),
@@ -169,17 +172,6 @@ def measures(era: Era, scope: Scope) -> MeasureSet:
     )
 
 
-def _lanes(body: Sequence[Line]) -> tuple[Lane, ...]:
-    """Return the lanes of a page, the first of them from a little left of its counts.
-
-    The caption of the entities ends up to 3 points left of the widest count in FY2010 to FY2014,
-    so no lane of the counts' own width is under it. Every label ends more than 35 points left of
-    the counts. The dash of FY2013 to FY2016 ends 13 points short of them (`lanes_from_extents`).
-    """
-    first, *others = lanes_from_extents(body)
-    return (replace(first, x0=first.x0 - 12), *others)
-
-
 def _is_famis(line: Line) -> bool:
     return "per FAMIS" in line.text
 
@@ -195,7 +187,10 @@ def _captions_fit(cut: CutPages, years: tuple[int, ...]) -> bool:
     return all(int(year[1]) == (years[0] - back) % 100 for year, back in named if year)
 
 
-_PAGES = AnnualTable(TABLE, _YEAR, ERAS, _is_famis, _year_on, _captions_fit, _UNPRINTED, _lanes)
+# BSALES-Q38: the dash of FY2013 to FY2016 ends 13 or 14 points left of the end of the counts.
+_PAGES = AnnualTable(
+    TABLE, _YEAR, ERAS, _is_famis, _year_on, _captions_fit, _UNPRINTED, lanes_from_extents
+)
 
 
 def parse(doc: Document, ctx: ParseContext) -> ParseResult:

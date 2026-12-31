@@ -41,7 +41,7 @@ _PERIOD = compile(r"\bPeriod: 12/31/(20\d\d)")
 
 def _half(suffix: str, presence: Presence) -> tuple[ColumnSpec, ...]:
     return (
-        ColumnSpec(f"accounts{suffix}", r"\baccounts\b", ValueKind.COUNT, presence=presence),
+        ColumnSpec(f"accounts{suffix}", r"# accounts\b", ValueKind.COUNT, presence=presence),
         ColumnSpec(f"net_income{suffix}", r"\bNI\b", ValueKind.MONEY, presence=presence),
         ColumnSpec(f"gross_receipts{suffix}", r"\bGR\b", ValueKind.MONEY, presence=presence),
         ColumnSpec(f"total{suffix}", r"\bTotal\b", ValueKind.MONEY, presence=presence),

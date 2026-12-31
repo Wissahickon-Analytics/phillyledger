@@ -84,7 +84,7 @@ def test_each_fixture_page_cuts_the_cells_of_its_labeled_file(report: Report) ->
     assert tuple(column.name for column in printed) == COLUMNS[report]
     first = str(built.rows[0].key)
     for place, column in enumerate(printed, 1):
-        assert captions[str(place)].endswith(column.caption), column
+        assert column.caption == captions[str(place)], column
         assert int(years[str(place)]) == rows[first, column.name].value_year, column
     assert [line["row_label"] for line in lines] == [row.label.printed for row in built.rows]
     for line, row in zip(lines, built.rows, strict=True):

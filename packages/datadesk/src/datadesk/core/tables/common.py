@@ -1,7 +1,8 @@
 """What the table modules of several families share.
 
-`link_departments` links a section to its department, and `read_annual` reads a file that prints one
-table on each page, for the year or two years the page names.
+`link_departments` links a section to its department, `read_annual` reads a file that prints one
+table on each page, for the year or two years the page names, and `lanes_from_labels` gives a
+page's first column room for its caption.
 """
 
 from collections import Counter
@@ -140,7 +141,8 @@ class AnnualTable:
     unprinted : frozenset[tuple[RowKey, str]]
         The cells that no page prints, as `blank_cells` takes them.
     lanes : Callable[[Sequence[Line]], tuple[Lane, ...]]
-        Finds the lanes of a page's body, as `Layout.lanes` does.
+        Finds the lanes of a page's body, as `Layout.lanes` does. `read_annual` starts the first
+        of them where the labels end (`lanes_from_labels`).
     """
 
     name: str
@@ -151,6 +153,22 @@ class AnnualTable:
     fits: Callable[[CutPages, tuple[int, ...]], bool]
     unprinted: frozenset[tuple[RowKey, str]] = frozenset()
     lanes: Callable[[Sequence[Line]], tuple[Lane, ...]] = lanes_from_values
+
+
+def lanes_from_labels(body: Sequence[Line], lanes: Sequence[Lane]) -> tuple[Lane, ...]:
+    """Return a page's lanes, the first of them from where the widest label ends.
+
+    A yearly tax page prints the caption of its first column wider than the numbers under it. The
+    "#" of "# Entities" ends 41 points left of the widest count in the sales reports of FY2012 to
+    FY2014, so a lane of the counts' own width leaves it out of the caption. The first lane starts
+    at the rightmost edge that a word of the body has left of it, so each word stays in the label or
+    in the cell that held it. A page with no lane gives none.
+    """
+    if not lanes:
+        return ()
+    first, *others = lanes
+    ends = (word.box.x1 for line in body for word in line.words if word.box.x1 <= first.x0)
+    return (replace(first, x0=max(ends, default=first.x0)), *others)
 
 
 _TITLE_YEARS = compile(r"\b(20\d\d)(?:\s*[-\u2013\u2014]\s*(20\d\d))?\b")
@@ -180,7 +198,7 @@ def read_annual(annual: AnnualTable, doc: Document, ctx: ParseContext) -> ParseR
         annual.name,
         annual.eras,
         BodyRule(starts_known_row(schema), annual.stop, schema.drop),
-        lanes=annual.lanes,
+        lanes=lambda body: lanes_from_labels(body, annual.lanes(body)),
     )
     tables: list[Table] = []
     cuts: list[CutPages] = []

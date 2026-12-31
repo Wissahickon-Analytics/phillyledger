@@ -106,8 +106,7 @@ def test_each_fixture_page_cuts_the_cells_of_its_labeled_file(year: int, page: i
     assert tuple(column.name for column in built.columns if column.printed) == COLUMNS[year, page]
     for place, column in enumerate(built.columns, 1):
         group = years[str(place)]
-        assert column.caption.startswith(f"{group} "), column
-        assert captions[str(place)].endswith(column.caption.removeprefix(f"{group} ")), column
+        assert column.caption == f"{group} {captions[str(place)]}", column
         first = released(year)[built.id.name, str(built.rows[0].key), column.name]
         assert first.value_year == int(group[:4]), column
     assert [line["row_label"] for line in lines] == [row.label.printed for row in built.rows]

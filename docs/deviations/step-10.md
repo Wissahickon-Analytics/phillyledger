@@ -67,6 +67,15 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   each page and must print each year of their title once, so `read_annual` of
   `core/tables/common.py` cuts, matches and assembles a page and holds the years, and each table's
   module gives it an `AnnualTable`. `tests/test_sector_taxes.py`. Design sections 5.2 and 12.
+- **The first column of a yearly tax page starts where the labels end** (December 30, 2026, S10-C).
+  `caption_printed` lost words that the page prints over ten columns, such as the `#` of
+  `# Entities`. Section 2.1 asks that a column's regex match on the first printed line of its
+  caption, and several matched a later one. The `#` stands up to 47 points left of the numbers that
+  give the first lane, so `lanes_from_labels` starts that lane at the end of the widest label. No
+  word changes its cell. The box of a blank cell is its lane's, so it starts further left on 39 rows
+  that print no count. The growth rates of sales take the heading over them as their group.
+  `test_each_fixture_page_cuts_the_cells_of_its_labeled_file` in `tests/test_sector_taxes.py` and in
+  `tests/test_wage_residency.py`. Design section 5.2.
 - **The right half of a BIRT page of one year reads the left half in its row sum** (December 30,
   2026, S10-C). `taxes_add_to_total_prior` finds no column on the last page of three files, and a
   declared sum that reads nothing stops the gate. An era for each kind of page would give one file

@@ -5707,6 +5707,11 @@ class AnnualTable:                 # step 10, S10-C: BIRT and sales
     fits: Callable[[CutPages, tuple[int, ...]], bool]    # whether the columns are of those years
     unprinted: frozenset[tuple[RowKey, str]] = frozenset()        # as blank_cells takes them
     lanes: Callable[[Sequence[Line]], tuple[Lane, ...]] = lanes_from_values
+def lanes_from_labels(body: Sequence[Line], lanes: Sequence[Lane]) -> tuple[Lane, ...]: ...
+    # the lanes, the first from where the widest label ends. The "#" of "# Entities" ends 41 points
+    # left of the counts in the sales reports of FY2012 to FY2014, so no lane of the counts' width
+    # holds it. No word of a body line stands between the two edges, so none changes its place.
+    # read_annual and residency use it
 def read_annual(annual: AnnualTable, doc: Document, ctx: ParseContext) -> ParseResult: ...
     # one table from each page, its instance the first year the page names. The pages must name
     # each year of the title once: a page of no year, and a missing, repeated or other year, is
@@ -7503,7 +7508,7 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `core/release/plan.py` | `PreviousRelease`, `ReleaseInputs`, `PointerAbsent`, `PointerAt`, `PointerMove`, `ReleaseFile`, `ReleasePlan`, `ReleasePlanned`, `ReleaseBlocked`, `plan_release`, `PanelNotes`, `Approval`, `approval_problem`, per-edition withholding | 210 |
 | `core/articles.py` | `ArticleFigure` records and `recompute_figures` against a pinned release (section 18) | 80 |
 | `core/tables/catalog.py` | `TableEntry`, `TABLES`, `entry`, `series_of` | 90 |
-| `core/tables/common.py` | what tables of several families share: `link_departments`, `AnnualTable`, `read_annual` | 59 |
+| `core/tables/common.py` | what tables of several families share: `link_departments`, `AnnualTable`, `lanes_from_labels`, `read_annual` | 59 |
 | `core/tables/qcmr_common.py` | QCMR band test and quarter helpers | 60 |
 | `core/tables/qcmr_cash.py` | cash page 1 grids, `split_grids`, `month_kind`, `find_balance_page`, page 2 | 225 |
 | `core/tables/qcmr_obligations.py` | O-2 | 120 |
