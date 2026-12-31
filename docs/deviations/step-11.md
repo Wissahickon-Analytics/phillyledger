@@ -475,3 +475,10 @@ to `docs/plans/bib-obligation-history.md`, and in the entries of S11-B to `docs/
   edition's tables on all of them. So the summary's entry names `bib_cross.cross_checks` and the
   schedules' entry keeps `recap_checks`. The other way was a function in `catalog.py` that joins the
   two sets, which gives the same results in more code. Section 5.4.
+- **Two tests leave the checks between the statements out** (December 31, 2026, S11-D). Batch 9 of the
+  panel was drawn before them. One of its cells, the original budget of 0 that FY2012 page 58 prints
+  on line 32, is a number that OCR read under the floor and that the sum of the funds now pins, so
+  the rule would draw 29 cells and not 30. `drawn_batch_cells` in `tests/test_panel_reads.py` draws
+  the batch without those checks, and the file of the batch stays.
+  `test_the_failing_sums_are_the_ones_that_their_pages_print` counts the failures inside one
+  statement, and `test_the_26_failing_cells_are_the_acknowledged_ones` counts the others.

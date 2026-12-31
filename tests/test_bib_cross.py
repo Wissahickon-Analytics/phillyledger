@@ -13,12 +13,14 @@ from tests.bib_statements import (
     every_book,
     evidence,
     lines_of,
+    parsed,
+    statement_page,
 )
 
 from checkedtables.cells import Cell
 from checkedtables.checks.engine import CheckReport, Outcome, Result, run_checks
 from checkedtables.table import RowKind, Table, TableId
-from datadesk.core.checks.run import CheckedEdition
+from datadesk.core.checks.run import CheckedEdition, cross_checks_for
 from datadesk.core.release.plan import edition_rows
 from datadesk.core.release.proof import Proof
 from datadesk.core.tables.bib_cross import cross_checks
@@ -138,6 +140,19 @@ def test_a_cell_that_no_table_holds_stops_the_gate() -> None:
         (fund, FUNDS),
     }
     assert {check for _, check in unevaluated(FY2024[1:])} == {FUNDS}
+
+
+def test_the_catalog_runs_both_checks_across_the_pages_of_the_general_fund() -> None:
+    general, *others = (statement_page(2027, page) for page in (17, 26, 27))
+    documents = parsed(SUMMARY, 2027, general), parsed(SCHEDULE, 2027, *others)
+    tables = [each for document in documents for each in document.tables]
+    ran = outcomes(run_checks(tables, cross_checks_for(documents)).results)
+    governments, funds = (f"line=revenue_from_other_{each}" for each in ("governments", "funds"))
+    assert ran == {
+        **{("recap_adds_up", "line=total", column): (Outcome.PASS, 0) for column in MONEY},
+        **{(FEEDS, governments, column): (Outcome.PASS, 0) for column in MONEY},
+        **{(FEEDS, funds, column): (Outcome.PASS, 0) for column in MONEY},
+    }
 
 
 # The numbers that the banners of the listed statements print, and "all" for the one of all funds.

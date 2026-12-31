@@ -17,6 +17,7 @@ from packages.datadesk.tests.shell.test_panel_commands import ASKED, NO_BUCKET
 from tests import bib_statements
 from tests.bib_statements import every_book, evidence, statement_page
 from tests.collections_reports import archived
+from tests.test_bib_cross import FEEDS, FUNDS
 from tests.test_fy2007_pages import (
     DECEMBER,
     FY2007,
@@ -1768,6 +1769,15 @@ def lines_of_the_batches(numbers: Collection[int]) -> list[str]:
     return [header, *(line for line in lines if int(line.partition("\t")[0]) in numbers)]
 
 
+# The checks between the statements of a Budget in Brief came after batch 9, and one of them pins a
+# cell of it, a zero of FY2012 page 58 (docs/deviations/step-11.md).
+def as_the_batch_was_drawn(edition: CheckedEdition) -> CheckedEdition:
+    before = tuple(
+        each for each in edition.report.results if each.key.check_id not in (FEEDS, FUNDS)
+    )
+    return replace(edition, report=replace(edition.report, results=before))
+
+
 def drawn_batch_cells(
     documents: Sequence[ParsedDocument],
     reports_of: Callable[[Sequence[CheckedEdition]], Reports],
@@ -1785,7 +1795,9 @@ def drawn_batch_cells(
         for edition in checked:
             if (edition.dataset, edition.version.edition.id()) not in gates:
                 continue
-            rule = rule_cells(edition, snapshot.catalog.dataset(edition.dataset))
+            rule = rule_cells(
+                as_the_batch_was_drawn(edition), snapshot.catalog.dataset(edition.dataset)
+            )
             found |= dict.fromkeys(rule, BatchKind.RULE)
             if number not in RULE_CELLS_ALONE:
                 doubted |= doubted_in(edition, {cell.name for cell in rule}, reports)
