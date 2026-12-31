@@ -113,6 +113,10 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
     assert (ACKS_FILE, text(ACKS_FILE)) in texts(ACKS_PATH)
     assert repo.acks == load_acks(texts(ACKS_PATH), repo.index)
     assert [(file.dataset, file.stem) for file in repo.acks] == [
+        ("bib_fund_statements", "bib_2018_06_30_adopted"),
+        ("bib_fund_statements", "bib_2022_06_30_adopted"),
+        ("bib_fund_statements", "bib_2023_06_30_adopted"),
+        ("bib_fund_statements", "bib_2026_06_30_adopted"),
         ("bib_obligation_history", "bib_2009_06_30_adopted"),
         ("bib_obligation_history", "bib_2010_06_30_adopted"),
         ("bib_obligation_history", "bib_2012_06_30_adopted"),

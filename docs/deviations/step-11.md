@@ -232,10 +232,11 @@ to `docs/plans/bib-obligation-history.md`, and in the entries of S11-B to `docs/
   `test_table_catalog.py` asks for a `MeasureSpec` of a text column too, and refuses one that is
   published. `test_a_published_text_column_fails_the_catalog_rules` plants one. Section 11.2.
 - **Existing tests that changed** (December 31, 2026, S11-B). Pinned lists and counts gain members:
-  the tables in `test_table_catalog.py` and `test_gather.py`, the datasets in
-  `test_personal_services_checks.py`, `test_obligations_checks.py` and `test_september_2026.py`, the
-  funds in `test_registry_data.py`, a department in `test_bib_history_rows.py`, the fields of
-  `RowRule` in `test_library_shape.py`, the word fixtures in `test_word_fixtures.py` and the
-  editions in `test_qcmr_release_plan.py`, which plans the 14 text books and holds the five scans
-  by name. The catalog rule above is stricter, and its helper `met_rows` counts each row
-  override once, since the summary has 18 of three rows. No other assertion changes.
+  the tables in `test_table_catalog.py` and `test_gather.py`, the acknowledgment files in
+  `test_gather.py`, the datasets in `test_personal_services_checks.py`, `test_obligations_checks.py`
+  and `test_september_2026.py`, the funds in `test_registry_data.py`, a department in
+  `test_bib_history_rows.py`, the fields of `RowRule` in `test_library_shape.py`, the word fixtures
+  in `test_word_fixtures.py` and the editions in `test_qcmr_release_plan.py`, which plans the 14 text
+  books and holds the five scans by name. The catalog rule above is stricter, and its helper
+  `met_rows` counts each row override once, since the summary has 18 of three rows. No other
+  assertion changes.
