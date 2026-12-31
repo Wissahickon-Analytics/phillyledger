@@ -1697,7 +1697,8 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - `docs/deviations/step-09.md`, "The hotel fund and the beverage tax each have one key", says that
     no check changes. The two keys add three comparisons between months, and all three pass.
 - **What the pull requests of step 10 leave** (December 30, 2026, S10-B to S10-E). The first eight
-  are of S10-B, the next seven are from the review of S10-C, and the last two are of S10-E.
+  are of S10-B, the next seven are from the review of S10-C, five from the review of S10-D, and the
+  last two are of S10-E.
   - An unrelated file on a page of wage or realty transfer reports can be taken for the report. The
     title rule reads any title that opens with a month, and both series read page 1 the same way, so
     a transfer report listed on the wage page would be indexed as wage. The parse would then find no
@@ -1735,6 +1736,19 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - No test holds that a sales page with no column of numbers gives a finding.
   - No test reads `docs/evidence/resolved/sales_sector.tsv`. With the file gone, every comparison with
     the old release still passes, since it compares no year of a growth rate (clause P1).
+  - `test_the_two_zone_totals_print_the_same_in_every_column` counts the ties of each page and does
+    not ask which row and column each one reads (clause C3). A rule that ties the Unclassified lines in
+    place of the totals for one column passes it. The rule ties the two totals on all 1,086 columns.
+  - `mark_of` in `tests/test_tax_names.py` reduces a number to "number", so two swapped percents pass
+    the comparison where the old release has no cell (clause P1). That covers 292 cells. The review
+    read each against the page's words, and the root compared each published value with its text.
+  - A transfer page that prints one zone passes when another page of the report prints the other zone
+    of the same form. No held report does this.
+  - `_caption_findings` in `core/tables/rtt.py` raises `IndexError` on a fiscal year caption with no
+    year, where the design asks for a finding, and passes a caption with a year of the 1900s. No held
+    report prints either.
+  - The transfer parser picks a form by the identity of its `Era`, so an equal copy gives no table and
+    no finding. The catalog passes the original.
   - The generated note `_NULL_NOTE` of `core/release/plan.py` also counts the 109 blank growths of the
     wage report of December 2023, and says that a reviewer could not read them. No one read them. The
     note of the dataset in `data/catalog.toml` gives the true reason (WAGE-Q15).
