@@ -114,6 +114,11 @@ def baseline_path(table: str) -> Path:
     return REPO / f"docs/evidence/baseline/{table}_2026.08.02.tsv"
 
 
+def scale_of(column: str) -> int:
+    """Return what the old release multiplies a printed number of the column by."""
+    return 1 if column == "percent" else 1000
+
+
 def baseline_lines(book: str, cells: Iterable[dict[str, Any]]) -> Iterator[str]:
     """Yield each old row with the height of its line on the page, then the year of each column."""
     rows: dict[tuple[int, int], list[dict[str, Any]]] = defaultdict(list)
@@ -122,8 +127,8 @@ def baseline_lines(book: str, cells: Iterable[dict[str, Any]]) -> Iterator[str]:
         rows[cell["source_page"], cell["row_index"]].append(cell)
         column = OLD_COLUMNS[cell["column_tag"]]
         years.add((column, cell["value_year"]))
-        scale, unit = (1, None) if column == "percent" else (1000, "USD")
-        printed = None if cell["value"] is None else Decimal(str(cell["value"])) / scale
+        unit = None if column == "percent" else "USD"
+        printed = None if cell["value"] is None else Decimal(str(cell["value"])) / scale_of(column)
         assert (number_in(cell["value_text"]), cell["value_unit"]) == (printed, unit), cell
     for (page, _), row in sorted(rows.items()):
         ((fund, category, label),) = {
@@ -265,7 +270,7 @@ def compared(table: str) -> tuple[int, Counter[str], dict[str, set[tuple[str, st
                     if own.value is not None:
                         differ(own, column, "value", "-", "")
                 else:
-                    assert own.value == number * own.scale, (own, held)
+                    assert own.value == number * scale_of(column), (own, held)
                 if column == "percent":
                     assert own.unit == "percent", own
                     differ(own, column, "unit", prints, "")
