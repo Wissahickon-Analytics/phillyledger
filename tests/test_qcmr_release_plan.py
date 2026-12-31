@@ -16,13 +16,13 @@ from packages.datadesk.tests.core.test_release_plan import (
     planned,
     previous_of,
 )
+from tests.bib_statements import every_book
 from tests.collections_reports import archived
 from tests.tax_reports import BIRT, SALES
 from tests.test_bib_history_checks import checked as bib_texts
 from tests.test_bib_history_release_plan import PINNED_DATA_FILES as BIB_DATA_FILES
 from tests.test_bib_history_release_plan import release as release_2026_12_15
 from tests.test_bib_history_scans import checked_scans as bib_scans
-from tests.test_bib_statement_names import WAITING, every_book
 from tests.test_collections_common import CITY, SCHOOL
 from tests.test_fy2007_pages import FY2007, JUNE, MARCH, PAGES, checked_fy2007
 from tests.test_fy2013_counts import FY2013, before_decision_64, record_of_fy2013
@@ -106,10 +106,8 @@ ARCHIVED_EDITIONS = Counter(
 )
 DATASETS = tuple(sorted((*PUBLISHED, *NEW)))
 STATEMENTS = "bib_fund_statements"
-# The five scans wait for S11-C, and the other books for the acknowledgments of their sums.
-STATEMENTS_HELD = {
-    (STATEMENTS, f"bib:{year}-06-30:adopted") for year in {*range(2011, 2016), *WAITING}
-}
+# The five scans wait for S11-C.
+STATEMENTS_HELD = {(STATEMENTS, f"bib:{year}-06-30:adopted") for year in range(2011, 2016)}
 # One of the five gates that decision 48 held still stops, and FY2008_GATES in
 # tests/test_obligations_checks.py pins what stops it.
 OF_FY2007 = {(P1, edition) for edition in PAGES}

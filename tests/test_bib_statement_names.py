@@ -84,11 +84,6 @@ MISPRINTS = {
 }
 
 
-# The books with a printed total that does not add (docs/evidence/step-11/failing-sums.tsv) and no
-# acknowledgment yet.
-WAITING = {2018, 2022, 2023, 2026}
-
-
 class Shown(NamedTuple):
     page: int
     printed: str
@@ -302,8 +297,7 @@ def test_every_text_book_passes_its_gate_and_each_scan_waits_for_its_pages() -> 
         for year, book in every_book().items()
     }
     assert codes == {
-        year: (set(), year not in WAITING) if year in BOOKS else ({"not_parsed"}, False)
-        for year in codes
+        year: (set(), True) if year in BOOKS else ({"not_parsed"}, False) for year in codes
     }
 
 
@@ -311,8 +305,8 @@ def test_every_text_book_passes_its_gate_and_each_scan_waits_for_its_pages() -> 
 def test_the_failing_sums_are_the_ones_that_their_pages_print() -> None:
     failed = Counter()
     for year, book in books().items():
-        assert bool(book.gate.blocking) == (year in WAITING)
-        for result in (*book.gate.blocking, *(covered for covered, _ in book.gate.covered)):
+        assert book.gate.blocking == ()
+        for result, _ in book.gate.covered:
             pages = sorted({each.page for each in (result.total, *result.parts)})
             shown = (
                 result.key.check_id,

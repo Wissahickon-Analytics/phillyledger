@@ -1,0 +1,24 @@
+[[acknowledgment]]
+id = "bib-statements-fy2022-community-development-total-without-housing"
+kind = "source_arithmetic"
+reason = "On page 54, the total on line 9 prints 31,365 as the actual of FY 2020. Lines 1 to 5 and the subtotal on line 8 add to 33,587, which is 2,222 more. The 2,222 is line 1, the Community Development Block Grant of the Office of Housing, and the other lines add to the printed total, so the total leaves out line 1 (BIB-Q55)."
+reviewed_by = "S11-B"
+reviewed_on = 2026-12-31
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "e1d1bfafd040f93f4c2fd025dcbeffba6a0489793cde617bb934ac2966392336"
+  check = "rows_add_up"
+  table = "bib_revenue_schedule|fund=phl_fund_community_development|category=revenue_from_other_governments"
+  row = "line=total"
+  column = "actual"
+  residual = "-2222"
+  page = 54
+  operands = [
+    ["bib_revenue_schedule|fund=phl_fund_community_development|category=revenue_from_other_governments", "line=total", "actual", "31365"],
+    ["bib_revenue_schedule|fund=phl_fund_community_development|category=revenue_from_other_governments", "agency=phl_dept_commerce|label=community development block grant|refine=federal", "actual", "4102"],
+    ["bib_revenue_schedule|fund=phl_fund_community_development|category=revenue_from_other_governments", "agency=phl_dept_finance|label=community development block grant|refine=federal", "actual", "3041"],
+    ["bib_revenue_schedule|fund=phl_fund_community_development|category=revenue_from_other_governments", "agency=phl_dept_law|label=community development block grant|refine=federal", "actual", "153"],
+    ["bib_revenue_schedule|fund=phl_fund_community_development|category=revenue_from_other_governments", "agency=phl_dept_licenses_and_inspections|label=community development block grant|refine=federal", "actual", "458"],
+    ["bib_revenue_schedule|fund=phl_fund_community_development|category=revenue_from_other_governments", "agency=phl_dept_office_of_housing_and_community_development|label=community development block grant|refine=federal", "actual", "2222"],
+    ["bib_revenue_schedule|fund=phl_fund_community_development|category=revenue_from_other_governments", "agency=phl_dept_planning_and_development|line=subtotal", "actual", "23611"],
+  ]

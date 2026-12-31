@@ -1,0 +1,100 @@
+[[acknowledgment]]
+id = "bib-statements-fy2023-grants-subtotal-without-sustainability"
+kind = "source_arithmetic"
+reason = "Line 74 on page 49, Subtotal Revenue from Other Governments, prints a current estimate of 1,976,817 and a change of 1,223,129. The owners on pages 47, 48 and 49 add to 1,976,849 and 1,223,097, so the estimate is 32 under its lines and the change 32 over them. The 32 is the estimate on line 59 of page 48, the subtotal of the Office of Sustainability, whose change is (32), so line 74 leaves out line 59. The total on line 79 prints 1,976,849 and 1,223,097, the sums of lines 75 to 78, so it holds the 32 and differs from line 74 by it (BIB-Q55)."
+reviewed_by = "S11-B"
+reviewed_on = 2026-12-31
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "e0a47af53b455c254e1235862c026cb41a2c8f41f9ccbbcb3018d633b3cab755"
+  check = "rows_add_up"
+  table = "bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments"
+  row = "line=subtotal"
+  column = "current_estimate"
+  residual = "-32"
+  page = 49
+  operands = [
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "line=subtotal", "current_estimate", "1976817"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_auditing_city_controllers_office|label=other governments", "current_estimate", "0"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_city_commissioners_election_board|label=federal", "current_estimate", "2765"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_commerce|line=subtotal", "current_estimate", "10298"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_district_attorney|line=subtotal", "current_estimate", "9127"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_finance|line=subtotal", "current_estimate", "250000"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_fire|line=subtotal", "current_estimate", "30010"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_first_judicial_district|line=subtotal", "current_estimate", "43353"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_free_library|label=state", "current_estimate", "8424"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_human_services|line=subtotal", "current_estimate", "642600"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_managing_directors_office|line=subtotal", "current_estimate", "49899"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_mayors_office_of_community_empowerment_and_oppo|line=subtotal", "current_estimate", "30243"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_mayors_office|line=subtotal", "current_estimate", "0"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_office_of_behavioral_health_and_intellectual_dis|line=subtotal", "current_estimate", "298436"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_office_of_homeless_services|line=subtotal", "current_estimate", "51803"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_office_of_innovation_and_technology|line=subtotal", "current_estimate", "1754"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_office_of_sustainability|line=subtotal", "current_estimate", "32"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_parks_and_recreation|line=subtotal", "current_estimate", "11633"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_planning_and_development|line=subtotal", "current_estimate", "213538"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_police|line=subtotal", "current_estimate", "18110"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_public_health|line=subtotal", "current_estimate", "250865"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_revenue|line=subtotal", "current_estimate", "16550"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_group_streets_sanitation|line=subtotal", "current_estimate", "37409"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "e0a47af53b455c254e1235862c026cb41a2c8f41f9ccbbcb3018d633b3cab755"
+  check = "rows_add_up"
+  table = "bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments"
+  row = "line=subtotal"
+  column = "increase"
+  residual = "32"
+  page = 49
+  operands = [
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "line=subtotal", "increase", "1223129"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_auditing_city_controllers_office|label=other governments", "increase", "0"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_city_commissioners_election_board|label=federal", "increase", "0"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_commerce|line=subtotal", "increase", "-298"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_district_attorney|line=subtotal", "increase", "3265"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_finance|line=subtotal", "increase", "1085000"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_fire|line=subtotal", "increase", "4520"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_first_judicial_district|line=subtotal", "increase", "-63"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_free_library|label=state", "increase", "0"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_human_services|line=subtotal", "increase", "21430"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_managing_directors_office|line=subtotal", "increase", "48786"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_mayors_office_of_community_empowerment_and_oppo|line=subtotal", "increase", "6722"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_mayors_office|line=subtotal", "increase", "0"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_office_of_behavioral_health_and_intellectual_dis|line=subtotal", "increase", "9862"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_office_of_homeless_services|line=subtotal", "increase", "-3607"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_office_of_innovation_and_technology|line=subtotal", "increase", "-145"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_office_of_sustainability|line=subtotal", "increase", "-32"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_parks_and_recreation|line=subtotal", "increase", "854"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_planning_and_development|line=subtotal", "increase", "-103200"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_police|line=subtotal", "increase", "-952"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_public_health|line=subtotal", "increase", "137277"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_dept_revenue|line=subtotal", "increase", "0"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "agency=phl_group_streets_sanitation|line=subtotal", "increase", "13678"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "e0a47af53b455c254e1235862c026cb41a2c8f41f9ccbbcb3018d633b3cab755"
+  check = "rows_add_up"
+  table = "bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments"
+  row = "line=total"
+  column = "current_estimate"
+  residual = "32"
+  page = 49
+  operands = [
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "line=total", "current_estimate", "1976849"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "line=subtotal", "current_estimate", "1976817"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "e0a47af53b455c254e1235862c026cb41a2c8f41f9ccbbcb3018d633b3cab755"
+  check = "rows_add_up"
+  table = "bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments"
+  row = "line=total"
+  column = "increase"
+  residual = "-32"
+  page = 49
+  operands = [
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "line=total", "increase", "1223097"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "line=subtotal", "increase", "1223129"],
+  ]
