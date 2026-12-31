@@ -12,6 +12,7 @@ from pathlib import Path
 from re import compile
 
 import pytest
+from packages.datadesk.tests.core.residency import SERIES as RESIDENCY
 from packages.datadesk.tests.fixtures.p1 import ALL_RUNS, P1Run
 from packages.datadesk.tests.shell.fakes import DictCache, DictStore
 from packages.datadesk.tests.shell.test_glyphs_command import ENVIRON
@@ -724,7 +725,9 @@ def new_lines(report: SeriesReport, editions: Sequence[CheckedEdition]) -> set[t
 
 
 @pytest.mark.enable_socket
-@pytest.mark.parametrize(("series", "equal", "differ"), [(BIRT, 60, 4_280), (SALES, 213, 19)])
+@pytest.mark.parametrize(
+    ("series", "equal", "differ"), [(BIRT, 60, 4_280), (SALES, 213, 19), (RESIDENCY, 1_163, 3)]
+)
 def test_last_years_cells_meet_this_years_prior_columns(
     series: str, equal: int, differ: int
 ) -> None:

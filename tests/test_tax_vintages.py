@@ -7,6 +7,7 @@ from functools import cache
 
 import pytest
 from packages.datadesk.tests.core.editions import repo
+from packages.datadesk.tests.core.residency import DETAIL, SERIES, SUMMARY
 from tests.collections_reports import archived
 from tests.tax_reports import BIRT, SALES
 
@@ -213,6 +214,20 @@ def test_birt_canonical_years_equal_the_old_split() -> None:
     }
     cells = {(row.row_key, row.quantity, row.dims, row.value_year) for row in rows}
     assert len(cells) == len(rows)
+
+
+@pytest.mark.enable_socket
+def test_residency_canonical_years_are_those_of_the_newest_upload_that_prints_the_table() -> None:
+    newest = {
+        SUMMARY: {2019: 2021, 2020: 2022, 2021: 2023, 2022: 2023, 2023: 2023},
+        DETAIL: {2019: 2021, 2020: 2022, 2021: 2022, 2022: 2022},
+    }
+    columns = {SUMMARY: 1, DETAIL: 4}
+    assert Counter((row.table, row.value_year, row.edition_id) for row in stated(SERIES)) == {
+        (table, year, f"{SERIES}:{end}-12-31:none"): 53 * columns[table]
+        for table, years in newest.items()
+        for year, end in years.items()
+    }
 
 
 @pytest.mark.enable_socket
