@@ -92,10 +92,15 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
 - **A percent column with no budget to divide by warns** (January 1, 2027, S12-C, decision 73).
   `check_all_missing` blocked every check whose results on a table all miss an operand. FY2010 page
   73, the Wage Tax Reduction Fund, prints a dash for every budget and every percent, and that one
-  finding stopped the edition. It is now WARN for a `Ratio` when each row but a heading prints a dash
-  for it over a denominator of zero, and BLOCK in every other case. The dashes of the budgets are zero by the
-  column's rule, so the check looks at the value and not at the kind of cell.
-  `test_a_ratio_whose_every_row_is_a_dash_over_a_zero_budget_warns` and the two tests after it. A
-  gate carries its BLOCK findings alone, so its text does not print the warning.
+  finding stopped the edition. `Ratio` gains `zero_bases`, the columns that must be zero beside its
+  denominator. The finding is now WARN for a `Ratio` that names some, when each row prints a dash for
+  it and all of those budgets are zero, and BLOCK in every other case. The net revenue names the
+  original and the final budget, and no other check names any, so no released table can take the
+  warning. The dashes of the budgets are zero by the column's rule, so the check looks at the value
+  and not at the kind of cell. Only a heading that prints nothing in the check's columns is passed
+  over, since a budget beside a heading is a budget too.
+  `test_a_ratio_whose_every_row_is_a_dash_over_a_zero_budget_warns` and the four tests after it, and
+  `test_an_original_budget_on_page_73_blocks_though_every_sum_holds`. A gate carries its BLOCK
+  findings alone, so its text does not print the warning.
   `test_the_percents_with_no_budget_to_divide_by_are_the_ones_listed` names each table that takes it,
-  page 73 alone today, and holds the original budgets to zero too. Sections 3 and 8.2.
+  page 73 alone today. Sections 3, 5.2 and 8.2.

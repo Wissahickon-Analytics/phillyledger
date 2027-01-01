@@ -1125,5 +1125,6 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   dash for every budget, so none of its percents can be checked. That is a warning, by the owner's
   decision 73.
 - **The revenue modules of step 12 against their estimates** (January 1, 2027, S12-C). Counted as
-  design section 12 counts: `supp_revenues.py` 334 lines (estimate 125), of which 112 are the
-  grammar's rules and its closed lists, and `supp_common.py` 149 (180).
+  design section 12 counts: `supp_revenues.py` 342 lines (estimate 125), of which 112 are the
+  grammar's rules and its closed lists, and `supp_common.py` 149 (180). `checks/coverage.py` of the
+  kit is 135 (90, from 112), and the kit size report prints 3,789 lines against its budget of 3,800.
