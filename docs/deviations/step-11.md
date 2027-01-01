@@ -294,10 +294,9 @@ to `docs/plans/bib-obligation-history.md`, and in the entries of S11-B to `docs/
   reads neither, so it takes the faint dashes too, or a sum of three of them would have proved a
   correction. `test_a_faint_dash_pins_no_faint_number` and
   `test_no_correction_and_no_panel_grade_leans_on_a_faint_dash` show it with the numbers of FY2011
-  page 70. The published `proof` of the dash itself is as before: a passing sum that reads it as
-  zero gives it `arithmetic`. One gap is left to the tables: a `PlusIfPrinted` or a `PlusLines` sum
-  drops a dash with no value and does not name it, and a run with an `I` so dropped pinned a faint
-  `0`. So a table that lists such words adds with `Plus`. Sections 3.1, 3.2, 8.3 and 9.
+  page 70. One gap is left to the tables: a `PlusIfPrinted` or a `PlusLines` sum drops a dash with
+  no value and does not name it, and a run with an `I` so dropped pinned a faint `0`. So a table
+  that lists such words adds with `Plus`. Sections 3.1, 3.2, 8.3 and 9.
 - **The scans have eras of their own** (December 31, 2026, S11-C). `ocr_dashes` is a field of a
   column, so a table lists the words in the eras of the five scans alone, and FY2009 and FY2010 keep
   `ruled`. The other way was one era for all seven books, whose text pages the list could not change
@@ -456,10 +455,13 @@ to `docs/plans/bib-obligation-history.md`, and in the entries of S11-B to `docs/
   S11-D). The plan left out a blank of a sparse column alone. The columns of the five scans are
   dense, and six of their cells that `funds_sum_to_all_funds` reads print nothing, in FY2011 to
   FY2013. A dense blank with no note already stops its edition, so the check need not miss it a
-  second time. An `Unreadable` part still misses, and a blank total is judged as before. No other
-  relation changes.
+  second time. An `Unreadable` part still misses, and so does the empty place of an optional column
+  that the page does not print, which nothing else stops. A blank total is judged as before. No
+  other relation changes.
   `test_cells_equal_leaves_out_a_blank_part_of_a_sparse_or_a_dense_column` holds FY2018's Other
-  Sources in both. Section 8.2.
+  Sources in both, and
+  `test_cells_equal_misses_a_part_in_a_column_that_its_page_does_not_print` the same table with the
+  column printed and not. Section 8.2.
 - **`bib_cross` is exact, and returns a check set alone** (December 31, 2026, S11-D). The design
   allowed half a thousand for each operand and returned two findings. A schedule with no summary,
   no line or no total, and a book with no statement of all funds, name a cell that no table holds,
@@ -507,3 +509,12 @@ to `docs/plans/bib-obligation-history.md`, and in the entries of S11-B to `docs/
   pages, which add up no book's funds. So it compares the nine reasons without the two sums between
   the statements, and the one grade is the only other difference. The other way was a fixture of
   each fund's page in three books, some 40 more files of about 73 kB. Section 16.6.
+- **A zero dash that OCR read is `ocr_arithmetic`** (January 1, 2027, S11-D). `proof_of` gave every
+  zero dash in a passing sum `arithmetic`, which section 8.3 denies an OCR value with no reviewed
+  reading. That was 4,031 rows of `bib_fund_summary` and no row of another table. They are now
+  `ocr_arithmetic`, and the five zeros of decision 72 stay `arithmetic`. `proof_of` takes the words
+  of the edition's files, whose pages say whether OCR read a dash, and raises a `KeyError` when they
+  lack the page. The other way was a `source` of `Dash`, as `Amount` has. A required one breaks the
+  39 places where tests build a dash. One that defaults to the text layer fails six tests of the
+  kit, and is untrue of a scan's dash wherever it is left out.
+  `test_a_sum_does_not_prove_the_glyph_of_a_dash_that_ocr_read`. Section 8.3.

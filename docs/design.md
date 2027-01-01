@@ -2169,7 +2169,8 @@ class VintagePolicy(StrEnum):
 # datadesk/core/release/proof.py
 class Proof(StrEnum):
     ARITHMETIC = "arithmetic"          # text-layer or reviewed cell in a PASS; says nothing about binding
-    OCR_ARITHMETIC = "ocr_arithmetic"  # OCR cell in a PASS: totals tie, digits not proven (change 4)
+    OCR_ARITHMETIC = "ocr_arithmetic"  # OCR cell in a PASS, a zero dash too: totals tie, digits not
+                                       # proven (change 4)
     ACKNOWLEDGED = "acknowledged"      # in a covered failure and no open one; wins over a PASS
     UNCHECKED = "unchecked"
 
@@ -2778,7 +2779,8 @@ def evaluate(check: Check, tables: Sequence[Table]) -> tuple[Result, ...]: ...
     # expands a check into instances, reads operands, computes the residual exactly in Decimal,
     # compares with the bound. No operand value is ever changed. A None tolerance is EXACT.
     # A RowSum, a ColumnSum or a ChildrenSum leaves out a Blank cell of a SPARSE column
-    # (step 8, S8-A and S8-D), and a CellsEqual a Blank part of any column (step 11, S11-D).
+    # (step 8, S8-A and S8-D), and a CellsEqual a Blank part of any printed column (step 11,
+    # S11-D).
 
 
 # checkedtables/checks/coverage.py
@@ -4115,8 +4117,10 @@ def to_release_rows(dataset: str, scope: Scope, table: Table, cut: CutPages, doc
     # ValueError for a Text and an Unreadable that no reading accepted, for a blank cell in a
     # column that its page does not print and another page does, and for a derived column that
     # `dated_as` refuses
-def proof_of(report: CheckReport, gate: Gate, tables: Sequence[Table]) -> ProofMap: ...
-    # the proof of each Amount of the tables and each Dash that means zero (section 8.3), UNCHECKED
+def proof_of(report: CheckReport, gate: Gate, tables: Sequence[Table],
+             docs: Sequence[Document] = ()) -> ProofMap: ...
+    # the proof of each Amount of the tables and each Dash that means zero (section 8.3). docs hold
+    # the page of each such Dash, which says whether OCR read it, or it is a KeyError. UNCHECKED
     # for an untested value and for one the panel graded uncertain, whatever reads it (decisions
     # 51 and 52). An instance reads
     # its total and its parts; a covered failure is a result of the report that gate.covered holds,
@@ -6810,7 +6814,8 @@ that passed in every edition. The owner promotes one by changing its severity in
    its `total_alone` when all are blank, so a total printed over no part misses its operands
    and does not fail by its whole amount (MCITY-Q32; step 9, S9-D). `ChildrenSum` sums children
    whose additivity is `ADDITIVE` or `COMPONENT`; `AdditiveRows` selects `ADDITIVE` only.
-   A blank part of a `CellsEqual` is dropped in a column of either density (step 11, S11-D). The
+   A blank part of a `CellsEqual` is dropped in a column of either density that its page prints,
+   and is a missing operand in an optional column that it does not (step 11, S11-D). The
    Budget in Brief for FY2018 leaves the General Fund's Other Sources blank (page 21) and prints
    what the other funds add up to for all funds (page 70), and six such cells of the FY2011 to
    FY2013 scans stand in dense columns. A blank of a dense column with no note stops its edition as
@@ -6869,7 +6874,7 @@ Cell proof for the release:
 | Proof | Meaning |
 |---|---|
 | `arithmetic` | the cell is a text-layer, reviewed or corrected value (decision 36), or a panel value graded `proven` or `agreed` (decision 52), and the total or a part in at least one `PASS`. It says the sums tie. It does not say the number sits under the right row or column: swapping two funds or two departments preserves every sum (Codex review, problem 1). |
-| `ocr_arithmetic` | the cell is an OCR value with no reviewed reading, in at least one `PASS`. The totals tie, and a tie does not prove digits (change 4, R3 case F4). |
+| `ocr_arithmetic` | the cell is an OCR value with no reviewed reading, a dash that means zero included, in at least one `PASS`. The totals tie, and a tie does not prove digits (change 4, R3 case F4). |
 | `acknowledged` | the cell is in a covered failure and in no open failure. It wins over a `PASS` on the same cell. It does not say that the source is wrong: under an `uncertain_reading` record another cell of the sum may be misread (decision 57). |
 | `unchecked` | the cell is in no evaluated instance, or only in `MISSING_OPERAND` instances, or in an open failure and in no `PASS`, or the cell is an untested reading (decision 51) or a panel value graded `uncertain` (decision 52) |
 
@@ -6882,7 +6887,9 @@ one that `Gate.covered` lists, and an open failure is any other `FAIL`
 or `MISSING_TOTAL`. A cell's `check_ids` are the checks with a `PASS` that reads it, for an
 untested reading and an uncertain panel value too, and its `ack_ids` the acknowledgments of the
 covered failures that read it. Of the cells that are not an `Amount`, only a dash that means zero
-has a proof.
+has a proof. On a page that OCR read, such a dash is an OCR value, and one that a record reads
+(decision 72) is a reviewed one. A `Dash` holds no source, so `proof_of` takes the words of the
+edition's files and reads the source from the dash's page (step 11, S11-D).
 
 Binding is shown separately in `bound_by`. Evidence that a number is under the right name comes
 from three places, none of them arithmetic: caption binding on every page, labeled page fixtures
