@@ -1,0 +1,30 @@
+[[note]]
+id = "supplemental_2012_06_30_leaked_line"
+kind = "drop_line"
+doc_sha256 = "70b062589b092bf7f0f4f3eea1c210f4db3c6a0c1c0e8656be7ce6efb8f3fb8a"
+table = "supplemental_revenues"
+page = 51
+printed = "type orig final thisyr per 45,618.00 dif"
+value = ""
+reason = "The page prints seven words of a template between Total Locally Generated Non-Tax Revenue and Revenue from Other Governments:. They name columns and no source, and the reports of 2008 to 2011 and 2013 hold the same words in their text layer and do not show them. The category's prior actual, 56,019,977.98, is the sum of its departments without 45,618.00."
+
+[[expected_tables]]
+id = "supplemental_2012_06_30_revenues"
+doc_sha256 = "70b062589b092bf7f0f4f3eea1c210f4db3c6a0c1c0e8656be7ce6efb8f3fb8a"
+table = "supplemental_revenues"
+instances = [
+  "I-D-2 phl_fund_general",
+  "I-E-1 phl_fund_county_liquid_fuels",
+  "I-F-1 phl_fund_special_gasoline_tax",
+  "I-G-1 phl_fund_healthchoices_behavioral_health",
+  "I-H-1 phl_fund_hotel_tax",
+  "I-I-1 phl_fund_grants_revenue",
+  "I-J-1 phl_fund_community_development",
+  "I-K-1 phl_fund_car_rental_tax",
+  "I-L-1 phl_fund_housing_trust",
+  "I-M-1 phl_fund_acute_care_hospital",
+  "I-N-1 phl_fund_parks_recreation_programs",
+  "I-O-1 phl_fund_water",
+  "I-P-1 phl_fund_residual",
+  "I-Q-1 phl_fund_aviation",
+]

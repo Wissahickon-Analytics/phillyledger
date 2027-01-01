@@ -12,6 +12,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import replace
 from datetime import date
 from decimal import Decimal
+from itertools import takewhile
 from re import compile
 from types import MappingProxyType
 from typing import assert_never
@@ -26,26 +27,29 @@ from checkedtables.checks.dsl import (
     RowDifference,
     declare,
 )
-from checkedtables.columns import ColumnSpec, Era, NumberFormat, lanes_from_values
+from checkedtables.columns import ColumnSpec, Era, NumberFormat
 from checkedtables.grammar import AllSlots, RowGrammar, RowRule, Values, read_grammar
 from checkedtables.kinds import DashMeaning, Density, PercentSign, ValueKind
 from checkedtables.labels import Label
 from checkedtables.pipeline import CutPages, Layout, cut_pages
-from checkedtables.rows import KeyedRow, stray_findings
+from checkedtables.rows import KeyedRow, RawRow, stray_findings
 from checkedtables.table import Finding, RowKey, RowKind, Severity, Table
+from checkedtables.text import parse_label
 from checkedtables.words import Document
 from datadesk.core.context import Failed, ParseContext, Parsed, ParseResult
 from datadesk.core.domain import Period
 from datadesk.core.measures import Basis, Derived, Meaning, MeasureSet, MeasureSpec, Scope, Stated
 from datadesk.core.registry.model import EntityKind, LookupScope, Resolution, Unknown
 from datadesk.core.registry.resolve import resolve
-from datadesk.core.tables.common import lanes_from_labels, link_sections
+from datadesk.core.tables.common import link_sections, with_rows
 from datadesk.core.tables.supp_common import (
+    SUB_TOTAL,
     Statement,
     caption_findings,
     split_statements,
     statement_body,
     statement_id,
+    statement_lanes,
     statement_lines,
 )
 from datadesk.core.vocab import How, Kind, Version, Window
@@ -60,16 +64,19 @@ def _money(name: str, caption: str) -> ColumnSpec:
         name,
         caption,
         ValueKind.MONEY,
-        NumberFormat(decimals=2),
+        # SUPOP-Q85: FY2019 page 65 and FY2020 page 67 print three amounts each in whole dollars.
+        NumberFormat(decimals=None),
         dash=DashMeaning.ZERO,
         density=Density.SPARSE,
     )
 
 
 # SUPOP-Q57: a caption can reach into the lane to its right, as "Estimate" does on FY2010 page 73
-# and "Collected" on page 35.
-_BUDGET = r"Fiscal \d{4} (?:Estimate )?Budget(?: Estimate)?"
-_ACTUAL = r"Fiscal \d{4} (?:Estimate |Collected )?Actual"
+# and "Collected" on page 35. SUPOP-Q73: FY2014 page 47 prints "Fiscal" with no year, and "Fiscal
+# USD)" over the prior actual. SUPOP-Q86: twelve pages of the Hotel Tax and Car Rental Tax funds
+# print "FISCAL" there, and five of the Water fund a year alone.
+_BUDGET = r"Fiscal(?: \d{4})? (?:Estimate )?Budget(?: Estimate)?"
+_ACTUAL = r"(?:(?i:Fiscal)(?: \d{4}| USD\))?|\d{4}) (?:Estimate |Collected )?Actual"
 
 
 def _columns(original: str, final: str) -> tuple[ColumnSpec, ...]:
@@ -105,21 +112,24 @@ ERAS = (
         excludes=(r"Original",),
     ),
 )
-_YEARS_BACK = MappingProxyType({"prior_actual": 1})
+_YEARS_BACK = MappingProxyType({"original": 0, "final": 0, "actual": 0, "prior_actual": 1})
 _MONEY = tuple(column.name for column in COLUMNS if column.kind is ValueKind.MONEY)
 
+# SUPOP-Q32: FY2021 prints "Non \u2010 Tax".
+_HYPHEN = r" ?[-\u2010] ?"
 _CATEGORIES = (
     (r"Tax(?:es| Revenues?)", "taxes"),
-    (r"Locally Generated Non-Tax Revenues?", "locally_generated_non_tax"),
+    (rf"Locally Generated Non{_HYPHEN}Tax Revenues?", "locally_generated_non_tax"),
     (r"Revenues? from Other Governments", "revenue_from_other_governments"),
-    (r"Revenues? from (?:Other )?Funds", "revenue_from_other_funds"),
+    (r"Rev(?:enues?)? from (?:Other )?Funds(?: of the City)?", "revenue_from_other_funds"),
 )
 # SUPOP-Q54: the taxes that stand under a group of taxes. The indents do not tell them, since page
 # 16 prints "Other Taxes:", a group, at the edge of "Net Profits Tax:", a tax of the group above.
 _TAXES = r"Real Estate Tax|Business Privilege Taxes|Net Profits Tax"
 _TAX_GROUPS = (
     r"General Property Taxes|Wage & Earnings Taxes|Business Taxes|Other Taxes|Hotel Room Rental Tax"
-    r"|Tourism and Marketing Tax|Car Rental Tax|Acute Care Hospital Assessment"
+    r"|Tourism and Marketing Tax|Hospitality and Promotion Tax|Car Rental Tax"
+    r"|Acute Care Hospital Assessment"
 )
 _SOURCE_GROUPS = r"Federal|State|Other Governments|Licenses and Permits|Other Revenue"
 _HEADING, _ITEM, _SUBTOTAL, _TOTAL = (
@@ -130,8 +140,19 @@ _HEADING, _ITEM, _SUBTOTAL, _TOTAL = (
 )
 _ABSENT, _PRESENT = Values.ABSENT, Values.PRESENT
 _BANNER = rf"(?:{'|'.join(printed for printed, _ in _CATEGORIES)}):?$"
+# What is no source: a total, whether it names what it adds up or not.
+_NO_TOTAL = rf"(?!Total\b|{SUB_TOTAL.pattern.removeprefix('(?i)')})"
+# SUPOP-Q87: the sources that stand under a category and no department. The transfers are the Water
+# Residual fund's, as on FY2021 page 83. FY2011 page 52 prints "Federal" and its 31,509.74 after a
+# Sub-Total, with no heading.
+_CATEGORY_SOURCES = (
+    rf"PICA City Accounts$|PICA{_HYPHEN}JP Morgan Settlement$|PICA Excess Interest Earnings$"
+    r"|(?:Contributions|Transfer) from .+|Federal$"
+)
 _LINE_TOTAL = (("line", "total"),)
 _DEPARTMENT_LINE = ("line", "department")
+# A source starts no further left than its department's heading, by 0.01 of a point at most.
+_OUTDENT = 1.0
 TOTAL = RowKey.of(line="total_net_revenue")
 
 
@@ -177,7 +198,7 @@ _RULES = (
     RowRule(
         "subtotal",
         _SUBTOTAL,
-        r"(?:Sub-Total)?$",
+        rf"(?:{SUB_TOTAL.pattern.removeprefix('(?i)')}|$)",
         _PRESENT,
         within="department",
         closes=("department",),
@@ -194,17 +215,19 @@ _RULES = (
         fixed=_LINE_TOTAL,
     ),
     _opens("category", _BANNER),
+    # SUPOP-Q88: FY2019 page 65 prints "Rev from Other Funds" with its one amount on the same line.
+    RowRule("category_line", _ITEM, _BANNER, _PRESENT, opens="category", key=("category",)),
     _opens("tax", rf"(?:{_TAXES}):$", within="tax_group"),
     _opens("tax_group", rf"(?:{_TAX_GROUPS}):?$", within="category"),
-    _opens("source_group", rf"(?:{_SOURCE_GROUPS}):$", within="department"),
-    _opens("source", r"Philadelphia Gas Works:$", within="source_group"),
-    _opens("department", r"(?!Total\b|Sub-Total\b).+", within="category"),
+    _opens("source_group", rf"(?:{_SOURCE_GROUPS})::?$", within="department"),
+    _opens("source", r"(?:Philadelphia Gas Works|SEPTA):$", within="source_group"),
+    _opens("department", rf"{_NO_TOTAL}.+", within="category"),
     RowRule("adjustments", _ITEM, r"Adjustments$", _PRESENT, key=("category", "label")),
     *(
         RowRule(
             "source_line",
             _ITEM,
-            r"(?!Total\b|Sub-Total\b).+",
+            rf"{_NO_TOTAL}.+",
             _PRESENT,
             within=slots[-1],
             key=("category", *slots, "label"),
@@ -218,11 +241,30 @@ _RULES = (
         )
     ),
     RowRule(
+        "category_source",
+        _ITEM,
+        _CATEGORY_SOURCES,
+        _PRESENT,
+        within="category",
+        key=("category", "label"),
+    ),
+    RowRule(
         "department_line",
         _ITEM,
-        r"(?!Total\b|Sub-Total\b).+",
+        rf"{_NO_TOTAL}.+",
         _PRESENT,
+        within="category",
         key=("category", "label"),
+        fixed=(_DEPARTMENT_LINE,),
+    ),
+    # SUPOP-Q92: the Grants Revenue fund of FY2003 to FY2007 prints one line for each department and
+    # no category.
+    RowRule(
+        "agency_line",
+        _ITEM,
+        rf"{_NO_TOTAL}.+",
+        _PRESENT,
+        key=("label",),
         fixed=(_DEPARTMENT_LINE,),
     ),
 )
@@ -288,6 +330,70 @@ def checks_for(era: str, period: Period) -> CheckSet:
     )
 
 
+def _headed(
+    raws: Sequence[RawRow], statement: Statement
+) -> tuple[tuple[RawRow, ...], tuple[Finding, ...]]:
+    """Name a department that prints no heading by the Sub-Total under its sources.
+
+    SUPOP-Q90: FY2018 page 21 opens with "Federal:" and its sources, under no department. Their
+    total is "Public Health Sub-Total", and FY2017 page 21 prints the same sources under "Public
+    Health:".
+
+    Returns
+    -------
+    tuple[tuple[RawRow, ...], tuple[Finding, ...]]
+        The lines, with a heading made of the words of each such Sub-Total over its first source,
+        and a WARN ``unprinted_heading`` for each.
+    """
+    lines: list[RawRow] = []
+    findings: list[Finding] = []
+    first = 0
+    headed = False
+    for raw in raws:
+        text = parse_label(raw.prefix, raw.label_words).text
+        total = SUB_TOTAL.fullmatch(text) is not None
+        if total and not headed:
+            name = tuple(takewhile(lambda word: word.text[:3] != "Sub", raw.label_words))
+            if name:
+                empty = tuple((column, ()) for column, _ in raw.cells)
+                over = lines[first]
+                lines.insert(first, RawRow(over.page, (), name, empty, (), raw.bold, over.x0))
+                message = f"the department of {text!r} prints no heading"
+                code = "unprinted_heading"
+                findings.append(statement.finding(code, message, over.page, Severity.WARN))
+        lines.append(raw)
+        if total or not text or text.startswith("Total ") or _is(_BANNER, text):
+            first, headed = len(lines), False
+        elif not raw.has_values() and not _is(rf"(?:{_SOURCE_GROUPS})::?$", text):
+            headed = True
+    return tuple(lines), tuple(findings)
+
+
+def _is(pattern: str, text: str) -> bool:
+    return compile(f"(?i){pattern}").match(text) is not None
+
+
+def _outdented(rows: Sequence[KeyedRow]) -> tuple[KeyedRow, ...]:
+    """Take a line that starts left of the open department's heading out of that department.
+
+    SUPOP-Q88: FY2019 page 65 and FY2020 page 67 print "Dept of Planning & Development" with its one
+    amount, 3.4 points left of "City Treasurer:" and under its one source, with no total between.
+    """
+    headings = {row.key: row.raw for row in rows if row.kind is _HEADING}
+    settled: list[KeyedRow] = []
+    for row in rows:
+        parts = dict(row.key.parts)
+        if row.kind is _ITEM and parts.keys() == {"category", "department", "label"}:
+            over = headings.get(
+                RowKey.of(category=parts["category"], department=parts["department"])
+            )
+            if over and over.page == row.raw.page and row.raw.x0 < over.x0 - _OUTDENT:
+                del parts["department"]
+                row = replace(row, key=RowKey.of(**parts, line="department"))
+        settled.append(row)
+    return tuple(settled)
+
+
 def _category(row: KeyedRow) -> str:
     return dict(row.key.parts).get("category", "")
 
@@ -302,7 +408,8 @@ def _named_by_id(rows: Sequence[KeyedRow]) -> tuple[KeyedRow, ...]:
         _category(row): entity
         for row in rows
         for printed, entity in _CATEGORIES
-        if row.kind is _HEADING and compile(rf"(?i){printed}:?").fullmatch(row.label.text)
+        if {name for name, _ in row.key.parts} == {"category"}
+        and compile(rf"(?i){printed}:?").fullmatch(row.label.text)
     }
 
     def named(key: RowKey) -> RowKey:
@@ -392,24 +499,29 @@ def _read(statement: Statement) -> Parsed | Failed:
     if isinstance(table, Finding):
         return Failed((table,))
     body = statement_body(statement, r"\(Decrease\)$", "Total Net Rev", _DROP)
-    layout = Layout(
-        TABLE, ERAS, body, lambda lines: lanes_from_labels(lines, lanes_from_values(lines))
-    )
+    # SUPOP-Q89: two bars stand in the left margin beside seven lines of FY2017 pages 50 and 51.
+    body = replace(body, prefix=r"\|\|")
+    layout = Layout(TABLE, ERAS, body, lambda lines: statement_lanes(lines, len(COLUMNS)))
     cut = cut_pages(layout, statement.pages, ctx.period.end)
     if isinstance(cut, Finding):
         return Failed((cut,))
+    misprinted: list[Finding] = []
+    noted: frozenset[str] = frozenset()
+    for page in cut.pages:
+        found, excused = caption_findings(statement, page.number, page.binding, _YEARS_BACK)
+        misprinted += found
+        noted |= excused
     raws, joined = statement_lines(cut.raws, statement, _BANNER)
+    raws, headed = _headed(raws, statement)
     matched = read_grammar(raws, GRAMMAR)
-    rows, linked = _linked(_unnamed_totals(_named_by_id(matched.rows)), ctx)
-    built = assemble(table, cut, rows, ctx.cell_records)
+    rows, linked = _linked(_unnamed_totals(_named_by_id(_outdented(matched.rows))), ctx)
+    joined_cut = with_rows(cut, rows)
+    built = assemble(table, joined_cut, rows, ctx.cell_records)
     findings = (
         *cut.findings,
-        *(
-            finding
-            for page in cut.pages
-            for finding in caption_findings(statement, page.number, page.binding, _YEARS_BACK)
-        ),
+        *misprinted,
         *joined,
+        *headed,
         *matched.findings,
         *linked,
         *built.findings,
@@ -420,7 +532,7 @@ def _read(statement: Statement) -> Parsed | Failed:
     if built.table.row(TOTAL) is None:
         message = "no page of the statement prints its grand total"
         findings += (statement.finding("no_grand_total", message, statement.pages[-1].number),)
-    return Parsed((built.table,), (cut,), findings, built.used)
+    return Parsed((built.table,), (joined_cut,), findings, built.used | noted)
 
 
 def parse(doc: Document, ctx: ParseContext) -> ParseResult:
@@ -435,8 +547,8 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
     """
     tables: list[Table] = []
     cuts: list[CutPages] = []
-    findings: list[Finding] = []
-    statements, used = split_statements(doc, ctx, TABLE, SCHEDULES)
+    statements, repeated, used = split_statements(doc, ctx, TABLE, SCHEDULES)
+    findings = list(repeated)
     for statement in statements:
         result = _read(statement)
         findings += result.findings

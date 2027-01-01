@@ -4,7 +4,18 @@ from dataclasses import replace
 import pytest
 from packages.datadesk.tests.core.editions import repo
 from tests.bib_statements import evidence, lines_of
-from tests.supp_tables import FY2010, REVENUES, fy2010, page, parsed, report, snapshot, statements
+from tests.supp_tables import (
+    FY2010,
+    REPORTS,
+    REVENUES,
+    fiscal,
+    fy2010,
+    page,
+    parsed,
+    report,
+    snapshot,
+    statements,
+)
 from tests.test_bib_fund_summary import text, word_changed
 
 from checkedtables.cells import Dash
@@ -216,18 +227,29 @@ def test_a_page_whose_schedule_is_not_read_splits_its_statement_and_blocks() -> 
 
 @pytest.mark.enable_socket
 def test_every_statement_is_on_its_pages() -> None:
-    (document,) = report().parsed
-    assert isinstance(document.result, Parsed)
-    listed: dict[str, tuple[int, ...]] = defaultdict(tuple)
+    listed: dict[str, dict[str, tuple[int, ...]]] = defaultdict(lambda: defaultdict(tuple))
     for line in evidence("step-12/pages.tsv"):
-        if (line["edition"], line["table"]) == (FY2010.id(), REVENUES):
-            listed[f"{line['schedule']} {line['fund']}"] += (int(line["page"]),)
-    read = zip(document.result.tables, document.result.cuts, strict=True)
-    assert {listed_as(table, cut): table.pages for table, cut in read} == listed
-    records = [each for file in repo().records.files for each in file.expected_tables]
-    assert [(each.doc_sha256, set(each.instances)) for each in records] == [
-        (document.version.sha256, set(listed))
-    ]
+        if line["table"] == REVENUES:
+            statement = f"{line['schedule']} {line['fund']}"
+            listed[line["edition"]][statement] += (int(line["page"]),)
+    # SUPOP-Q83: FY2015 page 82 prints page 81 again, and is read once.
+    assert listed[fiscal(2015).id()]["I-O-1 phl_fund_aviation"] == (81, 82)
+    listed[fiscal(2015).id()]["I-O-1 phl_fund_aviation"] = (81,)
+    records = {
+        each.doc_sha256: each.instances
+        for file in repo().records.files
+        for each in file.expected_tables
+    }
+    for of in REPORTS:
+        (document,) = report(of).parsed
+        assert isinstance(document.result, Parsed)
+        read = zip(document.result.tables, document.result.cuts, strict=True)
+        pages = {listed_as(table, cut): table.pages for table, cut in read}
+        assert pages == listed[of.id()], of.id()
+        assert len(pages) == len(document.result.tables)
+        assert sorted(records.pop(document.version.sha256)) == sorted(pages)
+    assert records == {}
+    assert sum(map(len, listed.values())) == 298
 
 
 def test_no_released_table_is_listed(monkeypatch: pytest.MonkeyPatch) -> None:

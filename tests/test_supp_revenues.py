@@ -1,4 +1,5 @@
-from collections.abc import Callable
+from collections import defaultdict
+from collections.abc import Callable, Iterator
 from dataclasses import replace
 from decimal import Decimal
 
@@ -6,8 +7,10 @@ import pytest
 from tests.bib_statements import evidence, lines_of
 from tests.supp_tables import (
     FY2010,
+    REPORTS,
     REVENUES,
     checked,
+    fiscal,
     page,
     parsed,
     report,
@@ -15,6 +18,7 @@ from tests.supp_tables import (
     table,
 )
 from tests.test_bib_fund_summary import text, word_changed
+from tests.test_supp_names import released
 
 from checkedtables.cells import Amount, Dash
 from checkedtables.checks.engine import Outcome, Result, run_checks
@@ -171,16 +175,21 @@ LABELED = (
 )
 
 
-@pytest.mark.parametrize("numbers", [(16,), (22, 23), (77,)])
-def test_a_page_is_read_as_it_is_labeled(numbers: tuple[int, ...]) -> None:
-    of = table(*numbers)
+# FY2004 page 38 prints another statement under this one, FY2017 page 17 prints five labels one line
+# over their values, and FY2021 page 18 prints U+2010 for a minus and for a dash.
+@pytest.mark.parametrize(
+    ("year", "numbers"),
+    [(2010, (16,)), (2010, (22, 23)), (2010, (77,)), (2004, (38,)), (2017, (17,)), (2021, (18,))],
+)
+def test_a_page_is_read_as_it_is_labeled(year: int, numbers: tuple[int, ...]) -> None:
+    of = table(*numbers, year=year)
     totals_printed_here = {str(row.key) for row in of.rows}
     held = [
         (*line, parent if parent in totals_printed_here else "")
         for *line, parent in (
             tuple(line[field] for field in LABELED)
             for line in evidence(f"labeled/{REVENUES}.tsv")
-            if int(line["page"]) in numbers
+            if line["edition"] == fiscal(year).id() and int(line["page"]) in numbers
         )
     ]
     assert [
@@ -203,7 +212,7 @@ def test_a_page_is_read_as_it_is_labeled(numbers: tuple[int, ...]) -> None:
         (82, ("Fiscal 2010 Budget Estimate", "Fiscal 2010 Budget Estimate")),
     ],
 )
-def test_every_caption_names_its_period(number: int, budgets: tuple[str, str]) -> None:
+def test_the_captions_of_a_page_are_read_whole(number: int, budgets: tuple[str, str]) -> None:
     of = table(number)
     assert [(column.name, column.caption) for column in of.columns] == [
         ("original", budgets[0]),
@@ -360,8 +369,166 @@ def test_a_name_that_the_registry_or_the_grammar_lacks_blocks(
     assert code in codes_of(parsed(word_changed(page(number), old, new)))
 
 
+def due_under_the_grand_total(of: Table) -> list[str]:
+    """Return the key of each category's total, and of its own rows where it prints none.
+
+    A row is a category's own when no total of the category names a part of its key, as the
+    Sub-Total of a department names the department.
+    """
+    due: list[str] = []
+    parts = {row.key: dict(row.key.parts) for row in of.rows if row.kind is not RowKind.HEADING}
+    for category in dict.fromkeys(each.get("category") for key, each in parts.items()):
+        rows = {
+            key: each
+            for key, each in parts.items()
+            if each.get("category") == category and key != GRAND
+        }
+        if (total := category and category_total(category)) in rows:
+            due.append(str(total))
+            continue
+        totals = {
+            key: {*each.items()} - {("line", each["line"])}
+            for key, each in rows.items()
+            if "line" in each
+        }
+        due += (
+            str(key)
+            for key, each in rows.items()
+            if not any(own <= each.items() for other, own in totals.items() if other != key)
+        )
+    return due
+
+
+ALL_FOUR = ("taxes", *CATEGORIES)
+# The categories that the pages of each fund print, from the first report with them to the last.
+PRINTED_CATEGORIES = {
+    "phl_fund_acute_care_hospital": {(2009, 2025): ("taxes",)},
+    "phl_fund_aviation": {(2003, 2025): CATEGORIES},
+    "phl_fund_car_rental_tax": {
+        (2003, 2018): ALL_FOUR[:2],
+        (2019, 2019): ("taxes",),
+        (2020, 2025): ALL_FOUR[:2],
+    },
+    "phl_fund_community_development": {(2003, 2025): CATEGORIES[:2]},
+    "phl_fund_county_liquid_fuels": {(2003, 2025): CATEGORIES[:2]},
+    "phl_fund_demolition": {(2023, 2025): CATEGORIES[:1]},
+    "phl_fund_general": {(2003, 2025): ALL_FOUR},
+    "phl_fund_grants_revenue": {
+        (2003, 2007): (),
+        (2008, 2010): CATEGORIES[:2],
+        (2011, 2021): CATEGORIES,
+        (2022, 2025): CATEGORIES[:2],
+    },
+    "phl_fund_healthchoices_behavioral_health": {(2003, 2025): CATEGORIES[:2]},
+    "phl_fund_hotel_tax": {(2003, 2025): ALL_FOUR[:2]},
+    "phl_fund_housing_trust": {
+        (2006, 2018): CATEGORIES[:1],
+        (2019, 2025): (CATEGORIES[0], CATEGORIES[2]),
+    },
+    "phl_fund_parks_recreation_programs": {(2012, 2012): ("taxes",)},
+    "phl_fund_residual": {(2003, 2025): (CATEGORIES[0], CATEGORIES[2])},
+    "phl_fund_special_gasoline_tax": {(2003, 2025): CATEGORIES[:2]},
+    "phl_fund_transportation": {(2024, 2025): ALL_FOUR[:3]},
+    "phl_fund_wage_tax_reduction": {(2009, 2010): CATEGORIES[1:2]},
+    "phl_fund_water": {(2003, 2025): CATEGORIES},
+}
+
+
 @pytest.mark.enable_socket
 def test_every_grand_total_adds_its_category_totals() -> None:
-    of = statements(report())["phl_fund_general"]
-    assert of.pages == tuple(range(16, 25))
-    assert child_keys(of) == [str(category_total(each)) for each in ("taxes", *CATEGORIES)]
+    printed = {
+        (year, fund): categories
+        for fund, spans in PRINTED_CATEGORIES.items()
+        for (first, last), categories in spans.items()
+        for year in range(first, last + 1)
+    }
+    read: dict[tuple[int, str], tuple[str, ...]] = {}
+    for of in REPORTS:
+        for fund, statement in statements(report(of)).items():
+            at = (of.period.end.year, fund)
+            categories = (dict(row.key.parts).get("category") for row in statement.rows)
+            read[at] = tuple(dict.fromkeys(each for each in categories if each))
+            due = due_under_the_grand_total(statement)
+            if statement.row(GRAND) is None:
+                assert at == (2019, "phl_fund_car_rental_tax")
+                continue
+            assert child_keys(statement) == due, at
+            assert {dict(RowKey.parse(key).parts).get("category") for key in due} == {
+                *(read[at] or (None,))
+            }, at
+    assert read == printed
+    assert len(read) == 298
+
+
+# Each caption that is not the usual one, with the reports of each fund that print it. {0} is the
+# year of the report and {1} the year before. The percent of 14 statements is read with no "of",
+# whose word stands more over the prior actuals than over the percents.
+_NO_ESTIMATE = {
+    "general": "2003-2025",
+    "grants_revenue": "2008-2025",
+    "community_development": "2019-2025",
+}
+_ONE_CAPTION = {"residual": "2008-2010"}
+OTHER_CAPTIONS = {
+    ("original", "Original Fiscal {0} Budget"): _NO_ESTIMATE,
+    ("final", "Final Fiscal {0} Budget"): _NO_ESTIMATE,
+    ("original", "Fiscal {0} Budget Estimate"): _ONE_CAPTION,
+    ("final", "Fiscal {0} Budget Estimate"): _ONE_CAPTION,
+    ("original", "Original Fiscal Budget Estimate"): {"hotel_tax": "2014"},
+    ("final", "Final Fiscal Budget Estimate"): {"hotel_tax": "2014"},
+    ("actual", "Fiscal Actual"): {"hotel_tax": "2014"},
+    ("actual", "Fiscal {0} Actual (1)"): {"grants_revenue": "2003-2007"},
+    ("percent", "Percent Final Budget Collected"): {
+        "aviation": "2005-2007 2011-2018",
+        "county_liquid_fuels": "2011-2013",
+    },
+    ("prior_actual", "Fiscal {1} Actual (1)"): {"grants_revenue": "2003-2007"},
+    ("prior_actual", "Fiscal 2005 Actual"): {"car_rental_tax": "2007"},
+    ("prior_actual", "Fiscal USD) Actual"): {"hotel_tax": "2014"},
+    ("prior_actual", "FISCAL {1} Actual"): {"hotel_tax": "2015-2025", "car_rental_tax": "2018"},
+    ("prior_actual", "{1} Actual"): {"water": "2021-2025"},
+}
+
+
+def each_year(spans: str) -> Iterator[int]:
+    for span in spans.split():
+        first, _, last = span.partition("-")
+        yield from range(int(first), int(last or first) + 1)
+
+
+@pytest.mark.enable_socket
+def test_every_caption_names_its_period() -> None:
+    usual = {
+        "original": "Original Fiscal {0} Budget Estimate",
+        "final": "Final Fiscal {0} Budget Estimate",
+        "actual": "Fiscal {0} Actual",
+        "percent": "Percent of Final Budget Collected",
+        "prior_actual": "Fiscal {1} Actual",
+        "increase": "Increase (Decrease)",
+    }
+    others: dict[tuple[str, str], set[tuple[str, int]]] = defaultdict(set)
+    for of in REPORTS:
+        edition, year = report(of), of.period.end.year
+
+        def dated(caption: str, year: int = year) -> str:
+            return caption.replace(str(year), "{0}").replace(str(year - 1), "{1}")
+
+        for cell in released(edition):
+            assert cell.value_year == year - (cell.column == "prior_actual"), cell
+            assert (cell.period_end, cell.edition_id) == (
+                of.period.end.replace(year=cell.value_year),
+                of.id(),
+            )
+            if (caption := dated(cell.caption_printed)) != usual[cell.column]:
+                fund = cell.table_instance.removeprefix("fund=phl_fund_")
+                others[cell.column, caption].add((fund, year))
+        for document in edition.parsed:
+            assert isinstance(document.result, Parsed)
+            for statement, cut in zip(document.tables, document.result.cuts, strict=True):
+                published = {each.name: dated(each.caption) for each in statement.columns}
+                for own in cut.pages:
+                    assert {name: dated(each) for name, each in own.binding.captions} == published
+    assert others == {
+        caption: {(fund, year) for fund, spans in funds.items() for year in each_year(spans)}
+        for caption, funds in OTHER_CAPTIONS.items()
+    }

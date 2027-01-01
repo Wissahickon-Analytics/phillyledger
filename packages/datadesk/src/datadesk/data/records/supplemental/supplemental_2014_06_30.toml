@@ -1,0 +1,49 @@
+[[note]]
+id = "supplemental_2014_06_30_leaked_line"
+kind = "drop_line"
+doc_sha256 = "cef47a138e9909551cfa92736686a5dad8efe1d8665a98b1e7747a1fff56be9c"
+table = "supplemental_revenues"
+page = 51
+printed = "type orig final thisyr per ACTUAL dif"
+value = ""
+reason = "The page does not show this line. A render has nothing between Total Locally Generated Non-Tax Revenue and Revenue from Other Governments:, where the text layer holds seven words of a template, as on FY2010 page 51."
+
+[[note]]
+id = "supplemental_2014_06_30_hotel_tax_prior_year"
+kind = "header_misprint"
+doc_sha256 = "cef47a138e9909551cfa92736686a5dad8efe1d8665a98b1e7747a1fff56be9c"
+table = "supplemental_revenues"
+page = 47
+printed = "Fiscal USD)"
+value = "Fiscal 2013"
+reason = "The column holds the actual of fiscal 2013. Its total, 50,042,098.50, is the actual that page 47 of the report for 2013 prints, and the line under the title names June 30, 2014 and 2013."
+
+[[note]]
+id = "supplemental_2014_06_30_hotel_tax_year"
+kind = "header_misprint"
+doc_sha256 = "cef47a138e9909551cfa92736686a5dad8efe1d8665a98b1e7747a1fff56be9c"
+table = "supplemental_revenues"
+page = 47
+printed = "Fiscal"
+value = "Fiscal 2014"
+reason = "The three columns print no year. The total of the actual, 52,755,644.61, is the prior actual that page 45 of the report for 2015 prints, and the line under the title names June 30, 2014 and 2013."
+
+[[expected_tables]]
+id = "supplemental_2014_06_30_revenues"
+doc_sha256 = "cef47a138e9909551cfa92736686a5dad8efe1d8665a98b1e7747a1fff56be9c"
+table = "supplemental_revenues"
+instances = [
+  "I-D-2 phl_fund_general",
+  "I-E-1 phl_fund_county_liquid_fuels",
+  "I-F-1 phl_fund_special_gasoline_tax",
+  "I-G-1 phl_fund_healthchoices_behavioral_health",
+  "I-H-1 phl_fund_hotel_tax",
+  "I-I-1 phl_fund_grants_revenue",
+  "I-J-1 phl_fund_community_development",
+  "I-K-1 phl_fund_car_rental_tax",
+  "I-L-1 phl_fund_housing_trust",
+  "I-M-1 phl_fund_acute_care_hospital",
+  "I-O-1 phl_fund_water",
+  "I-P-1 phl_fund_residual",
+  "I-Q-1 phl_fund_aviation",
+]

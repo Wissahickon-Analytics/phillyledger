@@ -13,6 +13,7 @@ import pytest
 from packages.datadesk.tests.core.editions import repo
 from pyarrow import BufferReader
 from tests.bib_statements import evidence
+from tests.supp_names import COLUMNS, printed_names
 from tests.supp_reports import FUNDS
 from tests.supp_tables import FY2010, REVENUES, checked, report
 from tests.test_p1_pages import fixture_page
@@ -122,6 +123,12 @@ def test_the_baseline_is_the_pinned_old_release() -> None:
     if not folder:
         pytest.skip(f"set {OLD_RELEASE} to the folder of the gov-budget-data release 2026.08.02")
     assert baseline_bytes(Path(folder), REVENUES) == baseline_path(REVENUES).read_bytes()
+
+
+@pytest.mark.enable_socket
+def test_every_printed_name_is_the_entity_that_the_list_gives_it() -> None:
+    listed = evidence("step-12/names.tsv")
+    assert printed_names() == [tuple(line[name] for name in COLUMNS) for line in listed]
 
 
 def released(edition: CheckedEdition) -> tuple[ReleaseRow, ...]:
