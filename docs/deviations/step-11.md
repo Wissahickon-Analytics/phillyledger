@@ -400,8 +400,9 @@ to `docs/plans/bib-obligation-history.md`, and in the entries of S11-B to `docs/
   `LABEL_UNREAD` places a label, would publish the row as text that OCR read. A `seen` of `--` would
   be untrue of OCR and would change the redraw. A new note kind opens a closed list, and the cell
   would still have to name its record. `Dash.rule_id` names a rule for what a dash means, and the
-  row would read `direct`. `test_a_cell_with_no_word_is_a_dash_by_its_record_alone`. Sections 2.1,
-  3.1 and 16.6.
+  row would read `direct`. `test_a_cell_with_no_word_is_a_dash_by_its_record_alone`. The
+  accuracy page, made again, differs in the text of clause 1 alone, so `approval.tsv` records the
+  owner's yes to decision 72 for it. Sections 2.1, 3.1 and 16.6.
 - **Where a record of a dash is refused** (December 31, 2026, S11-C, decision 72). `assemble`
   refuses one in a column that lists no `--`, and only the two tables of the five scans list it
   (`test_a_dash_is_read_in_no_cell_of_table_o2_that_ocr_read_no_word_in`). `unread_places` refuses

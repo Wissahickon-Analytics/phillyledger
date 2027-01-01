@@ -1092,9 +1092,9 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   S11-C). The dataset has 103,062 cells, 27,720 of them in the scans. Batch 9 of the panel held 30:
   11 have a value, two of them uncertain, and 11 print nothing and have a `BLANK_CELL` note. Seven
   count as the two hyphens that they print, which is zero in five (decision 72), and the `-97.4%` of
-  FY2015 page 69 has no value. Nine printed sums of
-  FY2012 to FY2015 do not add up, and five acknowledgments cover them. `open-cells.tsv` and
-  `failing-sums.tsv` under `docs/evidence/step-11/` list the cells and the sums.
+  FY2015 page 69 has no value. The owner's yes to decision 72 covers `scores.md` as it is now. Nine
+  printed sums of FY2012 to FY2015 do not add up, and five acknowledgments cover them.
+  `open-cells.tsv` and `failing-sums.tsv` under `docs/evidence/step-11/` list the cells and the sums.
 - **The fund statement modules against their estimates** (December 31, 2026, S11-B and S11-C).
   Counted as design section 12 counts: `bib_revenue_schedule.py` 644 lines (estimate 140, 613 before
   the scans), `bib_common.py` 222 (60, from 40 and 191), `bib_fund_summary.py` 233 (100, from 207),
