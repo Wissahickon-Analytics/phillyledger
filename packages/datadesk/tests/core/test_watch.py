@@ -15,6 +15,9 @@ from packages.datadesk.tests.core.fixtures.collections_pages import (
     row,
 )
 from packages.datadesk.tests.core.fixtures.qcmr_feed import FEED
+from packages.datadesk.tests.core.fixtures.supplemental_feed import (
+    CATEGORY as SUPPLEMENTAL_REPORT,
+)
 from packages.datadesk.tests.core.fixtures.wage_pages import WAGE_2024
 from packages.datadesk.tests.core.test_catalog import (
     CAPTURE,
@@ -333,6 +336,20 @@ def test_a_held_copy_is_asked_for_by_its_sha_until_its_edition_has_a_version() -
     )
     again = wage_plan(indexed(request)).fetch
     assert again == tuple(each for each in wage_plan().fetch if each != request)
+
+
+def test_a_supplemental_title_of_two_years_warns_that_it_names_no_one_year() -> None:
+    title = f"{SUPPLEMENTAL_REPORT} FY2024 and FY2025"
+    source = replace(
+        BIB_SOURCE, id="supplemental", series="supplemental", category=SUPPLEMENTAL_REPORT
+    )
+    documents = [{"title": title, "url": Q3_URL}]
+    watch = plan([{"title": SUPPLEMENTAL_REPORT, "documents": documents}], source=source)
+    (finding,) = watch.findings
+    assert (finding.severity, finding.code) == (Severity.WARN, "names_no_period")
+    assert finding.message == (
+        f"{title!r} does not name one month, quarter or year of a report, so it is not fetched"
+    )
 
 
 def test_a_tax_title_that_names_no_period_gives_a_finding() -> None:
