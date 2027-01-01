@@ -10,15 +10,17 @@ operating statement (about 430 rows) is finished, with review, before the others
 
 The plan was written on `main` at `d7525991`, with release `2027.01.01` live (thirteen datasets),
 and revised on January 1, 2027 for Codex's review. Every number below was measured unless the
-sentence says guess. The City's files are not downloaded, so the probes read the saved feed and the
-11 copies that the old repo holds, with this repo's `PdfPlumberReader` and `page_lines`. A throwaway
-parse cut the statements by their titles and bound each value to a column by its right edge. Where a
-total has no label it took the shortest run of rows above that adds up, which only a probe may do.
+sentence says guess. The City's files were not downloaded then, so the probes read the saved feed
+and the 11 copies that the old repo holds, with this repo's `PdfPlumberReader` and `page_lines`. A
+throwaway parse cut the statements by their titles and bound each value to a column by its right
+edge. Where a total has no label it took the shortest run of rows above that adds up, which only a
+probe may do.
 Scripts and prints are in `.cache/step-12/probe/`, outside git (`p01` to `p29`).
 
-**What waits for the City's files.** Each fact below is of a held copy. Two things are not measured:
-whether a held copy is the City's file, and everything about the 12 reports that are not held
-(FY2006 to FY2009, FY2011 to FY2014, FY2016 to FY2019). S12-B measures both first.
+**What waited for the City's files.** Each fact below is of a held copy. S12-B then saved the City's
+files. The 11 held copies are theirs, byte for byte, and `docs/evidence/step-12/eras.md` has what
+the other 12 print (FY2006 to FY2009, FY2011 to FY2014, FY2016 to FY2019). Where it differs from a
+fact, a relation or an era below, it wins.
 
 **Two pieces, two releases, two datasets.** The report has two halves that share no row and no
 check: Exhibit I, the operating funds, and Exhibit II, the capital budget. One piece would hold back
@@ -40,10 +42,10 @@ on the helpers that those sums may still change.
    documents, FY2003 to FY2025 with no gap, each titled `Supplemental Report of Revenues and
    Obligations FY<YYYY>`. So no year is indexed by hand, and design section 16.1 is out of date.
 2. **The 11 held copies have a text layer** (probe 2): FY2003 to FY2005, FY2010, FY2015 and FY2020
-   to FY2025, 111 to 128 pages, no `(cid:` word. Only blank pages have no word, so no page needs
-   OCR. Their shas are in `p02_dump.txt`. Every cover prints `Fiscal Year Ended June 30, <YYYY>`,
-   and `page1_text` gives it whole with the right year on 11 of 11. `bib_period` and `qcmr_period`
-   refuse all 11 (probe 16).
+   to FY2025, 111 to 128 pages, no `(cid:` word. Only pages of the City's seal, and the letter on
+   page 9 of FY2010, have no word, so no page needs OCR. Their shas are in `p02_dump.txt`. Every
+   cover prints `Fiscal Year Ended June 30, <YYYY>`, and `page1_text` gives it whole with the right
+   year on 11 of 11. `bib_period` and `qcmr_period` refuse all 11 (probe 16).
 3. **A report prints eleven kinds of statement, and nine are published** (probes 3, 9 and 25).
    Printed cells of the nine, dashes included, by the throwaway parse:
 
@@ -365,13 +367,12 @@ from `main` after 9a. It is the last owner of C1, C2, P2 and P4 to P8.
 
 ## Needs his go
 
-- **One download: 23 files.** Source: feed `151831`, group "Supplemental Report of Revenues and
-  Obligations", each at the `url` the feed gives, `.../media/<stamp>/<file>`:
-  `supplemental-report-FY2003.pdf` to `supplemental-report-FY2022.pdf`, and `2023-`, `2024-` and
-  `2025-Supplemental-Report-Final.pdf`. The feed gives no sizes. The 11 held copies are 78 MB, and
+- **One download: 23 files**, saved and archived on January 1, 2027. Source: feed `151831`, group
+  "Supplemental Report of Revenues and Obligations", each at the `url` the feed gives,
+  `.../media/<stamp>/<file>`: `supplemental-report-FY2003.pdf` to `supplemental-report-FY2022.pdf`,
+  and `2023-`, `2024-` and `2025-Supplemental-Report-Final.pdf`. The feed gives no sizes. The 11 held copies are 78 MB, and
   the 12 others are a guess at 1 to 20 MB each. They are saved through Chrome into
-  `phillyledger-held/supplemental-city`, with the feed's body and `responses.tsv`. S12-B and all
-  that builds on it wait for this.
+  `phillyledger-held/supplemental-city`, with the feed's body and `responses.tsv`.
 - **No Textract page** while call 11 stands, and no other spend. The model reads go through `codex
   exec`, which his subscription covers. Nothing changes `../gov-budget-data`, the panel rule, its
   thresholds or a hard rule.

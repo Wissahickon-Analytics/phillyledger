@@ -191,10 +191,10 @@ Step 1 creates these. Keep this list true as tooling changes.
   `just gates` runs the six gates that CI runs, and a test keeps the two lists equal.
 - `uv run --env-file .env datadesk fetch <source> --saved <folder>` archives the files of a catalog
   source (`qcmr`, `bib`, `collections_city`, `collections_school`, `wage_industry`, `rtt`,
-  `wage_residency`, `birt_sector` or `sales_sector`) that a folder of saved City responses lists,
-  and each Wayback capture and each held copy that the catalog names and the folder holds, then
-  writes the index file. `.env` holds the four
-  `DATADESK_R2_*` variables. The command sends the City no request.
+  `wage_residency`, `birt_sector`, `sales_sector` or `supplemental`) that a folder of saved City
+  responses lists, and each Wayback capture and each held copy that the catalog names and the folder
+  holds, then writes the index file. `.env` holds the four `DATADESK_R2_*` variables. The command
+  sends the City no request.
 - `uv run --env-file .env datadesk fixture <sha> <pages>` reads the archived PDF of an indexed
   sha from the bucket and writes a word fixture of each page, as `35,36`, to
   `packages/datadesk/tests/fixtures/words/<series>_<YYYY_MM_DD>_p<n>.py`, with the stage before

@@ -29,3 +29,20 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   held copies gives the 512 published statements of fact 3, and 126 encumbrance statements. Three
   differences from the contents pages stand, all as printed: FY2015 pages 36 and 82, and FY2025
   page 81 (SUPOP-Q48 to Q50). No design section changes.
+- **The City's files are archived, and the 11 held copies are theirs** (January 1, 2027, S12-B). The
+  plan was written from held copies and left open whether they were the City's files.
+  `docs/evidence/step-12/files.tsv` gives both shas of each, and `test_the_index_holds_the_23_reports`
+  holds the index to it. Design section 16.1.
+- **The list of statements holds 1,069 published ones, and five reports are pinned** (January 1,
+  2027, S12-B). The 12 new reports add 557. The list gains one fund, the Parks &
+  Recreation Program Facilities Fund of FY2012, and files a page that prints no captions when its
+  schedule and its title are those of the page before (FY2019 page 82, SUPOP-Q72). What the City
+  prints otherwise in FY2006, FY2013, FY2015, FY2019 and FY2025 is pinned in `PRINTED_SO`.
+  `test_the_list_is_what_the_contents_page_says` now runs once for each report, since the whole takes
+  about four minutes. No design section changes.
+- **Five facts of the plan do not hold for the 12 new reports** (January 1, 2027, S12-B). The capital
+  subtotal leaves out the reporting year in FY2006 and FY2016 too. Merged is subtracted in the prior
+  years' activity of FY2019, and not added as from FY2015. The Grants agency statement of FY2018 has
+  six columns. U+2010 is a minus in four amounts, and not in percents alone. More captions name a
+  wrong year than those of FY2022. `docs/evidence/step-12/eras.md` has the pages, and the layer that
+  reads each table takes it from there. The eras of design section 6.1 change with that layer.

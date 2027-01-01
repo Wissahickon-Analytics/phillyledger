@@ -8460,8 +8460,9 @@ and what he was shown. His answer asks for a write-up of both rules. Sections 16
 The Finance document-finder feed, `151831`, lists 23 supplemental reports in the category
 "Supplemental Report of Revenues and Obligations": one for each fiscal year from FY2003 to FY2025,
 with no gap. Each title is "Supplemental Report of Revenues and Obligations FY<YYYY>", and each
-file is under `phila.gov/media/`. The feed is the one that a browser saved for the QCMR,
-`phillyledger-held/qcmr-city/feed.json`.
+file is under `phila.gov/media/`. A browser saved the 23 files on January 1, 2027, and the archive
+holds them. The 11 that the old repo also holds are its copies, byte for byte
+(`docs/evidence/step-12/files.tsv`).
 
 | Fiscal years | Stamp of the City's file | In the old repo |
 |---|---|---|
