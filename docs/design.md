@@ -9098,10 +9098,12 @@ unpublished (decision 59), so no batch of the checkout holds a cell of it.
   before it, and four numbers and two percents under the floor that no exact sum pins. It holds no
   sure number. Two blind reads hold the 47 of the nine sums that fail, and 24 more are 12 budgets
   that two books in a row print otherwise (`docs/evidence/step-11/restated.tsv`). The rule reads the
-  nine zeros, five `proven` and four `agreed`, and grades the two percents under the floor
-  `uncertain`. The `-97.4%` has no value, since no model's read of a percent gives one. Of the 18
-  cells with no word all six reads of 11 are `blank`, and each of those has a `BLANK_CELL` note in
-  place of its null reading. All six of the other seven are `--`.
+  nine zeros, six `proven` and three `agreed`, and grades the two percents under the floor
+  `uncertain`. The sum of the funds proves one of the six, the original budget on line 32 of FY2012
+  page 58 (S11-D). The batch was drawn before the checks between the statements, so its redraw
+  leaves them out. The `-97.4%` has no value, since no model's read of a percent gives one. Of the
+  18 cells with no word all six reads of 11 are `blank`, and each of those has a `BLANK_CELL` note
+  in place of its null reading. All six of the other seven are `--`.
 - **A cell that all six reads give as two hyphens is a dash by its record** (step 11, decision 72).
   Its `[[reading]]` has an empty `seen`, as its null reading had, and reads `--`. The `Dash` has no
   text, names the record and takes the meaning of its column: zero in five cells of the fund

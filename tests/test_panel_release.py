@@ -822,6 +822,22 @@ def records_that_differ(held: Iterable[Record], ruled: Iterable[Record]) -> dict
 
 KINDS = ("panel", "reading")
 CORRECTED_OF_2007 = "qcmr_2007_03_31_cash_balances_other_funds_m10"  # Decision 69.
+# What the sums between the statements of a whole book give these records, and the word fixtures of
+# a few pages do not. test_the_records_of_the_scanned_books_are_what_decide_prints holds their text.
+BETWEEN_STATEMENTS = {
+    f"bib_{year}_06_30_adopted_fund_summary_{cell}": fields
+    for year, cell, fields in (
+        (2011, "aviation_advances_misc_payments_increase", ["reason"]),
+        (2011, "car_rental_tax_locally_generated_non_tax_increase", ["reason"]),
+        (2011, "car_rental_tax_purchase_of_services_increase", ["reason"]),
+        (2011, "car_rental_tax_subtotal_before_payments_to_other_funds_increase", ["reason"]),
+        (2011, "car_rental_tax_total_obligations_increase", ["reason"]),
+        (2012, "community_development_commitments_cancelled_budget", ["reason"]),
+        (2012, "community_development_commitments_cancelled_increase", ["reason"]),
+        (2012, "community_development_fund_balance_june_30_original_budget", ["grade", "reason"]),
+        (2013, "grants_revenue_prior_period_adjustments_actual", ["reason"]),
+    )
+}
 DOCUMENTS_OF = {
     4: documents_of_2006,
     6: documents_of_2007,
@@ -879,7 +895,9 @@ def test_the_panel_records_are_the_rule_s_and_no_other() -> None:
     panel, blank = ([one for each in ruled for one in each.get(kind, [])] for kind in KINDS)
     (his,) = (each for each in panel if each["id"] == CORRECTED_OF_2007)
     assert (his["reading"], his["grade"]) == ("-11.0", "uncertain")
-    assert records_that_differ(held_records(REPO), panel) == {CORRECTED_OF_2007: list(his)}
+    assert records_that_differ(held_records(REPO), panel) == BETWEEN_STATEMENTS | {
+        CORRECTED_OF_2007: list(his)
+    }
     assert held_records(REPO)
     brought = {str(each["id"]) for each in blank}
     held = [each for each in held_records(REPO, "reading") if each["id"] in brought]

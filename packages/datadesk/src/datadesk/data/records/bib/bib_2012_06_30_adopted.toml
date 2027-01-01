@@ -149,7 +149,7 @@ seen = "0"
 reading = "0"
 grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, increase of line=commitments_cancelled in increase passes beside an unsure cell, net_adjustments of line=subtotal_net_adjustments in budget passes beside an unsure cell and bib:2013-06-30:adopted prints it."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, funds_sum_to_all_funds of line=commitments_cancelled in budget passes beside an unsure cell, increase of line=commitments_cancelled in increase passes beside an unsure cell, net_adjustments of line=subtotal_net_adjustments in budget passes beside an unsure cell and bib:2013-06-30:adopted prints it."
 
 [[panel]]
 id = "bib_2012_06_30_adopted_fund_summary_community_development_commitments_cancelled_increase"
@@ -161,7 +161,7 @@ seen = "0"
 reading = "0"
 grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, increase of line=commitments_cancelled in increase passes beside an unsure cell and net_adjustments of line=subtotal_net_adjustments in increase passes beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, funds_sum_to_all_funds of line=commitments_cancelled in increase passes beside an unsure cell, increase of line=commitments_cancelled in increase passes beside an unsure cell and net_adjustments of line=subtotal_net_adjustments in increase passes beside an unsure cell."
 
 [[panel]]
 id = "bib_2012_06_30_adopted_fund_summary_community_development_fund_balance_june_30_original_budget"
@@ -171,6 +171,6 @@ page = 58
 box = [371.54, 722.27, 375.53, 729.77]
 seen = "0"
 reading = "0"
-grade = "agreed"
+grade = "proven"
 others = []
-reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, closing_fund_balance of line=fund_balance_june_30 in original_budget passes beside an unsure cell and bib:2011-06-30:adopted prints it."
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, closing_fund_balance of line=fund_balance_june_30 in original_budget passes beside an unsure cell, funds_sum_to_all_funds of line=fund_balance_june_30 in original_budget passes and bib:2011-06-30:adopted prints it."
