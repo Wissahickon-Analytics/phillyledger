@@ -5,10 +5,13 @@ import pytest
 from packages.datadesk.tests.core.editions import repo
 from tests.bib_statements import evidence
 from tests.supp_tables import FY2010, REVENUES, fy2010, page, parsed, report, snapshot, statements
-from tests.test_bib_fund_summary import word_changed
+from tests.test_bib_fund_summary import text, word_changed
 
+from checkedtables.cells import Dash
+from checkedtables.table import Severity
 from checkedtables.words import Page
 from datadesk.core.checks import run
+from datadesk.core.checks.run import CheckedEdition
 from datadesk.core.context import Parsed
 from datadesk.core.records import ExpectedTables, RecordsFile, RepoRecords
 from datadesk.core.tables.catalog import TABLES, TableEntry, entry
@@ -30,6 +33,52 @@ def test_each_table_passes_alone_in_every_report() -> None:
     edition = report()
     assert [document.table for document in edition.parsed] == [REVENUES]
     assert edition.gate.passed
+
+
+def undivided(edition: CheckedEdition) -> list[tuple[str, str, tuple[int, ...], dict[str, str]]]:
+    """Return each table whose percents have no budget to divide by, and its original budgets.
+
+    The gate sees the final budget alone, and decision 73 speaks of every budget.
+    """
+    percent = "percent_collected"
+    tables = {
+        f"{table.doc_sha256[:8]}:{table.id}:{percent}": table
+        for document in edition.parsed
+        for table in document.tables
+    }
+    found = []
+    for finding in edition.report.findings:
+        if (finding.severity, finding.code) != (Severity.WARN, "check_all_missing"):
+            continue
+        of = tables[finding.subject]
+        original = [column.name for column in of.columns].index("original")
+        keys = [
+            result.key.row
+            for result in edition.report.results
+            if (result.key.table, result.key.check_id) == (of.id, percent)
+        ]
+        cells = {str(row.key): row.cells[original] for row in of.rows if row.key in keys}
+        budgets = {
+            key: str(cell.meaning) if isinstance(cell, Dash) else text(cell)
+            for key, cell in cells.items()
+        }
+        found.append((edition.version.edition.id(), str(of.id), of.pages, budgets))
+    return found
+
+
+@pytest.mark.enable_socket
+def test_the_percents_with_no_budget_to_divide_by_are_the_ones_listed() -> None:
+    recorded = {each.doc_sha256 for file in repo().records.files for each in file.expected_tables}
+    reports = [each.edition for each in repo().index.versions if each.sha256 in recorded]
+    state = "category=revenue_from_other_governments|department=phl_dept_finance|label=state"
+    assert [each for of in reports for each in undivided(report(of))] == [
+        (
+            FY2010.id(),
+            f"{REVENUES}|fund=phl_fund_wage_tax_reduction",
+            (73,),
+            {state: "zero", "line=total_net_revenue": "zero"},
+        )
+    ]
 
 
 def listing(*instances: str, absent: str | None = None) -> ExpectedTables:
