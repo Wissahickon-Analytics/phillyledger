@@ -267,7 +267,8 @@ def against_contents(placed: Sequence[Placed], listed: Sequence[Listed]) -> tupl
     """Return each way in which the pages and the contents page name different statements.
 
     A page's number less its folio never falls along a report: it is 8 from FY2010 on, and in
-    FY2003 to FY2005 it grows by one at each page between two parts, which has no folio.
+    FY2003 to FY2005 it grows by one at each page between two parts, which has no folio. Where it
+    falls, one of the two folios is wrong, and the finding names both statements.
     """
     first = {each.schedule: each for each in reversed(placed)}
     lines = {each.schedule: each for each in listed}
@@ -286,7 +287,7 @@ def against_contents(placed: Sequence[Placed], listed: Sequence[Listed]) -> tupl
         for schedule, count in Counter(each.schedule for each in listed).items()
         if count > 1
     ]
-    step = None
+    before: tuple[Placed, Listed] | None = None
     for schedule, line in lines.items():
         if (each := first.get(schedule)) is None:
             continue
@@ -298,12 +299,14 @@ def against_contents(placed: Sequence[Placed], listed: Sequence[Listed]) -> tupl
             findings.append(
                 f"{schedule} is of {each.fund} on page {each.page} and {line.fund} in the contents"
             )
-        if step is not None and each.page - line.folio < step:
-            findings.append(
-                f"{schedule} stands at page {each.page} and folio {line.folio}, out of step with "
-                "the statement before it"
-            )
-        step = each.page - line.folio
+        if before is not None:
+            at, listing = before
+            if each.page - line.folio < at.page - listing.folio:
+                findings.append(
+                    f"{schedule} stands at page {each.page} and folio {line.folio}, out of step "
+                    f"with {at.schedule} at page {at.page} and folio {listing.folio}"
+                )
+        before = each, line
     return tuple(findings)
 
 
