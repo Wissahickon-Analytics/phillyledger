@@ -298,6 +298,20 @@ def lanes_from_labels(body: Sequence[Line], lanes: Sequence[Lane]) -> tuple[Lane
 _TITLE_YEARS = compile(r"\b(20\d\d)(?:\s*[-\u2013\u2014]\s*(20\d\d))?\b")
 
 
+def with_rows(cut: CutPages, rows: Sequence[KeyedRow]) -> CutPages:
+    """Return a cut whose pages hold the matched rows, two lines joined in one among them.
+
+    `lane_box` reads the line of a blank cell from them, by the row's label.
+    """
+    return replace(
+        cut,
+        pages=tuple(
+            replace(page, raws=tuple(row.raw for row in rows if row.raw.page == page.number))
+            for page in cut.pages
+        ),
+    )
+
+
 def read_annual(annual: AnnualTable, doc: Document, ctx: ParseContext) -> ParseResult:
     """Read one table from each page of a file, whose instance is the first year the page names.
 
