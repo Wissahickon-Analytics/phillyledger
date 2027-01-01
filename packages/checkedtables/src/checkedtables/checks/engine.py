@@ -547,7 +547,8 @@ def _cells_equal(check: CellsEqual, tables: Sequence[Table]) -> Iterable[_Instan
     its result is keyed on the file of its first left cell. The first left cell is the total.
     The other left cells come off the right cells, so the residual is the left sum less the
     right sum. A blank cell is no part, in a dense column too: a note names each one that is not
-    a fault, and one with no note stops its edition as a finding of its own.
+    a fault, and one with no note stops its edition as a finding of its own. The empty place of an
+    optional column that the page does not print stays a part, with no value to give.
     """
     match check.left[0]:
         case FileCellSel(doc_sha256=doc):
@@ -559,17 +560,18 @@ def _cells_equal(check: CellsEqual, tables: Sequence[Table]) -> Iterable[_Instan
             )
         case _:
             assert_never(check.left[0])
+    named = (*check.left, *check.right)
     for doc, in_file in files:
-        read = (_cell(in_file, sel) for sel in (*check.left, *check.right))
+        read = (_cell(in_file, sel) for sel in named)
         cells = tuple(operand for operand in read if operand is not None)
-        if not check.left or len(cells) != len(check.left) + len(check.right):
+        if not check.left or len(cells) != len(named):
             continue
         total, *rest = cells
         lefts = len(check.left) - 1
         parts = tuple(
             (part, -1 if at < lefts else 1)
-            for at, part in enumerate(rest)
-            if part.cell is not CellKind.BLANK
+            for at, (part, sel) in enumerate(zip(rest, named[1:], strict=True))
+            if part.cell is not CellKind.BLANK or not _prints_column(in_file, sel)
         )
         key = FailureKey(doc, check.id, total.table, total.row, total.column)
         yield _Instance(key, total, parts, _column_rule(check))
@@ -728,6 +730,12 @@ def _cell(tables: Sequence[Table], sel: CellRef) -> Operand | None:
     if table is None or row is None or not _has_column(table, sel.column):
         return None
     return _operand(table, row, sel.column)
+
+
+def _prints_column(tables: Sequence[Table], sel: CellRef) -> bool:
+    """Return whether the table that holds a cell prints the cell's column."""
+    table = next(each for each in tables if _names(each, sel))
+    return table.columns[_index(table, sel.column)].printed
 
 
 def _names(table: Table, cell: CellRef) -> bool:

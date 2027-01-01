@@ -7,6 +7,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 from packages.checkedtables.tests.built import (
     BLANK,
+    COLUMNS,
     DASH,
     NA,
     ROOT,
@@ -635,6 +636,18 @@ def test_a_cells_equal_part_with_no_value_that_is_not_blank_is_a_missing_operand
 ) -> None:
     (result,) = other_sources(Density.SPARSE, n("119556"), *FUNDS_OF_FY2018, missing)
     assert (result.outcome, result.residual) == (Outcome.MISSING_OPERAND, None)
+
+
+def test_cells_equal_misses_a_part_in_a_column_that_its_page_does_not_print() -> None:
+    whole = table(row("a", n("12"), n("12"), BLANK))
+    total, general, other = (CellSel(T, key("a"), name) for name in COLUMNS)
+    check = CellsEqual("adds_up", (total,), (general, other))
+    printed = only(check, whole)
+    assert (printed.outcome, [part.column for part in printed.parts]) == (Outcome.PASS, ["general"])
+    columns = (*whole.columns[:2], replace(whole.columns[2], caption="", printed=False))
+    unprinted = only(check, replace(whole, columns=columns))
+    assert unprinted.outcome is Outcome.MISSING_OPERAND
+    assert [part.column for part in unprinted.parts] == ["general", "other"]
 
 
 @pytest.mark.parametrize("density", Density)
