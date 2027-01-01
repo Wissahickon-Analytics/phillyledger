@@ -5659,14 +5659,15 @@ What the module shows:
 `supplemental_revenues` has the deepest hierarchy, statements of up to nine pages, the offset
 Sub-Total label and 21 of the family's 26 acknowledgments (SUPOP section 11). It is an open
 table, so it uses a grammar. S12-C built it on the 14 statements of FY2010, and S12-D reads the
-other 22 reports.
+284 of the other 22 reports with the same grammar.
 
 ```python
-# datadesk/core/tables/supp_revenues.py (the parts that S12-D builds on)
+# datadesk/core/tables/supp_revenues.py
 TABLE = "supplemental_revenues"
 SCHEDULES = r"I-(?:D-2|[E-Z]-1)"          # I-D-1 is another table, the revenues by major source
 COLUMNS: tuple[ColumnSpec, ...]           # original, final, actual, percent, prior_actual, increase
-    # the five of money are SPARSE, in cents, a dash zero. The percent is SPARSE, a dash no value
+    # the five of money are SPARSE, a dash zero. The percent is SPARSE, a dash no value. Each takes
+    # the decimals it prints, since five amounts are in whole dollars (SUPOP-Q85)
 ERAS = (Era("net_revenue", ("Original", "Budget", "Actual", "Collected", "(Decrease)"), ...),
         Era("net_revenue_unnamed_budgets", (the same but "Original"), ..., excludes=("Original",)))
 GRAMMAR = RowGrammar(TABLE, ("category", "tax_group", "tax", "department", "source_group",
@@ -5706,27 +5707,32 @@ class Statement:
 
 
 def split_statements(doc: Document, ctx: ParseContext, table: str, schedules: str
-                     ) -> tuple[tuple[Statement, ...], frozenset[str]]: ...
+                     ) -> tuple[tuple[Statement, ...], tuple[Finding, ...], frozenset[str]]: ...
     # the first schedule that a page prints names its table, whatever its title says (SUPOP-Q47),
     # so a page of another schedule is in no statement. Pages that follow one another and print one
     # schedule and one fund are one Statement. DROP_LINE notes are applied here, and their ids come
-    # back. S12-D splits the statements that share a page (SUPOP-Q03)
+    # back. No page holds two revenue statements. S12-E splits the statements that share a page
+    # (SUPOP-Q03). WARN repeated_page for a page that prints the page before it again, which is read
+    # once (SUPOP-Q49)
 def statement_id(statement: Statement) -> TableId | Finding: ...
     # the fund, through the registry; BLOCK unknown_fund
 def statement_body(statement: Statement, last_caption: str, last_row: str, drop: tuple[str, ...]
                    ) -> BodyRule: ...
-    # the lines from a page's captions to the statement's grand total
-def caption_findings(statement: Statement, page: int, binding: Binding,
-                     years_back: Mapping[str, int]) -> tuple[Finding, ...]: ...
-    # BLOCK heading_mismatch for a caption whose year is not the column's
+    # the lines from a page's first captions to the statement's grand total (SUPOP-Q91)
+def statement_lanes(body: Sequence[Line], columns: int) -> tuple[Lane, ...]: ...
+    # lanes_from_values, or lanes_from_extents where only that gives a lane to each column, since a
+    # dash can end left of its amounts (SUPOP-Q81). The first lane starts right of each label
+def caption_findings(statement: Statement, page: int, binding: Binding, years_back: Mapping[str, int]
+                     ) -> tuple[tuple[Finding, ...], frozenset[str]]: ...
+    # BLOCK heading_mismatch for a caption whose year is not the column's. A HEADER_MISPRINT note
+    # gives the words it should print (SUPOP-Q73), and the ids of the notes used come back
 def statement_lines(raws: Sequence[RawRow], statement: Statement, category: str
                     ) -> tuple[tuple[RawRow, ...], tuple[Finding, ...]]: ...
     # a label that wraps is one row, WARN joined_label (SUPOP-Q52). A category that is printed
     # again opens nothing, WARN continued_heading (SUPOP-Q20). A lone dash beside a heading is left
-    # out, WARN stray_word (SUPOP-Q56)
-def lift_subtotal_labels(raws: Sequence[RawRow]) -> tuple[RawRow, ...]: ...
-    # S12-D: a "Sub-Total" word group printed right of an item label on the same baseline moves to
-    # the next row when that row has values and no label (SUPOP-Q18). No page of FY2010 needs it
+    # out, WARN stray_word (SUPOP-Q56, Q96). Of two labels drawn over one another the last stands,
+    # WARN hidden_label (SUPOP-Q84). Where a page prints labels one line over their values, each
+    # label from the one with no value on goes one line down, WARN lowered_label (SUPOP-Q18)
 def listed_as(table: Table, cut: CutPages) -> str: ...
     # a statement as an ExpectedTables record lists it, "I-D-2 phl_fund_general": the schedule over
     # its first page, which the cut holds and the table does not, and its fund
@@ -5746,6 +5752,9 @@ def link_sections(rows: Sequence[KeyedRow], slot: str, scope: LookupScope,
                   find: Callable[[Label], Resolution]
                   ) -> tuple[tuple[KeyedRow, ...], tuple[Finding, ...]]: ...
     # what link_departments does with any lookup, as a fund's where a fund owns the rows
+def with_rows(cut: CutPages, rows: Sequence[KeyedRow]) -> CutPages: ...
+    # the cut with each row as it was joined, whose lines lane_box reads for a blank cell
+    # (collections_common until S12-D)
 class AnnualTable:                 # step 10, S10-C: BIRT and sales
     name: str
     part: str                      # the instance part of a page's year, "tax_year" or "fiscal_year"
@@ -5780,6 +5789,18 @@ What the module shows:
 - **Parents come from `closes`.** Sources hang under their Sub-Total, Sub-Totals under the category
   total, and category totals under the grand total through `AllSlots` (change 2). A row of a category
   that prints no total hangs under the grand total. One `ChildrenSum` checks every level.
+- **A category can hold a source with no department, or an amount of its own.** The PICA lines, the
+  transfers of the Water Residual fund and "Federal" of FY2011 page 52 are keyed `category` and
+  `label` (SUPOP-Q87), and "Rev from Other Funds" of two pages `category` alone (SUPOP-Q88). The
+  Grants Revenue fund of FY2003 to FY2007 prints no category, and its rows are keyed `department`
+  (SUPOP-Q92).
+- **A Sub-Total names its department where the heading does not.** FY2018 and FY2019 page 21 print no
+  "Public Health:" (SUPOP-Q90), WARN `unprinted_heading`. Page 20 of FY2018 to FY2022 prints
+  "Mayor's Office:" over the sources of "Managing Director Sub-Total", and the sum and the reports of
+  FY2017 and FY2023 give them to the Managing Director (SUPOP-Q93), WARN `misprinted_heading`. The
+  heading gives way only when the Sub-Total's name is a department of the registry and shares no word
+  with it.
+- **A statement with no grand total blocks.** FY2019 page 62 prints none (SUPOP-Q83).
 - **A total with no label is told by the row after it** (SUPOP-Q55). Over another department it is
   its department's, and over another category or the grand total it is its category's.
 - **No bold rule.** The bold lines of FY2010 Water are its banner and its three category headings,
@@ -5794,7 +5815,7 @@ What the module shows:
   then `MISSING_TOTAL`, a failure that needs an acknowledgment (SUPOP-Q24, Q28). FY2010's revenue
   has none.
 - `percent_collected` starts at WARN. It becomes BLOCK only after a `suggest` run shows it holds
-  over the corpus (change 16). No row of FY2010 fails it.
+  over the corpus (change 16). No row of FY2010 fails it, and 174 of the other 22 reports do.
 
 ### 5.3 Monthly City collections
 
@@ -5831,7 +5852,7 @@ def read_statement(table: str, eras: tuple[Era, ...], doc: Document,
         raws = attach_stacked_labels(raws)
     raws = join_displaced_cells(raws)                                              # MCITY-Q63
     matched = match_rows(raws, schema)
-    joined = _with_rows(cut, matched.rows)      # the rows as joined, whose lines lane_box reads
+    joined = with_rows(cut, matched.rows)       # the rows as joined, whose lines lane_box reads
     built = assemble(TableId(table), joined, matched.rows, ctx.cell_records)
     findings += (*orphan_findings(raws), *stray_findings(raws), *matched.findings, *built.findings)
     if built.table is None:
@@ -6287,7 +6308,8 @@ A repair that is tied to neither an era window nor an edition record does not ex
 | `attach_stacked_labels` (School) | `STACKED_LABELS`, 2014-07 to 2015-11, confirmed on the saved files (S9-C) | MSCH-Q30 |
 | Bold owner banners (BiB revenue schedules) | each page that holds a bold word; the pages of the FY2021 book, four of FY2022 and the FY2011 to FY2015 scans use the scan grammar | BIB-Q21, Q73 |
 | `dedupe_overprint` | every City edition; it only removes overlapping duplicates, so it cannot change a clean page | MCITY-Q18 |
-| `lift_subtotal_labels` | every supplemental revenues edition; it moves only a "Sub-Total" word group | SUPOP-Q18 |
+| Labels one line over their values (supplemental revenues) | every report; a label moves only when one with no value opens the run, and values with no label or a second half of a label close it: FY2006 and FY2007 page 19 and FY2017 page 17 | SUPOP-Q18 |
+| One of two labels drawn in one place (supplemental revenues) | every report; the one drawn last, which the page shows, on pages 17, 19 and 20 of FY2020 and of FY2022 to FY2025 | SUPOP-Q84 |
 | A word beside an owner's name (BiB revenue schedules) | `WORDS_BESIDE_OWNERS`, FY2027 | BIB-Q74 |
 | The upper line of a wrapped source label (BiB revenue schedules) | every book, since each prints them; it joins only the three upper lines that `_UPPER_LINES` names in full | fact 13 of `docs/plans/step-11.md` |
 
@@ -7645,7 +7667,7 @@ landed, `core/records.py` holds 518, `core/checks/run.py` 711 and `shell/loaders
 | `core/tables/bib_fund_summary.py` | operating fund summary | 100 |
 | `core/tables/bib_revenue_schedule.py` | revenue schedules, `grammar_for`, `SCAN_SUB_BANNERS`, `schedule_lines`, `recap_checks` | 140 |
 | `core/tables/bib_cross.py` | cross-table checks (section 5.4) | 60 |
-| `core/tables/supp_common.py` | `Statement`, `split_statements`, `statement_id`, `statement_body`, `caption_findings`, `statement_lines`, `lift_subtotal_labels`, `listed_as` | 180 |
+| `core/tables/supp_common.py` | `Statement`, `split_statements`, `statement_id`, `statement_body`, `statement_lanes`, `caption_findings`, `statement_lines`, `listed_as` | 180 |
 | `core/tables/supp_activity.py` | agency by class, fund by class | 120 |
 | `core/tables/supp_revenues.py` | Statement of Net Revenues (section 5.2) | 125 |
 | `core/tables/supp_by_source.py` | revenues by major source | 90 |
@@ -7994,7 +8016,7 @@ the 438 inherent quirks of `docs/evidence/coverage.tsv`, with the number each ca
 | `datadesk.core.tables.qcmr_personal_services.measures` | 1 | QOBL 1 |
 | `datadesk.core.tables.qcmr_positions.parse` | 1 | QPOS 1 |
 | `datadesk.core.tables.supp_activity.parse` | 1 | SUPOP 1 |
-| `datadesk.core.tables.supp_common.lift_subtotal_labels` | 1 | SUPOP 1 |
+| `datadesk.core.tables.supp_common.statement_lines` | 1 | SUPOP 1 |
 | `datadesk.core.tables.wage_industry.parse` | 1 | WAGE 1 |
 
 `DATA:` record kinds:

@@ -91,7 +91,7 @@ def split_statements(
     The schedule decides even where the title names another table (SUPOP-Q47). The contents pages
     print a folio after each schedule, so none of their lines ends in one. A page that prints every
     line of the page before it again, but for the folio, is read once, as FY2015 page 82 is
-    (SUPOP-Q83).
+    (SUPOP-Q49).
 
     Parameters
     ----------

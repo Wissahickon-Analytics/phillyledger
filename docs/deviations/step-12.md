@@ -106,10 +106,64 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   page 73 alone today. Sections 3, 5.2 and 8.2.
 - **U+2010 is a dash, and a minus where it touches a number** (January 1, 2027, S12-D). Decision 15
   adopted the dash, and the kit refused it until now: FY2013 to FY2019 and FY2021 print it in place
-  of "-". A U+2010 that stands 0.5 of a point or less before a number, in the cell of a column that
+  of "-". A U+2010 that stands under 0.5 of a point before a number, in the cell of a column that
   reads a number, is its minus. That is call 5 of the plan, a choice of the run. Eleven value cells
   print one (SUPOP-Q77), and no id, label or caption changes. `test_released_fixtures_read_as_before`
   pins the lines and the lanes of every word fixture of the thirteen released datasets, and the 989
   pins are equal before and after. Written with U+2010 as "-" in every word, 38 of them change.
   `tests/test_supp_hyphen.py` reads the two percents of FY2021 pages 15 and 18. Design sections 3.1,
   16 (decision 15) and 16.3.
+- **A statement that prints no grand total blocks** (January 1, 2027, S12-D). A page whose schedule is
+  not read falls out of its statement, and the rows that stay can still add up where no total is
+  left to miss one. `no_grand_total` names such a statement.
+  `test_a_statement_that_prints_no_grand_total_blocks`. One of the 298 statements prints none, FY2019
+  page 62 (SUPOP-Q83). Section 5.2.
+- **Two lists of one table of one file are refused** (January 1, 2027, S12-D). Two `expected_tables`
+  records of one sha and one table made each other's statements unlisted. The loader now gives
+  `records_two_expected_tables`. Section 3.2.
+- **A folio out of step names both statements** (January 1, 2027, S12-D). One of the two is wrong, and
+  the finding of `tests/supp_reports.py` named only the later. The texts that `PRINTED_SO` pins change
+  with it. `test_the_list_and_the_contents_page_are_compared_both_ways`. No design section changes.
+- **Nothing lifts a Sub-Total label** (January 1, 2027, S12-D). The design's `lift_subtotal_labels`
+  was to move a "Sub-Total" that stands right of a source's label to the line below. No page of the
+  23 reports prints one so. Two other faults stand behind what the old repo saw. On FY2017 page 17
+  and page 19 of FY2006 and FY2007 each label stands one line over its values (SUPOP-Q18), and on
+  three pages of FY2020 and FY2022 to FY2025 one label lies under another (SUPOP-Q84).
+  `statement_lines` reads both, and warns.
+  `test_a_page_is_read_as_it_is_labeled` holds FY2017 page 17 cell for cell. Sections 5.2, 6.1, 12
+  and 13.
+- **`split_statements` and `caption_findings` give back more** (January 1, 2027, S12-D). The first
+  adds a WARN `repeated_page` for FY2015 page 82, which prints page 81 again and is read once. The
+  second adds the ids of the HEADER_MISPRINT notes that it used, for FY2007 page 52 and FY2014 page
+  47 (SUPOP-Q73). Section 5.2.
+- **The lanes of a statement come from two readings** (January 1, 2027, S12-D). Right edges alone
+  gave the General Fund of FY2015 more lanes than columns, since its dashes end left of its amounts
+  (SUPOP-Q81). `statement_lanes` takes the spans of the numbers where the right edges do not give one
+  lane to each column. `test_supp_years.py` reads a page of each kind. Section 5.2.
+- **The grammar gains four kinds of line and two rules on headings** (January 1, 2027, S12-D).
+  The four are a source with no department, a category with its
+  own amount, a department with no category, and a department's line left of the open department
+  (SUPOP-Q87, Q88 and Q92). A Sub-Total names its department where no heading does, or where the
+  heading is another department's (SUPOP-Q90 and Q93). Each has a test on its page in
+  `test_supp_years.py`. Sections 5.2 and 6.1.
+- **A money column takes the decimals it prints** (January 1, 2027, S12-D). It asked for cents, and
+  five amounts of the Housing Trust fund print none (SUPOP-Q85). Section 5.2.
+- **`with_rows` is shared** (January 1, 2027, S12-D). A blank cell beside a label that wraps had no
+  one line, and `lane_box` raised for it on four pages (FY2013 page 62, FY2020 page 53, FY2021 page 51 and
+  FY2025 page 60), which would have stopped a release. The cut now keeps the joined lines, as that of
+  the collections does, with the same function, moved to `core/tables/common.py`.
+  `test_a_blank_cell_beside_a_label_that_wraps_has_its_lane_across_both_lines`. Sections 5.2 and 5.3.
+- **Fourteen captions of the percent are published without their "of"** (January 1, 2027, S12-D). The
+  "of" of "Percent of Final Budget Collected" stands mostly over the next lane on the aviation
+  statements of FY2005 to FY2007 and FY2011 to FY2018 and the county liquid fuels statements of
+  FY2011 to FY2013. The kit gives a word to the lane that holds most of it. A lane that ends halfway
+  to the next leaves columns unbound on about half of the statements, so the rule stands.
+  `test_every_caption_names_its_period` pins the 14. No design section changes.
+- **The calls of the build about what a page means** (January 1, 2027, S12-D, choices of the run). The
+  owner may overturn each. "Mayor's Office:" over the sources of "Managing Director Sub-Total" is the
+  Managing Director (SUPOP-Q93). "Federal" on FY2011 page 52 is published under its category with no
+  department, though FY2012 gives its amount to Revenue (SUPOP-Q87). "Chief Administrative Office" on
+  FY2017 page 19 is a source of the Board of Revision of Taxes, as the page has it, though FY2018 prints
+  its amount under a heading of that name. Of two labels in one place the one on top is published
+  (SUPOP-Q84). A blank cell is published as null (SUPOP-Q99). "Recreation & Fairmount Park" is Parks &
+  Recreation.

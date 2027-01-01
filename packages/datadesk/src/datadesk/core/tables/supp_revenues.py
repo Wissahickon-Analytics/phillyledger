@@ -64,7 +64,7 @@ def _money(name: str, caption: str) -> ColumnSpec:
         name,
         caption,
         ValueKind.MONEY,
-        # SUPOP-Q85: FY2019 page 65 and FY2020 page 67 print three amounts each in whole dollars.
+        # SUPOP-Q85: FY2019 page 65 prints two amounts in whole dollars, and FY2020 page 67 three.
         NumberFormat(decimals=None),
         dash=DashMeaning.ZERO,
         density=Density.SPARSE,

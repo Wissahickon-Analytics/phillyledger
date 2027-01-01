@@ -211,7 +211,7 @@ def test_a_dash_beside_an_amount_is_left_out_of_it() -> None:
 
 
 def test_a_page_that_repeats_the_page_before_it_is_read_once() -> None:
-    # SUPOP-Q83
+    # SUPOP-Q49
     pages = page(81, 2015), page(82, 2015)
     document = parsed(*pages)
     assert codes_of(document) == []

@@ -232,7 +232,7 @@ def test_every_statement_is_on_its_pages() -> None:
         if line["table"] == REVENUES:
             statement = f"{line['schedule']} {line['fund']}"
             listed[line["edition"]][statement] += (int(line["page"]),)
-    # SUPOP-Q83: FY2015 page 82 prints page 81 again, and is read once.
+    # SUPOP-Q49: FY2015 page 82 prints page 81 again, and is read once.
     assert listed[fiscal(2015).id()]["I-O-1 phl_fund_aviation"] == (81, 82)
     listed[fiscal(2015).id()]["I-O-1 phl_fund_aviation"] = (81,)
     records = {
