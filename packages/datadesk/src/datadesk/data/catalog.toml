@@ -149,6 +149,14 @@ listing_url = "https://www.phila.gov/documents/annual-sales-tax-collections-repo
 category = ""
 first_period_end = 2009-06-30
 
+[[source]]
+id = "supplemental"
+series = "supplemental"
+shape = "document_finder"
+listing_url = "https://api.phila.gov/phila/document-finder/v1/151831"
+category = "Supplemental Report of Revenues and Obligations"
+first_period_end = 2003-06-30
+
 [[dataset]]
 id = "qcmr_positions"
 tables = ["qcmr_positions"]

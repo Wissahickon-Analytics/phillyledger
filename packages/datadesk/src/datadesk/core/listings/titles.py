@@ -27,6 +27,8 @@ TAX_MONTH = compile(
 )
 TAX_QUARTER = compile(r"(?P<year>[1-9]\d{3})\s+Q(?P<quarter>[1-4])\b")
 TAX_YEAR = compile(r"(?<!\d)[1-9]\d{3}(?!\d)")
+SUPPLEMENTAL_REPORT = "Supplemental Report of Revenues and Obligations"
+SUPPLEMENTAL_YEAR = compile(r" FY([1-9]\d{3})")
 
 
 class SkipReason(StrEnum):
@@ -47,7 +49,8 @@ class SkipReason(StrEnum):
         A title of a monthly report that names no month, or a month outside the fiscal year of
         the page that lists it.
     NAMES_NO_PERIOD
-        A title on a tax page that names no month, quarter or year.
+        A title on a tax page that names no month, quarter or year, or a title of a supplemental
+        report that names no one fiscal year of four digits.
     """
 
     INFOGRAPHIC = "infographic"
@@ -181,6 +184,28 @@ def tax_year_title(series: str, basis: Window, title: str) -> EditionKey | SkipR
     return EditionKey(series, fiscal_period(basis, int(max(years)), months))
 
 
+def supplemental_title(title: str) -> EditionKey | SkipReason:
+    """Read a listing title of a supplemental report as its edition, or as the reason to skip it.
+
+    A title is "Supplemental Report of Revenues and Obligations FY<YYYY>" and nothing more, as the
+    feed prints all 23. The edition is the fiscal year that the report closes, from July 1 to
+    June 30.
+
+    Returns
+    -------
+    EditionKey | SkipReason
+        The report's edition. `SkipReason.NAMES_NO_PERIOD`, which warns, for a title that opens
+        with the report's name and goes on in another way, so a report titled in a new form does
+        not vanish. `SkipReason.UNRELATED` for any other title.
+    """
+    if not title.startswith(SUPPLEMENTAL_REPORT):
+        return SkipReason.UNRELATED
+    year = SUPPLEMENTAL_YEAR.fullmatch(title.removeprefix(SUPPLEMENTAL_REPORT))
+    if year is None:
+        return SkipReason.NAMES_NO_PERIOD
+    return EditionKey("supplemental", fiscal_period(Window.FISCAL_YEAR, int(year[1]), (7, 6)))
+
+
 TITLE_RULES: MappingProxyType[str, Callable[[str], EditionKey | SkipReason]] = MappingProxyType(
     {
         "qcmr": qcmr_title,
@@ -194,5 +219,6 @@ TITLE_RULES: MappingProxyType[str, Callable[[str], EditionKey | SkipReason]] = M
         ),
         "birt_sector": lambda title: tax_year_title("birt_sector", Window.TAX_YEAR, title),
         "sales_sector": lambda title: tax_year_title("sales_sector", Window.FISCAL_YEAR, title),
+        "supplemental": supplemental_title,
     }
 )

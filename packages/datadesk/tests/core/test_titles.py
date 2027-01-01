@@ -5,6 +5,7 @@ from json import dumps
 import pytest
 from hypothesis import assume, given
 from hypothesis import strategies as st
+from packages.datadesk.tests.core.fixtures.supplemental_feed import FEED as SUPPLEMENTAL_FEED
 from packages.datadesk.tests.core.fixtures.tax_titles import TITLES
 
 from datadesk.core.catalog import ListingShape, SourceEntry
@@ -332,6 +333,44 @@ def test_a_file_name_gives_no_fiscal_year_or_stage_that_its_title_lacks() -> Non
     assert [(link.edition, link.skip_reason) for link in listing.links] == [
         (None, reason) for _, _, reason in FILE_NAME_ONLY
     ]
+
+
+def supplemental(year: int) -> EditionKey:
+    return EditionKey("supplemental", Period(date(year - 1, 7, 1), date(year, 6, 30)))
+
+
+def test_supplemental_title_reads_the_23_titles() -> None:
+    editions = [TITLE_RULES["supplemental"](title) for title, _ in SUPPLEMENTAL_FEED]
+    assert editions == [supplemental(year) for year in range(2025, 2002, -1)]
+
+
+@pytest.mark.parametrize(
+    ("title", "reason"),
+    [
+        pytest.param(
+            "Supplemental Report of Revenues and Obligations",
+            SkipReason.NAMES_NO_PERIOD,
+            id="no_year",
+        ),
+        pytest.param(
+            "Supplemental Report of Revenues and Obligations FY25",
+            SkipReason.NAMES_NO_PERIOD,
+            id="a_year_of_two_digits",
+        ),
+        pytest.param(
+            "Supplemental Report of Revenues and Obligations FY2024 and FY2025",
+            SkipReason.NAMES_NO_PERIOD,
+            id="two_years",
+        ),
+        pytest.param(
+            "Annual Comprehensive Financial Report FY2025",
+            SkipReason.UNRELATED,
+            id="another_report",
+        ),
+    ],
+)
+def test_a_supplemental_title_of_another_form_is_skipped(title: str, reason: SkipReason) -> None:
+    assert TITLE_RULES["supplemental"](title) is reason
 
 
 @given(DAYS, st.sampled_from(QUARTER_ENDS))
