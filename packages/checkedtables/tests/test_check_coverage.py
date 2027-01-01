@@ -87,17 +87,19 @@ def test_a_check_with_one_result_that_is_not_missing_is_not_all_missing() -> Non
 def gate_of(
     check: Ratio | RowDifference, other: Row
 ) -> tuple[list[tuple[Severity, str, str]], bool]:
-    """Return the findings of a check over two rows, and whether its gate passes.
+    """Return the findings of a check over a heading and two rows, and whether its gate passes.
 
     The first row prints a dash over a zero budget.
     """
-    rows = table(root(n("3"), ZERO, DASH), other, columns=("actual", "budget", "percent"))
+    heading = row("heading", BLANK, kind=RowKind.HEADING, parent=None)
+    columns = ("actual", "budget", "percent")
+    rows = table(heading, root(n("3"), ZERO, DASH), other, columns=columns)
     report = run_checks([rows], [declare("t", EXACT).add(check)])
     gate = match_acknowledgments(report, [], frozenset({SHA}))
     return [(f.severity, f.code, f.subject) for f in report.findings], gate.passed
 
 
-def test_a_ratio_whose_every_result_is_a_dash_over_a_zero_budget_warns() -> None:
+def test_a_ratio_whose_every_row_is_a_dash_over_a_zero_budget_warns() -> None:
     assert gate_of(PERCENT, row("a", n("3"), n("0"), DASH)) == (
         [(Severity.WARN, "check_all_missing", f"{SUBJECT}:percent")],
         True,
@@ -112,9 +114,10 @@ def test_a_ratio_whose_every_result_is_a_dash_over_a_zero_budget_warns() -> None
         pytest.param(row("a", n("3"), DASH, DASH), id="a_dash_that_no_rule_reads_as_zero"),
         pytest.param(row("a", n("3"), ZERO, n("3")), id="a_number_for_the_percent"),
         pytest.param(row("a", n("3"), ZERO, BLANK), id="a_blank_percent"),
+        pytest.param(row("a", BLANK, BLANK, DASH), id="a_blank_budget_that_gives_no_result"),
     ],
 )
-def test_a_ratio_with_one_result_that_is_no_dash_over_a_zero_budget_blocks(other: Row) -> None:
+def test_a_ratio_with_one_row_that_is_no_dash_over_a_zero_budget_blocks(other: Row) -> None:
     assert gate_of(replace(PERCENT, severity=Severity.WARN), other) == (
         [(Severity.BLOCK, "check_all_missing", f"{SUBJECT}:percent")],
         False,

@@ -2795,8 +2795,8 @@ def check_coverage(tables: Sequence[Table], checks: Sequence[CheckSet],
     # A result answers a check when its id and its relation are the check's, so a CellsEqual
     # and a relation of one id never answer each other (step 8, S8-A, 65-2).
     # check_all_missing (BLOCK): every result of a check on one table is MISSING_OPERAND. WARN
-    # for a Ratio whose every result there is a printed dash over a denominator of zero, whatever
-    # its severity (step 12, S12-C, decision 73).
+    # for a Ratio when each row there but a heading prints a dash for it over a denominator of
+    # zero, whatever its severity (step 12, S12-C, decision 73).
     # total_without_parts (BLOCK): a TOTAL or SUBTOTAL row with an Amount, no child other than
     # itself, and no declared ColumnSum in scope or CellsEqual left cell that names it as
     # total (change 2).
@@ -6771,8 +6771,8 @@ that passed in every edition. The owner promotes one by changing its severity in
    check must return at least one result, else BLOCK `check_not_evaluated`. A check whose every
    result on a table is `MISSING_OPERAND` gives BLOCK `check_all_missing` (changed after the Codex
    review: evidence that disappears must not pass). It is WARN in one case, whatever the check's
-   severity: the check is a `Ratio`, and each of its results on the table is a printed dash over a
-   denominator of zero. FY2010 page 73 of the supplemental report prints a dash for every budget and
+   severity: the check is a `Ratio`, and each row it selects but a heading prints a dash for it over
+   a denominator of zero. A blank budget blocks, also in a row that gives no result. FY2010 page 73 of the supplemental report prints a dash for every budget and
    every percent, so nothing has disappeared there (decision 73). A TOTAL or SUBTOTAL row with an
    Amount and no child other than itself gives BLOCK `total_without_parts` (change 2). The exception
    is a row that a declared `ColumnSum` in scope names as its total, or that a `CellsEqual` names

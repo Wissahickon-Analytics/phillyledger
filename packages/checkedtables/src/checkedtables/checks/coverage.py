@@ -22,7 +22,15 @@ from checkedtables.checks.dsl import (
     RowDifference,
     RowSum,
 )
-from checkedtables.checks.engine import CellKind, FailureKey, Outcome, Result, _names, _scope
+from checkedtables.checks.engine import (
+    CellKind,
+    FailureKey,
+    Outcome,
+    Result,
+    _instances,
+    _names,
+    _scope,
+)
 from checkedtables.table import Finding, Row, RowKey, RowKind, Severity, Table, TableId
 
 _FirstCell = tuple[str, TableId, RowKey | None, str | None]
@@ -39,10 +47,10 @@ def check_coverage(
       `CellsEqual` runs on the tables its cells name, and every other relation on each table
       named as its set is.
     - ``check_all_missing``: every result of a check on one table is MISSING_OPERAND, so
-      evidence that disappears does not pass. It is WARN when the check is a `Ratio` and each of
-      those results is a printed dash over a denominator of zero, whatever the check's severity
-      (decision 73). FY2010 page 73 of the supplemental report prints a dash for every budget and
-      every percent, so nothing is lost there.
+      evidence that disappears does not pass. It is WARN when the check is a `Ratio` and each row
+      it selects but a heading prints a dash for it over a denominator of zero, whatever the
+      check's severity (decision 73). FY2010 page 73 of the supplemental report prints a dash for
+      every budget and every percent, so nothing is lost there.
     - ``total_without_parts``: a TOTAL or SUBTOTAL row of any table that holds an `Amount`, has
       no child, and is named as its total by no `ColumnSum` in scope and no `CellsEqual`.
 
@@ -90,16 +98,24 @@ def _unevaluated(
         )
     if all(result.outcome is Outcome.MISSING_OPERAND for result in own):
         message = f"every result of {check.id} misses an operand"
-        undivided = isinstance(check, Ratio) and all(map(_dash_over_zero, own))
+        undivided = isinstance(check, Ratio) and _dashes_over_zero(check, table)
         severity = Severity.WARN if undivided else Severity.BLOCK
         return (Finding(severity, "check_all_missing", subject, message, None, table.doc_sha256),)
     return ()
 
 
-def _dash_over_zero(result: Result) -> bool:
-    """Return whether a `Ratio`'s result cell is a printed dash and its denominator is zero."""
-    _, denominator = result.parts
-    return denominator.value == 0 and result.total.cell is CellKind.DASH
+def _dashes_over_zero(check: Ratio, table: Table) -> bool:
+    """Return whether each row but a heading prints a dash for its ratio over a zero denominator.
+
+    It reads the rows and not the results, since a row whose cells hold no value gives no result
+    and its budget can still be blank.
+    """
+    headings = {row.key for row in table.rows if row.kind is RowKind.HEADING}
+    return all(
+        instance.parts[1][0].value == 0 and instance.total.cell is CellKind.DASH
+        for instance in _instances(check, (table,))
+        if instance.key.row not in headings
+    )
 
 
 def _first_cell(check_id: str, cell: CellRef) -> _FirstCell:

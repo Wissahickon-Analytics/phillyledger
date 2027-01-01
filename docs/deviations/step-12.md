@@ -92,10 +92,10 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
 - **A percent column with no budget to divide by warns** (January 1, 2027, S12-C, decision 73).
   `check_all_missing` blocked every check whose results on a table all miss an operand. FY2010 page
   73, the Wage Tax Reduction Fund, prints a dash for every budget and every percent, and that one
-  finding stopped the edition. It is now WARN for a `Ratio` when each of its results is a printed dash
-  over a denominator of zero, and BLOCK in every other case. The dashes of the budgets are zero by the
+  finding stopped the edition. It is now WARN for a `Ratio` when each row but a heading prints a dash
+  for it over a denominator of zero, and BLOCK in every other case. The dashes of the budgets are zero by the
   column's rule, so the check looks at the value and not at the kind of cell.
-  `test_a_ratio_whose_every_result_is_a_dash_over_a_zero_budget_warns` and the two tests after it. A
+  `test_a_ratio_whose_every_row_is_a_dash_over_a_zero_budget_warns` and the two tests after it. A
   gate carries its BLOCK findings alone, so its text does not print the warning.
   `test_the_percents_with_no_budget_to_divide_by_are_the_ones_listed` names each table that takes it,
   page 73 alone today, and holds the original budgets to zero too. Sections 3 and 8.2.
