@@ -225,7 +225,7 @@ but excluded from the readiness scope (`config/readiness.yml:20-24`;
 | Id | What happens in the document | Where the old code handles it | Kind |
 |---|---|---|---|
 | SUPCAP-Q01 | No acquirer; PDFs entered by hand or by `import-source`. Listing is the Finance document-finder feed, post 151831 | `commands/evidence.py:65-131`; audit doc:42,90-91 | inherent |
-| SUPCAP-Q02 | 12 of 22 years absent (FY06 to 09, FY11 to 14, FY16 to 19); reason unrecorded | `config/admin.yml:3-10` declares nothing | unsure: read the feed's supplemental category |
+| SUPCAP-Q02 | 12 of 22 years absent from the old repo (FY06 to 09, FY11 to 14, FY16 to 19). The feed's supplemental category, read at step 12, lists every year from FY2003 to FY2025 | `config/admin.yml:3-10` declares nothing | artifact |
 | SUPCAP-Q03 | Fiscal year taken from file name FY24.pdf; printed "For the Fiscal Year Ended June 30, YYYY" never checked | `documents.py:150-155` | artifact: identity from paths |
 | SUPCAP-Q04 | Next edition posts about 14 months after year end; FY2025 is 123 pages | audit doc:42,61-62 | inherent |
 | SUPCAP-Q05 | PDF page = printed folio + 8 or 9; folio prints as "- N -" | `page_types.yml:766` | inherent |
@@ -235,7 +235,7 @@ but excluded from the readiness scope (`config/readiness.yml:20-24`;
 | SUPCAP-Q09 | Cover, contents and note pages carry no title | `page_types.yml:723` | inherent |
 | SUPCAP-Q10 | Older reports stack several statements on one page | `page_types.yml:771-786` | unsure: whether any capital page stacks |
 | SUPCAP-Q11 | Two header layouts: caps with units and schedule on one line, then title case with units beside the period | `page_types.yml:730-737`; tests 838-881 | inherent |
-| SUPCAP-Q12 | Capital statements print no fund banner | `page_types.yml:798-812` | inherent |
+| SUPCAP-Q12 | Capital statements print a fund banner over the title: "Capital Projects Funds", "Capital Improvement Fund" or "Funds", or "Industrial and Commercial Development Fund". The old code read none | `page_types.yml:798-812` | inherent |
 | SUPCAP-Q13 | Capital summary pages lose or lack unit context; table published unitless | `semantics.yml:808-839`; `tests/test_semantics.py:1926-1931` | unsure: render a late summary page header |
 | SUPCAP-Q14 | Activity gains a leading numeric column in a later era | `semantics.yml:700-702`; yml:14 vs `CASES.md:28` | inherent; era boundary unknown |
 | SUPCAP-Q15 | Roles mapped from the right edge, leading columns left unknown | `semantics.yml:712-731,777,816` | artifact: no per-era column declaration |
@@ -267,6 +267,8 @@ but excluded from the readiness scope (`config/readiness.yml:20-24`;
 | SUPCAP-Q41 | Capital tables published but outside the readiness scope | `config/readiness.yml:20-24` | unsure: run declared checks on all 10 editions |
 | SUPCAP-Q42 | Report also holds three statement types never published: encumbrances by agency, summary encumbrances, non-budgeted obligations NOTE | `semantics.yml:3973-3986`; `page_types.yml:699-713,791` | inherent: pages must be recognized and skipped |
 | SUPCAP-Q43 | Text layer present (geometric backend) in every cited edition; no Textract or LLM config | `CASES.md:27-28,44-45`; `trace_cases.py:21`; yml:433 | inherent for FY04, FY10, FY20, FY21, FY23; unsure for the rest |
+| SUPCAP-Q44 | The activity title of FY2022, pages 88 to 98, is "STATEMENT OF 2021 CAPITAL BUDGET ACTIVITY", over "FOR THE FISCAL YEAR ENDED JUNE 30, 2022" | none | inherent |
+| SUPCAP-Q45 | The cover prints "Fiscal Year Ended June 30, <YYYY>". Its words split the year in FY2015 and FY2021 to FY2025 ("201 5", "20 21"), and pdfplumber's text of the page gives it whole on all 11 held covers | none | inherent |
 
 ## 10. Old code that serves this family
 

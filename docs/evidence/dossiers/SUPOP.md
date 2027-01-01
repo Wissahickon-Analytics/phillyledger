@@ -309,7 +309,7 @@ original appropriation printed as 74,000,000 against 69,000,000 in the FY2021 bo
 | SUPOP-Q35 | Page footers "- N -" and header lines leak into bodies. | `page_types.yml:758-766` | inherent |
 | SUPOP-Q36 | Revenue period covers two years, so prior actual overlaps the previous edition. | `page_types.yml:732` | inherent |
 | SUPOP-Q37 | PDF page differs from printed page by 8 in FY20 and FY23. | none | inherent |
-| SUPOP-Q38 | Editions exist only for 10 milestone years. | none | inherent |
+| SUPOP-Q38 | The old repo holds 10 milestone years. The City's feed, read at step 12, lists every year from FY2003 to FY2025. | none | artifact |
 | SUPOP-Q39 | Agency names change across eras (MOCS, MOIS, Office of Housing). | aliases in `entities.yml` | inherent |
 | SUPOP-Q40 | FY03 to FY24 agency rows are not all resolvable to an entity. | `page_types.yml:752-756` | unsure: count needs the parsed labels |
 | SUPOP-Q41 | Acks keyed to table and row ordinals and to hypothesis names holding row numbers; FY10 rows moved 435 to 427. | `layouts.py:325-346`; `tests/test_supplemental_source_acknowledgments.py:283-345` | artifact of stitched ordinal coordinates |
@@ -318,6 +318,11 @@ original appropriation printed as 74,000,000 against 69,000,000 in the FY2021 bo
 | SUPOP-Q44 | The bridge option is documented as unsafe for stacked tables, yet this family stacks older pages. | `layouts.py:1063-1072` against `page_types.yml:771-773` | unsure: check whether stacked pages share columns |
 | SUPOP-Q45 | Percent of Obligations is mapped to `unknown` and not a published measure. | `semantics.yml:597-600,630-631` | unsure: product choice, not a document fact |
 | SUPOP-Q46 | FY2020 cells differ from the FY2021 book (Water class 800, 74m against 69m). | `audit.yml:142-249` | inherent (out-of-scope check) |
+| SUPOP-Q47 | The printed title can name another table than the schedule under it. FY2003 pages 13 to 21 print "Statement of Net Revenues by Major Source" over Schedule I-D-2, the full revenue statement. FY2003 page 52, FY2004 page 53 and FY2005 page 51 print the agency statement's title over Schedule I-J-4, the encumbrances. The contents page agrees with the schedule each time. | none | inherent |
+| SUPOP-Q48 | FY2015 prints the Special Gasoline Tax fund's encumbrances twice, on page 36 as Schedule I-E-4 and on page 40 as I-F-4, with the same five numbers, 2,964,452.43 first. The contents page gives I-E-4 to County Liquid Fuels Tax, whose line of Exhibit I-C starts at 106,928.08 and whose statement no page prints. | none | inherent |
+| SUPOP-Q49 | FY2015 page 82 is page 81 again, every word but the folio. | none | inherent |
+| SUPOP-Q50 | The contents page of FY2025 leaves out Schedule I-O-4, the Transportation fund's encumbrances, which page 81 prints. It splits a word of two titles, two schedules and a folio ("Approp riation", "I -N- 3", "I -O- 3", "6 9"). | none | inherent |
+| SUPOP-Q51 | Schedule I-D-6, page 33 of FY2020 and FY2023 to FY2025, is a revenue statement by major source of the "General Fund - Budget Stabilization Reserve Fund". The contents page lists it under General Fund. | none | inherent |
 
 Not in this ledger: `exclude_reporting_period_from_subtotals` (capital summary only,
 yml:8-9; `tables/reconciliation_periods.py`). The capital dossier owns it.

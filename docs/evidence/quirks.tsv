@@ -534,7 +534,7 @@ RTT-Q47	artifact	Ack profile repeats family options by YAML anchor because the f
 RTT-Q48	inherent	2020 has no quarter table
 RTT-Q49	unsure	FAMIS total could be checked against monthly City and QCMR cash lines
 SUPCAP-Q01	inherent	No acquirer; PDFs entered by hand or by `import-source`. Listing is the Finance document-finder feed, post 151831
-SUPCAP-Q02	unsure	12 of 22 years absent (FY06 to 09, FY11 to 14, FY16 to 19); reason unrecorded
+SUPCAP-Q02	artifact	12 years absent from the old repo (FY06 to 09, FY11 to 14, FY16 to 19); the City's feed lists every year, FY2003 to FY2025
 SUPCAP-Q03	artifact	Fiscal year taken from file name FY24.pdf; printed "For the Fiscal Year Ended June 30, YYYY" never checked
 SUPCAP-Q04	inherent	Next edition posts about 14 months after year end; FY2025 is 123 pages
 SUPCAP-Q05	inherent	PDF page = printed folio + 8 or 9; folio prints as "- N -"
@@ -544,7 +544,7 @@ SUPCAP-Q08	artifact	Type chosen by first matching rule in list order; comments w
 SUPCAP-Q09	inherent	Cover, contents and note pages carry no title
 SUPCAP-Q10	unsure	Older reports stack several statements on one page
 SUPCAP-Q11	inherent	Two header layouts: caps with units and schedule on one line, then title case with units beside the period
-SUPCAP-Q12	inherent	Capital statements print no fund banner
+SUPCAP-Q12	inherent	Capital statements print a fund banner: "Capital Projects Funds", "Capital Improvement Fund(s)" or the Industrial and Commercial Development Fund
 SUPCAP-Q13	unsure	Capital summary pages lose or lack unit context; table published unitless
 SUPCAP-Q14	inherent	Activity gains a leading numeric column in a later era
 SUPCAP-Q15	artifact	Roles mapped from the right edge, leading columns left unknown
@@ -576,6 +576,8 @@ SUPCAP-Q40	artifact	Capital acknowledgments have no fingerprints
 SUPCAP-Q41	unsure	Capital tables published but outside the readiness scope
 SUPCAP-Q42	inherent	Report also holds three statement types never published: encumbrances by agency, summary encumbrances, non-budgeted obligations NOTE
 SUPCAP-Q43	inherent	Text layer present (geometric backend) in every cited edition; no Textract or LLM config
+SUPCAP-Q44	inherent	The activity title of FY2022, pages 88 to 98, says 2021 over "JUNE 30, 2022"
+SUPCAP-Q45	inherent	The cover prints "Fiscal Year Ended June 30, <YYYY>", and its words split the year in FY2015 and FY2021 to FY2025 ("201 5", "20 21")
 SUPOP-Q01	inherent	No form code; the printed statement title is the only table identifier. Case varies (caps in FY05).
 SUPOP-Q02	inherent	Title variants: "Net Revenue" or "Net Revenues"; "Current Year" inserted in the summary activity title.
 SUPOP-Q03	inherent	Older editions stack several statements on one page.
@@ -613,7 +615,7 @@ SUPOP-Q34	inherent	Fund banner misspelled "Communtiy Development Fund".
 SUPOP-Q35	inherent	Page footers "- N -" and header lines leak into bodies.
 SUPOP-Q36	inherent	Revenue period covers two years, so prior actual overlaps the previous edition.
 SUPOP-Q37	inherent	PDF page differs from printed page by 8 in FY20 and FY23.
-SUPOP-Q38	inherent	Editions exist only for 10 milestone years.
+SUPOP-Q38	artifact	The old repo holds 10 milestone years; the City's feed lists every year, FY2003 to FY2025.
 SUPOP-Q39	inherent	Agency names change across eras (MOCS, MOIS, Office of Housing).
 SUPOP-Q40	unsure	FY03 to FY24 agency rows are not all resolvable to an entity.
 SUPOP-Q41	artifact	Acks keyed to table and row ordinals and to hypothesis names holding row numbers; FY10 rows moved 435 to 427.
@@ -622,6 +624,11 @@ SUPOP-Q43	artifact	A comment about the region bridge sits inside an ack, 50 line
 SUPOP-Q44	unsure	The bridge option is documented as unsafe for stacked tables, yet this family stacks older pages.
 SUPOP-Q45	unsure	Percent of Obligations is mapped to `unknown` and not a published measure.
 SUPOP-Q46	inherent	FY2020 cells differ from the FY2021 book (Water class 800, 74m against 69m).
+SUPOP-Q47	inherent	The printed title can name another table than the schedule under it (FY2003 pages 13 to 21 and 52, FY2004 page 53, FY2005 page 51); the contents page and the columns agree with the schedule
+SUPOP-Q48	inherent	FY2015 prints the Special Gasoline Tax encumbrances twice, as Schedule I-E-4 on page 36 and I-F-4 on page 40, and the County Liquid Fuels ones on no page
+SUPOP-Q49	inherent	FY2015 page 82 is page 81 again, every word but the folio
+SUPOP-Q50	inherent	The contents page of FY2025 leaves out Schedule I-O-4, which page 81 prints, and splits a word, two schedules and a folio ("Approp riation", "I -N- 3", "6 9")
+SUPOP-Q51	inherent	Schedule I-D-6 is of the "General Fund - Budget Stabilization Reserve Fund", and the contents list it under General Fund (page 33 of FY2020 and FY2023 to FY2025)
 VAL-Q01	artifact	Word source per edition chosen by arithmetic rank, stored outside git
 VAL-Q02	inherent	QCMR cash FY07 Q4: Textract digits wrong and tie better; text layer right
 VAL-Q03	inherent	School 2016-04, 2016-11: overprinted text layer loses amounts, reads 77,500,000

@@ -3084,12 +3084,14 @@ class SkipReason(StrEnum):           # why a link names no edition; pinned (sect
     NOT_A_QUARTER_END = "not_a_quarter_end"
     UNSTAGED = "unstaged"            # a title that names no budget stage (BIB-Q04); bib_title
     NOT_A_MONTH_OF_ITS_PAGE = "not_a_month_of_its_page"   # collections_title and parse_listing
-    NAMES_NO_PERIOD = "names_no_period"                   # tax_month_title and tax_year_title
+    NAMES_NO_PERIOD = "names_no_period"                   # tax_month_title, tax_year_title and
+                                                          # supplemental_title
 TITLE_RULES: MappingProxyType[str, Callable[[str], EditionKey | SkipReason]]   # series -> its rule:
                                      # qcmr_title, bib_title, collections_title for
                                      # collections_city and collections_school, tax_month_title
-                                     # for wage_industry and rtt, and tax_year_title for
-                                     # wage_residency, birt_sector and sales_sector
+                                     # for wage_industry and rtt, tax_year_title for
+                                     # wage_residency, birt_sector and sales_sector, and
+                                     # supplemental_title
 def qcmr_title(title: str) -> EditionKey | SkipReason: ...
     # "infographic" anywhere in the title: INFOGRAPHIC. "Quarterly City Managers Report" or
     # "Quarterly City Manager's Report", a hyphen or an en dash, then "<Word> <D>, <YYYY>" and
@@ -3121,6 +3123,11 @@ def tax_year_title(series: str, basis: Window, title: str) -> EditionKey | SkipR
     # the newest year of four digits that the title names, in any order (WAGE-Q50, BSALES-Q10):
     # a fiscal year for the sales tax and a calendar year for the other two. No year is
     # NAMES_NO_PERIOD.
+def supplemental_title(title: str) -> EditionKey | SkipReason: ...
+    # "Supplemental Report of Revenues and Obligations FY<YYYY>" and nothing more is the edition
+    # Period(July 1 of YYYY - 1, June 30 of YYYY), as each of the feed's 23 titles is. A title that
+    # opens with the report's name and goes on in another way is NAMES_NO_PERIOD, which warns. Any
+    # other title is UNRELATED.
 
 
 # datadesk/core/watch.py
@@ -3246,8 +3253,9 @@ PERIOD_READERS: MappingProxyType[str, Callable[[str], Period | PeriodRefusal]]  
                                                                                 # both series,
                                                                                 # tax_month_period
                                                                                 # (wage_industry, rtt),
-                                                                                # residency_period and
-                                                                                # birt_period
+                                                                                # residency_period,
+                                                                                # birt_period and
+                                                                                # supplemental_period
 def qcmr_period(page1_text: str) -> Period | PeriodRefusal: ...
     # finds every "PERIOD ENDING" caption on page 1 (QCASH-Q05, QOBL-Q04), in any case, with a
     # word boundary before PERIOD and after ENDING, and any run of whitespace between words,
@@ -3269,6 +3277,10 @@ def bib_period(page1_text: str) -> Period | PeriodRefusal: ...
     # scan's page 1 has no word (BIB-Q36), so each of the five has a word source that skips
     # confirm_period (section 6.3). It reads "Fiscal Year <YYYY> Collections" of a sales tax
     # report too, whose first page is its newest year (BSALES-Q11).
+def supplemental_period(page1_text: str) -> Period | PeriodRefusal: ...
+    # reads every "Fiscal Year Ended June 30, <YYYY>" phrase of the cover, in any case (SUPCAP-Q45),
+    # and takes the year as bib_period does: no phrase is UNREADABLE, phrases of two years are
+    # AMBIGUOUS, and one year gives Period(July 1 of YYYY - 1, June 30 of YYYY).
 def collections_period(page1_text: str) -> Period | PeriodRefusal: ...
     # the "MONTH OF <month>" that stands before FISCAL YEAR TO DATE names the month, so a sentence
     # above or below that caption does not (MCITY-Q07, MSCH-Q05), and on a page without one a
@@ -6523,7 +6535,7 @@ of its key, so the BIRT file of 2018 to 2023 is `birt_sector:2023-12-31:none`.
 | A report the listing lacks (QCMR FY2007 Q1 and FY2009 Q4, wage by industry December 2022 and March 2024) | A `Capture` in the catalog names the Wayback Machine's copy of the City's file, and the index line says `wayback` (decision 29) | `plan_watch`, `plan_fetch` |
 | A report that no known address serves (wage by industry June 2024, WAGE-Q10) | A `Held` record in the catalog names the copy by its sha256, with the City's title and stamp and what is known of the copy. Bytes of another sha are refused, page 1 must still print the period, and the index line says `manual` and holds no URL | `plan_watch`, `plan_fetch` |
 | A scan whose cover no reader can read (QCMR FY2007 Q1 to FY2014 Q2, Budget in Brief FY2011 to FY2015, wage by industry December 2023) | A `WordSourcePlan` that gives the file to OCR on every page skips `confirm_period`, and the index line holds no printed period. Any other file still needs its cover | `plan_fetch` |
-| Missing editions (QCASH-Q08, SUPCAP-Q02, SUPOP-Q38) | The catalog declares expected editions and lag; the difference is a `Gap` in the watch pull request | `plan_watch` |
+| Missing editions (QCASH-Q08) | The catalog declares expected editions and lag; the difference is a `Gap` in the watch pull request | `plan_watch` |
 
 ### 6.4 Restatements
 
@@ -8111,7 +8123,7 @@ closed on each, so the first corpus run settles it instead of a guess:
   period finding.
 - A publisher-or-OCR question on arithmetic (QPOS-Q19, Q20, SUPCAP-Q21, Q22) becomes a blocking
   failure. Someone must look at the page before writing an acknowledgment or a reading.
-- A completeness question (SUPCAP-Q02, QOBL-Q10, BIB-Q07, BIB-Q08) becomes a `Gap` in the watch
+- A completeness question (QOBL-Q10, BIB-Q07, BIB-Q08) becomes a `Gap` in the watch
   pull request. Decisions 1 and 4 settled where the documents come from (section 16).
 - Design C's `datadesk probe` command is dropped (R3). The first corpus run answers these
   questions through findings, and a question it cannot answer is listed in section 17.
@@ -8291,11 +8303,10 @@ glyphs, none of which is on a table page (section 2.2, QPOS-Q38).
     The obligation history is built ahead of steps 8 to 10, and its check is clauses H1 to H18
     of `docs/plans/bib-obligation-history.md` (decision 38).
 12. **Supplemental reports.** A catalog entry and title rule on the Finance document-finder feed
-    the QCMR already uses; FY2003 to FY2006 indexed by hand from held copies and the City's old
-    `/reports/pdfs/` address. Then six operating tables and three capital tables. Acceptance is
-    per statement, not per family: each of the nine tables passes on its own, and the first
-    difficult edition of the operating statement (about 430 rows) is finished, with review,
-    before the others start (Codex review).
+    the QCMR already uses, which lists every report from FY2003 to FY2025 (section 16.1). Then six
+    operating tables and three capital tables. Acceptance is per statement, not per family: each
+    of the nine tables passes on its own, and the first difficult edition of the operating
+    statement (about 430 rows) is finished, with review, before the others start (Codex review).
     *Check:* the 32 records are re-keyed or replaced (FY23 p93 by the declared reporting-year
     `Except`). Every grand total has the category totals as children. FY2010 Water passes
     `sections_add_up` or shows which side its bold line sits on.
@@ -8374,7 +8385,7 @@ and what he was shown. His answer asks for a write-up of both rules. Sections 16
 | 1 | Excerpts and the "no cut PDFs" rule | Whole documents only. The owner holds most or all full QCMR reports from before FY2022. Page-finding code must work on the FY2022-on reports; older reports, scans above all, get a `TablePages` record naming each table's pages (section 2.2). An edition with no full document is listed as a `Gap` and decided then; `Holding.EXCERPT` stays for that case only. The same rule applies to the Budget in Brief books held as excerpts. |
 | 2 | Does cross-edition agreement ever block? | No. Always WARN. |
 | 3 | When does `checkedtables` go to PyPI? | After build step 14 passes with no kit change. |
-| 4 | Supplemental report acquisition | From the City's site, through the Finance document-finder feed the QCMR already reads. Years the City no longer posts are indexed by hand from held copies or the old `/reports/pdfs/` address. No Wayback search for this family. What the City posts is below. |
+| 4 | Supplemental report acquisition | From the City's site, through the Finance document-finder feed the QCMR already reads. Years the City no longer posts are indexed by hand from held copies or the old `/reports/pdfs/` address. No Wayback search for this family. What the City posts is below. Found at step 12, and not his words: the feed lists every year from FY2003 to FY2025, so no year is indexed by hand. |
 | 5 | QCMR positions FY2008 Q2 | Withheld for now, fixed later. The release notes list it. |
 | 6 | QSMR repeated labels | The printed vendor number when the edition prints one, unique within the edition. Otherwise an occurrence number within the edition. No vendor identity across editions, and no acknowledgment may target an occurrence key. Decided on November 22 after both Codex runs recommended it. |
 | 7 | What happens to a withheld edition | Keep the previous release's rows. An edition never released, such as FY2008 Q2, is simply absent. |
@@ -8446,23 +8457,24 @@ and what he was shown. His answer asks for a write-up of both rules. Sections 16
 
 ### 16.1 Supplemental reports the City posts
 
-Found on November 22, 2026 by searching phila.gov. The Finance document-finder feed itself was
-not read, so a year missing from this table may still be in the feed.
+The Finance document-finder feed, `151831`, lists 23 supplemental reports in the category
+"Supplemental Report of Revenues and Obligations": one for each fiscal year from FY2003 to FY2025,
+with no gap. Each title is "Supplemental Report of Revenues and Obligations FY<YYYY>", and each
+file is under `phila.gov/media/`. The feed is the one that a browser saved for the QCMR,
+`phillyledger-held/qcmr-city/feed.json`.
 
-| Fiscal years | Where the City posts it | Held before |
+| Fiscal years | Stamp of the City's file | In the old repo |
 |---|---|---|
-| FY2010 to FY2019 | `phila.gov/media/`, uploaded October 19, 2020 (FY2011 found by the Codex review) | FY2010, FY2015 |
-| FY2020 to FY2022 | `phila.gov/media/`, uploaded March 2023 | all three |
-| FY2023 | not seen in the search | held |
-| FY2024 | `phila.gov/media/`, uploaded February 2025 | held |
-| FY2025 | `phila.gov/media/`, uploaded August 28, 2026 | no |
-| FY2002, FY2006 | the City's old `/reports/pdfs/` address | no |
-| FY2003 to FY2005 | held copies; FY2004 also at the old address through a web archive | all three |
-| FY2007 to FY2009 | not found | no |
+| FY2003 to FY2007, FY2009 to FY2019 | October 19, 2020 | FY2003, FY2004, FY2005, FY2010, FY2015 |
+| FY2008, FY2020, FY2021 | March 3, 2023 | FY2020, FY2021 |
+| FY2022 | March 2, 2023 | FY2022 |
+| FY2023 | February 28, 2024 | FY2023 |
+| FY2024 | February 24, 2025 | FY2024 |
+| FY2025 | August 28, 2026 | FY2025, in an audit folder |
 
-So 9 of the 12 missing years are on the City's site (FY2011 to FY2014 and FY2016 to FY2019 on the
-current site, FY2006 at the old address), and FY2025 is new. FY2002 is also available, one year
-before the series was thought to start. FY2007 to FY2009 were not found.
+FY2002 is not in the feed, and step 12 leaves it out. A search of phila.gov on November 22, 2026
+found it at the City's old `/reports/pdfs/` address. That search had read no feed, and it missed
+FY2007 to FY2009 and FY2023.
 
 ### 16.2 The reading rule (decision 13)
 
@@ -9318,7 +9330,6 @@ here with the section that answers it.
 | Percent change, share and annual growth columns cannot be checked | None of the six check relations expresses them; `Ratio` covers only one column over another. These columns publish as `unchecked`: in wage by industry (4), the residency summary (4, its changes in dollars, since step 10), sales (5), RTT (6) and Budget in Brief (2). A seventh relation in the kit would be a reviewed kit change. |
 | 47 of 272 column descriptions are provisional | The dossiers give the caption and not the meaning: QCMR cash endpoint columns, the three capital tables, residency change columns, the June close "before accruals" columns, and a few more. Each is settled when its table is built, by reading one page. |
 | Supplemental "FAMIS" and "Fd BAL/AP Adjs" columns | `NotPublished` until a page shows what they hold (SUPOP-Q15). They are read and can be operands of checks. |
-| Supplemental FY2007 to FY2009 | Not found on the City's site (section 16.1). The series has those holes until the documents turn up. |
 | QCMR positions FY2008 Q2 | Three corrected readings settle its four open failures (decision 36), and it releases. No cell is blank: 103 cells are `reviewed` and 10 `corrected`, and six values rest on the other three reports of the year (decision 42). |
 
 ### 17.4 Not verified
@@ -9374,7 +9385,7 @@ citations at the old repo's head (two cash line numbers had drifted; the facts h
 | The source comparison saw only overlapping numbers whose digits differ | The design gave it signs, decimal points and numbers that one source lacks. Decision 65 took it out before it was built | 16 |
 | The reader trusted its cache by key | It verifies the hash on every open | 4.6 |
 | The "Binance" alias named FY2009 Q2; the old continuity test pins FY2012 Q3 | Corrected | 5.1 |
-| FY2011 supplemental report is on the City's site | Inventory corrected: 9 of the 12 missing years exist | 16.1 |
+| FY2011 supplemental report is on the City's site | Inventory corrected: 9 of the 12 missing years exist. Step 12 found all 12 in the feed | 16.1 |
 | Fund ids were checked by prefix and the vocabulary pins were built from the live enums | A fund must be in the registry; the pins are literal lists | `vocab/` |
 | Nothing tied an article's figures to a release | `ArticleFigure` records (section 18.3) | 18.3 |
 | "Streets" is a different department on either side of FY2026, and a wrong effective year still gives a valid key and perfect arithmetic | Paired fixtures on both sides of each entity seam; `entity_changed` between releases blocks without `--accept-diff`, like `key_changed` | 4.5, 7, 15 steps 5 and 7 |
