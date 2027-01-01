@@ -16,7 +16,7 @@ Every session reads this file first, so it stays short.
 | 8 | Cash, O-2, O-3, `suggest` | check passed, without the two parts that decision 43 moved to the FY2007 reports and decision 65 retired, and with the five FY2008 gates that decision 48 held, of which one still stops (Table O-2 of FY2008 Q1); the stack landed on December 21, 2026, and release `2026.12.21`, the first with the three tables, was published the same day | `step-08/a-checks`, `step-08/b-obligations`, `step-08/c-personal-services`, `step-08/d-cash`, `step-08/e-series`, `step-08/f-ocr`, `step-08/g-scans`, `step-08/h-scans-o3`, `step-08/h2-fy2010-q4-cash`, `step-08/i-names`, `step-08/j-release`, `step-08/n-fy2008-cash`, `step-08/o-untested-readings`, `step-08/p-o3-fy2008-q1` | December 20, 2026, head `7b83101`, run 50720274371 |
 | 9 | Monthly City and School collections | check passed; release `2026.12.31` adds both tables | `step-09/a-plan`, `step-09/b-archive`, `step-09/c-cut`, `step-09/d-city`, `step-09/e-school` | December 30, 2026, pull requests 145, 146, 147 and 148 |
 | 10 | Five tax families | check passed; release `2026.12.31.2` adds five datasets | `step-10/a-plan`, `step-10/b-archive`, `step-10/c-years`, `step-10/d-rtt`, `step-10/e-wage` | December 31, 2026, pull requests 150, 151, 152 and 153 |
-| 11 | Budget in Brief | not passed; one of its four tables, the obligation history, is in release `2026.12.14`, published on December 14, 2026 (`docs/plans/bib-obligation-history.md`) | | |
+| 11 | Budget in Brief | check passed; `bib_fund_statements`, the fund summaries and the revenue schedules, waits for its dry run (clause P6 of `docs/plans/step-11.md`) and its release. The obligation history is in release `2026.12.14` (`docs/plans/bib-obligation-history.md`) | `step-11/a-plan`, `step-11/b-text`, `step-11/c-scans`, `step-11/d-cross` | January 1, 2027, pull requests 155, 156 and the one of S11-D |
 | 12 | Supplemental reports, one statement at a time | not started | | |
 | 13 | `watch`, the reader, first full release | not started | | |
 | 14 | QSMR, the held-out test of the kit | not started | | |
@@ -1101,4 +1101,13 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   `core/tables/common.py` 219 (59, from 205), `core/registry/resolve.py` 109 (190, from 72) and
   `grammar.py` of the kit 242 (from 228). `bib_revenue_schedule.py` runs 504 past its estimate. In
   S11-B 209 lines were the rules of its two grammars, 90 the sources that keep one key under two
-  labels, and 77 the imports, the banner and the eras.
+  labels, and 77 the imports, the banner and the eras. In S11-D `bib_cross.py` holds 31 lines
+  (estimate 60), `core/tables/catalog.py` 236 (90, from 234) and `checks/engine.py` of the kit 454
+  (270, from 450).
+- **The statements of each book are held to each other, and all 19 books pass** (January 1, 2027,
+  S11-D). `schedule_feeds_summary` compares each schedule's total with its line of the fund's
+  summary, 2,825 times, and `funds_sum_to_all_funds` each line of all funds with the funds, 2,880
+  times. 26 of them fail as printed (`docs/evidence/step-11/cross_failures.tsv`). With the 24 of
+  S11-B and S11-C, 50 results fail in the dataset, and 16 acknowledgments cover them, one for each
+  cause: three are `source_omission` and 13 `source_arithmetic`. The sum of the funds also proves
+  one cell of batch 9, the 0 on line 32 of FY2012 page 58.

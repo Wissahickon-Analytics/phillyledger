@@ -1775,3 +1775,44 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     classes of 2020 and 2024 that a later report prints in a column of an earlier year.
   - `docs/evidence/step-10/acks.tsv` lists the acknowledgments of the other families and not the two of
     `wage_industry` for March 2022.
+- **What the pull requests of step 11 leave** (January 1, 2027, S11-B to S11-D). The first seven
+  are from the two Codex reads of S11-B, the next is of the S11-C build, and the last seven are from
+  the Codex read of S11-C.
+  - The comparison with the old release does not check the released value of a cell that only the new
+    tables have (clause P2), and no test holds the released keys of the fund summary.
+    `test_no_source_has_two_keys_for_one_budget_year` reads those of the schedules alone. The review
+    gave every blank the value 0, and each comparison passed.
+  - When a line splits, its old key and its new ones are all canonical for the year between. FY2026's
+    pensions of 734,423 for the General Fund are one line of its own book and two of the FY2027 book,
+    613,391 and 121,032. A reader who adds canonical rows counts them twice. This is for the reader
+    of step 13.
+  - The catalog's rule that no text column is published reads the description of each column and not
+    that of a row which overrides it (`tests/test_table_catalog.py`). No table overrides a text
+    column.
+  - BIB-Q13's entry in `coverage.tsv` names a layout that no page shows and no test reads, the unit
+    on a line of its own. In our words each of the 1,028 statement pages, the FY2011 scan's too,
+    prints it beside FISCAL and the year.
+  - The message of `ambiguous_fund` says that the banner's name names each fund, also when only its
+    number does. No two funds of the registry share a number in one year.
+  - The comment on the years of the captions in `core/tables/bib_common.py` cites BIB-Q24, which is
+    the numbered notes at a page's foot.
+  - Section 6.1 of the design says that the wrapped label of a schedule joins three upper lines. The
+    expression has three forms, and the pages print four wordings of them.
+  - The panel rule takes no percent from a model's read, so the `-97.4%` of FY2015 page 69, which all
+    six reads give, has no value, and two percents that OCR read under the floor are `uncertain`.
+    Whether the rule may take one is for the owner (`CLAUDE.md`, stop 7).
+  - No test fails when one of the seven dashes of decision 72 stops counting as unsure (clause P8).
+    `faint_dash` counts each as unsure.
+  - The comparison with the old release accepts any number in the five Aviation federal subtotals of
+    FY2011 to FY2015, which the old release leaves out. `mark_of` compares them as "number". Their
+    actuals are 1,934, 2,897, 1,333, 4,493 and 2,528, and all five are right.
+  - `import_saved` does not itself refuse a page with the ordinary `OCR_CONFIG`. Its one caller
+    passes `plan.to_import` alone.
+  - Design section 3.2 gives `unproven_corrections` four arguments. The fifth, `dashes`, defaults to
+    none, and a call without it accepts a proof that reads an unsure dash. `check_all` passes all
+    five.
+  - `verify_cell_provenance` accepts a record of a dash in a column whose `ocr_dashes` does not list
+    it. `assemble` refuses such a record first.
+  - `datadesk ocr` ends with "run again with --spend" also when only saved pages wait, which
+    `--spend` does not read.
+  - The comment over `OF_THE_BOOKS` in `tests/test_bib_history_scans.py` repeats its line.
