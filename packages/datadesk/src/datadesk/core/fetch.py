@@ -48,6 +48,8 @@ BIRT_YEAR = compile(r"\bPeriod:\s*12/31/([1-9]\d{3})(?!\d)")
 RESIDENCY_YEARS = compile(
     r"(?i)\bCalendar\s+Years\s+([1-9]\d{3})\s+(?:and|through)\s+([1-9]\d{3})(?!\d)"
 )
+# SUPCAP-Q03: the cover prints "Fiscal Year Ended June 30, 2003".
+SUPPLEMENTAL_YEAR = compile(r"(?i)\bFISCAL\s+YEAR\s+ENDED\s+JUNE\s+30,\s*([1-9]\d{3})(?!\d)")
 _STORE_KEY = compile(r"pdf/([0-9a-f]{2})/\1[0-9a-f]{62}\.pdf")
 
 
@@ -224,7 +226,26 @@ def bib_period(page1_text: str) -> Period | PeriodRefusal:
         The fiscal year from July 1 to June 30, or `PeriodRefusal.UNREADABLE` for a page with
         no such phrase, or `PeriodRefusal.AMBIGUOUS` for phrases of two years.
     """
-    years = {int(year) for year in FISCAL_YEAR.findall(page1_text)}
+    return _one_fiscal_year(FISCAL_YEAR.findall(page1_text))
+
+
+def supplemental_period(page1_text: str) -> Period | PeriodRefusal:
+    """Read the fiscal year that the cover of a supplemental report prints.
+
+    The cover prints "Fiscal Year Ended June 30, <YYYY>" (SUPCAP-Q03). Every such phrase of page 1
+    is read, in any case, and all of them must give one year. A scan's page 1 has no word.
+
+    Returns
+    -------
+    Period | PeriodRefusal
+        The fiscal year from July 1 to June 30, or `PeriodRefusal.UNREADABLE` for a page with
+        no such phrase, or `PeriodRefusal.AMBIGUOUS` for phrases of two years.
+    """
+    return _one_fiscal_year(SUPPLEMENTAL_YEAR.findall(page1_text))
+
+
+def _one_fiscal_year(printed: Sequence[str]) -> Period | PeriodRefusal:
+    years = {int(year) for year in printed}
     if not years:
         return PeriodRefusal.UNREADABLE
     if len(years) > 1:
@@ -340,6 +361,7 @@ PERIOD_READERS: MappingProxyType[str, Callable[[str], Period | PeriodRefusal]] =
         "wage_residency": residency_period,
         "birt_sector": birt_period,
         "sales_sector": bib_period,
+        "supplemental": supplemental_period,
     }
 )
 

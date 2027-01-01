@@ -5,9 +5,10 @@ from importlib.resources import files
 import pytest
 from packages.datadesk.tests.core.fixtures.bib_covers import COVERS
 from packages.datadesk.tests.core.fixtures.collections_captions import CAPTIONS
+from packages.datadesk.tests.core.fixtures.supplemental_covers import COVERS as SUPPLEMENTAL_COVERS
 from packages.datadesk.tests.core.fixtures.tax_captions import CAPTIONS as TAX_CAPTIONS
 from packages.datadesk.tests.core.test_catalog import HELD
-from packages.datadesk.tests.core.test_titles import month, tax_edition
+from packages.datadesk.tests.core.test_titles import month, supplemental, tax_edition
 
 from checkedtables.kinds import SourceKind
 from checkedtables.refs import Sha256
@@ -871,3 +872,31 @@ def test_a_budget_in_brief_cover_of_another_fiscal_year_is_a_period_mismatch(
     plan = plan_fetch([ok(request, sha, COVERS[printed])], EMPTY, (), NO_RECORDS)
     assert plan.rejections == (Rejection(request, Refusal.PERIOD_MISMATCH),)
     assert written(plan) == ((), (), ())
+
+
+def test_supplemental_period_reads_the_cover() -> None:
+    assert list(SUPPLEMENTAL_COVERS) == [2003, 2004, 2005, 2010, 2015, *range(2020, 2026)]
+    for year, page1 in SUPPLEMENTAL_COVERS.items():
+        report, next_report = supplemental(year), supplemental(year + 1)
+        assert confirm_period("supplemental", page1, report, ()) == report.period
+        refused = confirm_period("supplemental", page1, next_report, ())
+        assert finding_code(refused, next_report) == "period_mismatch"
+
+
+@pytest.mark.parametrize(
+    ("page1", "code"),
+    [
+        pytest.param("", "period_unreadable", id="a_scan_s_page_1"),
+        pytest.param("Supplemental Report\nof\nRevenues", "period_unreadable", id="no_year"),
+        pytest.param("Fiscal Year Ended June 30, 201 5", "period_unreadable", id="a_split_year"),
+        pytest.param("Fiscal Year Ended May 31, 2015", "period_unreadable", id="another_day"),
+        pytest.param(
+            "Fiscal Year Ended June 30, 2015\nFiscal Year Ended June 30, 2014",
+            "period_ambiguous",
+            id="two_years",
+        ),
+    ],
+)
+def test_a_supplemental_cover_with_no_one_fiscal_year_is_refused(page1: str, code: str) -> None:
+    report = supplemental(2015)
+    assert finding_code(confirm_period("supplemental", page1, report, ()), report) == code
