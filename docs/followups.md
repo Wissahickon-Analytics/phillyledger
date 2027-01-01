@@ -1818,3 +1818,5 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - The comment over `OF_THE_BOOKS` in `tests/test_bib_history_scans.py` repeats its line.
   - `funds_sum_to_all_funds` takes its lines from the funds. A line that all funds prints and no fund
     does is not compared. In FY2024 the sum of the obligations fails in that case.
+  - `docs/deviations/step-11.md` counts 39 places where tests build a dash. The fix round added one,
+    so there are 40.
