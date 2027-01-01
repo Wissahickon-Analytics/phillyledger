@@ -41,7 +41,7 @@ BIB-Q45	DATA:Registry	Fund codes carry years in data/registry/funds.toml, and re
 BIB-Q46	DATA:Registry	Misspelled fund names are aliases bound to the editions that print them.
 BIB-Q47	checkedtables.text.parse_label	Trailing "(N)" marks are split into Label.marks before matching; the obligation history resolves a heading without its mark (BH-C).
 BIB-Q48	DATA:Registry	Sub-department lines are registry entities with a parent. The obligation history's blocks are in data/registry/departments.toml (BH-C).
-BIB-Q49	DATA:Registry	Relation MERGED_INTO, effective FY2011.
+BIB-Q49	DATA:Registry	Relation MERGED_INTO, effective FY2011. `_OWNER_CHANGES` of bib_revenue_schedule gives their revenue lines to FY2010 the newer id, but for Recreation's in the two schedules that print both (S11-C).
 BIB-Q50	checkedtables.lex.lex_cell	"--" and "-" lex to Dash with the era's meaning: zero in every summary, and in the schedules no value to FY2018 and zero from FY2019 (S11-B).
 BIB-Q51	checkedtables.checks.engine.run_checks	The page prints a dash, which a schedule of FY2026 reads as zero, so Procurement's change fails its row difference by 5 (BIB-Q76, S11-B).
 BIB-Q52	DATA:Acknowledgment	The FY2009 grand total prints every digit, so the page shows no rounding to thousands. Its five failures on page 80, three sums 4 under the departments and both changes, are one source_arithmetic acknowledgment in data/acks/bib_obligation_history/bib_2009_06_30_adopted.toml.
@@ -68,7 +68,7 @@ BIB-Q76	DATA:Acknowledgment	Three source_arithmetic acknowledgments in data/acks
 BIB-Q77	datadesk.core.tables.bib_revenue_schedule.parse	`_ONE_LINE` gives two labels one key where the money carries across, and `_OWNER_CHANGES` two owners by schedule, and docs/evidence/step-11/new-lines.tsv lists every other line that starts or stops (S11-B).
 BIB-Q78	checkedtables.lex.lex_cell	ColumnSpec.ocr_dashes lists the four words, so a cell that holds one alone on an OCR page is a Dash, and a DROP_LINE note drops the second word of FY2012 page 54 (decision 71, S11-C).
 BIB-Q79	DATA:EditionNote	A HEADER_MISPRINT note gives each caption and the fund's name, and the era `ruled_scan_with_no_change_year` reads the page with the empty box (S11-C).
-BIB-Q80	datadesk.core.tables.bib_common.caption_findings	The caption's one OCR spelling is replaced before it is held to the caption due, and the banners take FUND NO with no point and a dash for the I (S11-C).
+BIB-Q80	datadesk.core.tables.bib_common.caption_findings	The caption's one OCR spelling is replaced before it is held to the caption due, and the banners take FUND NO with no point and a dash for the I. An alias names the owner whose slash OCR read as an I (S11-C).
 BIB-Q81	checkedtables.rows.match_rows	A source is keyed by its owner and label, and its line number is kept as printed and never read as a key (S11-C).
 BIB-Q82	DATA:Acknowledgment	Five in data/acks/bib_fund_statements/ cover the nine, and two blind reads give each of their 47 numbers as our words do. docs/evidence/step-11/failing-sums.tsv lists the sums (S11-C).
 BIB-Q83	datadesk.core.records.blank_cells	A BLANK_CELL note names each of the 11 empty cells. A reading of -- with an empty seen, which unread_places places, makes each of the seven with two hyphens a dash (S11-C, decision 72).

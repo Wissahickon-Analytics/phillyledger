@@ -34,7 +34,7 @@ from tests.test_positions_names import ARCHIVE, MANIFEST_SHA256, OLD_RELEASE, un
 from tests.test_registry_data import REPO, registry
 from tests.test_tax_names import listed_differences, number_in, pages_cited, settled
 
-from checkedtables.cells import Amount, Blank, Cell, Dash, Unreadable
+from checkedtables.cells import Amount, Blank, Cell, Dash
 from checkedtables.table import RowKey, Table, TableId
 from datadesk.core.context import Parsed
 from datadesk.core.records import NoteKind
@@ -73,7 +73,7 @@ CAPTIONS = {
     "increase": ("OVER / (UNDER) FY {} AMOUNT", -1),
     "percent": ("OVER / (UNDER) FY {} %", -1),
 }
-# Fact 2 of docs/plans/step-11.md: the pages whose captions print something else.
+# BIB-Q72, BIB-Q79: the pages whose captions print something else.
 MISPRINTS = {
     SUMMARY: {
         (2015, 69): {"increase": "AMOUNT", "percent": "%"},
@@ -87,7 +87,7 @@ MISPRINTS = {
         },
     },
 }
-# The captions that a page prints as due and OCR read otherwise.
+# BIB-Q80: the captions that a page prints as due and OCR read otherwise.
 OCR_SPELLED = {
     SUMMARY: {
         (2011, 62): {
@@ -97,9 +97,9 @@ OCR_SPELLED = {
     },
     SCHEDULE: {},
 }
-# The number of the table of every fund, which that page prints as I.
+# BIB-Q80: the number of the table of every fund, which that page prints as I.
 OCR_NUMBERS = {(2015, 20): "-"}
-# The page that prints another name for its fund than any other page does.
+# BIB-Q79: the page that prints another name for its fund than any other page does.
 FUND_MISPRINTS = {(SCHEDULE, 54)}
 
 
@@ -120,7 +120,7 @@ RESTATED_FIELDS = (
     "budget",
 )
 # The lines whose original budget is the budget that the book before prints for them.
-UNCHANGED = {SUMMARY: 7_971, SCHEDULE: 7_656}
+UNCHANGED = {SUMMARY: 7_971, SCHEDULE: 7_664}
 OPENING = {"line=fund_balance_prior_june_30", "line=adjusted_fund_balance_prior_june_30"}
 
 
@@ -350,11 +350,11 @@ def test_the_failing_sums_are_the_ones_that_their_pages_print() -> None:
 
 
 def money(cell: Cell) -> Decimal:
-    """Return an amount, or zero for a dash, a blank cell or one in which OCR read no word."""
+    """Return an amount, or zero for a dash or a blank cell."""
     match cell:
         case Amount():
             return cell.printed
-        case Dash() | Blank() | Unreadable(text=""):
+        case Dash() | Blank():
             return Decimal(0)
         case _:
             raise AssertionError(cell)
@@ -441,9 +441,11 @@ def test_the_original_budget_is_the_budget_of_the_book_before(table: str) -> Non
             assert each["page"] in shown_on[at], each
 
 
-# The lines that hold one amount of one budget year and are two: the total that FY2018 prints a
-# second time (BIB-Q71), the aid of two acts, a source that FY2024 joins to another, and the PICA
-# City Account, which FY2027 prints as two sources with a Subtotal. new-lines.tsv has each.
+# The lines that hold one amount of one budget year and are two: the Subtotal of Business Privilege,
+# whose current and prior lines FY2013 prints as one under the tax's new name (BIB-Q77), the total
+# that FY2018 prints a second time (BIB-Q71), the aid of two acts, a source that FY2024 joins to
+# another, and the PICA City Account, which FY2027 prints as two sources with a Subtotal.
+# new-lines.tsv has each.
 _GRANTS = "fund=phl_fund_grants_revenue|category=revenue_from_other_governments"
 _AVIATION = "fund=phl_fund_aviation|category=revenue_from_other_governments"
 _ARPA = "agency=phl_dept_aviation|label=crrsa and arpa grants|refine=federal"
@@ -451,6 +453,12 @@ _ARPA_AND_SECURITY = (
     "agency=phl_dept_aviation|label=crrsa arpa grants and airport security projects|refine=federal"
 )
 TWO_LINES = {
+    (
+        2012,
+        "fund=phl_fund_general|category=taxes",
+        "group=business taxes|line=subtotal|tax=business privilege",
+        "group=business taxes|label=current and prior|tax=business income and receipts",
+    ),
     (2017, _GRANTS, "line=subtotal", "line=summary_total"),
     (2018, _GRANTS, "line=summary_total", "line=subtotal"),
     (2022, _AVIATION, "agency=phl_dept_aviation|label=cares act|refine=federal", _ARPA),

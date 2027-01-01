@@ -244,8 +244,8 @@ label = "Streets"
 tables = ["bib_revenue_schedule"]
 last_fy = 2025
 
-# OCR read the slash of Behavioral Health / Intellectual Disability as a letter in the schedules of
-# the Grants Revenue Fund of FY2012, FY2013 and FY2015.
+# BIB-Q80: OCR read the slash of Behavioral Health / Intellectual Disability as a letter in the
+# schedules of the Grants Revenue Fund of FY2012, FY2013 and FY2015.
 [[alias]]
 entity = "phl_dept_office_of_behavioral_health_and_intellectual_dis"
 label = "Behavioral Health I Intellectual Disability"

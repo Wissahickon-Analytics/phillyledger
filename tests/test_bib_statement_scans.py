@@ -33,7 +33,7 @@ from datadesk.core.tables.bib_revenue_schedule import SCAN_GRAMMAR, grammar_for
 
 # Fact 3 of docs/plans/step-11.md: the pages of the summary and of the schedules in each scan.
 DECLARED = {2011: (15, 39), 2012: (15, 40), 2013: (15, 39), 2014: (14, 38), 2015: (14, 38)}
-# The words of an owner that OCR misread on a labeled page.
+# BIB-Q80: the words of an owner that OCR misread on a labeled page.
 MISREAD = {
     "Behavioral Health I Intellectual Disability": "Behavioral Health / Intellectual Disability"
 }

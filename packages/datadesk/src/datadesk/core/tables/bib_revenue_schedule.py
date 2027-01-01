@@ -327,7 +327,7 @@ def _rules(refinement: Style, banner: Style) -> tuple[RowRule, ...]:
             r"|Fund Balance Adjustment)$",
             key=("label",),
         ),
-        # The Grants schedule of a fund's own revenue prints one line for each department.
+        # BIB-Q21: the Grants schedule of a fund's own revenue prints one line for each department.
         RowRule("agency_line", _ITEM, source, key=("label",), fixed=(_AGENCY_LINE,)),
     )
 
@@ -542,6 +542,22 @@ _OWNER_CHANGES = (
         "phl_group_city_representative_commerce",
         "phl_dept_aviation",
         (("phl_fund_aviation", _OWN_REVENUE), ("phl_fund_aviation", _GOVERNMENTS)),
+    ),
+    # BIB-Q49: 185 and 200 (page 23 of FY2010 and page 27 of FY2011), and 49 (pages 48 and 57).
+    _OwnerChange(
+        2010,
+        "phl_dept_fairmount_park",
+        "phl_dept_parks_and_recreation",
+        (("phl_fund_general", _OWN_REVENUE), ("phl_fund_grants_revenue", _OWN_REVENUE)),
+    ),
+    # BIB-Q49: 6,599 and 1,078 (page 50 of FY2010 and page 59 of FY2011). The two schedules above
+    # print lines of Recreation beside those of Fairmount Park to FY2010, so Recreation keeps its
+    # own id there.
+    _OwnerChange(
+        2010,
+        "phl_dept_recreation",
+        "phl_dept_parks_and_recreation",
+        (("phl_fund_grants_revenue", _GOVERNMENTS),),
     ),
     # 397 (page 50 of FY2020 and page 52 of FY2021).
     _OwnerChange(

@@ -198,9 +198,9 @@ to `docs/plans/bib-obligation-history.md`, and in the entries of S11-B to `docs/
   source is keyed by its printed label, which the City rewords. `_RELABELED` and `_ONE_LINE` give
   two wordings one key where the budget of the last book with one is the original budget of the
   first book with the other. Three have no budget to carry, the S.S.I. payments, the aid to needy
-  families and the FEMA reimbursements. Labels that no amount joins stay apart. 7,656 original
+  families and the FEMA reimbursements. Labels that no amount joins stay apart. 7,664 original
   budgets equal the budget of the book before. 28 that differ are rows of
-  `docs/evidence/step-11/restated.tsv`, and 294 rows of `new-lines.tsv` are the schedules' lines
+  `docs/evidence/step-11/restated.tsv`, and 288 rows of `new-lines.tsv` are the schedules' lines
   that start or stop. As a choice of the
   build "Sales" of the General Fund keeps its key in FY2018, where the page prints it beside "Sales
   (Pension)" and "Sales (Debt Service)". The three add to the one line of FY2017, so the number
@@ -220,7 +220,7 @@ to `docs/plans/bib-obligation-history.md`, and in the entries of S11-B to `docs/
   24 of both), join the two owners there. The Community Development Fund's own revenue budgets
   nothing for Commerce in FY2009 or FY2010, so its two owners stay two. "Prior Year Reimbursements"
   of the Transportation Fund, 25, is "Other" in FY2026, and they have one key too.
-  `test_no_source_has_two_keys_for_one_budget_year` reads the 14 books, and
+  `test_no_source_has_two_keys_for_one_budget_year` reads the 19 books, and
   `test_a_source_whose_owner_is_renamed_is_one_row_of_its_budget_year` runs in CI. Section 7.1.
 - **Two line repairs of the schedules join the table of repairs** (December 31, 2026, S11-B, the fix
   round, BIB-Q74). The repair of a word beside an owner's name ran in every book, and the FY2027 book
@@ -331,7 +331,20 @@ to `docs/plans/bib-obligation-history.md`, and in the entries of S11-B to `docs/
   (4,000), Airport Security of FY2013 (3,000), Dog Licenses (500) and the aid to needy families,
   which has no budget to carry. Business Privilege of FY2012 is a current and a prior line, and
   Business Income & Receipts of FY2013 is one line with their 369,320, so the three stay apart in
-  `new-lines.tsv`. Section 7.1.
+  `new-lines.tsv`, and `TWO_LINES` of the test names the Subtotal and that line. One key for the two
+  was weighed: the current and the prior line of FY2012 would still stand beside it. Section 7.1.
+- **Fairmount Park and Recreation take the key of Parks and Recreation** (December 31, 2026, S11-C,
+  BIB-Q49). The FY2011 book prints the two departments of FY2010 under one name, and seven lines
+  carry their money across: Other 200, Other Leases 185 and their Subtotal in the General Fund, and
+  in the Grants Revenue Fund one line of 49, and Federal 6,599, State 1,078 and their Subtotal.
+  `_OWNER_CHANGES` names Fairmount Park in both funds' own revenue, and Recreation in the Grants
+  Revenue Fund's revenue from other governments. To FY2010 the first two schedules print lines of
+  both departments, and one id for the two gives `duplicate_key` three times in each of the FY2009
+  and FY2010 books. So Recreation keeps its own id there, and the FY2011 and FY2012 books still print
+  it in the General Fund. As a
+  choice of the build Fairmount Park's rent, which neither book budgets, moves with its other lines,
+  as the entry on `_OWNER_CHANGES` says. No other owner changes with its money between FY2010 and
+  FY2016 (`test_no_source_has_two_keys_for_one_budget_year`). Section 7.1.
 - **The old release reads the scans with another parser** (December 31, 2026, S11-C). The baseline
   takes a scan's cells from `textract_geometric.parquet`, which the old release publishes for these
   five books. Every number that both hold is equal. The old release also holds one that this one

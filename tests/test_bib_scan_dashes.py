@@ -58,7 +58,7 @@ FIELDS = (
 DPI = 200
 SCALE = DPI / 72
 INK = 140
-# The dashes of the word fixtures. The other pages of `SCAN_FIXTURES` print none.
+# BIB-Q78: the dashes of the word fixtures. The other pages of `SCAN_FIXTURES` print none.
 DASHES_OF = {
     (2011, 59): 16,
     (2011, 62): 35,
@@ -70,7 +70,7 @@ DASHES_OF = {
     (2015, 51): 13,
     (2015, 69): 84,
 }
-# A mark of fewer pixels is dust, and the bars of the smallest dash hold ten.
+# BIB-Q78: a mark of fewer pixels is dust, and the bars of the smallest dash hold ten.
 DUST = 5
 
 

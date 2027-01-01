@@ -58,8 +58,8 @@ _OCR_SPELLINGS = (("(UN DER)", "(UNDER)"),)
 _NOTE = r"^\(\d+\)\s"
 # BIB-Q63: FY2011 page 87 prints its page number as "-64-", the later books as "65".
 _PAGE_NUMBER = r"^(?:\d{1,3}|-\d{1,3}-)$"
-# The statements of the five scans print it as "-14-", which OCR also read as "- 51 -", "- 44" and,
-# for its first dash on page 27 of FY2011, a second "-".
+# BIB-Q63: the statements of the five scans print it as "-14-", which OCR also read as "- 51 -",
+# "- 44" and, for its first dash on page 27 of FY2011, a second "-".
 _STATEMENT_NUMBER = r"^-(?: ?\d{1,3}(?: ?-)?)?(?: -)?$"
 
 

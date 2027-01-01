@@ -78,7 +78,7 @@ BIB-Q76	inherent	Ten changes that do not add up on the page (FY2018 pages 25 and
 BIB-Q77	inherent	Revenue sources change their label or owner between books
 BIB-Q78	inherent	Textract reads the dash of a scan's fund statements as "--", ":", "I" or ";", most under the floor
 BIB-Q79	inherent	Three statement pages of the scans misprint a caption or their fund (FY2014 page 53, FY2015 pages 54 and 69)
-BIB-Q80	inherent	Textract misreads three words of the statements' heads (FY2011 page 62, FY2012 page 72, FY2015 page 20)
+BIB-Q80	inherent	Textract misreads some words of the statements' heads and owners (FY2011 page 62, FY2012 page 72, FY2015 pages 20 and 51)
 BIB-Q81	inherent	The line numbers of the scans' schedules skip and repeat
 BIB-Q82	inherent	Nine sums of the scans that do not add up on the page (FY2012 to FY2015)
 BIB-Q83	inherent	The scans leave 11 value cells empty, and Textract misses the two hyphens of seven more (FY2011 to FY2015)
