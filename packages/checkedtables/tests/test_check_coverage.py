@@ -1,4 +1,5 @@
 from dataclasses import replace
+from decimal import Context, DecimalException, Subnormal, localcontext
 
 import pytest
 from hypothesis import given
@@ -36,7 +37,7 @@ from checkedtables.checks.engine import Outcome, evaluate, run_checks
 from checkedtables.table import Row, RowKey, RowKind, Severity, Table, TableId
 
 NAMES = ("budget", "actual", "remaining")
-PERCENT = Ratio("percent", "actual", "budget", "percent")
+PERCENT = Ratio("percent", "actual", "budget", "percent", zero_bases=("original",))
 SUBJECT = f"{SHA[:8]}:t"
 
 
@@ -89,18 +90,18 @@ def gate_of(
 ) -> tuple[list[tuple[Severity, str, str]], bool]:
     """Return the findings of a check over a heading and two rows, and whether its gate passes.
 
-    The first row prints a dash over a zero budget.
+    The first row prints a dash over a zero budget, and its original budget is zero too.
     """
     heading = row("heading", BLANK, kind=RowKind.HEADING, parent=None)
-    columns = ("actual", "budget", "percent")
-    rows = table(heading, root(n("3"), ZERO, DASH), other, columns=columns)
+    columns = ("actual", "budget", "percent", "original")
+    rows = table(heading, root(n("3"), ZERO, DASH, ZERO), other, columns=columns)
     report = run_checks([rows], [declare("t", EXACT).add(check)])
     gate = match_acknowledgments(report, [], frozenset({SHA}))
     return [(f.severity, f.code, f.subject) for f in report.findings], gate.passed
 
 
 def test_a_ratio_whose_every_row_is_a_dash_over_a_zero_budget_warns() -> None:
-    assert gate_of(PERCENT, row("a", n("3"), n("0"), DASH)) == (
+    assert gate_of(PERCENT, row("a", n("3"), n("0"), DASH, ZERO)) == (
         [(Severity.WARN, "check_all_missing", f"{SUBJECT}:percent")],
         True,
     )
@@ -109,12 +110,22 @@ def test_a_ratio_whose_every_row_is_a_dash_over_a_zero_budget_warns() -> None:
 @pytest.mark.parametrize(
     "other",
     [
-        pytest.param(row("a", n("3"), n("5"), DASH), id="a_budget_that_is_not_zero"),
-        pytest.param(row("a", n("3"), BLANK, DASH), id="a_blank_budget"),
-        pytest.param(row("a", n("3"), DASH, DASH), id="a_dash_that_no_rule_reads_as_zero"),
-        pytest.param(row("a", n("3"), ZERO, n("3")), id="a_number_for_the_percent"),
-        pytest.param(row("a", n("3"), ZERO, BLANK), id="a_blank_percent"),
-        pytest.param(row("a", BLANK, BLANK, DASH), id="a_blank_budget_that_gives_no_result"),
+        pytest.param(row("a", n("3"), n("5"), DASH, ZERO), id="a_budget_that_is_not_zero"),
+        pytest.param(row("a", n("3"), BLANK, DASH, ZERO), id="a_blank_budget"),
+        pytest.param(row("a", n("3"), DASH, DASH, ZERO), id="a_dash_that_no_rule_reads_as_zero"),
+        pytest.param(row("a", n("3"), ZERO, n("3"), ZERO), id="a_number_for_the_percent"),
+        pytest.param(row("a", n("3"), ZERO, BLANK, ZERO), id="a_blank_percent"),
+        pytest.param(row("a", BLANK, BLANK, DASH, ZERO), id="a_blank_budget_that_gives_no_result"),
+        pytest.param(row("a"), id="a_row_of_blanks_that_is_no_heading"),
+        pytest.param(row("a", n("3"), ZERO, DASH, n("1")), id="an_original_budget_of_one"),
+        pytest.param(row("a", n("3"), ZERO, DASH, BLANK), id="a_blank_original_budget"),
+        pytest.param(
+            row("a", BLANK, BLANK, BLANK, n("1"), kind=RowKind.HEADING),
+            id="a_heading_that_prints_an_original_budget",
+        ),
+        pytest.param(
+            row("a", n("3"), kind=RowKind.HEADING), id="a_heading_that_prints_an_actual_alone"
+        ),
     ],
 )
 def test_a_ratio_with_one_row_that_is_no_dash_over_a_zero_budget_blocks(other: Row) -> None:
@@ -124,9 +135,36 @@ def test_a_ratio_with_one_row_that_is_no_dash_over_a_zero_budget_blocks(other: R
     )
 
 
+@pytest.mark.parametrize(
+    "named",
+    [
+        pytest.param((), id="no_column"),
+        pytest.param(("original", "estimate"), id="a_column_that_the_table_lacks"),
+    ],
+)
+def test_a_ratio_of_dashes_over_zero_blocks_unless_it_names_columns_of_the_table(
+    named: tuple[str, ...],
+) -> None:
+    dashes = row("a", n("3"), n("0"), DASH, ZERO)
+    assert gate_of(replace(PERCENT, zero_bases=named), dashes) == (
+        [(Severity.BLOCK, "check_all_missing", f"{SUBJECT}:percent")],
+        False,
+    )
+
+
+@pytest.mark.parametrize("traps", [[], [Subnormal]])
+def test_the_coverage_of_a_ratio_leaves_the_decimal_context_of_its_caller_alone(
+    traps: list[type[DecimalException]],
+) -> None:
+    with localcontext(Context(prec=2, Emin=-1, flags=[], traps=traps)) as context:
+        findings, _ = gate_of(PERCENT, row("a", n("3"), ZERO, n("3.00"), ZERO))
+        assert [signal.__name__ for signal, raised in context.flags.items() if raised] == []
+    assert findings == [(Severity.BLOCK, "check_all_missing", f"{SUBJECT}:percent")]
+
+
 def test_a_difference_whose_every_result_is_a_dash_blocks() -> None:
     less = RowDifference("less", "actual", "budget", result="percent")
-    assert gate_of(less, row("a", n("3"), n("0"), DASH)) == (
+    assert gate_of(less, row("a", n("3"), n("0"), DASH, ZERO)) == (
         [(Severity.BLOCK, "check_all_missing", f"{SUBJECT}:less")],
         False,
     )

@@ -3,11 +3,12 @@ from dataclasses import replace
 
 import pytest
 from packages.datadesk.tests.core.editions import repo
-from tests.bib_statements import evidence
+from tests.bib_statements import evidence, lines_of
 from tests.supp_tables import FY2010, REVENUES, fy2010, page, parsed, report, snapshot, statements
 from tests.test_bib_fund_summary import text, word_changed
 
 from checkedtables.cells import Dash
+from checkedtables.checks.acks import Gate
 from checkedtables.table import Severity
 from checkedtables.words import Page
 from datadesk.core.checks import run
@@ -18,6 +19,7 @@ from datadesk.core.tables.catalog import TABLES, TableEntry, entry
 from datadesk.core.tables.supp_common import listed_as
 
 WATER, RESIDUAL = "I-O-1 phl_fund_water", "I-P-1 phl_fund_residual"
+WAGE_TAX_REDUCTION = "I-M-1 phl_fund_wage_tax_reduction"
 ID = "statements"
 
 
@@ -36,10 +38,7 @@ def test_each_table_passes_alone_in_every_report() -> None:
 
 
 def undivided(edition: CheckedEdition) -> list[tuple[str, str, tuple[int, ...], dict[str, str]]]:
-    """Return each table whose percents have no budget to divide by, and its original budgets.
-
-    The gate sees the final budget alone, and decision 73 speaks of every budget.
-    """
+    """Return each table whose percents have no budget to divide by, and its original budgets."""
     percent = "percent_collected"
     tables = {
         f"{table.doc_sha256[:8]}:{table.id}:{percent}": table
@@ -87,12 +86,32 @@ def listing(*instances: str, absent: str | None = None) -> ExpectedTables:
     return ExpectedTables(ID, sha, REVENUES, instances, reasons)
 
 
-def held_to(record: ExpectedTables | None, *pages: Page) -> list[tuple[str, str, int | None]]:
-    """Return the findings of a gate whose file has one record of its statements, or none."""
+def gate_of(record: ExpectedTables | None, *pages: Page) -> Gate:
+    """Return the gate of pages whose file has one record of its statements, or none."""
     records = () if record is None else (record,)
     file = RecordsFile(FY2010.stem(), (), expected_tables=records)
-    edition = fy2010([parsed(*pages)], replace(snapshot(), records=RepoRecords((file,))))
-    return [(each.code, each.subject, each.page) for each in edition.gate.findings]
+    return fy2010([parsed(*pages)], replace(snapshot(), records=RepoRecords((file,)))).gate
+
+
+def held_to(record: ExpectedTables | None, *pages: Page) -> list[tuple[str, str, int | None]]:
+    findings = gate_of(record, *pages).findings
+    return [(each.code, each.subject, each.page) for each in findings]
+
+
+def test_an_original_budget_on_page_73_blocks_though_every_sum_holds() -> None:
+    of, listed = page(73), listing(WAGE_TAX_REDUCTION)
+    assert gate_of(listed, of).findings == ()
+    budgeted = word_changed(word_changed(of, "-", "1.00"), "-", "1.00", 3)
+    (table,) = parsed(budgeted).tables
+    assert [tuple(map(text, row.cells[:4])) for row in lines_of(table)] == [
+        ("1.00", "-", "-", "-"),
+        ("1.00", "-", "-", "-"),
+    ]
+    gate = gate_of(listed, budgeted)
+    assert gate.blocking == ()
+    assert [(each.code, each.subject) for each in gate.findings] == [
+        ("check_all_missing", f"b1fa884e:{table.id}:percent_collected")
+    ]
 
 
 def unlisted(statement: str, number: int) -> tuple[str, str, int]:

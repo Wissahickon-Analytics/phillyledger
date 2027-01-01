@@ -267,13 +267,23 @@ def checks_for(era: str, period: Period) -> CheckSet:
     """Declare the sums of a statement and the two relations across each of its rows.
 
     The sums and the differences are exact and block. The percent is the actual over the final
-    budget, and its failures warn, as the old release never checked it.
+    budget, and its failures warn, as the old release never checked it. A statement whose every
+    percent is a dash blocks unless both of its budgets are zero in every row, as on FY2010 page 73
+    (decision 73).
     """
+    percent = Ratio(
+        "percent_collected",
+        "actual",
+        "final",
+        "percent",
+        severity=Severity.WARN,
+        zero_bases=("original", "final"),
+    )
     return (
         declare(TABLE, tolerance=EXACT)
         .add(ChildrenSum("sections_add_up", Kinds((_SUBTOTAL, _TOTAL)), _MONEY))
         .add(RowDifference("increase_is_actual_less_prior", "actual", "prior_actual", "increase"))
-        .add(Ratio("percent_collected", "actual", "final", "percent", severity=Severity.WARN))
+        .add(percent)
     )
 
 
