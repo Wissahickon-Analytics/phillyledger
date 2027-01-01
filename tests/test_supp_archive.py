@@ -21,13 +21,39 @@ from datadesk.shell.adapters.s3 import s3_store
 from datadesk.shell.settings import MissingSettings, load_settings
 
 EVIDENCE = REPO / "docs/evidence/step-12"
-# Where the old repo's copies print otherwise than their contents page (SUPOP-Q48 to Q50).
+# What the City prints otherwise than its contents page or its captions (SUPOP-Q48 to Q50 and
+# Q70 to Q72).
 PRINTED_SO = {
+    "supplemental:2006-06-30:none": (
+        "I-M-4 stands at page 60 and folio 55, out of step with the statement before it",
+    ),
+    "supplemental:2013-06-30:none": (
+        "page 77 prints I-N-1 and the contents page does not list it",
+        "page 79 prints I-N-2 and the contents page does not list it",
+        "page 80 prints I-N-3 and the contents page does not list it",
+        "page 82 prints I-N-4 and the contents page does not list it",
+        "the contents page lists I-Q-1 and no page prints it",
+        "the contents page lists I-Q-2 and no page prints it",
+        "the contents page lists I-Q-3 and no page prints it",
+        "the contents page lists I-Q-4 and no page prints it",
+        "I-O-1 is of phl_fund_residual on page 83 and phl_fund_water in the contents",
+        "I-O-2 is of phl_fund_residual on page 84 and phl_fund_water in the contents",
+        "I-O-2 stands at page 84 and folio 71, out of step with the statement before it",
+        "I-O-3 is of phl_fund_residual on page 85 and phl_fund_water in the contents",
+        "I-O-4 is of phl_fund_residual on page 86 and phl_fund_water in the contents",
+        "I-O-4 stands at page 86 and folio 74, out of step with the statement before it",
+        "I-P-1 is of phl_fund_aviation on page 87 and phl_fund_residual in the contents",
+        "I-P-2 is of phl_fund_aviation on page 88 and phl_fund_residual in the contents",
+        "I-P-3 is of phl_fund_aviation on page 89 and phl_fund_residual in the contents",
+        "I-P-4 is of phl_fund_aviation on page 92 and phl_fund_residual in the contents",
+        "II-A stands at page 93 and folio 85, out of step with the statement before it",
+    ),
     "supplemental:2015-06-30:none": (
         "page 82 prints page 81 again",
         "I-E-4 is of phl_fund_special_gasoline_tax on page 36 and phl_fund_county_liquid_fuels in "
         "the contents",
     ),
+    "supplemental:2019-06-30:none": ("page 82 goes on with I-O-3 and prints no captions",),
     "supplemental:2025-06-30:none": (
         "page 81 prints I-O-4 and the contents page does not list it",
     ),
@@ -274,6 +300,63 @@ def test_a_page_that_cannot_be_filed_is_a_finding(
     report: tuple[tuple[str, ...], ...], finding: str
 ) -> None:
     assert finding in statements(report)[1]
+
+
+PARKS_2012 = (
+    "City of Philadelphia Schedule I-N-1",
+    "Parks & Recreation Program Facilities Fund",
+    "Statement of Net Revenue",
+    "For the Fiscal Years Ended June 30, 2012 and 2011 (Amounts in USD)",
+    "Original Final Percent of",
+    "Budget Estimate Budget Estimate Actual Collected Actual (Decrease)",
+    "Total Net Revenue 136,000.00 136,000.00 - - - -",
+)
+AVIATION_2019 = (
+    "City of Philadelphia",
+    "Aviation Fund",
+    "Statement of Budget Agency Appropriation Activity by Major Class Schedule I-O-3",
+    "For the Fiscal Year Ended June 30, 2019",
+    "(Amounts in USD)",
+    *CLASS_COLUMNS,
+    "Police:",
+)
+AVIATION_2019_GOES_ON = (*AVIATION_2019[:5], "Totals 498,814,000.00 500,623,067.00 42,967,023.18")
+
+
+def test_the_parks_fund_of_fy2012_is_a_fund_of_the_list() -> None:
+    placed, findings = statements((PARKS_2012,))
+    assert [(each.schedule, each.fund) for each in placed] == [
+        ("I-N-1", "phl_fund_parks_recreation_programs")
+    ]
+    assert findings == ()
+
+
+def test_a_page_that_goes_on_with_no_captions_is_filed_and_reported() -> None:
+    placed, findings = statements((AVIATION_2019, AVIATION_2019_GOES_ON))
+    assert [(each.page, each.schedule, each.fund, each.table) for each in placed] == [
+        (page, "I-O-3", "phl_fund_aviation", "supplemental_agency_by_class") for page in (1, 2)
+    ]
+    assert findings == ("page 2 goes on with I-O-3 and prints no captions",)
+
+
+@pytest.mark.parametrize(
+    "before",
+    [
+        pytest.param((), id="a_first_page_with_no_captions"),
+        pytest.param((AVIATION_2019,), id="a_page_that_goes_on_with_other_captions"),
+    ],
+)
+def test_a_page_whose_captions_are_not_read_is_not_filed(
+    before: tuple[tuple[str, ...], ...],
+) -> None:
+    captions = ENCUMBRANCE_COLUMNS if before else ()
+    page = (*AVIATION_2019[:5], *captions, AVIATION_2019_GOES_ON[-1])
+    placed, findings = statements((*before, page))
+    number = len(before) + 1
+    assert number not in {each.page for each in placed}
+    assert findings == (
+        f"page {number}: the columns are not those of supplemental_agency_by_class, which I-O-3 is",
+    )
 
 
 def test_every_fund_of_the_list_but_one_is_in_the_registry() -> None:

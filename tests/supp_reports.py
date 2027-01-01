@@ -92,6 +92,7 @@ FUNDS = {
     "WAGE TAX REDUCTION FUND": "phl_fund_wage_tax_reduction",
     "ACUTE CARE HOSPITAL ASSESSMENT FUND": "phl_fund_acute_care_hospital",
     "DEMOLITION FUND": "phl_fund_demolition",
+    "PARKS & RECREATION PROGRAM FACILITIES FUND": "phl_fund_parks_recreation_programs",
     "TRANSPORTATION FUND": "phl_fund_transportation",
     "WATER FUND": "phl_fund_water",
     "WATER OPERATING FUND": "phl_fund_water",
@@ -174,7 +175,8 @@ def statements(pages: Sequence[Lines]) -> tuple[tuple[Placed, ...], tuple[str, .
 
     A statement's table is the one of its schedule, and its captions must be that table's. Its
     title decides nothing: page 52 of FY2003 prints the agency statement's title over the
-    encumbrances of Schedule I-J-4 (SUPOP-Q47). Each continued page prints the whole heading again.
+    encumbrances of Schedule I-J-4 (SUPOP-Q47). Each continued page prints the whole heading
+    again. Page 82 of FY2019 alone leaves out the captions (SUPOP-Q72), so its title must agree.
     """
     placed: list[Placed] = []
     findings: list[str] = []
@@ -209,7 +211,14 @@ def statements(pages: Sequence[Lines]) -> tuple[tuple[Placed, ...], tuple[str, .
                 continue
             table = _table_scheduled(schedule)
             captions = " ".join(lines[start + 1 : min(start + 10, end)])
-            if table is None or not all(word in captions for word in CAPTIONS[table]):
+            if (
+                placed
+                and schedule == placed[-1].schedule
+                and titled == table
+                and not any(word in captions for words in CAPTIONS.values() for word in words)
+            ):
+                findings.append(f"page {page} goes on with {schedule} and prints no captions")
+            elif table is None or not all(word in captions for word in CAPTIONS[table]):
                 findings.append(
                     f"page {page}: the columns are not those of {table}, which {schedule} is"
                 )
