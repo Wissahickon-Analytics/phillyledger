@@ -17,7 +17,7 @@ Every session reads this file first, so it stays short.
 | 9 | Monthly City and School collections | check passed; release `2026.12.31` adds both tables | `step-09/a-plan`, `step-09/b-archive`, `step-09/c-cut`, `step-09/d-city`, `step-09/e-school` | December 30, 2026, pull requests 145, 146, 147 and 148 |
 | 10 | Five tax families | check passed; release `2026.12.31.2` adds five datasets | `step-10/a-plan`, `step-10/b-archive`, `step-10/c-years`, `step-10/d-rtt`, `step-10/e-wage` | December 31, 2026, pull requests 150, 151, 152 and 153 |
 | 11 | Budget in Brief | check passed; release `2027.01.01` adds `bib_fund_statements`, the fund summaries and the revenue schedules, 103,062 rows, and changes none (`docs/evidence/step-11/release-diff.md`). The obligation history is in release `2026.12.14` (`docs/plans/bib-obligation-history.md`) | `step-11/a-plan`, `step-11/b-text`, `step-11/c-scans`, `step-11/d-cross` | January 1, 2027, pull requests 155, 156 and 157 |
-| 12 | Supplemental reports, one statement at a time | not started | | |
+| 12 | Supplemental reports, one statement at a time | in build; the plan is written, and S12-B has the source, its rules, the City's 23 files in the archive and the list of their statements | `step-12/a-plan`, `step-12/b-archive` | |
 | 13 | `watch`, the reader, first full release | not started | | |
 | 14 | QSMR, the held-out test of the kit | not started | | |
 
@@ -1111,3 +1111,10 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   S11-B and S11-C, 50 results fail in the dataset, and 16 acknowledgments cover them, one for each
   cause: three are `source_omission` and 13 `source_arithmetic`. The sum of the funds also proves
   one cell of batch 9, the 0 on line 32 of FY2012 page 58.
+- **The 23 supplemental reports are archived and listed** (January 1, 2027, S12-B). They print 1,069
+  statements that step 12 publishes, 965 operating and 104 capital, and 269 of encumbrances.
+  `docs/evidence/step-12/pages.tsv` files each page, and `eras.md` beside it has what the 12 reports
+  that the plan had not seen print otherwise. Read it before a layer of S12-D to S12-F. The files as
+  a browser saved them, the feed's body and `responses.tsv` are in
+  `/Users/nhand/DataProjects/phillyledger-held/supplemental-city`, which `datadesk fetch supplemental
+  --saved` reads.

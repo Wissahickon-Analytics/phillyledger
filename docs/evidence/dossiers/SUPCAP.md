@@ -225,7 +225,7 @@ but excluded from the readiness scope (`config/readiness.yml:20-24`;
 | Id | What happens in the document | Where the old code handles it | Kind |
 |---|---|---|---|
 | SUPCAP-Q01 | No acquirer; PDFs entered by hand or by `import-source`. Listing is the Finance document-finder feed, post 151831 | `commands/evidence.py:65-131`; audit doc:42,90-91 | inherent |
-| SUPCAP-Q02 | 12 of 22 years absent (FY06 to 09, FY11 to 14, FY16 to 19); reason unrecorded | `config/admin.yml:3-10` declares nothing | unsure: read the feed's supplemental category |
+| SUPCAP-Q02 | 12 of 22 years absent from the old repo (FY06 to 09, FY11 to 14, FY16 to 19). The feed's supplemental category, read at step 12, lists every year from FY2003 to FY2025 | `config/admin.yml:3-10` declares nothing | artifact |
 | SUPCAP-Q03 | Fiscal year taken from file name FY24.pdf; printed "For the Fiscal Year Ended June 30, YYYY" never checked | `documents.py:150-155` | artifact: identity from paths |
 | SUPCAP-Q04 | Next edition posts about 14 months after year end; FY2025 is 123 pages | audit doc:42,61-62 | inherent |
 | SUPCAP-Q05 | PDF page = printed folio + 8 or 9; folio prints as "- N -" | `page_types.yml:766` | inherent |
@@ -235,9 +235,9 @@ but excluded from the readiness scope (`config/readiness.yml:20-24`;
 | SUPCAP-Q09 | Cover, contents and note pages carry no title | `page_types.yml:723` | inherent |
 | SUPCAP-Q10 | Older reports stack several statements on one page | `page_types.yml:771-786` | unsure: whether any capital page stacks |
 | SUPCAP-Q11 | Two header layouts: caps with units and schedule on one line, then title case with units beside the period | `page_types.yml:730-737`; tests 838-881 | inherent |
-| SUPCAP-Q12 | Capital statements print no fund banner | `page_types.yml:798-812` | inherent |
+| SUPCAP-Q12 | Capital statements print a fund banner over the title: "Capital Projects Funds", "Capital Improvement Fund" or "Funds", or "Industrial and Commercial Development Fund". The old code read none | `page_types.yml:798-812` | inherent |
 | SUPCAP-Q13 | Capital summary pages lose or lack unit context; table published unitless | `semantics.yml:808-839`; `tests/test_semantics.py:1926-1931` | unsure: render a late summary page header |
-| SUPCAP-Q14 | Activity gains a leading numeric column in a later era | `semantics.yml:700-702`; yml:14 vs `CASES.md:28` | inherent; era boundary unknown |
+| SUPCAP-Q14 | Activity has a leading numeric column, the project number, in FY2011 to FY2016 alone. It is on every page of the Capital Projects Funds and never on the Industrial and Commercial Development Fund's. Its last letter is lower case to FY2013 (`13048a`) and a capital from FY2014 (`14053A`). Where a long label runs into it, the two print as one word, `Enchancement-FY1011026a` (FY2011 page 92, FY2012 pages 96 and 102, FY2013 pages 94 and 100). | `semantics.yml:700-702`; yml:14 vs `CASES.md:28` | inherent |
 | SUPCAP-Q15 | Roles mapped from the right edge, leading columns left unknown | `semantics.yml:712-731,777,816` | artifact: no per-era column declaration |
 | SUPCAP-Q16 | Sparse page detects one fewer column; fragments re-binned onto densest page | `semantics.yml:703-706,711`; `stitching_stage.py:579-580`; `tables/stitching.py:917` | artifact: whitespace column detection |
 | SUPCAP-Q17 | Two value-less banners (agency, category) sit between money rows | yml:911-915,961; `parsers/geometric_backend.py:1025-1027` | artifact of region detection; the stacked banners are inherent |
@@ -252,7 +252,7 @@ but excluded from the readiness scope (`config/readiness.yml:20-24`;
 | SUPCAP-Q26 | Same project in several fiscal-year rows; sums can coincide | `tables/implicit_subtotals.py:219-248` | unsure: whether this family caused the guard |
 | SUPCAP-Q27 | Project year in a label is not the report year | `CASES.md:27` | inherent |
 | SUPCAP-Q28 | Dash means blank, not zero | `CASES.md:27,44` | inherent |
-| SUPCAP-Q29 | Summary subtotal excludes the reporting-year row | yml:8-9; `tables/reconciliation_periods.py:73-198`; `tables/reconcile.py:281-298` | inherent |
+| SUPCAP-Q29 | Summary subtotal of the Capital Projects Funds excludes the reporting-year row in FY2006, FY2016 and FY2020 to FY2024. FY2006 merges 4,611,191.58 in its year, and the subtotal leaves that out too. The six others print a dash for it, so their merged column adds up either way. The other 16 reports add every year | yml:8-9; `tables/reconciliation_periods.py:73-198`; `tables/reconcile.py:281-298` | inherent |
 | SUPCAP-Q30 | Reporting year read from a header date "6-30-21" | `tables/reconciliation_periods.py:25-61` | inherent |
 | SUPCAP-Q31 | Budget year prints as both label and numeric cell | `tables/reconciliation_periods.py:64-70`; `tables/reconciliation_columns.py:225-263` | inherent |
 | SUPCAP-Q32 | Summary subtotal may carry no printed label; old code synthesizes "Subtotal <section>" | `tables/reconciliation_periods.py:176-191`; `tests/test_reporting_period_subtotals.py:39` | unsure: render FY23 p93 |
@@ -267,6 +267,13 @@ but excluded from the readiness scope (`config/readiness.yml:20-24`;
 | SUPCAP-Q41 | Capital tables published but outside the readiness scope | `config/readiness.yml:20-24` | unsure: run declared checks on all 10 editions |
 | SUPCAP-Q42 | Report also holds three statement types never published: encumbrances by agency, summary encumbrances, non-budgeted obligations NOTE | `semantics.yml:3973-3986`; `page_types.yml:699-713,791` | inherent: pages must be recognized and skipped |
 | SUPCAP-Q43 | Text layer present (geometric backend) in every cited edition; no Textract or LLM config | `CASES.md:27-28,44-45`; `trace_cases.py:21`; yml:433 | inherent for FY04, FY10, FY20, FY21, FY23; unsure for the rest |
+| SUPCAP-Q44 | The activity title of FY2022, pages 88 to 98, is "STATEMENT OF 2021 CAPITAL BUDGET ACTIVITY", over "FOR THE FISCAL YEAR ENDED JUNE 30, 2022" | none | inherent |
+| SUPCAP-Q45 | The cover prints "Fiscal Year Ended June 30, <YYYY>". Its words split the year in FY2015 and FY2021 to FY2025 ("201 5", "20 21"), and pdfplumber's text of the page gives it whole on all 11 held covers | none | inherent |
+| SUPCAP-Q46 | A capital statement can name the year before. FY2007 page 103 is titled "Statement of 2006 Capital Budget Activity", over a period line of 2007. The encumbrances of FY2012 page 95 are captioned 6-30-2011, and two columns of FY2016 page 110 are captioned 6/30/2015. | none | inherent |
+| SUPCAP-Q47 | Stray marks stand on lines of values. FY2014 page 93, the capital summary, prints two commas after each of the five values of the line that adds the Capital Projects Funds. One subtotal of prior years' activity prints a dash between its merged amount and its ending balance, on FY2007 page 85, FY2008 page 107, FY2009 page 114, FY2010 page 120, FY2011 page 115 and FY2012 page 119. Each of the six rows adds up without it. | none | inherent |
+| SUPCAP-Q48 | The merged column of prior years' activity is subtracted from the beginning balance in every report to FY2014 and again in FY2019, and added in FY2015 to FY2018 and from FY2020. The capital summary turns its sign once, from FY2015. | none | inherent |
+| SUPCAP-Q49 | Totals of prior years' activity in FY2017 (pages 96, 99, 104 and 106) and FY2018 (pages 94 to 96, 101, 103 and 105) print an ending balance that their own row does not give. On FY2017 pages 96 and 99 and FY2018 pages 94 and 95 a project row prints a blank or a dash for its ending balance, 5,956,012.52 on FY2017 page 96, and the totals leave it out. The next report prints each such balance as its beginning. The cause on the other pages is not found. | none | inherent |
+| SUPCAP-Q50 | FY2014 page 103, the row of 2013 that begins with 45,131.84, and page 109, the row of 2009 that begins with 969,119.39, print each word twice in the same place. | none | inherent |
 
 ## 10. Old code that serves this family
 

@@ -420,8 +420,7 @@ RTT-Q40	checkedtables.columns.NumberFormat	PercentSign.OPTIONAL where the sign m
 RTT-Q41	datadesk.core.tables.rtt.measures	Window and year basis per table: calendar for month, quarter and calendar year; fiscal for FYTD and fiscal year.
 RTT-Q48	datadesk.core.vintage.select_canonical	CURRENT_COLUMN policy per window; 2020 quarters are not derived.
 RTT-Q49	datadesk.core.checks.series.cross_edition_checks	Not declared until a cross-family check is wanted; listed as an open question.
-SUPCAP-Q01	DATA:SourceCatalog	Supplemental source in the document-finder feed plus a manual import command that writes the same index line.
-SUPCAP-Q02	datadesk.core.watch.plan_watch	Absent years are gaps; finding them is decision 4.
+SUPCAP-Q01	DATA:SourceCatalog	The source `supplemental` of the document-finder feed, which lists all 23 reports (S12-B).
 SUPCAP-Q04	DATA:SourceCatalog	Expected cadence and lag declared so the gap report does not fire early.
 SUPCAP-Q05	checkedtables.pages.slice_body	Folio "- N -" dropped; release cites the PDF page and keeps the printed folio as text.
 SUPCAP-Q06	datadesk.core.tables.supp_common.split_statements	Statement title is the page type.
@@ -429,7 +428,7 @@ SUPCAP-Q07	datadesk.core.tables.supp_common.split_statements	Title regexes for e
 SUPCAP-Q09	datadesk.core.tables.supp_common.split_statements	Untitled pages belong to no statement unless they continue one with the same title.
 SUPCAP-Q10	datadesk.core.tables.supp_common.split_statements	Every title starts a zone, so stacked statements stay apart.
 SUPCAP-Q11	datadesk.core.tables.supp_common.split_statements	Header block read from the lines above the column captions in either layout.
-SUPCAP-Q12	datadesk.core.tables.supp_capital.parse	Capital statements take fund context from the title, not a banner.
+SUPCAP-Q12	datadesk.core.tables.supp_capital.parse	The banner over the title names the fund. The summary holds both funds, so it has none of its own.
 SUPCAP-Q13	DATA:MeasureSpec	The unit is declared per column; a page without unit text still publishes the declared unit.
 SUPCAP-Q14	checkedtables.columns.choose_era	Two activity eras, with and without the leading column.
 SUPCAP-Q20	checkedtables.grammar.read_grammar	Reprinted category banner sets the same slot value; one subtotal closes it.
@@ -451,6 +450,13 @@ SUPCAP-Q35	DATA:Acknowledgment	Pinned.
 SUPCAP-Q41	datadesk.core.tables.catalog.TABLES	The three capital tables are TABLES entries like any other.
 SUPCAP-Q42	datadesk.core.tables.supp_common.split_statements	Unpublished statement titles are recognised and skipped.
 SUPCAP-Q43	DATA:WordSourcePlan	Text layer declared for the family.
+SUPCAP-Q44	datadesk.core.tables.supp_common.split_statements	The title takes any year or none, and the period is the edition's.
+SUPCAP-Q45	datadesk.core.fetch.supplemental_period	Reads the text of page 1, which gives the year whole on each of the 11 held covers (S12-B).
+SUPCAP-Q46	DATA:EditionNote	The report's own year is published, and a note names the page (clause P6 of the plan).
+SUPCAP-Q47	datadesk.core.tables.supp_capital.parse	A comma with no digit beside it is no value, and neither is a dash beside an amount of the same column.
+SUPCAP-Q48	datadesk.core.tables.supp_capital.parse	The sign of each table is declared for the years that print it.
+SUPCAP-Q49	DATA:Acknowledgment	Each is a printed total or balance that its row does not give.
+SUPCAP-Q50	datadesk.core.tables.common.dedupe_overprint	A word printed twice in one place is one word.
 SUPOP-Q01	datadesk.core.tables.supp_common.split_statements	Title is the table identifier.
 SUPOP-Q02	datadesk.core.tables.supp_common.split_statements	Title variants in the regex.
 SUPOP-Q03	datadesk.core.tables.supp_common.split_statements	Every statement title, its own included, starts a zone, so stacked statements stay apart.
@@ -485,12 +491,27 @@ SUPOP-Q34	DATA:Registry	Fund alias with the misspelling, scoped to the supplemen
 SUPOP-Q35	checkedtables.pages.slice_body	Footer and repeated header lines dropped by pattern.
 SUPOP-Q36	DATA:MeasureSpec	Prior Year Actual has value_year offset -1.
 SUPOP-Q37	checkedtables.pages.slice_body	Release cites the PDF page; printed folio kept as text.
-SUPOP-Q38	DATA:SourceCatalog	Expected editions declared; gaps reported, not failed.
 SUPOP-Q39	DATA:Registry	Dated names and table-scoped aliases.
 SUPOP-Q40	datadesk.core.tables.supp_common.link_departments	Unknown agencies are WARN with entity_status unknown.
 SUPOP-Q44	datadesk.core.tables.supp_common.split_statements	No bridging; stacked pages are zoned by title.
 SUPOP-Q45	datadesk.core.measures.MeasureSpec	Percent of Obligations gets a declared measure or is withheld by DatasetSpec.
 SUPOP-Q46	NOT_HANDLED	Comparison with budget books is budget detail work and stays in gov-budget-data.
+SUPOP-Q47	datadesk.core.tables.supp_common.split_statements	A statement takes its table from its schedule, whose columns it must print, and never from a title that disagrees. `tests/supp_reports.py` lists the statements by the same rule (S12-B).
+SUPOP-Q48	datadesk.core.tables.supp_common.split_statements	The encumbrance statements are recognised and skipped (SUPCAP-Q42).
+SUPOP-Q49	datadesk.core.tables.supp_common.split_statements	A page that repeats another is read once. `tests/supp_reports.py` reports it (S12-B).
+SUPOP-Q50	datadesk.core.tables.supp_common.split_statements	The schedule is read from the statement's own page, and this encumbrance statement is not published. `tests/supp_reports.py` reads the split words of the contents page (S12-B).
+SUPOP-Q51	DATA:Registry	The banner names the fund, phl_fund_budget_stabilization, as `tests/supp_reports.py` files it (S12-B).
+SUPOP-Q70	datadesk.core.tables.supp_common.split_statements	A statement is found by its own page, never by the contents page. `tests/supp_reports.py` reports the folio (S12-B).
+SUPOP-Q71	datadesk.core.tables.supp_common.split_statements	The schedule is read from the statement's own page, and the banner names the fund. `tests/supp_reports.py` reports each letter that differs (S12-B).
+SUPOP-Q72	datadesk.core.tables.supp_activity.parse	The page is bound by the columns of page 81. `tests/supp_reports.py` files such a page only under its statement's own title and reports it (S12-B).
+SUPOP-Q73	DATA:EditionNote	The statement's own period line gives the years, and a note names the page (clause P6 of the plan).
+SUPOP-Q74	datadesk.core.tables.supp_revenues.parse	The two budget columns are read in the order of every other page.
+SUPOP-Q75	DATA:Era	An era of six columns, with expenditures not printed and never worked out.
+SUPOP-Q76	datadesk.core.tables.supp_activity.parse	Each amount is bound by its right edge, and a dash beside an amount of the same column is no value.
+SUPOP-Q77	checkedtables.lex.lex_cell	Call 5 of the plan reads the glyph as a minus where it touches a number in a value cell (S12-D).
+SUPOP-Q78	DATA:EditionNote	The report's own year is published, and a note names the page (clause P6 of the plan).
+SUPOP-Q79	DATA:EditionNote	The row adds up as printed, so no check of the plan fails on it. A note names page 42 and Exhibit I-B, which print the other number.
+SUPOP-Q80	checkedtables.lex.lex_cell	The pieces join into one well-formed amount, as those of FY2025 page 11 do (call 6 of the plan, S12-E).
 VAL-Q02	DATA:WordSourcePlan	Declared source per page; no arithmetic choice of a source.
 VAL-Q03	DATA:WordSourcePlan	OCR source or reviewed unreadable cells for the two overprinted editions.
 VAL-Q05	datadesk.core.tables.qcmr_cash.split_grids	Caption regex tolerates the cid glyph.

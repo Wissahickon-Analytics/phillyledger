@@ -181,8 +181,23 @@ def test_the_catalog_loads_with_the_four_sources_of_steps_3_to_9() -> None:
     )
 
 
+def test_the_catalog_s_last_source_is_the_supplemental_reports_of_the_same_feed() -> None:
+    assert catalog().entries[9:] == (
+        SourceEntry(
+            id="supplemental",
+            series="supplemental",
+            shape=ListingShape.DOCUMENT_FINDER,
+            listing_url="https://api.phila.gov/phila/document-finder/v1/151831",
+            category="Supplemental Report of Revenues and Obligations",
+            first_period_end=date(2003, 6, 30),
+        ),
+    )
+
+
 def test_the_five_tax_sources_read_the_29_listing_pages() -> None:
-    pages = {source.id: source.listing_urls(date(2026, 12, 30)) for source in catalog().entries[4:]}
+    pages = {
+        source.id: source.listing_urls(date(2026, 12, 30)) for source in catalog().entries[4:9]
+    }
     assert {source: len(urls) for source, urls in pages.items()} == {
         "wage_industry": 13,
         "rtt": 13,
