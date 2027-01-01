@@ -100,6 +100,7 @@ from phillyledger.manifest import BlockedEdition, ReleaseId, WithheldCells
 
 PAGE = "batch_2.md"
 P1, BIB, CASH = "qcmr_positions", "bib_obligation_history", "qcmr_cash"
+SUPPLEMENTAL = "supplemental_operating"
 PUBLISHED = (P1, BIB)
 NEW = (CASH, OBLIGATIONS, PERSONAL_SERVICES)
 ARCHIVED_EDITIONS = Counter(
@@ -337,10 +338,13 @@ def cells_of_the_statement_pages() -> Counter[tuple[str, str]]:
 @pytest.mark.enable_socket
 def test_every_edition_of_every_dataset_releases() -> None:
     every = {(each.dataset, each.version.edition.id()) for each in check_all([], repo())}
-    assert len(every) == 343 + ARCHIVED_EDITIONS.total() + 19
+    # Its reports are released once S12-E reads the last of its six tables.
+    waiting = {gate for gate in every if gate[0] == SUPPLEMENTAL}
+    assert len(waiting) == 23
+    assert len(every - waiting) == 343 + ARCHIVED_EDITIONS.total() + 19
     read = (edition for series in ARCHIVED_EDITIONS for edition in archived(series).values())
     checked = (*held_corpus(), *read, *every_book().values())
-    assert sorted(gates(checked)) == sorted(every)
+    assert sorted(gates(checked)) == sorted(every - waiting)
     assert Counter(d for (d, _), passes in gates(checked).items() if passes) == {
         P1: 79,
         BIB: 19,
