@@ -9,8 +9,9 @@ measures them again with the parser. Pages are PDF pages.
 ## The published statements
 
 A statement is one schedule of one fund, however many pages it takes. The 1,069 fill 2,227 lines of
-`pages.tsv`, one for each page they stand on. The 269 encumbrance statements (Exhibit I-C and the `-4`
-schedules) are in the file and not in this table.
+`pages.tsv`, one for each page they stand on. The 269 encumbrance statements are in the file and not in
+this table. They are Exhibit I-C, the General Fund's Schedule I-D-5 and the `-4` schedule of each
+other operating fund. The schedules I-D-4, II-A-2 and II-A-4 are published tables.
 
 | Report | I-A | by source | net revenue | I-B | fund by class | agency by class | II-A | capital activity | prior years | all |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
