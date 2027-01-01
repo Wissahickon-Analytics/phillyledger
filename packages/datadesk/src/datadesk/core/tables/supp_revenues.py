@@ -14,6 +14,7 @@ from datetime import date
 from decimal import Decimal
 from re import compile
 from types import MappingProxyType
+from typing import assert_never
 
 from checkedtables.assemble import assemble
 from checkedtables.checks.dsl import (
@@ -244,10 +245,10 @@ _MEANINGS: Mapping[str, Meaning] = MappingProxyType(
 
 
 def measures(era: Era, scope: Scope) -> MeasureSet:
-    """Describe the six columns of a statement, each a flow of a fiscal year, in dollars.
+    """Describe the six columns of a statement, each a flow of a fiscal year.
 
-    The increase is the change of the actual from the year before, dated at the later year
-    (decision 28).
+    Each is in dollars but the percent. The increase is the change of the actual from the year
+    before, dated at the later year (decision 28).
     """
     return MeasureSet(
         tuple(
@@ -439,9 +440,13 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
     for statement in statements:
         result = _read(statement)
         findings += result.findings
-        if isinstance(result, Failed):
-            return Failed(tuple(sorted(findings)))
-        tables += result.tables
-        cuts += result.cuts
-        used |= result.used
+        match result:
+            case Parsed():
+                tables += result.tables
+                cuts += result.cuts
+                used |= result.used
+            case Failed():
+                return Failed(tuple(sorted(findings)))
+            case _:
+                assert_never(result)
     return Parsed(tuple(tables), tuple(cuts), tuple(sorted(findings)), used)

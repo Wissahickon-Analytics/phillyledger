@@ -383,8 +383,8 @@ Inputs: the edition PDF (text layer), its fiscal year, and the declared statemen
    Drop footer and repeated header lines. Normalize hyphen variants in labels.
 5. Classify rows by label shape: colon banner, "Subtotal X:", "Sub-Total", "Total ...",
    "Totals", plain item. Track category and department sections, including repeats across pages.
-6. Parse values: dollars and cents, parentheses negative, dash as null, percent as its own
-   field.
+6. Parse values: dollars and cents, parentheses negative, a dash as zero in a money column and as no
+   value in a percent column (SUPOP-Q24), percent as its own field.
 7. Declare checks per table:
    - item rows sum to their section subtotal; subtotals to category totals; totals to the grand row;
    - Encumbrances + Expenditures = Total Obligations; Total Obligations + Unencumbered = Final;
