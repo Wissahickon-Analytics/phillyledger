@@ -6772,11 +6772,12 @@ that passed in every edition. The owner promotes one by changing its severity in
    result on a table is `MISSING_OPERAND` gives BLOCK `check_all_missing` (changed after the Codex
    review: evidence that disappears must not pass). It is WARN in one case, whatever the check's
    severity: the check is a `Ratio`, and each row it selects but a heading prints a dash for it over
-   a denominator of zero. A blank budget blocks, also in a row that gives no result. FY2010 page 73 of the supplemental report prints a dash for every budget and
-   every percent, so nothing has disappeared there (decision 73). A TOTAL or SUBTOTAL row with an
-   Amount and no child other than itself gives BLOCK `total_without_parts` (change 2). The exception
-   is a row that a declared `ColumnSum` in scope names as its total, or that a `CellsEqual` names
-   among its left cells. This closes the silent loss of MSCH-Q14.
+   a denominator of zero. A blank budget blocks, also in a row that gives no result. FY2010 page 73
+   of the supplemental report prints a dash for every budget and every percent, so nothing has
+   disappeared there (decision 73). A TOTAL or SUBTOTAL row with an Amount and no child other than
+   itself gives BLOCK `total_without_parts` (change 2). The exception is a row that a declared
+   `ColumnSum` in scope names as its total, or that a `CellsEqual` names among its left cells. This
+   closes the silent loss of MSCH-Q14.
 8. The engine reads `Table` values only. It cannot import words, lines or the lexer, and it
    never writes to a cell.
 
