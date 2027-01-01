@@ -1,7 +1,7 @@
 # What the release of step 11 adds
 
 The dry run of `datadesk release 2027.01.01` on top of release `2026.12.31.2`, on January 1, 2027,
-at `486a1fa8`. The diff's sha is
+at `6c9cb0bc`. The diff's sha is
 `46decdd5050975629e5c7e6ea7169fad626f45a6c7f201cfd1586df8127d70fe`.
 
 It adds one dataset, `bib_fund_statements`: 103,062 rows of 19 adopted books, 52,224 of the fund
@@ -51,7 +51,7 @@ the uncertain note gives of the panel's own batches, which batch 9 moves from 26
 
 | Proof | Rows |
 | --- | --- |
-| `arithmetic` | 65,875 |
-| `ocr_arithmetic` | 18,738 |
+| `arithmetic` | 61,844 |
+| `ocr_arithmetic` | 22,769 |
 | `unchecked` | 17,984 |
 | `acknowledged` | 465 |
