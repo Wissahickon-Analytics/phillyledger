@@ -1558,6 +1558,7 @@ class RecordsFile:                   # one file data/records/<series>/<stem>.tom
     readings: tuple[CellReading, ...] = ()    # [[reading]], [[correction]] and [[untested]]
     glyph_names: tuple[GlyphNames, ...] = ()
     dash_rules: tuple[DashRuleRecord, ...] = ()       # step 9, S9-C
+    expected_tables: tuple[ExpectedTables, ...] = ()  # step 12, S12-C (section 18.3)
 
 
 @dataclass(frozen=True, slots=True)
@@ -1573,10 +1574,11 @@ class EditionRecords:
     table_pages: tuple[TablePages, ...]
     glyph_names: tuple[GlyphNames, ...] = ()
     dash_rules: tuple[DashRuleRecord, ...] = ()
+    expected_tables: tuple[ExpectedTables, ...] = ()
 
     def of_tables(self, tables: frozenset[str]) -> "EditionRecords": ...
         # the word sources and the glyph names, which hold for the whole file, and the table
-        # pages, notes, readings and dash rules of these tables (step 8, S8-A)
+        # pages, notes, readings, dash rules and lists of statements of these tables (step 8, S8-A)
 
 
 @dataclass(frozen=True, slots=True)
@@ -1592,10 +1594,10 @@ Decision 36 adds `[[correction]]`, whose `CorrectedReading`s join the readings, 
 adds `[[untested]]`, whose `UntestedReading`s join them. Decision 52 adds `[[panel]]`, whose
 `PanelReading`s join them too.
 The report of September 30, 2026 adds `[[glyph_names]]`, and step 9 (S9-C) `[[dash_rule]]`, which
-omits `rows` when it holds for every row of its table.
+omits `rows` when it holds for every row of its table. Step 12 (S12-C) adds `[[expected_tables]]`.
 From step 8 (S8-A) one file may print several tables, so `[[table_pages]]`, `[[note]]`,
-`[[reading]]`, `[[correction]]`, `[[untested]]`, `[[panel]]` and `[[dash_rule]]` each name their
-table in `table`.
+`[[reading]]`, `[[correction]]`, `[[untested]]`, `[[panel]]`, `[[dash_rule]]` and
+`[[expected_tables]]` each name their table in `table`.
 A `[[word_source]]` and a `[[glyph_names]]` name none, since the file is read once for all its
 tables.
 Each other kind of record joins them with its reader, at the pull request that writes the
@@ -2024,6 +2026,9 @@ class TableEntry:
     series_id: Callable[[TableId], TableId] | None = None
         # step 10 (S10-C): the table's lines across editions, for a table whose instance holds
         # its year, or that takes another name in another form; None where the id names them
+    listed_as: Callable[[Table, CutPages], str] | None = None
+        # step 12 (S12-C): a parsed table as an ExpectedTables record lists it (section 18.3),
+        # for a table whose statements a record lists; None for every other
 
 
 TABLES: tuple[TableEntry, ...] = (
@@ -3420,8 +3425,9 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex,
     # a key that is no page, a turn that Turn does not hold and what TablePages refuses. S11-C adds
     # pages and render, and refuses as records_bad_value a render that is no Renderer. S9-C reads
     # [[dash_rule]]: a meaning that is no DashMeaning, a row that is no RowKey and a blank id are
-    # records_bad_value, and an empty list of columns or of rows is records_wrong_type. Later kinds
-    # add their own refusals
+    # records_bad_value, and an empty list of columns or of rows is records_wrong_type. S12-C reads
+    # [[expected_tables]], whose absent is a TOML table from a statement to its reason, and refuses
+    # as records_bad_value what ExpectedTables refuses. Later kinds add their own refusals
 
 
 # datadesk/shell/loaders/acks.py: in the shell (section 4), and listed here beside its values
@@ -3454,8 +3460,8 @@ def ocr_source(records: EditionRecords) -> WordSourcePlan | None: ...
     # source of another form changes no word job, so it stays an unused_record (step 7, S7-D)
 def unused_records(records: EditionRecords, used: frozenset[str]) -> tuple[Finding, ...]: ...
     # a BLOCK unused_record finding, with the subject "<sha8>:<record id>", for each word
-    # source, table pages record, note, reading, correction and glyph names whose id is not in
-    # used
+    # source, table pages record, note, reading, correction, glyph names, dash rule and list of
+    # statements whose id is not in used
 def drop_noted_lines(lines: Sequence[Line], notes: Sequence[EditionNote],
                      page: int) -> tuple[tuple[Line, ...], frozenset[str]]: ...
     # removes the one line whose whole text is a DROP_LINE note's printed text on that page, and
@@ -3875,7 +3881,9 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     # a Failed or empty parse never passes, whatever file its own findings name. Where the
     # table's entry gives printed_on, no_table is instead one finding for each page whose title
     # names the table and that no parsed table holds, so a file with no such page passes
-    # without the table (step 10, S10-C). The gate
+    # without the table (step 10, S10-C). Where the table's entry gives listed_as, the tables of a
+    # Parsed result are held to the ExpectedTables of the file, as section 18.3 says, and such a
+    # record counts as used (step 12, S12-C). The gate
     # matches the acknowledgments of each AcksFile of repo.acks whose dataset and stem are the
     # edition's, and none other, so an acknowledgment of a Failed parse is unused and stops it
     # (S7-G). A check set that names no table of the edition, and holds a check other than a
@@ -5708,6 +5716,9 @@ def statement_lines(raws: Sequence[RawRow], statement: Statement, category: str
 def lift_subtotal_labels(raws: Sequence[RawRow]) -> tuple[RawRow, ...]: ...
     # S12-D: a "Sub-Total" word group printed right of an item label on the same baseline moves to
     # the next row when that row has values and no label (SUPOP-Q18). No page of FY2010 needs it
+def listed_as(table: Table, cut: CutPages) -> str: ...
+    # a statement as an ExpectedTables record lists it, "I-D-2 phl_fund_general": the schedule over
+    # its first page, which the cut holds and the table does not, and its fund
 
 
 # datadesk/core/tables/common.py (BH-C: the first table to use it is no supplemental one)
@@ -5762,8 +5773,10 @@ What the module shows:
   its department's, and over another category or the grand total it is its category's.
 - **No bold rule.** The bold lines of FY2010 Water are its banner and its three category headings,
   which hold no value and stand above their rows (SUPOP-Q21), so the one grammar reads it. Each of
-  its sections adds up in four columns. Two printed increases are wrong by 1,427.00, and three
-  checks fail on them.
+  its sections adds up in four columns. Two printed increases miss by 1,427.00, and three checks
+  fail on them.
+- **Ten printed increases of FY2010 miss a sum**, eight of the General Fund and two of Water. Twelve
+  checks fail on them, and four acknowledgments cover the twelve, one for each cause.
 - **A name that the registry lacks blocks.** A department is a part of its rows' keys here, and a
   key made of a spelling would start a new series at the next one.
 - A Sub-Total printed as a dash under valued sources needs a `[[dash_rule]]` of no value, and is
@@ -7499,7 +7512,8 @@ lines counted the same way: `cells.py` 52 lines, `lex.py` 277, `records.py` 278,
 185, `core/records.py` 236, `core/checks/run.py` 447, `core/release/proof.py` 69,
 `core/release/plan.py` 347, `shell/loaders/records.py` 291 and `shell/report.py` 261. As the third
 pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.py` 556,
-`core/release/plan.py` 443 and `shell/loaders/records.py` 320.
+`core/release/plan.py` 443 and `shell/loaders/records.py` 320. As the lists of statements of step 12
+landed, `core/records.py` holds 518, `core/checks/run.py` 711 and `shell/loaders/records.py` 438.
 
 ### 12.1 `packages/checkedtables` (on PyPI)
 
@@ -7612,7 +7626,7 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `core/tables/bib_fund_summary.py` | operating fund summary | 100 |
 | `core/tables/bib_revenue_schedule.py` | revenue schedules, `grammar_for`, `SCAN_SUB_BANNERS`, `schedule_lines`, `recap_checks` | 140 |
 | `core/tables/bib_cross.py` | cross-table checks (section 5.4) | 60 |
-| `core/tables/supp_common.py` | `Statement`, `split_statements`, `statement_id`, `statement_body`, `caption_findings`, `statement_lines`, `lift_subtotal_labels` | 180 |
+| `core/tables/supp_common.py` | `Statement`, `split_statements`, `statement_id`, `statement_body`, `caption_findings`, `statement_lines`, `lift_subtotal_labels`, `listed_as` | 180 |
 | `core/tables/supp_activity.py` | agency by class, fund by class | 120 |
 | `core/tables/supp_revenues.py` | Statement of Net Revenues (section 5.2) | 125 |
 | `core/tables/supp_by_source.py` | revenues by major source | 90 |
@@ -9264,7 +9278,7 @@ citations at the old repo's head (two cash line numbers had drifted; the facts h
 | An acknowledgment matched on residual alone survives a different error with the same residual | `ExpectedFailure.operands` pins each operand's row key, column and signed printed value; no coordinates | 2.1 |
 | A check whose every result is `MISSING_OPERAND` only warned | It blocks | 8.2 |
 | A cell in a passing check and a covered failure met two proof definitions | `acknowledged` wins | 8.3 |
-| A whole fund statement can vanish without an arithmetic failure | `ExpectedTables` records list the table instances each edition should hold, from its contents page; a missing one blocks unless a record gives the reason | 18.3 |
+| A whole fund statement can vanish without an arithmetic failure | `ExpectedTables` records list the statements each file holds; a missing one blocks unless its record gives the reason, and one that no record lists blocks too | 18.3 |
 | `latest.json` was written with no precondition, so a slower run could undo a newer release | `ObjectStore.put` takes `CreateOnly` or `IfMatch(etag)`; the pointer moves only against the etag read at planning; immutable objects are create-only and a conflict verifies the existing bytes. The old repo already did this (`release_s3.py:513-524`) | 4, 4.5 |
 | One edition needing OCR stopped every release | That edition is withheld and the rest release | 4.5 |
 | Withholding carried a known-wrong published value forward | A `Withdrawal` record removes named rows, stops the carry-forward and points to a correction | 4.5, 18.3 |
@@ -9305,12 +9319,16 @@ citations at the old repo's head (two cash line numbers had drifted; the facts h
 ```python
 # datadesk/core/records.py (added)
 @dataclass(frozen=True, slots=True)
-class ExpectedTables:
+class ExpectedTables:                # one [[expected_tables]] (step 12, S12-C)
     id: str
     doc_sha256: Sha256
     table: str
-    instances: tuple[str, ...]       # TableId instance strings the contents page lists
-    absent: tuple[tuple[str, str], ...] = ()   # (instance, reason) for listed tables not printed
+    instances: tuple[str, ...]       # each statement that the contents page lists or a page
+                                     # prints, as TableEntry.listed_as names it
+    absent: tuple[tuple[str, str], ...] = ()   # (instance, reason) for each of instances that
+                                     # the contents page lists and no page prints
+                                     # the constructor refuses an instance listed twice, an absent
+                                     # one that is not listed, and a blank reason
 
 
 @dataclass(frozen=True, slots=True)
@@ -9342,9 +9360,17 @@ def recompute_figures(figures: Sequence[ArticleFigure], rows: Sequence[ReleaseRo
 ```
 
 `ExpectedTables` matters for open families: the supplemental report, Budget in Brief schedules,
-and later the QSMR. A closed table already blocks on a missing required row. A CI test recomputes
-every `ArticleFigure` from its pinned release; a correction is rehearsed once before the first public release by
-withdrawing a figure in a test release.
+and later the QSMR. A closed table already blocks on a missing required row. From step 12 (S12-C)
+`check_all` holds the tables of a `Parsed` result to the records of its file, for a table whose
+`TableEntry` gives `listed_as`. A statement that a record lists and no table is gives the BLOCK
+finding `statement_missing`, unless the record says why it is absent. A table that no record lists,
+that one says is absent, or that is the same statement as an earlier table gives the BLOCK finding
+`statement_unlisted` on its first page. The subject of both is `"<sha8>:<table>:<statement>"`. So a
+report with no record blocks on each statement it parses. `supplemental_revenues` is the first table
+to give `listed_as`. The Budget in Brief has no such list yet (`docs/followups.md`).
+
+A CI test recomputes every `ArticleFigure` from its pinned release; a correction is rehearsed once
+before the first public release by withdrawing a figure in a test release.
 
 ### 18.4 Built where first needed
 

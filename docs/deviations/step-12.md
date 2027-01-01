@@ -69,3 +69,23 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   value, from the old repo and not from a page. On the 14 statements of FY2010, 518 of 520 sums hold
   exactly, and 168 of those add a dash as zero.
   `test_a_dash_is_zero_in_a_money_column_and_no_value_in_the_percent`. Section 5.2.
+- **The gate holds a file to the statements its record lists** (January 1, 2027, S12-C). Design
+  section 18.3 gave `ExpectedTables` the instances of the contents page, and the plan names each by
+  its schedule and fund. A `Table` holds no schedule, so `TableEntry.listed_as` takes the table and
+  its cut, whose header prints it. `instances` also lists a statement that a page prints and the
+  contents page leaves out, as in FY2025 (SUPOP-Q50). A table that is the same statement as an
+  earlier one blocks as unlisted. No finding named it before.
+  `test_a_missing_statement_and_an_unlisted_one_block`, `test_a_statement_read_twice_is_listed_once`
+  and `test_no_released_table_is_listed`. Sections 2.2, 3.2, 5.2 and 18.3.
+- **Four acknowledgments cover the twelve failures of FY2010** (January 1, 2027, S12-C, a choice of
+  the run). Each names one cause. Three increases of the General Fund print a dash where their
+  actuals differ, which three totals over them add as zero. Its total of other funds is 86,590,851.15
+  over its parts, and its grand total carries both faults. The fourth is a total of Water that leaves
+  out Witness and Jury Fees, 1,427.00. The first three are `source_arithmetic` and the fourth is
+  `source_omission`. `test_each_old_difference_is_settled` finds the six differences of records 14 to
+  19 of the old repo among them. No design section changes but the count in 5.2.
+- **Three counts of the plan change** (January 1, 2027, S12-C). FY2010 prints 502 valued rows of net
+  revenue, not 503 (fact 17), and 3,002 printed cells, not 3,003 (the table of fact 3). The one more
+  of each is the heading of page 53 with its lone dash (SUPOP-Q56). Of the 14 grand totals, 4 add
+  category totals alone, 3 add category totals and rows, and 7 add rows alone, not 4, 2 and 8 (fact
+  14). `test_every_grand_total_adds_its_category_totals`. No design section changes.

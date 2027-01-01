@@ -1119,9 +1119,11 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   `/Users/nhand/DataProjects/phillyledger-held/supplemental-city`, which `datadesk fetch supplemental
   --saved` reads.
 - **The revenue statements of FY2010 are read, and their gate does not pass yet** (January 1, 2027,
-  S12-C, part 1). The archived report gives 14 statements, 502 rows with values and 3,002 printed
-  cells. Twelve checks fail on ten printed increases. One finding of coverage blocks too: page 73
-  prints a dash for every budget, so none of its percents can be checked. Part 2 takes both.
+  S12-C). The archived report gives 14 statements, 502 rows with values and 3,002 printed cells. Each
+  cell equals the old release but for the differences of `docs/evidence/step-12/old_release.tsv`.
+  Twelve checks fail on ten printed increases, and four acknowledgments cover them. One finding still
+  blocks, `check_all_missing`. Page 73 prints a dash for every budget, so none of its percents can be
+  checked. The owner decides what the gate does there.
 - **The revenue modules of step 12 against their estimates** (January 1, 2027, S12-C). Counted as
   design section 12 counts: `supp_revenues.py` 334 lines (estimate 125), of which 112 are the
-  grammar's rules and its closed lists, and `supp_common.py` 145 (180).
+  grammar's rules and its closed lists, and `supp_common.py` 149 (180).

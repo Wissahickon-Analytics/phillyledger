@@ -1821,3 +1821,7 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     does is not compared. In FY2024 the sum of the obligations fails in that case.
   - `docs/deviations/step-11.md` counts 39 places where tests build a dash. The fix round added one,
     so there are 40.
+- **What S12-C leaves** (January 1, 2027, step 12).
+  - The gate does not hold a Budget in Brief to the statements it is due to print (BIB-Q75). The rule
+    is `ExpectedTables` of design section 18.3. It needs a `listed_as` for `bib_fund_summary` and
+    `bib_revenue_schedule`, and a record for each of the 19 books.
