@@ -2878,8 +2878,8 @@ and the grammar's slots below it. Every level keeps a list of pending rows.
    deeper slot close without a closing row; their pending rows move up one level, to the
    innermost open level outer to the slot. When X is not open, the open slots deeper than X close
    the same way. Then X opens, and the opener joins the pending list of the level above X. A
-   valued opener (a bold department line in FY2010 Water) owns its slot. When that slot closes,
-   by rule 2, 3 or 4, its pending rows get the owner as parent. An ITEM adds nothing up, so a
+   valued opener (a department line that prints its own amounts) owns its slot. When that slot
+   closes, by rule 2, 3 or 4, its pending rows get the owner as parent. An ITEM adds nothing up, so a
    valued opener of that kind owns no slot: it joins its own slot's pending list as the first row,
    as the "Current" line of a hotel tax whose Subtotal names no tax (step 11).
 3. `closes=(X, ...)`. The rows pending in X and its deeper slots get this row as parent. Those
@@ -5640,190 +5640,74 @@ What the module shows:
 
 ### 5.2 Supplemental revenues (the hardest supplemental table)
 
-`supplemental_revenues` has the deepest hierarchy, multi-page parent sections, the offset
+`supplemental_revenues` has the deepest hierarchy, statements of up to nine pages, the offset
 Sub-Total label and 21 of the family's 26 acknowledgments (SUPOP section 11). It is an open
-table, so it uses a grammar.
+table, so it uses a grammar. S12-C built it on the 14 statements of FY2010, and S12-D reads the
+other 22 reports.
 
 ```python
-# datadesk/core/tables/supp_revenues.py
-"""Supplemental Report, Statement of Net Revenue(s): one table per fund, often several pages."""
-
-from __future__ import annotations
-
-from datetime import date
-from decimal import Decimal
-
-from checkedtables.assemble import assemble
-from checkedtables.checks.dsl import (EXACT, CheckSet, ChildrenSum, Kinds, Ratio,
-                                      RowDifference, declare)
-from checkedtables.columns import ColumnSpec, Era, NumberFormat
-from checkedtables.grammar import AllSlots, RowGrammar, RowRule, Style, Values, read_grammar
-from checkedtables.kinds import PercentSign, ValueKind
-from checkedtables.pages import BodyRule
-from checkedtables.pipeline import CutPages, Layout, cut_pages
-from checkedtables.rows import stray_findings
-from checkedtables.table import Finding, RowKind, Severity, Table, TableId
-from checkedtables.words import Document
-
-from datadesk.core.context import Failed, ParseContext, Parsed, ParseResult
-from datadesk.core.domain import Period
-from datadesk.core.measures import (Basis, Derived, Meaning, MeasureSet, MeasureSpec, Scope,
-                                    Stated)
-from datadesk.core.registry import Resolved, resolve_fund
-from datadesk.core.tables.common import link_departments
-from datadesk.core.tables.supp_common import (Statement, body_start, department_banner,
-                                               join_wrapped_labels, lift_subtotal_labels,
-                                               split_statements)
-from datadesk.core.vocab import How, Kind, Version, Window
-
+# datadesk/core/tables/supp_revenues.py (the parts that S12-D builds on)
 TABLE = "supplemental_revenues"
-TITLE = r"^Statement\s+of\s+Net\s+Revenues?$"     # the "by Major Source" title does not match
-WATER_FY2010 = (2010, "phl_fund_water")            # hierarchy shown only by bold (SUPOP-Q21)
-
-_CENTS = NumberFormat(decimals=2)
-COLUMNS = (
-    ColumnSpec("original", r"Original", ValueKind.MONEY, _CENTS),
-    ColumnSpec("final", r"Final", ValueKind.MONEY, _CENTS),
-    ColumnSpec("actual", r"Actual", ValueKind.MONEY, _CENTS),
-    ColumnSpec("percent", r"Percent|Collected", ValueKind.PERCENT,
-               NumberFormat(decimals=None, percent=PercentSign.OPTIONAL)),
-    ColumnSpec("prior_actual", r"Prior\s+Year(\s+Actual)?", ValueKind.MONEY, _CENTS),
-    ColumnSpec("increase", r"Increase|\(Decrease\)", ValueKind.MONEY, _CENTS),
-)
-ERAS = (Era("net_revenue", signature=(r"Original", r"Prior\s+Year", r"Increase"),
-            columns=COLUMNS, expected=(date(2002, 7, 1), None)),)
-_MONEY = tuple(c.name for c in COLUMNS if c.kind is ValueKind.MONEY)
-
-_CATEGORY = (r"(Taxes|Locally\s+Generated\s+Non\s?-?\s?Tax\s+Revenues?"
-             r"|Revenues?\s+from\s+Other\s+(Governments|Funds)(\s+of\s+the\s+City)?)$")
-_RULES = (
-    RowRule("grand_total", RowKind.TOTAL, r"Total\s+Net\s+Revenues?$", values=Values.PRESENT,
-            closes=AllSlots(), fixed=(("line", "total_net_revenue"),)),
-    RowRule("category_total", RowKind.TOTAL, r"Total\s+(?!Net\b)", values=Values.PRESENT,
-            closes=("category",), key=("category",), fixed=(("line", "total"),)),
-    RowRule("subtotal", RowKind.SUBTOTAL, r"Sub\s*-?\s*Total$", values=Values.PRESENT,
-            closes=("department",), key=("category", "department"),
-            fixed=(("line", "subtotal"),)),
-    RowRule("category", RowKind.HEADING, _CATEGORY, values=Values.ABSENT, opens="category"),
-    RowRule("department", RowKind.HEADING, r".+", values=Values.ABSENT, opens="department"),
-    RowRule("source", RowKind.ITEM, r".+", values=Values.PRESENT,
-            key=("category", "department", "label")),
-)
-_BOLD_PARENT = RowRule("bold_department", RowKind.SUBTOTAL, r".+", values=Values.PRESENT,
-                       style=Style.BOLD, opens="department", key=("category", "label"),
-                       fixed=(("line", "department_total"),))
-_DROP = (r"-\s*\d+\s*-$", r"\(?Continued\)?$")
-GRAMMAR = RowGrammar(TABLE, slots=("category", "department"), rules=_RULES, drop=_DROP)
-GRAMMAR_WATER_FY2010 = RowGrammar(TABLE, slots=("category", "department"), drop=_DROP,
-                                  rules=(*_RULES[:4], _BOLD_PARENT, *_RULES[4:]))
+SCHEDULES = r"I-(?:D-2|[E-Z]-1)"          # I-D-1 is another table, the revenues by major source
+COLUMNS: tuple[ColumnSpec, ...]           # original, final, actual, percent, prior_actual, increase
+    # the five of money are SPARSE, in cents, a dash zero. The percent is SPARSE, a dash no value
+ERAS = (Era("net_revenue", ("Original", "Budget", "Actual", "Collected", "(Decrease)"), ...),
+        Era("net_revenue_unnamed_budgets", (the same but "Original"), ..., excludes=("Original",)))
+GRAMMAR = RowGrammar(TABLE, ("category", "tax_group", "tax", "department", "source_group",
+                             "source"), _RULES, drop=("Department:", "Fund Source:"))
+TOTAL = RowKey.of(line="total_net_revenue")
 
 
-_FY = Window.FISCAL_YEAR
-_MEANING: dict[str, Meaning] = {
-    "original": Stated(Kind.BUDGET, _FY, version=Version.ADOPTED),
-    "final": Stated(Kind.BUDGET, _FY, version=Version.REVISED),
-    "actual": Stated(Kind.ACTUAL, _FY),
-    "percent": Derived(How.RATIO, of=("actual", "final")),
-    "prior_actual": Stated(Kind.ACTUAL, _FY, year=-1),
-    # a change between two fiscal years, dated at the later (decision 28)
-    "increase": Derived(How.DIFFERENCE, of=("actual", "prior_actual"), dated_by="actual"),
-}
-
-
-def measures(era: Era, scope: Scope) -> MeasureSet:
-    return MeasureSet(tuple(
-        MeasureSpec(c.name, _MEANING[c.name],
-                    unit="percent" if c.kind is ValueKind.PERCENT else "USD",
-                    scale=Decimal(1), basis=Basis.FLOW)
-        for c in era.columns))
-
-
-def parse(doc: Document, ctx: ParseContext) -> ParseResult:
-    statements, findings = split_statements(doc, TITLE)
-    tables: list[Table] = []
-    cuts: list[CutPages] = []
-    used: frozenset[str] = frozenset()
-    for statement in statements:
-        result = _one_statement(statement, ctx)
-        findings = (*findings, *result.findings)
-        if isinstance(result, Parsed):
-            tables.extend(result.tables)
-            cuts.extend(result.cuts)
-            used |= result.used
-    if not tables:
-        missing = Finding(Severity.BLOCK, "no_table", f"{doc.sha256[:8]}:{TABLE}",
-                          "no revenue statement could be read", None, doc.sha256)
-        return Failed(tuple(sorted((*findings, missing))))
-    return Parsed(tuple(tables), tuple(cuts), tuple(sorted(findings)), used)
-
-
-def _one_statement(st: Statement, ctx: ParseContext) -> ParseResult:
-    fund = resolve_fund(ctx.registry, st.fund_banner, st.fund_code, ctx.fiscal_year)
-    if not isinstance(fund, Resolved):
-        return Failed((st.finding("unknown_fund", repr(fund)),))
-    layout = Layout(TABLE, ERAS, BodyRule(start=body_start, stop=None, drop=_DROP))
-    cut = cut_pages(layout, st.pages, ctx.period.end)
-    if isinstance(cut, Finding):
-        return Failed((cut,))
-    raws, joined = join_wrapped_labels(lift_subtotal_labels(cut.raws),
-                                       department_banner(ctx, TABLE, _CATEGORY))
-    wet = (ctx.fiscal_year, fund.entity_id) == WATER_FY2010
-    matched = read_grammar(raws, GRAMMAR_WATER_FY2010 if wet else GRAMMAR)
-    rows, unlinked = link_departments(matched.rows, ctx, "department", TABLE)
-    built = assemble(TableId(TABLE, (("fund", fund.entity_id),)), cut, rows, ctx.cell_records)
-    findings = (*cut.findings, *joined, *matched.findings, *unlinked, *built.findings,
-                *stray_findings(raws))
-    if fund.conflict is not None:
-        findings = (*findings, st.finding("fund_banner_conflict", fund.conflict, Severity.WARN))
-    if built.table is None:
-        return Failed(tuple(sorted(findings)))
-    return Parsed((built.table,), (cut,), tuple(sorted(findings)), built.used)
-
-
-def checks_for(era: str, period: Period) -> CheckSet:
-    return (
-        declare(TABLE, tolerance=EXACT)
-        .add(ChildrenSum("sections_add_up", parents=Kinds((RowKind.SUBTOTAL, RowKind.TOTAL)),
-                         columns=_MONEY))
-        .add(RowDifference("increase_is_actual_less_prior", minuend="actual",
-                           subtrahend="prior_actual", result="increase"))
-        .add(Ratio("percent_collected", numerator="actual", denominator="final",
-                   result="percent", severity=Severity.WARN))     # never checked before (SUPOP 6)
-    )
+def measures(era: Era, scope: Scope) -> MeasureSet: ...
+    # original: an adopted budget; final: a revised one; actual; percent: actual over final;
+    # prior_actual: the actual of the year before; increase: the change of the two, dated at the
+    # later (decision 28). Each is a flow of a fiscal year, in dollars but for the percent
+def checks_for(era: str, period: Period) -> CheckSet: ...
+    # sections_add_up: ChildrenSum of each subtotal and total, in the five columns of money, EXACT
+    # increase_is_actual_less_prior: RowDifference, EXACT
+    # percent_collected: Ratio at WARN, never checked before (SUPOP section 6)
+def parse(doc: Document, ctx: ParseContext) -> ParseResult: ...
+    # one table for each statement, and Failed when one of them cannot be read
 ```
 
-124 lines. The family helper does the work that is the same for the six operating tables:
+The family helper does the work that is the same for the six operating tables:
 
 ```python
 # datadesk/core/tables/supp_common.py (signatures)
 @dataclass(frozen=True, slots=True)
 class Statement:
-    title: str
-    fund_banner: str
-    fund_code: str | None
-    schedule: str | None           # evidence only; letters move between editions (SUPOP-Q09)
-    pages: tuple[PageLines, ...]   # one per page; lines from the title to the next title or note
+    table: str
+    ctx: ParseContext
+    schedule: str                  # in no key, since its letters move between editions (SUPOP-Q09)
+    banner: Label | None           # the fund's name without the word "Fund"
+    pages: tuple[PageLines, ...]
 
-    def finding(self, code: str, message: str, severity: Severity = Severity.BLOCK) -> Finding: ...
+    def finding(self, code: str, message: str, page: int,
+                severity: Severity = Severity.BLOCK) -> Finding: ...
 
 
-def split_statements(doc: Document, title: str) -> tuple[tuple[Statement, ...], tuple[Finding, ...]]: ...
-    # every line matching any of the family's statement titles starts a zone, its own title
-    # included, so two statements stacked on one page stay apart (SUPOP-Q03, SUPCAP-Q10).
-    # Zones whose title matches `title` and whose fund banner is equal on consecutive pages form
-    # one Statement. Unpublished titles (encumbrances, NOTE blocks) end a zone (SUPOP-Q04, Q05).
-def body_start(line: Line) -> bool: ...
-    # the first line below the caption block: a category heading or a line with values
+def split_statements(doc: Document, ctx: ParseContext, table: str, schedules: str
+                     ) -> tuple[tuple[Statement, ...], frozenset[str]]: ...
+    # the first schedule that a page prints names its table, whatever its title says (SUPOP-Q47),
+    # so a page of another schedule is in no statement. Pages that follow one another and print one
+    # schedule and one fund are one Statement. DROP_LINE notes are applied here, and their ids come
+    # back. S12-D splits the statements that share a page (SUPOP-Q03)
+def statement_id(statement: Statement) -> TableId | Finding: ...
+    # the fund, through the registry; BLOCK unknown_fund
+def statement_body(statement: Statement, last_caption: str, last_row: str, drop: tuple[str, ...]
+                   ) -> BodyRule: ...
+    # the lines from a page's captions to the statement's grand total
+def caption_findings(statement: Statement, page: int, binding: Binding,
+                     years_back: Mapping[str, int]) -> tuple[Finding, ...]: ...
+    # BLOCK heading_mismatch for a caption whose year is not the column's
+def statement_lines(raws: Sequence[RawRow], statement: Statement, category: str
+                    ) -> tuple[tuple[RawRow, ...], tuple[Finding, ...]]: ...
+    # a label that wraps is one row, WARN joined_label (SUPOP-Q52). A category that is printed
+    # again opens nothing, WARN continued_heading (SUPOP-Q20). A lone dash beside a heading is left
+    # out, WARN stray_word (SUPOP-Q56)
 def lift_subtotal_labels(raws: Sequence[RawRow]) -> tuple[RawRow, ...]: ...
-    # a "Sub-Total" word group printed right of an item label on the same baseline moves to the
-    # next row when that row has values and no label (SUPOP-Q18)
-def department_banner(ctx: ParseContext, table: str, category: str) -> Callable[[str], bool]: ...
-    # true for a value-less label that is a category heading, or that resolves to a department
-    # in the registry for this table, year and edition
-def join_wrapped_labels(raws: Sequence[RawRow], is_banner: Callable[[str], bool]
-                        ) -> tuple[tuple[RawRow, ...], tuple[Finding, ...]]: ...
-    # a value-less line that is not a banner joins the valued line below it; each join is a WARN
-    # finding `joined_label`, so a wrapped source label never opens a phantom department (R1)
+    # S12-D: a "Sub-Total" word group printed right of an item label on the same baseline moves to
+    # the next row when that row has values and no label (SUPOP-Q18). No page of FY2010 needs it
 
 
 # datadesk/core/tables/common.py (BH-C: the first table to use it is no supplemental one)
@@ -5853,7 +5737,7 @@ def lanes_from_labels(body: Sequence[Line], lanes: Sequence[Lane]) -> tuple[Lane
     # the lanes, the first from where the widest label ends. The "#" of "# Entities" ends 41 points
     # left of the counts in the sales reports of FY2012 to FY2014, so no lane of the counts' width
     # holds it. No word of a body line stands between the two edges, so none changes its place.
-    # read_annual and residency use it
+    # read_annual, residency and the supplemental revenues use it
 def read_annual(annual: AnnualTable, doc: Document, ctx: ParseContext) -> ParseResult: ...
     # one table from each page, its instance the first year the page names. The pages must name
     # each year of the title once: a page of no year, and a missing, repeated or other year, is
@@ -5862,25 +5746,31 @@ def read_annual(annual: AnnualTable, doc: Document, ctx: ParseContext) -> ParseR
 
 What the module shows:
 
-- A continuation page reprints the category and department banners. Opening a slot with the
-  label it already holds changes nothing, so one Sub-Total closes the whole department
-  (SUPOP-Q20).
-- Parents come from `closes`. Sources hang under their Sub-Total, Sub-Totals under the category
-  total, and category totals under the grand total through `AllSlots` (change 2). One
-  `ChildrenSum` checks every level.
-- A Sub-Total printed as a dash under valued sources is `MISSING_TOTAL`, a failure that needs an
-  acknowledgment (SUPOP-Q24, Q28). An all-dash Sub-Total with no children produces no instance
-  and is no coverage finding, because it holds no Amount (SUPOP-Q23).
-- The FY2010 Water statement uses a grammar with a bold rule. Every other statement has no style
-  rule. If FY2010 Water arrives as a scan, the bold rule yields `style_unavailable` and blocks.
-- Whether the FY2010 Water bold line prints above or below its children is not verified. The
-  grammar assumes above, as the old "bold parent" code did. If that is wrong, `sections_add_up`
-  fails on the first run and the rule changes to a closer.
-- "Prior Year Actual" binds to `prior_actual` by the longest-match rule, never to `actual` (R1).
+- **The schedule and the columns say what table a statement is.** Four statements of the held
+  reports print another statement's title over their schedule (SUPOP-Q47), so no title is read.
+- **Two eras, one layout.** FY2010 page 82 prints neither "Original" nor "Final" over its two
+  budgets (SUPOP-Q53). Only there do they bind in print order. One era whose two words are optional
+  reads every page too, but it publishes each caption without the word.
+- **A key holds each heading that stands open**: `category`, then `tax_group` and `tax`, or
+  `department`, `source_group` and `source`, then `label`. A department's only line, as on FY2010
+  page 51, is keyed `category` and `department`. A category and a department are ids, so "Taxes:"
+  and "Tax Revenues:" are one category.
+- **Parents come from `closes`.** Sources hang under their Sub-Total, Sub-Totals under the category
+  total, and category totals under the grand total through `AllSlots` (change 2). A row of a category
+  that prints no total hangs under the grand total. One `ChildrenSum` checks every level.
+- **A total with no label is told by the row after it** (SUPOP-Q55). Over another department it is
+  its department's, and over another category or the grand total it is its category's.
+- **No bold rule.** The bold lines of FY2010 Water are its banner and its three category headings,
+  which hold no value and stand above their rows (SUPOP-Q21), so the one grammar reads it. Each of
+  its sections adds up in four columns. Two printed increases are wrong by 1,427.00, and three
+  checks fail on them.
+- **A name that the registry lacks blocks.** A department is a part of its rows' keys here, and a
+  key made of a spelling would start a new series at the next one.
+- A Sub-Total printed as a dash under valued sources needs a `[[dash_rule]]` of no value, and is
+  then `MISSING_TOTAL`, a failure that needs an acknowledgment (SUPOP-Q24, Q28). FY2010's revenue
+  has none.
 - `percent_collected` starts at WARN. It becomes BLOCK only after a `suggest` run shows it holds
-  over the corpus (change 16).
-- The 17 change-column records become acknowledgments on `increase_is_actual_less_prior`, keyed
-  by fund, category, department, label and column.
+  over the corpus (change 16). No row of FY2010 fails it.
 
 ### 5.3 Monthly City collections
 
@@ -6371,7 +6261,6 @@ A repair that is tied to neither an era window nor an edition record does not ex
 |---|---|---|
 | `attach_stacked_labels` (City) | `STACKED_LABELS`, 2014-07 to 2015-11 | MCITY-Q20 |
 | `attach_stacked_labels` (School) | `STACKED_LABELS`, 2014-07 to 2015-11, confirmed on the saved files (S9-C) | MSCH-Q30 |
-| Bold department parent (supplemental revenues) | FY2010, Water fund only | SUPOP-Q21 |
 | Bold owner banners (BiB revenue schedules) | each page that holds a bold word; the pages of the FY2021 book, four of FY2022 and the FY2011 to FY2015 scans use the scan grammar | BIB-Q21, Q73 |
 | `dedupe_overprint` | every City edition; it only removes overlapping duplicates, so it cannot change a clean page | MCITY-Q18 |
 | `lift_subtotal_labels` | every supplemental revenues edition; it moves only a "Sub-Total" word group | SUPOP-Q18 |
@@ -6414,6 +6303,7 @@ Column eras per table, as they will be declared:
 | BiB obligation history | `five`, `six` ("Prior Adopted"), `seven` ("Prior Increase") | none | BIB-Q32 |
 | BiB fund summary | `ruled` (FY2009 and FY2010), `ruled_scan` (FY2011 to FY2015, whose columns list the dashes of a scan, section 8.3) and `ruled_with_blanks` (from FY2016, whose columns are `SPARSE`), told apart by the fiscal year over the budget column. `ruled_scan_with_no_change_year` reads page 69 of FY2015, which prints no year over its change, and two HEADER_MISPRINT notes date it (BIB-Q79). The schedule reference is a TEXT column that is not published, and LINE NO. is the row's prefix. A dash is zero | none: each text page prints six columns | BIB-Q26, Q29, Q30, Q50 |
 | BiB revenue schedules | `ruled`, `ruled_scan`, `ruled_with_blanks` (FY2016 to FY2018) and `ruled_with_blanks_and_zeros` (from FY2019), told apart in the same way. A dash is no value to FY2018 and zero from FY2019 | none | BIB-Q26, Q30, Q50 |
+| Supplemental revenues | `net_revenue`, and `net_revenue_unnamed_budgets` for a page that prints no "Original" | none | SUPOP-Q53 |
 | Supplemental activity | `seven`, with FAMIS and "Fd BAL/AP Adjs" optional | FAMIS, adjustments | SUPOP-Q15 (unsure) |
 | Supplemental capital activity | `nine` and `ten` (leading numeric column) | none | SUPCAP-Q14 |
 | QSMR CF-3 | `one_up`, `two_up` | none | QSMR-Q10 |
@@ -6619,7 +6509,7 @@ spellings (change 11).
 | BiB fund summary | closed, by period | fund in the table instance; `line` | fund |
 | BiB revenue schedule | grammar, text or scan | fund and category in the instance; `agency`, `refine`, `label` for a source, `group`, `tax`, `label` for a tax of the General Fund, `line` for a subtotal, a total and the recap | fund, department |
 | Supplemental activity tables | grammar | fund in the instance; `agency`, `class` or `label` | fund, department, class |
-| Supplemental revenues | grammar | fund in the instance; `category`, `department`, `label` | fund, department |
+| Supplemental revenues | grammar | fund in the instance; `category`, then `tax_group` and `tax`, or `department`, `source_group` and `source`, then `label`; `line` for a subtotal and a total | fund, department |
 | Supplemental capital | grammar | `agency`, `category`, `project` (label as printed); summary: `budget_year` | department |
 | QSMR CF-3 | list grammar | `label`, `occurrence` when a label repeats; `line` for Subtotal, Other Payments, Total | none |
 
@@ -7427,10 +7317,8 @@ def test_unevaluated_check_blocks() -> None:                       # MSCH-Q14, c
     assert [f.code for f in report.findings] == ["check_not_evaluated"]
 
 
-def test_grand_total_has_category_totals_as_children() -> None:    # change 2, R1
-    rows = read_grammar(cut_rows(REVENUES_TWO_CATEGORIES), supp_revenues.GRAMMAR).rows
-    grand = next(r for r in rows if r.key == RowKey.of(line="total_net_revenue"))
-    assert {r.key for r in rows if r.parent == grand.key} == {TAXES_TOTAL, NON_TAX_TOTAL}
+def test_the_grand_total_of_fy2010_water_adds_its_three_category_totals() -> None:  # change 2, R1
+    assert child_keys(table(77)) == [str(category_total(category)) for category in CATEGORIES]
 
 
 def test_bold_rule_on_a_scan_blocks() -> None:                     # change 5, BIB-Q21
@@ -7724,7 +7612,7 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `core/tables/bib_fund_summary.py` | operating fund summary | 100 |
 | `core/tables/bib_revenue_schedule.py` | revenue schedules, `grammar_for`, `SCAN_SUB_BANNERS`, `schedule_lines`, `recap_checks` | 140 |
 | `core/tables/bib_cross.py` | cross-table checks (section 5.4) | 60 |
-| `core/tables/supp_common.py` | `Statement`, `split_statements`, `lift_subtotal_labels`, `join_wrapped_labels` | 180 |
+| `core/tables/supp_common.py` | `Statement`, `split_statements`, `statement_id`, `statement_body`, `caption_findings`, `statement_lines`, `lift_subtotal_labels` | 180 |
 | `core/tables/supp_activity.py` | agency by class, fund by class | 120 |
 | `core/tables/supp_revenues.py` | Statement of Net Revenues (section 5.2) | 125 |
 | `core/tables/supp_by_source.py` | revenues by major source | 90 |
@@ -8074,7 +7962,6 @@ the 438 inherent quirks of `docs/evidence/coverage.tsv`, with the number each ca
 | `datadesk.core.tables.qcmr_positions.parse` | 1 | QPOS 1 |
 | `datadesk.core.tables.supp_activity.parse` | 1 | SUPOP 1 |
 | `datadesk.core.tables.supp_common.lift_subtotal_labels` | 1 | SUPOP 1 |
-| `datadesk.core.tables.supp_revenues.GRAMMAR_WATER_FY2010` | 1 | SUPOP 1 |
 | `datadesk.core.tables.wage_industry.parse` | 1 | WAGE 1 |
 
 `DATA:` record kinds:
@@ -9232,7 +9119,7 @@ here with the section that answers it.
 
 | Finding | Review | Where |
 |---|---|---|
-| SUPOP-Q21: no bold rule and no FY2010 era | R1, R2 | 5.2, 6.1 |
+| SUPOP-Q21: no bold rule and no FY2010 era | R1, R2 | 5.2. Page 77 needs neither (step 12) |
 | BIB-Q21: bold on scans undefined | R1, R2 | 3.1.1, 6.1 |
 | QCASH-Q37: measure per column only | R1 | 2.2 `RowMeasure` |
 | QCASH-Q38: page 2 with a damaged caption | R1 | 6.2 `find_balance_page` |
@@ -9246,7 +9133,7 @@ here with the section that answers it.
 | MSCH-Q23: PILOT relabel makes the misc row missing | R3 | 3.2 `schema_for` |
 | VAL-Q28: superscript digits | R3 | 3.1 `lex_cell` |
 | DATA:Era filed for measure facts | R1 | 13, `DATA:MeasureSpec` |
-| Wrapped source labels open phantom departments | R1 | 5.2 `join_wrapped_labels` |
+| Wrapped source labels open phantom departments | R1 | 5.2 `statement_lines` |
 | City remaining and percent at BLOCK on every row | R1 | 5.3, 8.1 |
 | Supplemental percent collected at BLOCK | R1 | 5.2, 8.1 |
 | Grand total gets no children | R1 | 3.1.1 |
@@ -9342,7 +9229,6 @@ here with the section that answers it.
 - Line estimates in section 12 are estimates.
 - Whether any Budget in Brief category has more than one schedule per fund. The design now
   reports it as a finding (R1).
-- Whether FY2010 Water prints its bold line above or below its children (R1).
 - Whether O-3 parent blocks equal the sum of their sub-blocks. In the 50 text editions a parent
   misses in 30 of 3,369 sums (step 8, fact 21), and in the 25 scans that parse in 76 of 3,126,
   so the check stays at WARN (R1).

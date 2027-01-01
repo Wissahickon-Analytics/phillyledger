@@ -1153,7 +1153,8 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     print one (97-4, pull request 97).
   - `link_departments` raises `KeyError` on the Water grammar of design section 5.2, whose valued
     opener is keyed `("category", "label")`. It matters to the first supplemental-table caller
-    (97-5, pull request 97).
+    (97-5, pull request 97). Closed by S12-C: FY2010 page 77 has no valued opener, so the Water
+    grammar left the design, and `supp_revenues` links each category's names with `link_sections`.
   - Losing the final title silently drops the end of the table. Without the word "History" on
     FY2027 p88, the parse is `Parsed` on pages 81 to 87 with no grand total and no BLOCK. No held
     book does this (97-6, pull request 97).

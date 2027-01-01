@@ -46,3 +46,26 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   six columns. U+2010 is a minus in four amounts, and not in percents alone. More captions name a
   wrong year than those of FY2022. `docs/evidence/step-12/eras.md` has the pages, and the layer that
   reads each table takes it from there. The eras of design section 6.1 change with that layer.
+- **FY2010 Water needs no grammar of its own** (January 1, 2027, S12-C). Design section 5.2 had a
+  rule for a bold line with values, `_BOLD_PARENT`, in `GRAMMAR_WATER_FY2010`. The bold lines of
+  page 77 are its banner and its three category headings, and none holds a value (fact 9). So one
+  grammar reads all 14 statements, and the third clause of the step's check is settled by the three
+  checks that fail on two printed increases. `test_fy2010_water_fails_three_checks_on_two_cells` and
+  `test_the_bold_lines_of_fy2010_water_are_headings_above_their_rows`. Sections 5.2, 6.1, 11.3, 13,
+  17.1 and 17.4. SUPOP-Q21 is a fact of the old repo and loses its line in `coverage.tsv`.
+- **A statement's schedule names its table** (January 1, 2027, S12-C). The design kept the schedule
+  as evidence and split a report by its titles, and four titles of the held reports name another
+  table (fact 5, SUPOP-Q47). `test_the_schedule_names_the_table_and_the_title_does_not`. The plan
+  gives the revenue table one layout. It has two eras, since FY2010 page 82 prints no "Original" and
+  no "Final" (SUPOP-Q53), and one caption pattern for both forms publishes the caption of every
+  other page without the word. No page of FY2010 prints `Prior Year`, so that caption leaves the design.
+  Sections 5.2 and 6.1.
+- **A revenue row keeps each heading over it** (January 1, 2027, S12-C). Its key had `category`,
+  `department` and `label`. It gains `tax_group`, `tax`, `source_group` and `source`, as the plan
+  asks. `source` is a call of the build, for "Philadelphia Gas Works:" on FY2010 page 22, which
+  stands under "Other Governments:". A name that the registry lacks is BLOCK and not WARN, since
+  the key needs its id. Sections 5.2 and 7.1.
+- **A dash is zero in a money column** (January 1, 2027, S12-C). SUPOP-Q24 said that it has no
+  value, from the old repo and not from a page. On the 14 statements of FY2010, 518 of 520 sums hold
+  exactly, and 168 of those add a dash as zero.
+  `test_a_dash_is_zero_in_a_money_column_and_no_value_in_the_percent`. Section 5.2.
