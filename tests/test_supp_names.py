@@ -1,7 +1,7 @@
 import os
 import re
 from collections import defaultdict
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from decimal import Decimal
 from hashlib import sha256
 from json import loads
@@ -14,10 +14,12 @@ from packages.datadesk.tests.core.editions import repo
 from pyarrow import BufferReader
 from tests.bib_statements import evidence
 from tests.supp_reports import FUNDS
-from tests.supp_tables import FY2010, REVENUES, report
+from tests.supp_tables import FY2010, REVENUES, checked, report
+from tests.test_p1_pages import fixture_page
 from tests.test_positions_names import ARCHIVE, MANIFEST_SHA256, OLD_RELEASE, unique
 from tests.test_registry_data import REPO
 
+from datadesk.core.checks.run import CheckedEdition
 from datadesk.core.domain import EditionKey
 from datadesk.core.release.plan import edition_rows
 from datadesk.core.release.rows import ReleaseRow
@@ -122,6 +124,10 @@ def test_the_baseline_is_the_pinned_old_release() -> None:
     assert baseline_bytes(Path(folder), REVENUES) == baseline_path(REVENUES).read_bytes()
 
 
+def released(edition: CheckedEdition) -> tuple[ReleaseRow, ...]:
+    return edition_rows(edition, repo().catalog.dataset(DATASET), ())
+
+
 def old_rows(table: str, of: EditionKey) -> tuple[list[dict[str, str]], dict[str, str]]:
     """Return the old rows of a report, and the old year of each column."""
     rows = [
@@ -131,17 +137,19 @@ def old_rows(table: str, of: EditionKey) -> tuple[list[dict[str, str]], dict[str
     return [row for row in rows if row is not years], years
 
 
-def differences(table: str, of: EditionKey) -> tuple[int, list[Difference]]:
+def differences(
+    table: str, of: EditionKey, release: Sequence[ReleaseRow]
+) -> tuple[int, list[Difference]]:
     """Hold each cell of a report to the old release both ways, by page, height and column.
 
     With the differences comes the count of the old cells.
     """
     rows, years = old_rows(table, of)
     new: dict[tuple[int, str, str], dict[str, ReleaseRow]] = defaultdict(dict)
-    for row in edition_rows(report(of), repo().catalog.dataset(DATASET), ()):
+    for row in release:
         if row.table == table:
             new[row.page, row.table_instance, row.row_key][row.column] = row
-    tops = {key: float(line["increase"].box.split(",")[1]) for key, line in new.items()}
+    tops = {key: float(next(iter(line.values())).box.split(",")[1]) for key, line in new.items()}
     cells = 0
     found: list[Difference] = []
 
@@ -160,7 +168,15 @@ def differences(table: str, of: EditionKey) -> tuple[int, list[Difference]]:
                 found += (Difference(*at, name, "row", text, "") for name, text in printed.items())
             case [key]:
                 assert key[1] == f"fund={FUNDS[theirs['fund'].upper()]}", theirs
-                for name, own in new.pop(key).items():
+                line = new.pop(key)
+                found += (
+                    Difference(
+                        of.id(), f"{table}|{key[1]}", str(page), key[2], name, "cell", text, ""
+                    )
+                    for name, text in printed.items()
+                    if name not in line
+                )
+                for name, own in line.items():
                     if name not in printed:
                         differ(own, "cell", "", own.printed or "")
                         continue
@@ -174,6 +190,16 @@ def differences(table: str, of: EditionKey) -> tuple[int, list[Difference]]:
         for own in line.values():
             differ(own, "row", "", own.printed or "blank")
     return cells, found
+
+
+def test_a_cell_that_one_of_the_two_releases_lacks_is_a_difference() -> None:
+    rows = released(checked(fixture_page("supplemental_2010_06_30_p77")))
+    _, whole = differences(REVENUES, FY2010, rows)
+    at = f"{REVENUES}|fund=phl_fund_water", "77", "line=total_net_revenue", "original"
+    less = [row for row in rows if (row.row_key, row.column) != at[-2:]]
+    assert len(less) == len(rows) - 1
+    _, found = differences(REVENUES, FY2010, less)
+    assert set(found) - set(whole) == {Difference(FY2010.id(), *at, "cell", "613,610,000.00", "")}
 
 
 def as_listed(table: str, found: list[Difference]) -> list[tuple[str, ...]]:
@@ -195,7 +221,7 @@ def test_every_cell_matches_the_old_release() -> None:
     found: list[tuple[str, ...]] = []
     cells = 0
     for of in REPORTS:
-        held, differ = differences(REVENUES, of)
+        held, differ = differences(REVENUES, of, released(report(of)))
         cells += held
         found += as_listed(REVENUES, differ)
     assert cells == OLD_CELLS_AND_ROWS[REVENUES][0]
