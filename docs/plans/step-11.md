@@ -249,7 +249,8 @@ and P7 for the scans. It alone waits for the owner's answer under "Needs his go"
   cells with no word and 5 read as `O`. A cell with no word takes a record with an empty `seen`
   and its box (`unread_places`). OCR's read of each percent is a candidate, `-100.0%` on FY2011
   page 59 and `0.0%` on FY2014 page 51, so the rule publishes both as uncertain, as it did 95
-  growths in step 10. A cell stays blank only where the rule finds no candidate. The pins of
+  growths in step 10. A cell stays blank only where the rule finds no candidate. The seven cells
+  with no word that all six reads give as `--` count as that dash (decision 72). The pins of
   `packages/datadesk/tests/core/test_panel_sums.py` and `test_panel_reads.py` take batch 9,
   and batches 1 to 8 keep their lists.
 - Files: `core/records.py`, `shell/loaders/records.py`, `core/ocr.py`, `shell/` for the

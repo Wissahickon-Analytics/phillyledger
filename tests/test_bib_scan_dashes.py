@@ -9,10 +9,14 @@ import pytest
 from PIL import Image, ImageDraw
 from tests.bib_statements import (
     SCAN_FIXTURES,
+    SCHEDULE,
     SUMMARY,
     checked,
+    codes_of,
+    context,
     edition,
     every_book,
+    evidence,
     parsed,
     statement_page,
     tables_of,
@@ -23,10 +27,11 @@ from tests.test_registry_data import REPO
 from checkedtables.cells import Amount, Cell, Dash
 from checkedtables.checks.dsl import CheckSet
 from checkedtables.checks.engine import Outcome
+from checkedtables.kinds import DashMeaning
 from checkedtables.pipeline import CutPages
 from checkedtables.table import Row, Table
 from checkedtables.words import Page, Word
-from datadesk.core.context import Parsed
+from datadesk.core.context import ParseContext, Parsed
 from datadesk.core.domain import Period
 from datadesk.core.fetch import pdf_key
 from datadesk.core.records import Turn
@@ -55,12 +60,12 @@ SCALE = DPI / 72
 INK = 140
 # The dashes of the word fixtures. The other pages of `SCAN_FIXTURES` print none.
 DASHES_OF = {
-    (2011, 59): 14,
+    (2011, 59): 16,
     (2011, 62): 35,
     (2011, 70): 90,
     (2012, 58): 40,
     (2013, 50): 25,
-    (2013, 73): 71,
+    (2013, 73): 75,
     (2014, 51): 13,
     (2015, 51): 13,
     (2015, 69): 84,
@@ -237,11 +242,11 @@ def listed() -> list[dict[str, str]]:
 
 @pytest.mark.parametrize(("name", "year", "page"), sorted(SCAN_FIXTURES))
 def test_the_list_names_every_dash_of_a_scan_page(name: str, year: int, page: int) -> None:
-    words = statement_page(year, page)
-    (table,) = tables_of(checked(parsed(name, year, words)), name)
+    document = parsed(name, year, statement_page(year, page))
+    (table,) = tables_of(checked(document), name)
     found = {
         (str(table.id), str(shown.row.key), shown.column): shown.word.text
-        for shown in one_word_cells({page: words}, table)
+        for shown in one_word_cells({each.number: each for each in document.doc.pages}, table)
         if isinstance(shown.cell, Dash)
     }
     assert found == {
@@ -252,10 +257,43 @@ def test_the_list_names_every_dash_of_a_scan_page(name: str, year: int, page: in
     assert len(found) == DASHES_OF.get((year, page), 0)
 
 
-def test_each_listed_cell_holds_a_word_that_its_column_lists() -> None:
-    assert {line["read"] for line in listed()} == set(SCAN_DASHES)
+def test_each_listed_cell_holds_a_word_that_its_column_lists_or_none() -> None:
+    assert {line["read"] for line in listed()} == {*SCAN_DASHES, ""}
     places = [tuple(line.values())[:5] for line in listed()]
-    assert len(places) == len(set(places)) == 4_288
+    assert len(places) == len(set(places)) == 4_295
+    unread = {place for place, line in zip(places, listed(), strict=True) if not line["read"]}
+    assert len(unread) == 7
+    assert unread == {
+        tuple(line.values())[:5]
+        for line in evidence("step-11/open-cells.tsv")
+        if line["reads"] == "--"
+    }
+
+
+@pytest.mark.parametrize(
+    ("name", "year", "page", "meaning", "count"),
+    [(SCHEDULE, 2011, 59, DashMeaning.NO_VALUE, 2), (SUMMARY, 2013, 73, DashMeaning.ZERO, 4)],
+)
+def test_a_cell_with_no_word_is_a_dash_by_its_record_alone(
+    name: str, year: int, page: int, meaning: DashMeaning, count: int
+) -> None:
+    def without_the_dashes(ctx: ParseContext) -> ParseContext:
+        readings = tuple(each for each in ctx.cell_records.readings if each.reading != "--")
+        return replace(ctx, cell_records=replace(ctx.cell_records, readings=readings))
+
+    words = statement_page(year, page)
+    records = {
+        each.id for each in context(name, year).cell_records.readings if each.reading == "--"
+    }
+    document = parsed(name, year, words)
+    assert codes_of(document) == []
+    (table,) = tables_of(checked(document), name)
+    cells = [cell for row in table.rows for cell in row.cells]
+    read = [cell for cell in cells if isinstance(cell, Dash) and not cell.text]
+    assert len(read) == count
+    assert {cell.meaning for cell in read} == {meaning}
+    assert {cell.review_id for cell in read} <= records
+    assert codes_of(parsed(name, year, words, change=without_the_dashes)) == ["blank_cell"] * count
 
 
 def drawn(*boxes: tuple[int, int, int, int]) -> Image.Image:

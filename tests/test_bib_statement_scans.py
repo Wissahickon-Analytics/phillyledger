@@ -230,7 +230,7 @@ def test_the_notes_count_the_dashes_that_ocr_read_otherwise_and_the_ones_it_miss
     dashes = Counter(
         line["table"].partition("|")[0]
         for line in evidence("step-11/scan_dashes.tsv")
-        if line["read"] != "--"
+        if line["read"] not in ("--", "")
     )
     (read,) = [note for note in notes if "printed holds what it read" in note]
     assert f"in {dashes[SUMMARY]} rows of {SUMMARY} and {dashes[SCHEDULE]} of {SCHEDULE}" in read
@@ -246,5 +246,6 @@ def test_the_notes_count_the_dashes_that_ocr_read_otherwise_and_the_ones_it_miss
     }
     (unread,) = [note for note in notes if "OCR read no word" in note]
     assert "no word in seven cells" in unread
+    assert "reading is reviewed" in unread
     assert "one on page 78 of the FY2011 book and four on page 73 of the FY2013 book" in unread
     assert "two on page 59 of the FY2011 book" in unread

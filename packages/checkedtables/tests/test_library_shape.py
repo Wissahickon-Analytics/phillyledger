@@ -51,7 +51,7 @@ FIELD_SNAPSHOT: dict[str, tuple[str, ...]] = {
     "PageLines": ("number", "source", "lines", "rules"),
     "Label": ("printed", "text", "norm", "squash", "marks", "line_no"),
     "Amount": ("printed", "text", "words", "source", "reading", "review_id", "marks"),
-    "Dash": ("text", "words", "meaning", "rule_id"),
+    "Dash": ("text", "words", "meaning", "rule_id", "review_id"),
     "NotApplicable": ("text", "words"),
     "Blank": (),
     "Unreadable": ("text", "words", "reason", "accepted_by"),

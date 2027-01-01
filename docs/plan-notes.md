@@ -680,8 +680,6 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
     missing operand still, and `check_all_missing` blocks a check with one comparison when that
     comparison misses an operand. It is safe for `CellsEqual` to leave out a blank of a dense
     column, since `blank_cells` already blocks a book with a blank that no note names.
-  - Five more operands of that check print two hyphens and are `Unreadable`: the wage tax reduction
-    fund on FY2011 page 78 and the residual fund, four times, on FY2013 page 73 (BIB-Q83).
   - No rule yet holds a book to the statements it is due to print. FY2009 has no schedule IF-1
     (BIB-Q75), and only a test reads `pages.tsv`, which lists each statement. The `ExpectedTables`
     records of design section 18.3 would be the rule.

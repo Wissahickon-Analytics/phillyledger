@@ -1041,6 +1041,15 @@ def test_the_six_reads_of_each_cell_of_the_ninth_batch_are_what_its_page_prints(
     }
 
 
+def test_a_record_reads_a_dash_in_the_seven_cells_that_six_reads_give_one_and_in_no_other() -> None:
+    dashes = [each for each in readings_of(repo()) if each.reading == "--"]
+    given = panel_reads(PANEL, [each.cell for each in batch(9)])
+    read = [cell for cell, own in given.items() if set(own.models.values()) == {"--"}]
+    assert len(dashes) == len(read) == 7
+    assert {(each.seen, each.table) for each in dashes} == {("", table) for table in STATEMENTS}
+    assert all(any(record_reads(each, cell) for each in dashes) for cell in read)
+
+
 def test_the_fourth_batch_moves_no_record_of_fy2008_q1() -> None:
     assert {edition_of(each.cell) for each in batch(4)} == set(PAGES)
     held, undone = (

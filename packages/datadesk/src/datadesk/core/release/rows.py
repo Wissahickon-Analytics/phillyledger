@@ -135,7 +135,8 @@ class ReleaseRow:
         (MCITY-Q59), a blank cell that a BLANK_CELL note names, or a cell that a null reading
         accepted.
     printed : str or None
-        The cell's text, verbatim. None for a blank cell.
+        The cell's text, verbatim. None for a blank cell, and for a cell that OCR read no word in,
+        whose `review_id` names its record.
     mark_meaning : str or None
         What a mark that holds no number means: "zero" or "no_value" for a dash, as
         `DashMeaning` spells it, and "not_applicable" for an N/A or a spreadsheet's error. None
@@ -151,13 +152,13 @@ class ReleaseRow:
     period_start, period_end : date
         The first and last day the column covers in this edition, both included.
     reading : Reading
-        Whether the number was read from its words, from a reviewed reading, from a named
-        reader's correction of what a scan's words print (decisions 36, 41 and 49), from an
+        Whether the number or the mark was read from its words, from a reviewed reading, from a
+        named reader's correction of what a scan's words print (decisions 36, 41 and 49), from an
         untested reading (decision 51), or from the panel rule, with the grade it gave (decision
         52).
     review_id : str or None
         The record that gave the number, a dash rule of zero included, or the reading that
-        accepted the cell as null.
+        read a dash where OCR read no word or accepted the cell as null.
     page : int
         The 1-based page of the row in the publisher's file.
     box : str
@@ -393,7 +394,8 @@ def _shown(
     and its row's line on its page, and proof UNCHECKED. An `Unreadable` cell that a null
     reading accepted shows no number, the text OCR read, the reading's id and proof
     UNCHECKED (shape 9 of docs/plans/step-07.md, answer 5). A cell that OCR read no word in
-    (`unread_places`) shows no text either, and the id of its record.
+    (`unread_places`) shows no text either, and the id of its record, also where that record
+    reads a dash.
 
     Raises
     ------
@@ -416,17 +418,28 @@ def _shown(
                 cell.source,
                 proof[at],
             )
-        case Dash() | NotApplicable():
-            zero = isinstance(cell, Dash) and cell.meaning is DashMeaning.ZERO
+        case Dash():
+            zero = cell.meaning is DashMeaning.ZERO
             return _Shown(
                 Decimal(0) if zero else None,
-                cell.text,
-                Reading.DIRECT,
-                cell.rule_id if isinstance(cell, Dash) else None,
+                cell.text or None,
+                Reading.DIRECT if cell.review_id is None else Reading.REVIEWED,
+                cell.review_id or cell.rule_id,
                 _written(Box.around(words[ref].box for ref in cell.words)),
                 _page(cut, row.page).source,
                 proof[at] if zero else _UNPROVEN,
-                cell.meaning.value if isinstance(cell, Dash) else "not_applicable",
+                cell.meaning.value,
+            )
+        case NotApplicable():
+            return _Shown(
+                None,
+                cell.text,
+                Reading.DIRECT,
+                None,
+                _written(Box.around(words[ref].box for ref in cell.words)),
+                _page(cut, row.page).source,
+                _UNPROVEN,
+                "not_applicable",
             )
         case Blank():
             page = _page(cut, row.page)

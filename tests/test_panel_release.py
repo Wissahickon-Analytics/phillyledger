@@ -4,6 +4,7 @@ from dataclasses import fields, replace
 from decimal import Decimal
 from functools import cache, partial
 from hashlib import sha256
+from itertools import product
 from json import dumps
 from pathlib import Path
 from tomllib import loads
@@ -111,11 +112,13 @@ from datadesk.shell.ports import Deps
 from datadesk.shell.run_panel import (
     DESIGN_PATH,
     PANEL_PATH,
+    PanelStopped,
     decide_command,
     decided_panel,
     panel_notes,
     panel_reads,
     read_scans,
+    refuse_unread_dashes,
     score_command,
     scored_cells,
 )
@@ -123,6 +126,7 @@ from phillyledger.manifest import ReleaseId, parse_manifest
 
 Q1 = "qcmr_2007_09_30"
 CASH_FILE = f"{RECORDS_PATH}/qcmr/{Q1}.toml"
+DASH_FILES = [f"{RECORDS_PATH}/bib/bib_{year}_06_30_adopted.toml" for year in (2011, 2013)]
 DATA = "packages/datadesk/src/datadesk/data"
 CELL_FILES = ("clauses_before.md", SCORE_CELLS, BATCH_CELLS)
 NO_STORE = Deps(None, DictStore({}), FakePdf({}), DictCache(), None, None)
@@ -158,6 +162,9 @@ def checked_cash(snapshot: RepoSnapshot, doc: Document | None = None) -> Checked
 def checkout(root: Path) -> Path:
     shutil.copytree(REPO / DATA, root / DATA)
     put_the_nulls_back(root)
+    for name in DASH_FILES:
+        text = (root / name).read_text(encoding="utf-8")
+        (root / name).write_text(text.replace('reading = "--"\n', ""), encoding="utf-8")
     for path in (DESIGN_PATH, *(f"{PANEL_PATH}/{name}" for name in CELL_FILES)):
         (root / path).parent.mkdir(parents=True, exist_ok=True)
         (root / path).write_bytes((REPO / path).read_bytes())
@@ -513,6 +520,38 @@ def test_a_release_with_an_uncertain_row_stops_when_its_share_is_not_the_page_s(
     assert main(["release", RELEASE_ID, "--publish"]) == 1
     said = {"another_pick": "the setting half picks", "a_missing_file": "gpt-6.2-sol"}[fault]
     assert said in capsys.readouterr().err
+    assert puts(deps) == ([], [])
+
+
+def test_a_dash_stops_the_release_when_one_read_of_its_cell_gives_no_dash(tmp_path: Path) -> None:
+    records = repo().records
+    refuse_unread_dashes(PANEL, records)
+    shutil.copytree(PANEL, tmp_path / PANEL_PATH)
+    sha = versions()["bib:2011-06-30:adopted"].sha256
+    fund = "bib_fund_summary|fund=phl_fund_wage_tax_reduction"
+    cell = f"{sha}\t{fund}\tline=commitments_cancelled\tcurrent_estimate"
+    for reader, run, other in product(Reader, RUNS, ("blank", "0", "-")):
+        path = tmp_path / PANEL_PATH / READS[reader]
+        text = path.read_text(encoding="utf-8")
+        assert text.count(f"{cell}\t{run}\t--\n") == 1
+        path.write_text(text.replace(f"{cell}\t{run}\t--\n", f"{cell}\t{run}\t{other}\n"))
+        with pytest.raises(PanelStopped, match="wage_tax_reduction_commitments_cancelled") as said:
+            refuse_unread_dashes(tmp_path / PANEL_PATH, records)
+        assert str(said.value).count("bib_") == 1, (reader, run, other)
+        path.write_text(text, encoding="utf-8")
+
+
+def test_a_release_stops_for_a_dash_of_a_cell_that_no_batch_holds(
+    panel_root: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    for name in DASH_FILES:
+        shutil.copy(REPO / name, panel_root / name)
+    deps = commanded(monkeypatch, panel_root, parsed_cash(snapshot_of(panel_root)))
+    approve(panel_root, "# A page\n")
+    assert main(["release", RELEASE_ID, "--publish"]) == 1
+    said = capsys.readouterr().err
+    assert said.count("bib_2011_06_30_adopted_") == 3
+    assert said.count("bib_2013_06_30_adopted_") == 4
     assert puts(deps) == ([], [])
 
 

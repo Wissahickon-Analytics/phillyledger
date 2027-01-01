@@ -6,6 +6,7 @@ cell to the page (design section 3.2, decision 10).
 """
 
 from collections.abc import Sequence
+from dataclasses import replace
 from typing import assert_never
 
 from checkedtables.cells import Amount, Blank, Cell, Dash, NotApplicable, Text, Unreadable
@@ -32,8 +33,8 @@ def verify_cell_provenance(
     For each cell with words, the words come from `doc` by ref and are lexed with the column's
     spec and the source of their page, as `assemble` lexes them. A dash that one of `dash_rules`
     covers takes its meaning, and one that two cover keeps its own. When the cell names a record,
-    as an `Amount` that a record gave or an accepted `Unreadable` does, that record is applied
-    with `apply_reading`, which holds it to the cell's box and source (68-4). Otherwise the
+    as an `Amount` or a `Dash` that a record gave or an accepted `Unreadable` does, that record is
+    applied with `apply_reading`, which holds it to the cell's box and source (68-4). Otherwise the
     confidence floor applies through `left_by_floor`, as in `assemble` (68-16). The cell must equal
     the result. A ref that names no word of `doc`, as a ref of another file does, and a record
     that `readings` lacks or that does not apply are mismatches too.
@@ -118,7 +119,9 @@ def _problem(
         match apply_reading(read, own, source, readings[review]):
             case Finding() as refused:
                 return f"the reading {review} does not apply: {refused.message}"
-            case Amount() | Blank() | Dash() | NotApplicable() | Unreadable() | Text() as applied:
+            case Dash() as applied:
+                read = replace(applied, meaning=spec.dash)
+            case Amount() | Blank() | NotApplicable() | Unreadable() | Text() as applied:
                 read = applied
             case unhandled:
                 assert_never(unhandled)
@@ -146,13 +149,13 @@ def _refs(cell: Cell) -> tuple[WordRef, ...]:
 
 
 def _review_id(cell: Cell) -> str | None:
-    """Return the record that a cell names, which gave its `Amount` or accepted it as null."""
+    """Return the record a cell names, which gave its number or dash or accepted it as null."""
     match cell:
-        case Amount():
+        case Amount() | Dash():
             return cell.review_id
         case Unreadable():
             return cell.accepted_by
-        case Blank() | Dash() | NotApplicable() | Text():
+        case Blank() | NotApplicable() | Text():
             return None
         case _:
             assert_never(cell)

@@ -376,12 +376,27 @@ to `docs/plans/bib-obligation-history.md`, and in the entries of S11-B to `docs/
   as `batch_cells.tsv` names it, so the batch is drawn again byte for byte. The other way was to
   keep the 18 null readings, which needs no code and publishes an empty cell as one that a record
   leaves with no value. Section 16.6.
-- **Seven cells that print two hyphens have no value** (December 31, 2026, S11-C, BIB-Q83). The dash
-  rule of decision 71 is about a word that OCR read, and OCR read none here. The panel rule takes no
-  value from a `--` either. So the seven keep their null readings. In the schedules, where two are,
-  two hyphens mean no value to FY2018. The other five are in the fund summary, one on FY2011 page 78
-  and four on FY2013 page 73, where two hyphens mean zero in every other row. A note of the dataset
-  names them. The owner may overturn this.
+- **Seven cells that OCR read no word in count as the two hyphens they print** (December 31, 2026,
+  S11-C, BIB-Q83, decision 72). Five are zero in the fund summary, one on FY2011 page 78 and four on
+  FY2013 page 73, and every sum that reads them passes. Two have no value in the schedule of FY2011
+  page 59. Each keeps its `[[reading]]` record with an empty `seen`, which now reads `--`, and
+  `Dash` gains `review_id`, which names it. So a row tells it from a dash that OCR read (`reading`
+  is `reviewed`, `printed` is null) and from a number that a reader gave (`mark_meaning`).
+  `unread_places`, the loader, the redraw of batch 9 and the release's note on cells with no word
+  stand as they were. Four other ways were weighed. To place the word `--` in the cell, as
+  `LABEL_UNREAD` places a label, would publish the row as text that OCR read. A `seen` of `--` would
+  be untrue of OCR and would change the redraw. A new note kind opens a closed list, and the cell
+  would still have to name its record. `Dash.rule_id` names a rule for what a dash means, and the
+  row would read `direct`. `test_a_cell_with_no_word_is_a_dash_by_its_record_alone`. Sections 2.1,
+  3.1 and 16.6.
+- **Where a record of a dash is refused** (December 31, 2026, S11-C, decision 72). `assemble`
+  refuses one in a column that lists no `--`, and only the two tables of the five scans list it
+  (`test_a_dash_is_read_in_no_cell_of_table_o2_that_ocr_read_no_word_in`). `unread_places` refuses
+  one on a text layer or over a word of OCR's. The gate reads no file of the panel, so the release
+  refuses one whose six reads are not all `--` or whose cell no batch holds, and `datadesk check`
+  does not (`test_a_dash_stops_the_release_when_one_read_of_its_cell_gives_no_dash`). The made-up
+  checkout of `tests/test_panel_release.py` holds the first batch alone, so it takes the seven back
+  to null readings.
 - **The panel rule gives 11 of the 30 cells a value** (December 31, 2026, S11-C). The nine zeros are
   0: five `proven` on FY2011 pages 62 and 70, and four `agreed` on FY2012 page 58 and FY2013 page
   50. The `-100.0%` of FY2011 page 59 and the `0.0%` of FY2014 page 51 take OCR's value, which OCR

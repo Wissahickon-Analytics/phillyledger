@@ -684,6 +684,7 @@ bib:2011-06-30:adopted	78	bib_fund_summary|fund=phl_fund_wage_tax_reduction	line
 bib:2011-06-30:adopted	78	bib_fund_summary|fund=phl_fund_wage_tax_reduction	line=advances_misc_payments	increase	:	88.95	2	4.7	1.1	0
 bib:2011-06-30:adopted	78	bib_fund_summary|fund=phl_fund_wage_tax_reduction	line=commitments_cancelled	actual	--	87.92	2	4.7	0.7	0
 bib:2011-06-30:adopted	78	bib_fund_summary|fund=phl_fund_wage_tax_reduction	line=commitments_cancelled	original_budget	--	89.25	2	4.7	1.1	0
+bib:2011-06-30:adopted	78	bib_fund_summary|fund=phl_fund_wage_tax_reduction	line=commitments_cancelled	current_estimate		0.00	2	4.7	0.7	0
 bib:2011-06-30:adopted	78	bib_fund_summary|fund=phl_fund_wage_tax_reduction	line=commitments_cancelled	budget	--	88.30	2	4.7	0.7	0
 bib:2011-06-30:adopted	78	bib_fund_summary|fund=phl_fund_wage_tax_reduction	line=commitments_cancelled	increase	--	89.75	2	4.7	0.7	0
 bib:2011-06-30:adopted	78	bib_fund_summary|fund=phl_fund_wage_tax_reduction	line=revenue_adjustments	actual	--	86.76	2	4.7	0.7	0
@@ -876,11 +877,12 @@ bib:2011-06-30:adopted	58	bib_revenue_schedule|fund=phl_fund_grants_revenue|cate
 bib:2011-06-30:adopted	58	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_police|label=federal	actual	:	91.25	2	4.7	1.1	0
 bib:2011-06-30:adopted	58	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_police|label=state	actual	--	91.47	2	4.7	1.1	0
 bib:2011-06-30:adopted	58	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_police|label=other governments	actual	--	92.79	2	4.3	1.1	0
-bib:2011-06-30:adopted	58	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_group_streets_sanitation|label=federal	actual	--	92.28	2	4.7	1.1	0
-bib:2011-06-30:adopted	58	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_group_streets_sanitation|label=state	actual	--	92.13	2	4.3	1.1	0
-bib:2011-06-30:adopted	58	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_group_streets_sanitation|label=other governments	actual	--	91.74	2	4.3	1.1	0
+bib:2011-06-30:adopted	58	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_streets|label=federal	actual	--	92.28	2	4.7	1.1	0
+bib:2011-06-30:adopted	58	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_streets|label=state	actual	--	92.13	2	4.3	1.1	0
+bib:2011-06-30:adopted	58	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_streets|label=other governments	actual	--	91.74	2	4.3	1.1	0
 bib:2011-06-30:adopted	58	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_fire|label=federal	actual	--	90.26	2	4.7	1.1	0
 bib:2011-06-30:adopted	58	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_fire|label=state	actual	--	90.82	2	4.7	1.1	0
+bib:2011-06-30:adopted	59	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_public_health|label=federal	actual		0.00	2	4.3	1.1	0
 bib:2011-06-30:adopted	59	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_public_health|label=state	actual	--	87.09	2	4.3	0.7	0
 bib:2011-06-30:adopted	59	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_public_health|label=other governments	actual	--	88.11	2	4.3	1.1	0
 bib:2011-06-30:adopted	59	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_office_of_behavioral_health_and_intellectual_dis|label=federal	actual	--	88.99	2	4.7	1.1	0
@@ -892,6 +894,7 @@ bib:2011-06-30:adopted	59	bib_revenue_schedule|fund=phl_fund_grants_revenue|cate
 bib:2011-06-30:adopted	59	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_human_services|label=other governments	actual	--	85.68	2	4.3	1.1	0
 bib:2011-06-30:adopted	59	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_office_of_homeless_services|label=federal	actual	--	85.33	2	4.3	1.1	0
 bib:2011-06-30:adopted	59	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_office_of_homeless_services|label=state	actual	--	85.30	2	4.3	0.7	0
+bib:2011-06-30:adopted	59	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_licenses_and_inspections|label=federal	actual		0.00	2	4.3	0.7	0
 bib:2011-06-30:adopted	59	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_licenses_and_inspections|label=other governments	actual	--	86.54	2	4.3	0.7	0
 bib:2011-06-30:adopted	59	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_records|label=federal	actual	--	86.00	2	4.3	0.7	0
 bib:2011-06-30:adopted	59	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_records|label=state	actual	--	83.41	2	4.3	1.1	0
@@ -1789,9 +1792,9 @@ bib:2012-06-30:adopted	50	bib_revenue_schedule|fund=phl_fund_grants_revenue|cate
 bib:2012-06-30:adopted	50	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_police|label=federal	actual	--	91.53	2	4.7	1.1	0
 bib:2012-06-30:adopted	50	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_police|label=state	actual	--	91.11	2	5.0	1.1	0
 bib:2012-06-30:adopted	50	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_police|label=other governments	actual	--	90.80	2	4.7	0.7	0
-bib:2012-06-30:adopted	50	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_group_streets_sanitation|label=federal	actual	--	91.25	2	4.7	1.1	0
-bib:2012-06-30:adopted	50	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_group_streets_sanitation|label=state	actual	--	90.96	2	4.7	1.1	0
-bib:2012-06-30:adopted	50	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_group_streets_sanitation|label=other governments	actual	--	90.69	2	4.7	0.7	0
+bib:2012-06-30:adopted	50	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_streets|label=federal	actual	--	91.25	2	4.7	1.1	0
+bib:2012-06-30:adopted	50	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_streets|label=state	actual	--	90.96	2	4.7	1.1	0
+bib:2012-06-30:adopted	50	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_streets|label=other governments	actual	--	90.69	2	4.7	0.7	0
 bib:2012-06-30:adopted	50	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_fire|label=federal	actual	:	91.26	2	4.7	1.1	0
 bib:2012-06-30:adopted	50	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_fire|label=state	actual	:	87.82	2	5.0	0.7	0
 bib:2012-06-30:adopted	51	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_public_health|label=federal	actual	--	90.65	2	4.7	1.1	0
@@ -2544,6 +2547,8 @@ bib:2013-06-30:adopted	71	bib_fund_summary|fund=phl_fund_parks_recreation_progra
 bib:2013-06-30:adopted	71	bib_fund_summary|fund=phl_fund_parks_recreation_programs	line=residual_equity_transfer	budget	--	89.98	2	5.0	1.1	0
 bib:2013-06-30:adopted	71	bib_fund_summary|fund=phl_fund_parks_recreation_programs	line=residual_equity_transfer	increase	--	89.52	2	5.4	1.1	0
 bib:2013-06-30:adopted	73	bib_fund_summary|fund=phl_fund_residual	line=taxes	actual	--	87.53	2	4.7	1.1	0
+bib:2013-06-30:adopted	73	bib_fund_summary|fund=phl_fund_residual	line=taxes	original_budget		0.00	2	5.0	1.1	0
+bib:2013-06-30:adopted	73	bib_fund_summary|fund=phl_fund_residual	line=taxes	current_estimate		0.00	2	5.0	1.1	0
 bib:2013-06-30:adopted	73	bib_fund_summary|fund=phl_fund_residual	line=taxes	budget	--	85.80	2	4.7	1.1	0
 bib:2013-06-30:adopted	73	bib_fund_summary|fund=phl_fund_residual	line=taxes	increase	--	85.71	2	5.4	1.1	0
 bib:2013-06-30:adopted	73	bib_fund_summary|fund=phl_fund_residual	line=revenue_from_other_governments	actual	--	89.25	2	5.0	1.1	0
@@ -2556,6 +2561,7 @@ bib:2013-06-30:adopted	73	bib_fund_summary|fund=phl_fund_residual	line=other_sou
 bib:2013-06-30:adopted	73	bib_fund_summary|fund=phl_fund_residual	line=other_sources	current_estimate	--	89.55	2	5.0	1.1	0
 bib:2013-06-30:adopted	73	bib_fund_summary|fund=phl_fund_residual	line=other_sources	budget	--	89.26	2	4.7	1.4	0
 bib:2013-06-30:adopted	73	bib_fund_summary|fund=phl_fund_residual	line=other_sources	increase	:	88.36	1	5.0	1.1	0
+bib:2013-06-30:adopted	73	bib_fund_summary|fund=phl_fund_residual	line=personal_services_pensions	actual		0.00	2	4.7	1.1	0
 bib:2013-06-30:adopted	73	bib_fund_summary|fund=phl_fund_residual	line=personal_services_pensions	original_budget	--	85.56	2	5.0	1.1	0
 bib:2013-06-30:adopted	73	bib_fund_summary|fund=phl_fund_residual	line=personal_services_pensions	current_estimate	--	86.59	2	5.4	0.7	0
 bib:2013-06-30:adopted	73	bib_fund_summary|fund=phl_fund_residual	line=personal_services_pensions	budget	--	86.04	1	5.0	1.1	0
@@ -2579,6 +2585,7 @@ bib:2013-06-30:adopted	73	bib_fund_summary|fund=phl_fund_residual	line=debt_serv
 bib:2013-06-30:adopted	73	bib_fund_summary|fund=phl_fund_residual	line=debt_service	original_budget	--	86.49	2	5.0	1.1	0
 bib:2013-06-30:adopted	73	bib_fund_summary|fund=phl_fund_residual	line=debt_service	current_estimate	--	87.16	2	5.0	1.1	0
 bib:2013-06-30:adopted	73	bib_fund_summary|fund=phl_fund_residual	line=debt_service	budget	--	86.93	2	4.7	1.1	0
+bib:2013-06-30:adopted	73	bib_fund_summary|fund=phl_fund_residual	line=debt_service	increase		0.00	2	5.0	1.1	0
 bib:2013-06-30:adopted	73	bib_fund_summary|fund=phl_fund_residual	line=capital_budget_financing	actual	--	87.20	2	4.7	1.1	0
 bib:2013-06-30:adopted	73	bib_fund_summary|fund=phl_fund_residual	line=capital_budget_financing	original_budget	--	87.10	2	4.7	1.1	0
 bib:2013-06-30:adopted	73	bib_fund_summary|fund=phl_fund_residual	line=capital_budget_financing	current_estimate	--	87.06	2	5.0	1.1	0
@@ -2628,9 +2635,9 @@ bib:2013-06-30:adopted	52	bib_revenue_schedule|fund=phl_fund_grants_revenue|cate
 bib:2013-06-30:adopted	52	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_police|label=federal	actual	--	92.58	2	5.0	1.1	0
 bib:2013-06-30:adopted	52	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_police|label=state	actual	--	92.26	2	5.0	1.1	0
 bib:2013-06-30:adopted	52	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_police|label=other governments	actual	--	90.69	2	5.0	1.1	0
-bib:2013-06-30:adopted	52	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_group_streets_sanitation|label=federal	actual	--	91.03	1	5.0	1.4	0
-bib:2013-06-30:adopted	52	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_group_streets_sanitation|label=state	actual	--	90.58	1	5.0	1.1	0
-bib:2013-06-30:adopted	52	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_group_streets_sanitation|label=other governments	actual	--	91.74	2	4.7	1.1	0
+bib:2013-06-30:adopted	52	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_streets|label=federal	actual	--	91.03	1	5.0	1.4	0
+bib:2013-06-30:adopted	52	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_streets|label=state	actual	--	90.58	1	5.0	1.1	0
+bib:2013-06-30:adopted	52	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_streets|label=other governments	actual	--	91.74	2	4.7	1.1	0
 bib:2013-06-30:adopted	52	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_fire|label=federal	actual	--	91.12	2	5.0	1.1	0
 bib:2013-06-30:adopted	52	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_fire|label=state	actual	:	78.31	2	4.7	1.4	0
 bib:2013-06-30:adopted	53	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_public_health|label=federal	actual	--	88.68	1	4.7	1.1	0
@@ -3381,9 +3388,9 @@ bib:2014-06-30:adopted	49	bib_revenue_schedule|fund=phl_fund_grants_revenue|cate
 bib:2014-06-30:adopted	49	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_police|label=federal	actual	--	92.04	2	5.0	1.1	0
 bib:2014-06-30:adopted	49	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_police|label=state	actual	--	90.91	2	5.0	1.4	0
 bib:2014-06-30:adopted	49	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_police|label=other governments	actual	--	75.01	2	4.7	1.4	0
-bib:2014-06-30:adopted	49	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_group_streets_sanitation|label=federal	actual	--	88.91	2	4.7	1.1	0
-bib:2014-06-30:adopted	49	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_group_streets_sanitation|label=state	actual	--	90.35	2	4.7	0.7	0
-bib:2014-06-30:adopted	49	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_group_streets_sanitation|label=other governments	actual	I	51.66	2	4.7	1.1	0
+bib:2014-06-30:adopted	49	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_streets|label=federal	actual	--	88.91	2	4.7	1.1	0
+bib:2014-06-30:adopted	49	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_streets|label=state	actual	--	90.35	2	4.7	0.7	0
+bib:2014-06-30:adopted	49	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_streets|label=other governments	actual	I	51.66	2	4.7	1.1	0
 bib:2014-06-30:adopted	49	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_fire|label=federal	actual	--	92.23	2	4.7	1.1	0
 bib:2014-06-30:adopted	49	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_fire|label=state	actual	:	80.99	2	4.7	1.1	0
 bib:2014-06-30:adopted	50	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_public_health|label=federal	actual	--	86.51	2	4.3	1.4	0
@@ -4252,9 +4259,9 @@ bib:2015-06-30:adopted	50	bib_revenue_schedule|fund=phl_fund_grants_revenue|cate
 bib:2015-06-30:adopted	50	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_police|label=federal	actual	--	91.33	2	4.7	1.1	0
 bib:2015-06-30:adopted	50	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_police|label=state	actual	--	91.59	2	4.7	1.1	0
 bib:2015-06-30:adopted	50	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_police|label=other governments	actual	--	91.80	2	4.7	1.1	0
-bib:2015-06-30:adopted	50	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_group_streets_sanitation|label=federal	actual	--	92.25	2	4.7	1.1	0
-bib:2015-06-30:adopted	50	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_group_streets_sanitation|label=state	actual	--	91.19	2	4.7	1.1	0
-bib:2015-06-30:adopted	50	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_group_streets_sanitation|label=other governments	actual	--	92.33	2	5.0	0.7	0
+bib:2015-06-30:adopted	50	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_streets|label=federal	actual	--	92.25	2	4.7	1.1	0
+bib:2015-06-30:adopted	50	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_streets|label=state	actual	--	91.19	2	4.7	1.1	0
+bib:2015-06-30:adopted	50	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_streets|label=other governments	actual	--	92.33	2	5.0	0.7	0
 bib:2015-06-30:adopted	50	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_fire|label=federal	actual	--	89.32	2	5.0	1.1	0
 bib:2015-06-30:adopted	50	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_fire|label=state	actual	--	90.55	2	4.7	1.1	0
 bib:2015-06-30:adopted	51	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_public_health|label=federal	actual	--	89.72	2	4.7	1.1	0

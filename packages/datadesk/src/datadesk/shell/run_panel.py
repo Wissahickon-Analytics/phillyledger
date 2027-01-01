@@ -30,7 +30,7 @@ from typing import assert_never
 from PIL import Image
 
 from checkedtables.kinds import Grade
-from checkedtables.records import CellReading, PanelReading
+from checkedtables.records import CellReading, PanelReading, ReviewedReading
 from checkedtables.refs import Box, Sha256
 from checkedtables.table import Finding, Severity
 from checkedtables.words import Word
@@ -134,6 +134,7 @@ _SMALL = 0.6
 _BROKEN = 0.95
 _BEARING = 0.15
 _LOW = 0.95
+_DASH = "--"
 _NONE_HELD: Mapping[CellName, str] = MappingProxyType({})
 _MARKS = MappingProxyType({",": 0.5, ".": 0.5, "-": 0.6, "(": 0.6, ")": 0.6})
 
@@ -577,6 +578,33 @@ def panel_notes(panel: Path, records: RepoRecords) -> PanelNotes | None:
         count_grade(of_fy2008(cells), THRESHOLDS, Grade.UNCERTAIN),
         count_without_sums([(line, value, reads[line.cell]) for line, value in proven], THRESHOLDS),
     )
+
+
+def refuse_unread_dashes(panel: Path, records: RepoRecords) -> None:
+    """Stop a release for a record of a dash that the panel's reads of its cell do not all give.
+
+    Where OCR read no word, such a record is all that makes the cell a dash, so each of the six
+    reads must be two hyphens (decision 72). The parse reads no file of the panel, so the release
+    makes this test and `datadesk check` does not.
+
+    Raises
+    ------
+    PanelStopped
+        When a read of the cell gives anything else or is missing, or when no batch holds the cell.
+    """
+    dashes = [
+        each
+        for file in records.files
+        for each in file.readings
+        if isinstance(each, ReviewedReading) and each.reading == _DASH
+    ]
+    if not dashes:
+        return
+    cells = [line.cell for line in panel_cells(panel)[1]]
+    reads = panel_reads(panel, [c for c in cells if any(record_reads(each, c) for each in dashes)])
+    read = [cell for cell, own in reads.items() if set(own.models.values()) == {_DASH}]
+    if unread := [each.id for each in dashes if not any(record_reads(each, c) for c in read)]:
+        raise PanelStopped(f"six reads of the panel do not give {_DASH} for {', '.join(unread)}")
 
 
 def panel_approval(root: Path, planned: ReleasePlanned) -> Finding | None:

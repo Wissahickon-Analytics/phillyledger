@@ -93,29 +93,34 @@ class Dash:
     ----------
     text : str
         The dash as printed, or the word that OCR read for it where the column lists that word
-        (`ColumnSpec.ocr_dashes`).
+        (`ColumnSpec.ocr_dashes`). Empty where OCR read no word and a record's readers saw the dash.
     words : tuple[WordRef, ...]
         The words of the dash. Never empty.
     meaning : DashMeaning
         What the dash means.
     rule_id : str or None
         The DashRule that set ZERO, if one did.
+    review_id : str or None
+        The `ReviewedReading` that read the dash where OCR read no word, if one did. Never empty.
 
     Raises
     ------
     ValueError
-        When `words` is empty.
+        When `words` or `review_id` is empty.
     """
 
     text: str
     words: tuple[WordRef, ...]
     meaning: DashMeaning
     rule_id: str | None = None
+    review_id: str | None = None
 
     def __post_init__(self) -> None:
-        """Refuse a Dash with no words."""
+        """Refuse a Dash with no words, or one that names a record by an empty id."""
         if not self.words:
             raise ValueError("a Dash needs the words it was read from")
+        if self.review_id == "":
+            raise ValueError("a Dash names its record, never an empty review id")
 
 
 @dataclass(frozen=True, slots=True)

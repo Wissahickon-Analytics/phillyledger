@@ -515,10 +515,12 @@ class Amount:
 
 @dataclass(frozen=True, slots=True)
 class Dash:
-    text: str                      # as printed, or the word of ocr_dashes that OCR read for it
+    text: str                      # as printed, or the word of ocr_dashes that OCR read for it, or
+                                   # empty where a record read it and OCR no word (decision 72)
     words: tuple[WordRef, ...]
     meaning: DashMeaning
     rule_id: str | None = None     # the DashRule that set ZERO, if any
+    review_id: str | None = None   # the ReviewedReading that read it where OCR read no word
 
     def __post_init__(self) -> None:
         if not self.words:
@@ -2237,7 +2239,8 @@ class ReleaseRow:
     period_end: date
     basis: Basis
     reading: Reading
-    review_id: str | None          # the reading that gave the value, or accepted the cell as null
+    review_id: str | None          # the reading that gave the value or the dash, or accepted the
+                                   # cell as null
     page: int
     box: str                       # "x0,top,x1,bottom" rounded to 0.01 pt; for a blank cell,
                                    # its lane across its row's line
@@ -2634,6 +2637,9 @@ def apply_reading(cell: Cell, words: Sequence[Word], source: SourceKind,
     #    applies to it (section 16.2, decision 18).
     # 3. A None reading gives Unreadable(accepted_by=id). An Unreadable keeps its reason, and
     #    an Amount gets "reviewed_null".
+    # 3a. A reading of a dash, such as "--", gives an OCR cell with no text Dash("", its words,
+    #    NO_VALUE, review_id=id), and the caller gives it its column's meaning. Any other cell
+    #    refuses it under 4 (step 11, S11-C, decision 72).
     # 4. Any other reading must pass transliteration_ok(kept, reading), where kept is the
     #    cell's text less each mark that ends an Amount, with a space before it or none (the
     #    whole-word marks, such as a small raised digit, are the last words of the text, and a
@@ -2748,7 +2754,9 @@ def assemble(table_id: TableId, cut: CutPages, rows: Sequence[KeyedRow],
     # is BLOCK reading_refused before apply_reading runs (section 16.2), and so is a correction, an
     # untested reading or a panel reading that prints another count of decimals than its column's
     # fmt.decimals, when that is not None (decisions 49, 51 and 52): "12.037.221" reads as
-    # 12,037,221 alone where a column declares decimals=0. A plain reading keeps its rule. A cell
+    # 12,037,221 alone where a column declares decimals=0. A plain reading keeps its rule. A
+    # reading of a dash that the column's ocr_dashes does not list is reading_refused too, and one
+    # that applies makes a Dash with the column's meaning (step 11, S11-C, decision 72). A cell
     # that no reading accepts, whether none covers it or its reading is refused or stale, is as
     # left_by_floor leaves it: an Amount, a Dash or a NotApplicable that holds an OCR word under the
     # confidence floor becomes Unreadable("low_confidence"), a dash under a ZERO rule included
@@ -4130,7 +4138,7 @@ def verify_cell_provenance(table: Table, doc: Document, cut_formats: Sequence[Co
     # Step 8 (S8-G): left_by_floor takes `pinned_floor` too, the table entry's, as assemble's
     # records give it (decision 46), and the column's spec of the era (step 11, S11-C). Step 9
     # (S9-C): a dash takes the meaning of the one rule of its table that covers it, before the
-    # floor, as assemble gives it
+    # floor, as assemble gives it. A Dash that a reading gave takes its column's meaning (S11-C)
 def encode_parquet(rows: Iterable[ReleaseRow]) -> bytes: ...
 def decode_parquet(data: bytes) -> tuple[ReleaseRow, ...]: ...
 def encode_csv(rows: Iterable[ReleaseRow]) -> bytes: ...
@@ -5179,6 +5187,7 @@ def load_previous_release(public: ObjectStore) -> PreviousRelease | None:
 def release_command(deps: Deps, root: Path, release_id: ReleaseId, created_at: datetime,
                     accepted_diff: Sha256 | None) -> ReleasePlanned | ReleaseBlocked:
     repo = _snapshot(root, ReleaseStopped)                    # a checkout it cannot read stops it
+    refuse_unread_dashes(root / PANEL_PATH, repo.records)     # decision 72
     previous = load_previous_release(given(deps.public, "the release bucket"))
     checked = check_all(run_parse(deps, repo), repo)          # as check_command does
     notes = tuple(note for file in repo.records.files for note in file.notes)
@@ -5221,6 +5230,10 @@ another page each stop it.
 values. It reads the read files only when a record is graded `uncertain`, and it raises
 `PanelStopped` when a read of a counted cell is missing or when `THRESHOLDS` is not the setting that
 the score cells pick.
+
+`refuse_unread_dashes` raises `PanelStopped` for a record that reads a dash unless a batch holds its
+cell and each of the panel's six reads of it is two hyphens (decision 72). The parse reads no file
+of the panel, so `datadesk check` passes such a record.
 
 `load_previous_release` reads the pointer's etag before and after its body and reads again when
 the two differ, so the etag the plan keeps is that of the body it read. It then holds each part
@@ -6977,7 +6990,8 @@ the word that OCR read. Such a dash is faint when its word is under the floor or
 correction and proves no cell of the panel. OCR can misread a number as a dash, and a sum of that
 dash and a second faint cell could pass with both wrong. So `docs/evidence/step-11/scan_dashes.tsv`
 names each of the 4,288 cells so read, with what OCR read, its confidence and the size of the bars
-that the page prints there, and `test_every_scan_dash_is_a_dash_on_the_page` measures them again.
+that the page prints there, and `test_every_scan_dash_is_a_dash_on_the_page` measures them again. It
+also names the seven cells in which OCR read no word (decision 72, section 16.6), with no `read`.
 Each is one bar or two on one line, 4 to 8.3 points wide and at most 1.4 high. A `PlusIfPrinted` or a `PlusLines` term
 drops a dash with no value, and its result does not name the cell, so a table that lists such words
 adds with `Plus`, under which that dash is a missing operand. Only the fund summary and the revenue
@@ -7719,7 +7733,7 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `shell/run_glyphs.py` | `datadesk glyphs`: `glyphs_command`, `render_glyph_names` | 69 |
 | `shell/run_ocr.py` | the OCR executors: `run_ocr`, only behind `--spend`, and `import_saved`, behind `--saved` | 50 |
 | `shell/run_parse.py` | parse executor: `run_parse`, `parse_snapshot`, `extract_words`, `decode_ocr`, `merged_document` | 90 |
-| `shell/run_panel.py` | `datadesk panel`: `batches_command`, `collect_command`, `ink_command`, `panel_reads`, `score_command`, `decide_command`, `panel_clauses`, `panel_notes`, `panel_approval`, the drawing of the batches and the cut of a word into glyphs | 633 |
+| `shell/run_panel.py` | `datadesk panel`: `batches_command`, `collect_command`, `ink_command`, `panel_reads`, `score_command`, `decide_command`, `panel_clauses`, `panel_notes`, `refuse_unread_dashes`, `panel_approval`, the drawing of the batches and the cut of a word into glyphs | 633 |
 | `shell/run_batch.py` | the two commands of a batch that has its records: `sums_command`, `page_command`, `open_sums_of`, `piece_repo` and `piece_page` | 315 |
 | `shell/run_release.py` | release executor: `Released`, `StagingCorrupted`, `staged_key`, `release_key`, `run_release`, `load_previous_release` | 75 |
 | `shell/report.py` | printing findings, plans and gates: `render_gates`, `render_plan`, from step 8 `render_series`; from step 4, the crop file's `CropRow` and `read_crop_rows`, `row_line`, and the row bands and sheet that `datadesk crops` draws; from step 7, `reading_crop`, `reading_caption` and `reading_sheet` for `datadesk readings` | 140 |
@@ -9087,8 +9101,15 @@ unpublished (decision 59), so no batch of the checkout holds a cell of it.
   nine zeros, five `proven` and four `agreed`, and grades the two percents under the floor
   `uncertain`. The `-97.4%` has no value, since no model's read of a percent gives one. Of the 18
   cells with no word all six reads of 11 are `blank`, and each of those has a `BLANK_CELL` note in
-  place of its null reading. All six of the other seven are `--`. No candidate comes of one, so
-  these keep a null reading, which says so.
+  place of its null reading. All six of the other seven are `--`.
+- **A cell that all six reads give as two hyphens is a dash by its record** (step 11, decision 72).
+  Its `[[reading]]` has an empty `seen`, as its null reading had, and reads `--`. The `Dash` has no
+  text, names the record and takes the meaning of its column: zero in five cells of the fund
+  summary, and no value in two of the schedules. Its row has `printed` null, `reading` `reviewed`
+  and the record's `review_id`. A zero has the proof of the sums that read it, and as a faint dash
+  it pins no number. Four things are refused: the record in a column that lists no `--`, on a page
+  with a text layer, where OCR read a word, and, at a release, where one of the six reads is
+  anything else.
 - **The second pass of a later piece comes straight from its sums, with no check.** In the piece of
   FY2008 Q2 the check read as held five numbers that the sums pointed to, and the panel then gave
   each another. `second_pass` gives each number that `unread_operands` names, less the score cells

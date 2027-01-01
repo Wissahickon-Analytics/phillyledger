@@ -2,6 +2,7 @@ from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 
+import pytest
 from packages.checkedtables.tests.grid import (
     ERA,
     FIRST,
@@ -620,6 +621,36 @@ def test_a_record_of_a_listed_dash_is_refused_and_the_dash_stays() -> None:
     built = assembled(cut, CellRecords((null,), (), FLOOR))
     assert codes(built) == ["reading_refused"]
     assert first_cell(built) == Dash(":", refs(cut, 0, 0), DashMeaning.NO_VALUE)
+
+
+def with_no_text(cut: CutPages, text: str) -> CutPages:
+    def unread(words: tuple[Word, ...]) -> tuple[Word, ...]:
+        return tuple(replace(word, text="") if word.text == text else word for word in words)
+
+    (page,) = cut.pages
+    raws = [replace(raw, cells=tuple((c, unread(ws)) for c, ws in raw.cells)) for raw in page.raws]
+    return replace(cut, pages=(replace(page, raws=tuple(raws)),))
+
+
+@pytest.mark.parametrize("meaning", DashMeaning)
+def test_a_dash_read_where_ocr_read_no_word_means_what_its_column_says(
+    meaning: DashMeaning,
+) -> None:
+    row = values("Parks", "9", "3", "14", "4", "2")
+    for listed in (("--", ":"), (":",), ()):
+        column = replace(ERA.columns[0], dash=meaning, ocr_dashes=listed)
+        era = replace(ERA, columns=(column, *ERA.columns[1:]))
+        cut = cut_of(row, confidence={"9": 0.0}, era=era)
+        dash = reading(cut, "9", seen="", read="--", source=SourceKind.OCR)
+        built = assembled(with_no_text(cut, "9"), CellRecords((dash,), (), FLOOR))
+        if "--" in listed:
+            assert built.findings == (), listed
+            assert built.used == frozenset({"r1"}), listed
+            assert first_cell(built) == Dash("", refs(cut, 0, 0), meaning, review_id="r1"), listed
+        else:
+            assert codes(built) == ["reading_refused", "unreadable_cell"], listed
+            assert built.used == frozenset(), listed
+            assert isinstance(first_cell(built), Unreadable), listed
 
 
 def test_one_ocr_word_of_a_cell_under_the_floor_makes_the_cell_low_confidence() -> None:

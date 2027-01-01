@@ -849,6 +849,7 @@ def test_a_dash_and_a_not_applicable_cell_give_a_row_with_no_value() -> None:
     measures = measures_of(table, scope)
     given = {row.row_key: row for row in rows_of(edition) if row.column == "actual_total"}
     unproven = {"value": None, "proof": Proof.UNCHECKED, "check_ids": ""}
+    read_from_the_page = {"printed": None, "reading": Reading.REVIEWED, "review_id": "r1"}
     cases: tuple[tuple[Callable[[Amount], Cell], dict[str, Any]], ...] = (
         (
             lambda cell: Dash("-", cell.words, DashMeaning.NO_VALUE),
@@ -861,6 +862,14 @@ def test_a_dash_and_a_not_applicable_cell_give_a_row_with_no_value() -> None:
         (
             lambda cell: Dash("-", cell.words, DashMeaning.ZERO, "rule"),
             {"value": Decimal(0), "printed": "-", "mark_meaning": "zero", "review_id": "rule"},
+        ),
+        (
+            lambda cell: Dash("", cell.words, DashMeaning.ZERO, review_id="r1"),
+            {"value": Decimal(0), "mark_meaning": "zero", **read_from_the_page},
+        ),
+        (
+            lambda cell: Dash("", cell.words, DashMeaning.NO_VALUE, review_id="r1"),
+            {**unproven, "mark_meaning": "no_value", **read_from_the_page},
         ),
     )
     for cell_of, shown in cases:

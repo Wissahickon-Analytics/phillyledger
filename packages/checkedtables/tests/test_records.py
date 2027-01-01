@@ -343,6 +343,36 @@ def test_only_an_amount_or_an_unreadable_cell_takes_a_reading() -> None:
     )
 
 
+def unread_row() -> tuple[Word, ...]:
+    _, cell_words = cash_row("--")
+    return tuple(replace(word, text="", confidence=0.0) for word in cell_words)
+
+
+def test_a_dash_is_read_in_a_cell_that_ocr_read_no_word_in() -> None:
+    unread = unread_row()
+    cell = lex_cell(unread, CASH, OCR)
+    refs = tuple(word.ref for word in unread)
+    assert isinstance(cell, Unreadable)
+    for dash in ("-", "--", "–", "—"):
+        found = apply_reading(cell, unread, OCR, record("", dash, unread))
+        assert found == Dash("", refs, DashMeaning.NO_VALUE, review_id="r1"), dash
+    for other in (":", "I", "", "O", "- -", "---"):
+        refused = apply_reading(cell, unread, OCR, record("", other, unread))
+        assert_finding(refused, "reading_refused")
+
+
+def test_a_dash_is_read_in_no_cell_with_a_word_and_on_no_text_layer() -> None:
+    for text in ("2918", "1o4.o", "--", ":", "I"):
+        _, cell_words = cash_row(text)
+        cell = lex_cell(cell_words, CASH, OCR)
+        refused = apply_reading(cell, cell_words, OCR, record(text, "--", cell_words))
+        assert_finding(refused, "reading_refused")
+    unread = unread_row()
+    cell = lex_cell(unread, CASH, OCR)
+    of_the_layer = replace(record("", "--", unread), source=TEXT_LAYER)
+    assert_finding(apply_reading(cell, unread, TEXT_LAYER, of_the_layer), "reading_refused")
+
+
 def test_a_reading_that_is_not_one_signed_number_is_refused() -> None:
     _, cell_words = cash_row("2918")
     cell = lex_cell(cell_words, CASH, OCR)

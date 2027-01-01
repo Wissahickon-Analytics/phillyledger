@@ -4,9 +4,9 @@ from decimal import Decimal
 
 import pytest
 
-from checkedtables.cells import Amount, Blank, Cell, Reading, Unreadable
+from checkedtables.cells import Amount, Blank, Cell, Dash, Reading, Unreadable
 from checkedtables.columns import ColumnSpec
-from checkedtables.kinds import SourceKind, UnreadableReason, ValueKind
+from checkedtables.kinds import DashMeaning, SourceKind, UnreadableReason, ValueKind
 from checkedtables.labels import Label
 from checkedtables.records import CellReading, CorrectedReading, ReviewedReading
 from checkedtables.refs import Box, Sha256, WordRef
@@ -182,3 +182,30 @@ def test_a_corrected_cell_whose_record_is_gone_is_a_provenance_mismatch() -> Non
     assert "the cell names the reading c1, which the records lack" in gone.message
     [other] = mismatches(ocr_table(corrected), (replace(fix, reading="128"),), OCR_DOC)
     assert "count: its words read as" in other.message
+
+
+def test_a_dash_that_a_reading_gave_is_held_to_its_record_and_its_column() -> None:
+    (page,) = OCR_DOC.pages
+    unread = [
+        replace(word, text="", confidence=0.0) if word.text == "126" else word
+        for word in page.words
+    ]
+    doc = replace(OCR_DOC, pages=(replace(page, words=tuple(unread)),))
+    specs = (replace(COLUMNS[0], dash=DashMeaning.ZERO, ocr_dashes=("--",)), COLUMNS[1])
+    dash = replace(READING, source=SourceKind.OCR, seen="", reading="--")
+    zero = Dash("", (ref(1),), DashMeaning.ZERO, review_id="r1")
+
+    def found(cell: Cell, *readings: CellReading) -> list[str]:
+        table = ocr_table(cell)
+        return [each.message for each in verify_cell_provenance(table, doc, specs, readings, FLOOR)]
+
+    assert found(zero, dash) == []
+    [gone] = found(zero)
+    assert "the cell names the reading r1, which the records lack" in gone
+    for cell in (
+        replace(zero, meaning=DashMeaning.NO_VALUE),
+        replace(zero, review_id=None),
+        replace(zero, text="--"),
+    ):
+        [other] = found(cell, dash)
+        assert "count: its words read as" in other

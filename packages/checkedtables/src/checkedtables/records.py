@@ -51,8 +51,8 @@ class ReviewedReading:
         What extraction returns inside the box, the word texts joined by one space, such as
         "2918" or "1o4.o".
     reading : str or None
-        What a person reads on the rendered page, such as "291.8". None accepts publishing the
-        cell as null.
+        What a person reads on the rendered page, such as "291.8", or the dash, such as "--", in a
+        cell that OCR read no word in. None accepts publishing the cell as null.
     reason : str
         Why the reading was written. Never blank.
 
@@ -550,14 +550,16 @@ def apply_reading(
     on its file and page, and the cell's text must equal its `seen`, so a record never puts its
     value on another cell's words (68-4).
 
-    Then a reading of None accepts the cell as null. Any other reading must pass the tests of design
-    section 16.2 that step 7 builds, on the cell's text less each mark that ends an `Amount`, with a
-    space before it or none, such as a small raised footnote digit or a ``‡``. Clause 6: on a text
-    layer that text holds no OCR confusable glyph. Clause 8: on an OCR page, a reading that reads as
-    the very number an `Amount` already prints, with an equal ``as_tuple()``, confirms it. Clauses 1
-    to 5: otherwise `transliteration_ok` must pass. Clause 8 on a text layer waits for step 8, which
-    settles whether clause 6 still applies to it (decision 18). No column format applies, so "29.18"
-    reads in a one-decimal column, and `assemble` makes the tests that need the column.
+    Then a reading of None accepts the cell as null. A reading of a dash makes a `Dash` of an OCR
+    cell with no text, and is refused for any other cell. Any other reading must pass the tests of
+    design section 16.2 that step 7 builds, on the cell's text less each mark that ends an
+    `Amount`, with a space before it or none, such as a small raised footnote digit or a ``‡``.
+    Clause 6: on a text layer that text holds no OCR confusable glyph. Clause 8: on an OCR page, a
+    reading that reads as the very number an `Amount` already prints, with an equal ``as_tuple()``,
+    confirms it. Clauses 1 to 5: otherwise `transliteration_ok` must pass. Clause 8 on a text layer
+    waits for step 8, which settles whether clause 6 still applies to it (decision 18). No column
+    format applies, so "29.18" reads in a one-decimal column, and `assemble` makes the tests that
+    need the column.
 
     A correction must pass `correction_ok` on the same text, so it reads one number word or one
     glyph as another number with the word's sign, or drops the word's minus (decisions 36, 41, 49
@@ -587,9 +589,11 @@ def apply_reading(
     -------
     Cell or Finding
         For a reading of None, an `Unreadable` accepted by the reading's id. It keeps the
-        reason of an `Unreadable` cell and gives an `Amount` the reason "reviewed_null". For
-        any other reading, a reviewed `Amount` of the cell's text and words, the reading's
-        source and the reading's id, with the marks of an `Amount` cell. For a correction, a
+        reason of an `Unreadable` cell and gives an `Amount` the reason "reviewed_null". For a
+        reading of a dash, a `Dash` with no text that names the reading and means no value, until
+        the caller gives it the meaning of its column. For any other reading, a reviewed `Amount`
+        of the cell's text and words, the reading's source and the reading's id, with the marks of
+        an `Amount` cell. For a correction, a
         corrected `Amount` of the cell's text and words, source OCR and the record's id, with
         the marks of an `Amount` cell, for an untested reading an untested one, and for a panel
         reading one of its grade.
@@ -651,6 +655,8 @@ def _reviewed(
     if reading.reading is None:
         reason = cell.reason if isinstance(cell, Unreadable) else UnreadableReason.REVIEWED_NULL
         return Unreadable(cell.text, cell.words, reason, reading.id)
+    if reading.reading in _DASHES and source is SourceKind.OCR and not cell.text:
+        return Dash(cell.text, cell.words, DashMeaning.NO_VALUE, review_id=reading.id)
     marks = cell.marks if isinstance(cell, Amount) else ()
     kept = _without_marks(cell.text, marks)
     number = _read_number(reading.reading)

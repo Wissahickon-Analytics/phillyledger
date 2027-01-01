@@ -90,6 +90,7 @@ from datadesk.shell.run_panel import (
     ink_command,
     panel_approval,
     panel_notes,
+    refuse_unread_dashes,
     score_command,
 )
 from datadesk.shell.run_parse import (
@@ -609,7 +610,8 @@ def release_command(
     ReleaseStopped
         Before the archive or the release bucket is read, for a checkout that cannot be read.
     PanelStopped
-        When a record is graded uncertain and `panel_notes` cannot give the note on its row.
+        When a record reads a dash that the panel's reads do not (`refuse_unread_dashes`), or one is
+        graded uncertain and `panel_notes` cannot give the note on its row.
     IntegrityError
         When a part of the previous release does not match what names it, or the archive holds
         other bytes under a file's key.
@@ -621,6 +623,7 @@ def release_command(
         When a store, the reader or the cache fails.
     """
     repo = _snapshot(root, ReleaseStopped)
+    refuse_unread_dashes(root / PANEL_PATH, repo.records)
     previous = load_previous_release(given(deps.public, "the release bucket"))
     checked = check_all(run_parse(deps, repo), repo)
     notes = tuple(note for file in repo.records.files for note in file.notes)

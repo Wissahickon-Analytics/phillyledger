@@ -518,7 +518,7 @@ notes = [
   "Every check of the release compares cells within one edition. Comparisons across editions run at WARN and decide nothing.",
   "No check reads a percent, so every percent is published as unchecked. Over a negative estimate most lines print the change over the estimate and some the change over its size: page 21 of the FY2018 book prints -60.9% for 50,856 over (83,460), and page 17 of the FY2022 book 96.2% for 292,426 over (304,127).",
   "The books of FY2011 to FY2015 are scans that print two hyphens for no amount. OCR read a colon, a semicolon or an I there in 978 rows of bib_fund_summary and 20 of bib_revenue_schedule, and printed holds what it read.",
-  "In the scans OCR read no word in seven cells that print two hyphens, and each row has no value. Five are in bib_fund_summary, where two hyphens mean zero in every other row: one on page 78 of the FY2011 book and four on page 73 of the FY2013 book. The others are two on page 59 of the FY2011 book, in bib_revenue_schedule, where two hyphens mean no value to FY2018.",
+  "In the scans OCR read no word in seven cells that print two hyphens. Six reads of the page give the hyphens, so printed is null, reading is reviewed and review_id names their record. Five are in bib_fund_summary, where two hyphens mean zero: one on page 78 of the FY2011 book and four on page 73 of the FY2013 book. The others are two on page 59 of the FY2011 book, in bib_revenue_schedule, where two hyphens mean no value to FY2018.",
   "Page 69 of the FY2015 book prints -97.4% beside Operating Surplus (Deficit), and OCR read it as I -97.4%. The row has no value, since the panel rule takes no value from a model's read of a percent.",
 ]
 

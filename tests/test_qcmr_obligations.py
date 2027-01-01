@@ -494,6 +494,24 @@ def test_each_null_reading_of_a_shaded_cell_has_the_box_of_its_lane_and_line() -
     assert {each.reading for each in nothing} == {None}
 
 
+def test_a_dash_is_read_in_no_cell_of_table_o2_that_ocr_read_no_word_in() -> None:
+    ctx = context(SEPTEMBER_2007)
+    (first, *_) = [each for each in ctx.cell_records.readings if not each.seen]
+    assert isinstance(first, ReviewedReading)
+    readings = tuple(
+        replace(each, reading="--") if each is first else each for each in ctx.cell_records.readings
+    )
+    doc = scan_words(SEPTEMBER_2007)
+    job = ParseJob(doc.sha256, TABLE, ())
+    records = replace(ctx, cell_records=replace(ctx.cell_records, readings=readings))
+    before = scan_document(SEPTEMBER_2007).result
+    result = run_parse_job(job, doc, records).result
+    assert isinstance(before, Parsed) and isinstance(result, Parsed)
+    added = Counter(each.code for each in result.findings)
+    added.subtract(Counter(each.code for each in before.findings))
+    assert +added == {"reading_refused": 1, "unreadable_cell": 1}
+
+
 def out_of_lane(table: Table, cut: CutPages, doc: Document, names: Sequence[str]) -> list[str]:
     words = {word.ref: word for page in doc.pages for word in page.words}
     captions = {"prior_actual": "FY 07 ACTUAL"} | {

@@ -320,7 +320,12 @@ NOTHING_SEEN = ReviewedReading(
     "r1", SHA, "qcmr_obligations", 24, IN_THE_GAP, SourceKind.OCR, "", None, "a shaded cell"
 )
 UNREAD = pytest.mark.parametrize(
-    "record", [pytest.param(LABEL, id="note"), pytest.param(NOTHING_SEEN, id="record")]
+    "record",
+    [
+        pytest.param(LABEL, id="note"),
+        pytest.param(NOTHING_SEEN, id="record"),
+        pytest.param(replace(NOTHING_SEEN, reading="--"), id="record_of_a_dash"),
+    ],
 )
 type UnreadPlace = EditionNote | ReviewedReading
 

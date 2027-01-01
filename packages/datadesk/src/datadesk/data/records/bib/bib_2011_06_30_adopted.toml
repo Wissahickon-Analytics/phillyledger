@@ -137,7 +137,8 @@ page = 59
 box = [248.63, 641.53, 285.63, 651.00]
 source = "ocr"
 seen = ""
-reason = "The page prints two hyphens in this cell, in which OCR read no word. Each of the six blind reads of batch 9 of the panel, two each by gpt-6.3-astra, gpt-6.2-sol and claude-opus-5-6, is --, and the panel rule takes no value from one, so the cell has no value (BIB-Q83)."
+reading = "--"
+reason = "The page prints two hyphens in this cell, in which OCR read no word. Each of the six blind reads of batch 9 of the panel, two each by gpt-6.3-astra, gpt-6.2-sol and claude-opus-5-6, is --, so the cell counts as the dash that it prints (BIB-Q83, decision 72)."
 
 [[reading]]
 id = "bib_2011_06_30_adopted_revenue_schedule_grants_revenue_revenue_from_other_governments_public_health_federal_actual"
@@ -147,7 +148,8 @@ page = 59
 box = [248.63, 194.31, 285.63, 204.43]
 source = "ocr"
 seen = ""
-reason = "The page prints two hyphens in this cell, in which OCR read no word. Each of the six blind reads of batch 9 of the panel, two each by gpt-6.3-astra, gpt-6.2-sol and claude-opus-5-6, is --, and the panel rule takes no value from one, so the cell has no value (BIB-Q83)."
+reading = "--"
+reason = "The page prints two hyphens in this cell, in which OCR read no word. Each of the six blind reads of batch 9 of the panel, two each by gpt-6.3-astra, gpt-6.2-sol and claude-opus-5-6, is --, so the cell counts as the dash that it prints (BIB-Q83, decision 72)."
 
 [[reading]]
 id = "bib_2011_06_30_adopted_fund_summary_wage_tax_reduction_commitments_cancelled_current_estimate"
@@ -157,7 +159,8 @@ page = 78
 box = [374.78, 592.11, 422.79, 601.21]
 source = "ocr"
 seen = ""
-reason = "The page prints two hyphens in this cell, in which OCR read no word. Each of the six blind reads of batch 9 of the panel, two each by gpt-6.3-astra, gpt-6.2-sol and claude-opus-5-6, is --, and the panel rule takes no value from one, so the cell has no value (BIB-Q83)."
+reading = "--"
+reason = "The page prints two hyphens in this cell, in which OCR read no word. Each of the six blind reads of batch 9 of the panel, two each by gpt-6.3-astra, gpt-6.2-sol and claude-opus-5-6, is --, so the cell counts as the dash that it prints (BIB-Q83, decision 72)."
 
 [[panel]]
 id = "bib_2011_06_30_adopted_fund_summary_aviation_advances_misc_payments_increase"
