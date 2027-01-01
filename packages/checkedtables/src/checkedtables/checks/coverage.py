@@ -1,4 +1,4 @@
-"""What the declared checks leave unchecked, as BLOCK findings beside the results.
+"""What the declared checks leave unchecked, as findings beside the results.
 
 A declared check that gives no result would otherwise pass in silence, as a remaining-budget
 check did when its column was not bound (MSCH-Q14), and so would a total whose parts were lost
@@ -22,7 +22,7 @@ from checkedtables.checks.dsl import (
     RowDifference,
     RowSum,
 )
-from checkedtables.checks.engine import FailureKey, Outcome, Result, _names, _scope
+from checkedtables.checks.engine import CellKind, FailureKey, Outcome, Result, _names, _scope
 from checkedtables.table import Finding, Row, RowKey, RowKind, Severity, Table, TableId
 
 _FirstCell = tuple[str, TableId, RowKey | None, str | None]
@@ -31,13 +31,18 @@ _FirstCell = tuple[str, TableId, RowKey | None, str | None]
 def check_coverage(
     tables: Sequence[Table], checks: Sequence[CheckSet], results: Sequence[Result]
 ) -> tuple[Finding, ...]:
-    """Return a BLOCK finding for each check or total that the results leave unchecked.
+    """Return a finding for each check or total that the results leave unchecked.
+
+    Each is BLOCK but for the one case of ``check_all_missing`` below.
 
     - ``check_not_evaluated``: a declared check with no result on a table in its scope. A
       `CellsEqual` runs on the tables its cells name, and every other relation on each table
       named as its set is.
     - ``check_all_missing``: every result of a check on one table is MISSING_OPERAND, so
-      evidence that disappears does not pass.
+      evidence that disappears does not pass. It is WARN when the check is a `Ratio` and each of
+      those results is a printed dash over a denominator of zero, whatever the check's severity
+      (decision 73). FY2010 page 73 of the supplemental report prints a dash for every budget and
+      every percent, so nothing is lost there.
     - ``total_without_parts``: a TOTAL or SUBTOTAL row of any table that holds an `Amount`, has
       no child, and is named as its total by no `ColumnSum` in scope and no `CellsEqual`.
 
@@ -85,10 +90,16 @@ def _unevaluated(
         )
     if all(result.outcome is Outcome.MISSING_OPERAND for result in own):
         message = f"every result of {check.id} misses an operand"
-        return (
-            Finding(Severity.BLOCK, "check_all_missing", subject, message, None, table.doc_sha256),
-        )
+        undivided = isinstance(check, Ratio) and all(map(_dash_over_zero, own))
+        severity = Severity.WARN if undivided else Severity.BLOCK
+        return (Finding(severity, "check_all_missing", subject, message, None, table.doc_sha256),)
     return ()
+
+
+def _dash_over_zero(result: Result) -> bool:
+    """Return whether a `Ratio`'s result cell is a printed dash and its denominator is zero."""
+    _, denominator = result.parts
+    return denominator.value == 0 and result.total.cell is CellKind.DASH
 
 
 def _first_cell(check_id: str, cell: CellRef) -> _FirstCell:

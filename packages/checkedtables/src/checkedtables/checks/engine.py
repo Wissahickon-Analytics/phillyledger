@@ -223,7 +223,7 @@ class CheckReport:
     results : tuple[Result, ...]
         Every instance's result, sorted by key.
     findings : tuple[Finding, ...]
-        The BLOCK findings of `check_coverage`, sorted.
+        The findings of `check_coverage`, sorted.
     """
 
     results: tuple[Result, ...]
