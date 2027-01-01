@@ -204,4 +204,4 @@ seen = "0"
 reading = "0"
 grade = "agreed"
 others = []
-reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, net_adjustments of line=subtotal_net_adjustments in actual passes beside an unsure cell."
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, funds_sum_to_all_funds of line=prior_period_adjustments in actual misses an operand beside an unsure cell and net_adjustments of line=subtotal_net_adjustments in actual passes beside an unsure cell."

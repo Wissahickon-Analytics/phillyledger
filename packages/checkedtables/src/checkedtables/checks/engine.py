@@ -365,9 +365,10 @@ def evaluate(check: Check, tables: Sequence[Table]) -> tuple[Result, ...]:
     with a child and each column, and a `CellsEqual` once in each file whose tables hold every
     cell it names. A total row is never one of its own parts, whatever a selector says, and a
     blank cell of a column that its table declares sparse is no part of a `RowSum` or a
-    `ColumnSum`. An instance whose total and parts all have no value gives no result
-    (SUPOP-Q23). A column the table lacks, a total row it lacks and a `FirstPresent` with no
-    printed column give no instance. A tolerance of None reads as `EXACT`.
+    `ColumnSum`. A blank cell of any column is no part of a `CellsEqual`. An instance whose total
+    and parts all have no value gives no result (SUPOP-Q23). A column the table lacks, a total row
+    it lacks and a `FirstPresent` with no printed column give no instance. A tolerance of None
+    reads as `EXACT`.
 
     Sums, residuals and bounds are exact, and a `Ratio`'s quotient is rounded half even to 28
     significant digits. The engine computes in decimal contexts it owns, so the caller's context
@@ -545,7 +546,9 @@ def _cells_equal(check: CellsEqual, tables: Sequence[Table]) -> Iterable[_Instan
     A `CellsEqual` of `FileCellSel` cells is read once instead, from the files they name, and
     its result is keyed on the file of its first left cell. The first left cell is the total.
     The other left cells come off the right cells, so the residual is the left sum less the
-    right sum.
+    right sum. A blank cell is no part, in a dense column too: a note names each one that is not
+    a fault, and one with no note stops its edition as a finding of its own. The empty place of an
+    optional column that the page does not print stays a part, with no value to give.
     """
     match check.left[0]:
         case FileCellSel(doc_sha256=doc):
@@ -557,14 +560,19 @@ def _cells_equal(check: CellsEqual, tables: Sequence[Table]) -> Iterable[_Instan
             )
         case _:
             assert_never(check.left[0])
+    named = (*check.left, *check.right)
     for doc, in_file in files:
-        read = (_cell(in_file, sel) for sel in (*check.left, *check.right))
+        read = (_cell(in_file, sel) for sel in named)
         cells = tuple(operand for operand in read if operand is not None)
-        if not check.left or len(cells) != len(check.left) + len(check.right):
+        if not check.left or len(cells) != len(named):
             continue
         total, *rest = cells
         lefts = len(check.left) - 1
-        parts = (*((part, -1) for part in rest[:lefts]), *((part, 1) for part in rest[lefts:]))
+        parts = tuple(
+            (part, -1 if at < lefts else 1)
+            for at, (part, sel) in enumerate(zip(rest, named[1:], strict=True))
+            if part.cell is not CellKind.BLANK or not _prints_column(in_file, sel)
+        )
         key = FailureKey(doc, check.id, total.table, total.row, total.column)
         yield _Instance(key, total, parts, _column_rule(check))
 
@@ -722,6 +730,12 @@ def _cell(tables: Sequence[Table], sel: CellRef) -> Operand | None:
     if table is None or row is None or not _has_column(table, sel.column):
         return None
     return _operand(table, row, sel.column)
+
+
+def _prints_column(tables: Sequence[Table], sel: CellRef) -> bool:
+    """Return whether the table that holds a cell prints the cell's column."""
+    table = next(each for each in tables if _names(each, sel))
+    return table.columns[_index(table, sel.column)].printed
 
 
 def _names(table: Table, cell: CellRef) -> bool:

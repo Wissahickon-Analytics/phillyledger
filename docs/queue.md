@@ -33,7 +33,7 @@ the report to the archive bucket, its private release and its merge once it pass
 | 5b | The tables of the two reports of 2007, the end of the comparison of two word sources (decision 65), and the 240 counts of FY2013 that decision 64 takes out of Table P-1 | `docs/plans/fy2007.md` | landed, release `2026.12.30`, pull requests 139, 140, 143 and 144 |
 | 6 | Step 9, monthly City and School collections | `docs/plans/step-09.md` | landed, release `2026.12.31`, pull requests 145, 146, 147 and 148 |
 | 7 | Step 10, the five tax families | `docs/plans/step-10.md` | landed, release `2026.12.31.2`, pull requests 150, 151, 152 and 153 |
-| 8 | Step 11 | `docs/plans/step-11.md`, not written | one of its four tables is released |
+| 8 | Step 11 | `docs/plans/step-11.md` | landed, release `2027.01.01`, pull requests 155, 156 and 157 |
 | 9 | Step 12 | `docs/plans/step-12.md`, not written | not started |
 
 Pull request 121, the untested readings of decision 51, is not in the queue. It was built before

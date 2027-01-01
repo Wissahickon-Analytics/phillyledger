@@ -1,0 +1,84 @@
+[[acknowledgment]]
+id = "bib-statements-fy2009-all-funds-without-healthchoices-balance"
+kind = "source_omission"
+reason = "On page 19, the summary of all funds prints original budgets of 242,586 on line 23, 292,761 on line 30 and 160,709 on line 32. The 14 funds add to 267,384, 317,559 and 185,507, so each total is 24,798 under its funds. HealthChoices Behavioral Health prints 24,798 on each of the three lines of page 42, and the other 13 funds add to the three printed totals. So the totals leave out its balance, which the actual, the current estimate and the budget of the three lines count (BIB-Q57)."
+reviewed_by = "S11-D"
+reviewed_on = 2026-12-31
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "3b04566991ce074ab9c477f9ee30a4ec13916347f68b9336351da60bbe28285b"
+  check = "funds_sum_to_all_funds"
+  table = "bib_fund_summary|fund=all"
+  row = "line=adjusted_fund_balance_prior_june_30"
+  column = "original_budget"
+  residual = "-24798"
+  page = 19
+  operands = [
+    ["bib_fund_summary|fund=all", "line=adjusted_fund_balance_prior_june_30", "original_budget", "292761"],
+    ["bib_fund_summary|fund=phl_fund_acute_care_hospital", "line=adjusted_fund_balance_prior_june_30", "original_budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_aviation", "line=adjusted_fund_balance_prior_june_30", "original_budget", "63904"],
+    ["bib_fund_summary|fund=phl_fund_car_rental_tax", "line=adjusted_fund_balance_prior_june_30", "original_budget", "5052"],
+    ["bib_fund_summary|fund=phl_fund_community_development", "line=adjusted_fund_balance_prior_june_30", "original_budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_county_liquid_fuels", "line=adjusted_fund_balance_prior_june_30", "original_budget", "724"],
+    ["bib_fund_summary|fund=phl_fund_general", "line=adjusted_fund_balance_prior_june_30", "original_budget", "191662"],
+    ["bib_fund_summary|fund=phl_fund_grants_revenue", "line=adjusted_fund_balance_prior_june_30", "original_budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_healthchoices_behavioral_health", "line=adjusted_fund_balance_prior_june_30", "original_budget", "24798"],
+    ["bib_fund_summary|fund=phl_fund_hotel_tax", "line=adjusted_fund_balance_prior_june_30", "original_budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_housing_trust", "line=adjusted_fund_balance_prior_june_30", "original_budget", "8236"],
+    ["bib_fund_summary|fund=phl_fund_residual", "line=adjusted_fund_balance_prior_june_30", "original_budget", "6138"],
+    ["bib_fund_summary|fund=phl_fund_special_gasoline_tax", "line=adjusted_fund_balance_prior_june_30", "original_budget", "4045"],
+    ["bib_fund_summary|fund=phl_fund_wage_tax_reduction", "line=adjusted_fund_balance_prior_june_30", "original_budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_water", "line=adjusted_fund_balance_prior_june_30", "original_budget", "13000"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "3b04566991ce074ab9c477f9ee30a4ec13916347f68b9336351da60bbe28285b"
+  check = "funds_sum_to_all_funds"
+  table = "bib_fund_summary|fund=all"
+  row = "line=fund_balance_june_30"
+  column = "original_budget"
+  residual = "-24798"
+  page = 19
+  operands = [
+    ["bib_fund_summary|fund=all", "line=fund_balance_june_30", "original_budget", "160709"],
+    ["bib_fund_summary|fund=phl_fund_acute_care_hospital", "line=fund_balance_june_30", "original_budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_aviation", "line=fund_balance_june_30", "original_budget", "58192"],
+    ["bib_fund_summary|fund=phl_fund_car_rental_tax", "line=fund_balance_june_30", "original_budget", "5172"],
+    ["bib_fund_summary|fund=phl_fund_community_development", "line=fund_balance_june_30", "original_budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_county_liquid_fuels", "line=fund_balance_june_30", "original_budget", "724"],
+    ["bib_fund_summary|fund=phl_fund_general", "line=fund_balance_june_30", "original_budget", "84353"],
+    ["bib_fund_summary|fund=phl_fund_grants_revenue", "line=fund_balance_june_30", "original_budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_healthchoices_behavioral_health", "line=fund_balance_june_30", "original_budget", "24798"],
+    ["bib_fund_summary|fund=phl_fund_hotel_tax", "line=fund_balance_june_30", "original_budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_housing_trust", "line=fund_balance_june_30", "original_budget", "736"],
+    ["bib_fund_summary|fund=phl_fund_residual", "line=fund_balance_june_30", "original_budget", "6138"],
+    ["bib_fund_summary|fund=phl_fund_special_gasoline_tax", "line=fund_balance_june_30", "original_budget", "5394"],
+    ["bib_fund_summary|fund=phl_fund_wage_tax_reduction", "line=fund_balance_june_30", "original_budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_water", "line=fund_balance_june_30", "original_budget", "0"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "3b04566991ce074ab9c477f9ee30a4ec13916347f68b9336351da60bbe28285b"
+  check = "funds_sum_to_all_funds"
+  table = "bib_fund_summary|fund=all"
+  row = "line=fund_balance_prior_june_30"
+  column = "original_budget"
+  residual = "-24798"
+  page = 19
+  operands = [
+    ["bib_fund_summary|fund=all", "line=fund_balance_prior_june_30", "original_budget", "242586"],
+    ["bib_fund_summary|fund=phl_fund_acute_care_hospital", "line=fund_balance_prior_june_30", "original_budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_aviation", "line=fund_balance_prior_june_30", "original_budget", "51904"],
+    ["bib_fund_summary|fund=phl_fund_car_rental_tax", "line=fund_balance_prior_june_30", "original_budget", "5052"],
+    ["bib_fund_summary|fund=phl_fund_community_development", "line=fund_balance_prior_june_30", "original_budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_county_liquid_fuels", "line=fund_balance_prior_june_30", "original_budget", "649"],
+    ["bib_fund_summary|fund=phl_fund_general", "line=fund_balance_prior_june_30", "original_budget", "171662"],
+    ["bib_fund_summary|fund=phl_fund_grants_revenue", "line=fund_balance_prior_june_30", "original_budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_healthchoices_behavioral_health", "line=fund_balance_prior_june_30", "original_budget", "24798"],
+    ["bib_fund_summary|fund=phl_fund_hotel_tax", "line=fund_balance_prior_june_30", "original_budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_housing_trust", "line=fund_balance_prior_june_30", "original_budget", "3236"],
+    ["bib_fund_summary|fund=phl_fund_residual", "line=fund_balance_prior_june_30", "original_budget", "6138"],
+    ["bib_fund_summary|fund=phl_fund_special_gasoline_tax", "line=fund_balance_prior_june_30", "original_budget", "3945"],
+    ["bib_fund_summary|fund=phl_fund_wage_tax_reduction", "line=fund_balance_prior_june_30", "original_budget", "0"],
+    ["bib_fund_summary|fund=phl_fund_water", "line=fund_balance_prior_june_30", "original_budget", "0"],
+  ]

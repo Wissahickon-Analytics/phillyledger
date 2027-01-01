@@ -2169,7 +2169,8 @@ class VintagePolicy(StrEnum):
 # datadesk/core/release/proof.py
 class Proof(StrEnum):
     ARITHMETIC = "arithmetic"          # text-layer or reviewed cell in a PASS; says nothing about binding
-    OCR_ARITHMETIC = "ocr_arithmetic"  # OCR cell in a PASS: totals tie, digits not proven (change 4)
+    OCR_ARITHMETIC = "ocr_arithmetic"  # OCR cell in a PASS, a zero dash too: totals tie, digits not
+                                       # proven (change 4)
     ACKNOWLEDGED = "acknowledged"      # in a covered failure and no open one; wins over a PASS
     UNCHECKED = "unchecked"
 
@@ -2778,7 +2779,8 @@ def evaluate(check: Check, tables: Sequence[Table]) -> tuple[Result, ...]: ...
     # expands a check into instances, reads operands, computes the residual exactly in Decimal,
     # compares with the bound. No operand value is ever changed. A None tolerance is EXACT.
     # A RowSum, a ColumnSum or a ChildrenSum leaves out a Blank cell of a SPARSE column
-    # (step 8, S8-A and S8-D).
+    # (step 8, S8-A and S8-D), and a CellsEqual a Blank part of any printed column (step 11,
+    # S11-D).
 
 
 # checkedtables/checks/coverage.py
@@ -4083,7 +4085,7 @@ def grammar_for(page: Page) -> RowGrammar: ...
 def recap_checks(tables: Sequence[Table]) -> CheckSet: ...
     # recap_adds_up: the lines of a schedule that add its sources over every owner, "Federal",
     # "State" and so on, add up to its total. They hold the owners' money again, so no
-    # ChildrenSum reads them. The dataset's cross checks until bib_cross joins them (5.4)
+    # ChildrenSum reads them. The cross checks of this table's entry (5.4)
 
 
 # datadesk/core/release/*.py
@@ -4115,8 +4117,10 @@ def to_release_rows(dataset: str, scope: Scope, table: Table, cut: CutPages, doc
     # ValueError for a Text and an Unreadable that no reading accepted, for a blank cell in a
     # column that its page does not print and another page does, and for a derived column that
     # `dated_as` refuses
-def proof_of(report: CheckReport, gate: Gate, tables: Sequence[Table]) -> ProofMap: ...
-    # the proof of each Amount of the tables and each Dash that means zero (section 8.3), UNCHECKED
+def proof_of(report: CheckReport, gate: Gate, tables: Sequence[Table],
+             docs: Sequence[Document] = ()) -> ProofMap: ...
+    # the proof of each Amount of the tables and each Dash that means zero (section 8.3). docs hold
+    # the page of each such Dash, which says whether OCR read it, or it is a KeyError. UNCHECKED
     # for an untested value and for one the panel graded uncertain, whatever reads it (decisions
     # 51 and 52). An instance reads
     # its total and its parts; a covered failure is a result of the report that gate.covered holds,
@@ -6095,84 +6099,77 @@ prints. So the relation is code, and the instances come from table keys, never f
 
 ```python
 # datadesk/core/tables/bib_cross.py
-"""Budget in Brief relations across tables of one adopted book (BIB-Q40, Q41, Q43, Q56, Q57)."""
-
-from __future__ import annotations
-
 from collections.abc import Sequence
-from decimal import Decimal
+from itertools import product
 
-from checkedtables.checks.dsl import CellSel, CellsEqual, CheckSet, PerOperand, declare
-from checkedtables.table import Finding, RowKey, Severity, Table
+from checkedtables.checks.dsl import EXACT, CellSel, CellsEqual, CheckSet, declare
+from checkedtables.table import RowKey, RowKind, Table, TableId
+from datadesk.core.tables.bib_common import FUND
+from datadesk.core.vocab import ALL
 
-MEASURES = ("actual", "original_budget", "current_estimate", "budget")
-GRAND = RowKey.of(line="total")    # the key the schedule grammar's AllSlots rule gives
-# The All Funds statement prints some lines as siblings that a fund statement prints as one row
-# (BIB-Q41). Pairs of (fund-statement key, All Funds keys), from bib_fund_summary.toml.
-ALL_FUNDS_SPLITS: tuple[tuple[RowKey, tuple[RowKey, ...]], ...] = (
-    (RowKey.of(line="advances_misc"), (RowKey.of(line="advances"), RowKey.of(line="misc_payments"))),
-)
+MEASURES = ("actual", "original_budget", "current_estimate", "budget", "increase")
+_SUMMARY, _SCHEDULE = "bib_fund_summary", "bib_revenue_schedule"
+_TOTAL = RowKey.of(line="total")
 
 
-def cross_checks(tables: Sequence[Table]) -> tuple[CheckSet, tuple[Finding, ...]]:
-    summaries = tuple(t for t in tables if t.id.name == "bib_fund_summary")
-    schedules = tuple(t for t in tables if t.id.name == "bib_revenue_schedule")
-    checks = declare("bib_cross", tolerance=PerOperand(Decimal(1)))     # thousands
-    findings: list[Finding] = []
-    seen: set[tuple[str, str]] = set()
-    for sched in schedules:                     # a schedule's grand total feeds its fund line
-        fund, category = sched.id.part("fund"), sched.id.part("category")
-        summary = _fund(summaries, fund)
-        line = RowKey.of(line=category)         # one key for both spellings (BIB-Q40)
-        if (fund, category) in seen:
-            findings.append(_finding("two_schedules_one_line", sched,
-                                     "two schedules feed one fund summary line"))
-            continue
-        seen.add((fund, category))
-        if summary is None or summary.row(line) is None or sched.row(GRAND) is None:
-            findings.append(_finding("cross_table_unmatched", sched,
-                                     "revenue schedule has no fund summary line to feed"))
-            continue
-        for col in MEASURES:
-            checks = checks.add(CellsEqual("schedule_feeds_summary",
-                                           left=(CellSel(summary.id, line, col),),
-                                           right=(CellSel(sched.id, GRAND, col),)))
-    all_funds = _fund(summaries, "all")
-    if all_funds is None:                       # FY2006 to FY2008 excerpts print no summaries
-        return checks, tuple(findings)
-    funds = tuple(t for t in summaries if t.id.part("fund") != "all")
-    for fund_key, printed in _all_funds_lines(all_funds):
-        for col in MEASURES:
-            checks = checks.add(CellsEqual(
-                "funds_sum_to_all_funds",
-                left=tuple(CellSel(all_funds.id, k, col) for k in printed),
-                right=tuple(CellSel(f.id, fund_key, col) for f in funds
-                            if f.row(fund_key) is not None)))
-    return checks, tuple(findings)
+def cross_checks(tables: Sequence[Table]) -> CheckSet:
+    """Declare that each schedule feeds its fund's summary, and that the funds add up to all funds.
+
+    Both are exact, in every column but the percent. ``schedule_feeds_summary`` leaves the
+    summary's line less the schedule's total, and ``funds_sum_to_all_funds`` the line of all funds
+    less the funds that print it. In FY2024 all funds and the General Fund print two advances lines
+    and every other fund prints the second alone, whose key says so, so each of the two lines is
+    held to its own funds (BIB-Q41).
+
+    A schedule whose fund has no summary or no such line, a schedule with no total, and a fund's
+    line that the summary of all funds lacks each name a cell that no table holds, which stops the
+    gate.
+    """
+    checks = declare("bib_cross", tolerance=EXACT)
+    schedules = [table.id for table in tables if table.id.name == _SCHEDULE]
+    for schedule, column in product(schedules, MEASURES):
+        line = CellSel(
+            _summary(schedule.part(FUND)), RowKey.of(line=schedule.part("category")), column
+        )
+        total = CellSel(schedule, _TOTAL, column)
+        checks = checks.add(CellsEqual("schedule_feeds_summary", (line,), (total,)))
+    all_funds = _summary(ALL)
+    funds = [table for table in tables if table.id.name == _SUMMARY and table.id != all_funds]
+    lines = dict.fromkeys(
+        row.key for fund in funds for row in fund.rows if row.kind is not RowKind.HEADING
+    )
+    for key, column in product(lines, MEASURES):
+        parts = tuple(CellSel(fund.id, key, column) for fund in funds if fund.row(key) is not None)
+        checks = checks.add(
+            CellsEqual("funds_sum_to_all_funds", (CellSel(all_funds, key, column),), parts)
+        )
+    return checks
 
 
-def _fund(summaries: Sequence[Table], fund: str) -> Table | None:
-    found = [t for t in summaries if t.id.part("fund") == fund]
-    return found[0] if len(found) == 1 else None
-
-
-def _all_funds_lines(all_funds: Table) -> tuple[tuple[RowKey, tuple[RowKey, ...]], ...]:
-    whole_of = {part: whole for whole, parts in ALL_FUNDS_SPLITS for part in parts}
-    grouped: dict[RowKey, list[RowKey]] = {}
-    for row in all_funds.rows:
-        if row.cells and row.label.text:
-            grouped.setdefault(whole_of.get(row.key, row.key), []).append(row.key)
-    return tuple(sorted((k, tuple(v)) for k, v in grouped.items()))
-
-
-def _finding(code: str, table: Table, message: str) -> Finding:
-    return Finding(Severity.BLOCK, code, f"{table.doc_sha256[:8]}:{table.id}", message, None,
-                   table.doc_sha256)
+def _summary(fund: str) -> TableId:
+    return TableId(_SUMMARY, ((FUND, fund),))
 ```
 
-59 lines. The schedule's grand total is found by its key, which the grammar's `AllSlots` rule
-gives. Design C took the last TOTAL row by position (R2). Two schedules for one fund line are a
-finding, because R1 could not verify that a category has one schedule per fund.
+A schedule's grand total is found by its key, which the grammar's `AllSlots` rule gives. Design C
+took the last TOTAL row by position (R2). The residual is the summary's line less the schedule's
+total, and the line of all funds less the funds. The increase is compared too, since two pages
+can print one budget and one estimate and two changes (FY2026 pages 17 and 23).
+
+The checks are exact, since three of the 26 comparisons that differ miss by 5 or less (step 11,
+S11-D). `cross_checks` returns no finding of its own. A schedule with no summary, no line or no
+total names a cell that no table holds, which the kit blocks as `check_not_evaluated`, and so does
+each line of a book with no statement of all funds. Two schedules of one fund and category parse as
+one table, or stop as `several_runs`.
+
+The row keys split the advances lines of FY2024 (BIB-Q41). There the statements of the General Fund
+and of all funds print two, and the other 15 funds print one, which the row schema keys as the
+second. So all funds' budget of 13,360 on the first is the General Fund's alone, and its 1,074,000
+on the second is the 54,000 of the General Fund, the 1,000,000 of Grants Revenue and the 20,000 of
+Community Development.
+
+The entry of the fund summary names `cross_checks`, and that of the schedules `recap_checks`, the
+sums within one schedule. `cross_checks_for` runs each on every table of the book. Table modules do
+not import each other (section 12.5), so neither calls the other.
 
 `cross_checks` reads keys and the set of printed tables. It never reads a value, and section
 11.3 tests that. The eight `resolved_assertions.yml` records become acknowledgments on
@@ -6765,7 +6762,9 @@ or page 1's closing as page 2's General, which joins two tables.
 
 Cross-table checks are built by code from the set of parsed tables and their keys:
 
-- `bib_cross.cross_checks` for Budget in Brief (section 5.4);
+- `bib_cross.cross_checks` for Budget in Brief, a schedule against its line of the fund's summary
+  and the funds against all funds, both exact (section 5.4), and
+  `bib_revenue_schedule.recap_checks`;
 - `rtt.cross_checks`, property total against location total in each printed column, and the monthly
   grid's quarter against the quarterly comparison, both exact;
 - `qcmr_cash.cross_checks`, page 1 CLOSING BALANCE against page 2 General, at WARN until confirmed;
@@ -6815,6 +6814,12 @@ that passed in every edition. The owner promotes one by changing its severity in
    its `total_alone` when all are blank, so a total printed over no part misses its operands
    and does not fail by its whole amount (MCITY-Q32; step 9, S9-D). `ChildrenSum` sums children
    whose additivity is `ADDITIVE` or `COMPONENT`; `AdditiveRows` selects `ADDITIVE` only.
+   A blank part of a `CellsEqual` is dropped in a column of either density that its page prints,
+   and is a missing operand in an optional column that it does not (step 11, S11-D). The
+   Budget in Brief for FY2018 leaves the General Fund's Other Sources blank (page 21) and prints
+   what the other funds add up to for all funds (page 70), and six such cells of the FY2011 to
+   FY2013 scans stand in dense columns. A blank of a dense column with no note stops its edition as
+   a finding of its own, and an `Unreadable` part is a missing operand.
 4. `FirstPresent` resolves once per table: the first listed column the table printed. A table that
    prints none of them gives the check no instance, so every edition should print one. Each saved
    City report prints a budget, a revised budget or both, or the estimate (step 9, S9-D).
@@ -6869,7 +6874,7 @@ Cell proof for the release:
 | Proof | Meaning |
 |---|---|
 | `arithmetic` | the cell is a text-layer, reviewed or corrected value (decision 36), or a panel value graded `proven` or `agreed` (decision 52), and the total or a part in at least one `PASS`. It says the sums tie. It does not say the number sits under the right row or column: swapping two funds or two departments preserves every sum (Codex review, problem 1). |
-| `ocr_arithmetic` | the cell is an OCR value with no reviewed reading, in at least one `PASS`. The totals tie, and a tie does not prove digits (change 4, R3 case F4). |
+| `ocr_arithmetic` | the cell is an OCR value with no reviewed reading, a dash that means zero included, in at least one `PASS`. The totals tie, and a tie does not prove digits (change 4, R3 case F4). |
 | `acknowledged` | the cell is in a covered failure and in no open failure. It wins over a `PASS` on the same cell. It does not say that the source is wrong: under an `uncertain_reading` record another cell of the sum may be misread (decision 57). |
 | `unchecked` | the cell is in no evaluated instance, or only in `MISSING_OPERAND` instances, or in an open failure and in no `PASS`, or the cell is an untested reading (decision 51) or a panel value graded `uncertain` (decision 52) |
 
@@ -6882,7 +6887,9 @@ one that `Gate.covered` lists, and an open failure is any other `FAIL`
 or `MISSING_TOTAL`. A cell's `check_ids` are the checks with a `PASS` that reads it, for an
 untested reading and an uncertain panel value too, and its `ack_ids` the acknowledgments of the
 covered failures that read it. Of the cells that are not an `Amount`, only a dash that means zero
-has a proof.
+has a proof. On a page that OCR read, such a dash is an OCR value, and one that a record reads
+(decision 72) is a reviewed one. A `Dash` holds no source, so `proof_of` takes the words of the
+edition's files and reads the source from the dash's page (step 11, S11-D).
 
 Binding is shown separately in `bound_by`. Evidence that a number is under the right name comes
 from three places, none of them arithmetic: caption binding on every page, labeled page fixtures
@@ -9098,10 +9105,12 @@ unpublished (decision 59), so no batch of the checkout holds a cell of it.
   before it, and four numbers and two percents under the floor that no exact sum pins. It holds no
   sure number. Two blind reads hold the 47 of the nine sums that fail, and 24 more are 12 budgets
   that two books in a row print otherwise (`docs/evidence/step-11/restated.tsv`). The rule reads the
-  nine zeros, five `proven` and four `agreed`, and grades the two percents under the floor
-  `uncertain`. The `-97.4%` has no value, since no model's read of a percent gives one. Of the 18
-  cells with no word all six reads of 11 are `blank`, and each of those has a `BLANK_CELL` note in
-  place of its null reading. All six of the other seven are `--`.
+  nine zeros, six `proven` and three `agreed`, and grades the two percents under the floor
+  `uncertain`. The sum of the funds proves one of the six, the original budget on line 32 of FY2012
+  page 58 (S11-D). The batch was drawn before the checks between the statements, so its redraw
+  leaves them out. The `-97.4%` has no value, since no model's read of a percent gives one. Of the
+  18 cells with no word all six reads of 11 are `blank`, and each of those has a `BLANK_CELL` note
+  in place of its null reading. All six of the other seven are `--`.
 - **A cell that all six reads give as two hyphens is a dash by its record** (step 11, decision 72).
   Its `[[reading]]` has an empty `seen`, as its null reading had, and reads `--`. The `Dash` has no
   text, names the record and takes the meaning of its column: zero in five cells of the fund

@@ -29,6 +29,7 @@ from tests.bib_statements import (
     statement_page,
     tables_of,
 )
+from tests.test_bib_cross import FEEDS, FUNDS
 from tests.test_bib_history_scans import SCANS
 from tests.test_positions_names import ARCHIVE, MANIFEST_SHA256, OLD_RELEASE, unique
 from tests.test_registry_data import REPO, registry
@@ -342,7 +343,8 @@ def test_the_failing_sums_are_the_ones_that_their_pages_print() -> None:
                 str(result.residual),
                 ",".join(map(str, pages)),
             )
-            failed[edition(year), *shown] += 1
+            if result.key.check_id not in (FEEDS, FUNDS):
+                failed[edition(year), *shown] += 1
     fields = ("edition", "check", "instance", "row", "column", "residual", "pages")
     assert failed == Counter(
         tuple(line[field] for field in fields) for line in evidence("step-11/failing-sums.tsv")

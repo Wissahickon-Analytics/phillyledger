@@ -16,6 +16,7 @@ from checkedtables.checks.acks import Gate
 from checkedtables.checks.engine import CheckReport, Outcome
 from checkedtables.kinds import DashMeaning, SourceKind
 from checkedtables.table import RowKey, Table, TableId
+from checkedtables.words import Document
 
 
 class Proof(StrEnum):
@@ -24,12 +25,12 @@ class Proof(StrEnum):
     Attributes
     ----------
     ARITHMETIC
-        A text-layer, reviewed or corrected value, a dash that means zero, or a value that the
-        panel rule graded proven or agreed, that is the total or a part of at least one PASS. The
-        sums tie.
+        A text-layer, reviewed or corrected value, or a value that the panel rule graded proven or
+        agreed, that is the total or a part of at least one PASS. The sums tie. A dash that means
+        zero is such a value on a text page, and where a record read it.
     OCR_ARITHMETIC
-        An OCR value with no reviewed reading in at least one PASS. The totals tie, and a tie
-        does not prove digits (change 4).
+        An OCR value with no reviewed reading in at least one PASS, a dash that means zero
+        included. The totals tie, and a tie does not prove digits (change 4).
     ACKNOWLEDGED
         A value in a covered failure and in no open failure. It wins over a PASS. Under a record of
         the kind `AckKind.UNCERTAIN_READING` another value of the sum may be misread, so it does
@@ -71,7 +72,9 @@ class CellProof:
 ProofMap = MappingProxyType[CellAt, CellProof]
 
 
-def proof_of(report: CheckReport, gate: Gate, tables: Sequence[Table]) -> ProofMap:
+def proof_of(
+    report: CheckReport, gate: Gate, tables: Sequence[Table], docs: Sequence[Document] = ()
+) -> ProofMap:
     """Give each cell that publishes a value its proof from one edition's report and gate.
 
     Such a cell is an `Amount`, or a `Dash` that a rule or its column reads as zero.
@@ -79,6 +82,12 @@ def proof_of(report: CheckReport, gate: Gate, tables: Sequence[Table]) -> ProofM
     An instance reads a cell when the cell is its total or one of its parts. A failure is FAIL
     or MISSING_TOTAL, and it is covered when the gate lists that very result in `covered` and
     open otherwise.
+
+    Parameters
+    ----------
+    docs : Sequence[Document]
+        The words of the tables' files, whose pages say whether OCR read a dash. An `Amount` says
+        so itself, so tables with no dash that means zero need none.
 
     Returns
     -------
@@ -93,6 +102,8 @@ def proof_of(report: CheckReport, gate: Gate, tables: Sequence[Table]) -> ProofM
         prove nothing about these, or when the gate covers a failure that the report does not
         hold, since a gate of another report could acknowledge a failure whose residual changed
         under the same key (69-3).
+    KeyError
+        When `docs` lacks the page of a dash that means zero.
     """
     files = {table.doc_sha256 for table in tables}
     if others := sorted({result.key.doc_sha256 for result in report.results} - files):
@@ -119,6 +130,7 @@ def proof_of(report: CheckReport, gate: Gate, tables: Sequence[Table]) -> ProofM
                 pass
             case _:
                 assert_never(result.outcome)
+    sources = {(doc.sha256, page.number): page.source.kind for doc in docs for page in doc.pages}
     proofs: dict[CellAt, CellProof] = {}
     for table in tables:
         for row in table.rows:
@@ -128,11 +140,15 @@ def proof_of(report: CheckReport, gate: Gate, tables: Sequence[Table]) -> ProofM
                     isinstance(cell, Dash) and cell.meaning is DashMeaning.ZERO
                 ):
                     passed, acked = passes.get(at, set()), acks.get(at, set())
-                    proofs[at] = _proven(cell, passed, acked, at in failing)
+                    page = (table.doc_sha256, row.page)
+                    source = sources[page] if isinstance(cell, Dash) else cell.source
+                    proofs[at] = _proven(cell, source, passed, acked, at in failing)
     return MappingProxyType(proofs)
 
 
-def _proven(cell: Amount | Dash, passed: set[str], acked: set[str], failing: bool) -> CellProof:
+def _proven(
+    cell: Amount | Dash, source: SourceKind, passed: set[str], acked: set[str], failing: bool
+) -> CellProof:
     """Decide one cell's proof from the checks that passed and the acknowledgments it is in.
 
     Parameters
@@ -140,12 +156,12 @@ def _proven(cell: Amount | Dash, passed: set[str], acked: set[str], failing: boo
     failing : bool
         Whether an open failure reads the cell, which keeps it from ACKNOWLEDGED.
     """
-    reading, source = (None, None) if isinstance(cell, Dash) else (cell.reading, cell.source)
+    reading = None if isinstance(cell, Dash) else cell.reading
     if reading in {Reading.UNTESTED, Reading.PANEL_UNCERTAIN}:
         proof = Proof.UNCHECKED
     elif acked and not failing:
         proof = Proof.ACKNOWLEDGED
-    elif passed and reading is Reading.DIRECT and source is SourceKind.OCR:
+    elif passed and cell.review_id is None and source is SourceKind.OCR:
         proof = Proof.OCR_ARITHMETIC
     elif passed:
         proof = Proof.ARITHMETIC

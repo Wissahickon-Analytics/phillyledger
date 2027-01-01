@@ -172,7 +172,7 @@ seen = "O"
 reading = "0"
 grade = "proven"
 others = []
-reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR O and no read of the classifier. With 0, before_transfers of line=subtotal_before_payments_to_other_funds in increase passes beside an unsure cell, increase of line=advances_misc_payments in increase passes and total_obligations of line=total_obligations in increase passes beside an unsure cell."
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR O and no read of the classifier. With 0, before_transfers of line=subtotal_before_payments_to_other_funds in increase passes beside an unsure cell, funds_sum_to_all_funds of line=advances_misc_payments in increase passes beside an unsure cell, increase of line=advances_misc_payments in increase passes and total_obligations of line=total_obligations in increase passes beside an unsure cell."
 
 [[panel]]
 id = "bib_2011_06_30_adopted_fund_summary_car_rental_tax_locally_generated_non_tax_increase"
@@ -184,7 +184,7 @@ seen = "O"
 reading = "0"
 grade = "proven"
 others = []
-reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR O and no read of the classifier. With 0, increase of line=locally_generated_non_tax in increase passes, own_and_governments of line=subtotal_before_other_funds in increase passes beside an unsure cell and total_revenue of line=total_revenue in increase passes beside an unsure cell."
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR O and no read of the classifier. With 0, funds_sum_to_all_funds of line=locally_generated_non_tax in increase passes beside an unsure cell, increase of line=locally_generated_non_tax in increase passes, own_and_governments of line=subtotal_before_other_funds in increase passes beside an unsure cell, schedule_feeds_summary of line=locally_generated_non_tax in increase passes and total_revenue of line=total_revenue in increase passes beside an unsure cell."
 
 [[panel]]
 id = "bib_2011_06_30_adopted_fund_summary_car_rental_tax_purchase_of_services_increase"
@@ -196,7 +196,7 @@ seen = "O"
 reading = "0"
 grade = "proven"
 others = []
-reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR O and no read of the classifier. With 0, before_transfers of line=subtotal_before_payments_to_other_funds in increase misses an operand beside an unsure cell, increase of line=purchase_of_services in increase passes and total_obligations of line=total_obligations in increase misses an operand beside an unsure cell."
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR O and no read of the classifier. With 0, before_transfers of line=subtotal_before_payments_to_other_funds in increase misses an operand beside an unsure cell, funds_sum_to_all_funds of line=purchase_of_services in increase passes beside an unsure cell, increase of line=purchase_of_services in increase passes and total_obligations of line=total_obligations in increase misses an operand beside an unsure cell."
 
 [[panel]]
 id = "bib_2011_06_30_adopted_fund_summary_car_rental_tax_subtotal_before_payments_to_other_funds_increase"
@@ -208,7 +208,7 @@ seen = "O"
 reading = "0"
 grade = "proven"
 others = []
-reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR O and no read of the classifier. With 0, before_transfers of line=subtotal_before_payments_to_other_funds in increase misses an operand beside an unsure cell and increase of line=subtotal_before_payments_to_other_funds in increase passes."
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR O and no read of the classifier. With 0, before_transfers of line=subtotal_before_payments_to_other_funds in increase misses an operand beside an unsure cell, funds_sum_to_all_funds of line=subtotal_before_payments_to_other_funds in increase passes and increase of line=subtotal_before_payments_to_other_funds in increase passes."
 
 [[panel]]
 id = "bib_2011_06_30_adopted_fund_summary_car_rental_tax_total_obligations_increase"
@@ -220,7 +220,7 @@ seen = "O"
 reading = "0"
 grade = "proven"
 others = []
-reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR O and no read of the classifier. With 0, increase of line=total_obligations in increase passes, operating_surplus of line=operating_surplus in increase passes and total_obligations of line=total_obligations in increase misses an operand beside an unsure cell."
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR O and no read of the classifier. With 0, funds_sum_to_all_funds of line=total_obligations in increase passes, increase of line=total_obligations in increase passes, operating_surplus of line=operating_surplus in increase passes and total_obligations of line=total_obligations in increase misses an operand beside an unsure cell."
 
 [[panel]]
 id = "bib_2011_06_30_adopted_revenue_schedule_grants_revenue_revenue_from_other_governments_records_federal_percent"

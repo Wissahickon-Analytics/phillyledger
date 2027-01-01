@@ -12,7 +12,7 @@ bib:2011-06-30:adopted	78	bib_fund_summary|fund=phl_fund_wage_tax_reduction	line
 bib:2012-06-30:adopted	45	bib_fund_summary|fund=phl_fund_hotel_tax	line=prior_period_adjustments	actual			agent opus 2026-12-31	blank		direct
 bib:2012-06-30:adopted	58	bib_fund_summary|fund=phl_fund_community_development	line=commitments_cancelled	budget	0	0	agent opus 2026-12-31	0	0	panel_agreed
 bib:2012-06-30:adopted	58	bib_fund_summary|fund=phl_fund_community_development	line=commitments_cancelled	increase	0	0	agent opus 2026-12-31	0	0	panel_agreed
-bib:2012-06-30:adopted	58	bib_fund_summary|fund=phl_fund_community_development	line=fund_balance_june_30	original_budget	0	0	agent opus 2026-12-31	0	0	panel_agreed
+bib:2012-06-30:adopted	58	bib_fund_summary|fund=phl_fund_community_development	line=fund_balance_june_30	original_budget	0	0	agent opus 2026-12-31	0	0	panel_proven
 bib:2012-06-30:adopted	67	bib_fund_summary|fund=phl_fund_acute_care_hospital	line=payments_to_other_funds	actual			agent opus 2026-12-31	blank		direct
 bib:2013-06-30:adopted	35	bib_fund_summary|fund=phl_fund_water	line=revenue_adjustments	budget			agent opus 2026-12-31	blank		direct
 bib:2013-06-30:adopted	35	bib_fund_summary|fund=phl_fund_water	line=revenue_adjustments	current_estimate			agent opus 2026-12-31	blank		direct

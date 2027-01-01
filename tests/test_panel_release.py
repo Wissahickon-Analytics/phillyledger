@@ -822,6 +822,11 @@ def records_that_differ(held: Iterable[Record], ruled: Iterable[Record]) -> dict
 
 KINDS = ("panel", "reading")
 CORRECTED_OF_2007 = "qcmr_2007_03_31_cash_balances_other_funds_m10"  # Decision 69.
+# FY2012 page 58, line 32. The sum of the funds proves it, and a few pages add up no book's funds.
+PROVEN_BY_THE_FUNDS = (
+    "bib_2012_06_30_adopted_fund_summary_community_development_fund_balance_june_30_original_budget"
+)
+BETWEEN_STATEMENTS = ("funds_sum_to_all_funds of ", "schedule_feeds_summary of ")
 DOCUMENTS_OF = {
     4: documents_of_2006,
     6: documents_of_2007,
@@ -836,6 +841,16 @@ def held_records(root: Path, kind: str = "panel") -> list[Record]:
         for path in sorted((root / RECORDS_PATH).rglob("*.toml"))
         for record in loads(path.read_text(encoding="utf-8")).get(kind, [])
     ]
+
+
+def within_statements(record: Record) -> Record:
+    told, tried, sums = str(record["reason"]).partition(". With 0, ")
+    each = sums.removesuffix(".").replace(" and ", ", ").split(", ")
+    own = [one for one in each if not one.startswith(BETWEEN_STATEMENTS)]
+    if own == each:
+        return record
+    joined = " and ".join(filter(None, (", ".join(own[:-1]), *own[-1:])))
+    return {**record, "reason": f"{told}{tried}{joined}."}
 
 
 def batches_with_reads() -> tuple[int, ...]:
@@ -879,8 +894,13 @@ def test_the_panel_records_are_the_rule_s_and_no_other() -> None:
     panel, blank = ([one for each in ruled for one in each.get(kind, [])] for kind in KINDS)
     (his,) = (each for each in panel if each["id"] == CORRECTED_OF_2007)
     assert (his["reading"], his["grade"]) == ("-11.0", "uncertain")
-    assert records_that_differ(held_records(REPO), panel) == {CORRECTED_OF_2007: list(his)}
-    assert held_records(REPO)
+    stood = held_records(REPO)
+    within = [within_statements(each) for each in stood]
+    assert len(records_that_differ(stood, within)) == 9
+    assert records_that_differ(within, panel) == {
+        PROVEN_BY_THE_FUNDS: ["grade", "reason"],
+        CORRECTED_OF_2007: list(his),
+    }
     brought = {str(each["id"]) for each in blank}
     held = [each for each in held_records(REPO, "reading") if each["id"] in brought]
     assert records_that_differ(held, blank) == {}

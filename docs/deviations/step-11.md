@@ -242,9 +242,10 @@ to `docs/plans/bib-obligation-history.md`, and in the entries of S11-B to `docs/
   2026, S11-B, BIB-Q55 and BIB-Q76). `docs/evidence/step-11/failing-sums.tsv` lists the sums, in
   FY2018, FY2022, FY2023 and FY2026. They read 89 cells on eight pages. Two blind reads by
   `gpt-6.3-astra` gave each cell as our words do, so each page prints a wrong sum. An acknowledgment
-  covers one cause and not one sum. As a choice of the run all five are `source_arithmetic`, though
-  `source_omission` also fits the two totals that leave out a line. The four files in
-  `data/acks/bib_fund_statements/` were written from the failures of the checks, and
+  covers one cause and not one sum. The two totals that leave out a printed line, FY2022 page 54 and
+  FY2023 page 49, are `source_omission` (S11-D, which took them from `source_arithmetic`), and the
+  other three are `source_arithmetic`. The four files in `data/acks/bib_fund_statements/` were
+  written from the failures of the checks, and
   `test_the_failing_sums_are_the_ones_that_their_pages_print` holds what they cover to the list.
   Section 8.4.
 - **A text column needs a description that publishes nothing** (December 31, 2026, S11-B). The
@@ -293,10 +294,9 @@ to `docs/plans/bib-obligation-history.md`, and in the entries of S11-B to `docs/
   reads neither, so it takes the faint dashes too, or a sum of three of them would have proved a
   correction. `test_a_faint_dash_pins_no_faint_number` and
   `test_no_correction_and_no_panel_grade_leans_on_a_faint_dash` show it with the numbers of FY2011
-  page 70. The published `proof` of the dash itself is as before: a passing sum that reads it as
-  zero gives it `arithmetic`. One gap is left to the tables: a `PlusIfPrinted` or a `PlusLines` sum
-  drops a dash with no value and does not name it, and a run with an `I` so dropped pinned a faint
-  `0`. So a table that lists such words adds with `Plus`. Sections 3.1, 3.2, 8.3 and 9.
+  page 70. One gap is left to the tables: a `PlusIfPrinted` or a `PlusLines` sum drops a dash with
+  no value and does not name it, and a run with an `I` so dropped pinned a faint `0`. So a table
+  that lists such words adds with `Plus`. Sections 3.1, 3.2, 8.3 and 9.
 - **The scans have eras of their own** (December 31, 2026, S11-C). `ocr_dashes` is a field of a
   column, so a table lists the words in the eras of the five scans alone, and FY2009 and FY2010 keep
   `ruled`. The other way was one era for all seven books, whose text pages the list could not change
@@ -384,11 +384,11 @@ to `docs/plans/bib-obligation-history.md`, and in the entries of S11-B to `docs/
   other seven are `--`. `open-cells.tsv` has the reads, and
   `test_the_six_reads_of_each_cell_of_the_ninth_batch_are_what_its_page_prints` holds them. Each of
   the 11 now has a `BLANK_CELL` note in place of its null reading, as FY2011 page 88 of the history
-  has one, so it is a blank cell and not an unreadable one. A sum that reads one is unchecked in
-  either case (`docs/plan-notes.md`). `before_the_panel` puts the null reading back from the note,
-  as `batch_cells.tsv` names it, so the batch is drawn again byte for byte. The other way was to
-  keep the 18 null readings, which needs no code and publishes an empty cell as one that a record
-  leaves with no value. Section 16.6.
+  has one, so it is a blank cell and not an unreadable one. A sum within a statement that reads one
+  is unchecked in either case, and the check that the funds add up leaves it out (S11-D).
+  `before_the_panel` puts the null reading back from the note, as `batch_cells.tsv` names it, so the
+  batch is drawn again byte for byte. The other way was to keep the 18 null readings, which needs no
+  code and publishes an empty cell as one that a record leaves with no value. Section 16.6.
 - **Seven cells that OCR read no word in count as the two hyphens they print** (December 31, 2026,
   S11-C, BIB-Q83, decision 72). Five are zero in the fund summary, one on FY2011 page 78 and four on
   FY2013 page 73, and every sum that reads them passes. Two have no value in the schedule of FY2011
@@ -413,10 +413,11 @@ to `docs/plans/bib-obligation-history.md`, and in the entries of S11-B to `docs/
   to null readings.
 - **The panel rule gives 11 of the 30 cells a value** (December 31, 2026, S11-C). The nine zeros are
   0: five `proven` on FY2011 pages 62 and 70, and four `agreed` on FY2012 page 58 and FY2013 page
-  50. The `-100.0%` of FY2011 page 59 and the `0.0%` of FY2014 page 51 take OCR's value, which OCR
-  read under the floor, and are `uncertain`. The `-97.4%` of FY2015 page 69 has no value, though all
-  six reads give it: a model's read of a percent is no candidate, and OCR's `I -97.4%` is none.
-  `test_the_records_of_the_scanned_books_are_what_decide_prints`. Section 16.6.
+  50, one of which S11-D proves. The `-100.0%` of FY2011 page 59 and the `0.0%` of FY2014 page 51
+  take OCR's value, which OCR read under the floor, and are `uncertain`. The `-97.4%` of FY2015 page
+  69 has no value, though all six reads give it: a model's read of a percent is no candidate, and
+  OCR's `I -97.4%` is none. `test_the_records_of_the_scanned_books_are_what_decide_prints`. Section
+  16.6.
 - **What the release says of a cell with no value** (December 31, 2026, S11-C). The plan's call 3
   asks for a note for each table that counts the dashes that OCR read as another mark. One note of
   the dataset gives both counts, 978 and 20. The shared note on a null reading said that a reviewer
@@ -450,3 +451,70 @@ to `docs/plans/bib-obligation-history.md`, and in the entries of S11-B to `docs/
   and `test_each_listed_cell_is_published_as_the_panel_left_it_and_no_other_has_a_record` that of
   the test of what stopped each scan. `open-cells.tsv` gains `reads`, `published` and `reading`,
   calls its `read` column `ocr` and loses `finding`. Section 11.2.
+- **A `CellsEqual` leaves a blank part out in a column of either density** (December 31, 2026,
+  S11-D). The plan left out a blank of a sparse column alone. The columns of the five scans are
+  dense, and six of their cells that `funds_sum_to_all_funds` reads print nothing, in FY2011 to
+  FY2013. A dense blank with no note already stops its edition, so the check need not miss it a
+  second time. An `Unreadable` part still misses, and so does the empty place of an optional column
+  that the page does not print, which nothing else stops. A blank total is judged as before. No
+  other relation changes.
+  `test_cells_equal_leaves_out_a_blank_part_of_a_sparse_or_a_dense_column` holds FY2018's Other
+  Sources in both, and
+  `test_cells_equal_misses_a_part_in_a_column_that_its_page_does_not_print` the same table with the
+  column printed and not. Section 8.2.
+- **`bib_cross` is exact, and returns a check set alone** (December 31, 2026, S11-D). The design
+  allowed half a thousand for each operand and returned two findings. A schedule with no summary,
+  no line or no total, and a book with no statement of all funds, name a cell that no table holds,
+  which is `check_not_evaluated`. `test_a_cell_that_no_table_holds_stops_the_gate` plants each. The
+  increase is compared too, by the plan. Section 5.4.
+- **No pair of keys splits the advances lines** (December 31, 2026, S11-D). The plan put a pair in
+  place of `ALL_FUNDS_SPLITS`, to give a fund's one advances line to the second of all funds in
+  FY2024. The row keys of S11-B say that already, since the one line has the key of the second, so
+  the pair would name one key twice.
+  `test_an_amount_moved_between_the_advances_lines_of_fy2024_fails_both` pins the budgets of 13,360
+  and 1,074,000 with the funds they add up. Section 5.4.
+- **Each fund statement names its own cross checks** (December 31, 2026, S11-D). The plan had both
+  entries name one function, joined with `recap_checks`. `bib_cross` may not import
+  `bib_revenue_schedule` (section 12.5), and `cross_checks_for` runs each distinct function of an
+  edition's tables on all of them. So the summary's entry names `bib_cross.cross_checks` and the
+  schedules' entry keeps `recap_checks`. The other way was a function in `catalog.py` that joins the
+  two sets, which gives the same results in more code. Section 5.4.
+- **Two tests leave the checks between the statements out** (December 31, 2026, S11-D). Batch 9 of the
+  panel was drawn before them. One of its cells, the original budget of 0 that FY2012 page 58 prints
+  on line 32, is a number that OCR read under the floor and that the sum of the funds now pins, so
+  the rule would draw 29 cells and not 30. `drawn_batch_cells` in `tests/test_panel_reads.py` draws
+  the batch without those checks, and the file of the batch stays.
+  `test_the_failing_sums_are_the_ones_that_their_pages_print` counts the failures inside one
+  statement, and `test_the_26_failing_cells_are_the_acknowledged_ones` counts the others.
+- **Eight causes cover the 26 failures between the statements** (December 31, 2026, S11-D, BIB-Q56
+  and BIB-Q57). An acknowledgment covers one cause. Two causes were already acknowledged: the 2,222
+  that FY2022 page 54 leaves out and Procurement's 5 of FY2026. Those two records of S11-B now
+  expect the sum of the fund's summary too, and the other six are new. The pages show the cause of
+  three: those two, and the 24,798 of HealthChoices that FY2009 page 19 leaves out. For the 218 of
+  FY2019, the 339 of FY2022, the 1 of FY2023, the 2,000 of FY2025 and the 5,206 of FY2027 each
+  reason says that the pages show no cause. The records of FY2009 and of FY2022 page 54 are
+  `source_omission`, since their totals leave out a printed line, and the other six are
+  `source_arithmetic`. The old repo calls six of the eight a `source_misprint`, which says more than
+  the pages show and is no kind of the closed list. Three reasons name a page of the next book,
+  which prints the same budget again. No design section changes.
+  `test_the_26_failing_cells_are_the_acknowledged_ones` holds the records to the failures, and
+  `test_gather.py` lists the four new files. Section 8.4.
+- **The sum of the funds proves one more cell of batch 9** (January 1, 2027, S11-D). The plan had the
+  panel rule run once more with the checks between the statements. The reason of nine of its 11
+  records now names them, and one grade changes: the original budget of 0 on line 32 of FY2012 page
+  58 goes from `agreed` to `proven`. No value changes, and no record of an earlier batch does.
+  `datadesk panel decide` printed the records, and `open-cells.tsv` follows them.
+  `test_the_records_of_the_scanned_books_are_what_decide_prints` holds all 12 to the archive.
+  `test_the_panel_records_are_the_rule_s_and_no_other` runs in CI on the word fixtures of a few
+  pages, which add up no book's funds. So it compares the nine reasons without the two sums between
+  the statements, and the one grade is the only other difference. The other way was a fixture of
+  each fund's page in three books, some 40 more files of about 73 kB. Section 16.6.
+- **A zero dash that OCR read is `ocr_arithmetic`** (January 1, 2027, S11-D). `proof_of` gave every
+  zero dash in a passing sum `arithmetic`, which section 8.3 denies an OCR value with no reviewed
+  reading. That was 4,031 rows of `bib_fund_summary` and no row of another table. They are now
+  `ocr_arithmetic`, and the five zeros of decision 72 stay `arithmetic`. `proof_of` takes the words
+  of the edition's files, whose pages say whether OCR read a dash, and raises a `KeyError` when they
+  lack the page. The other way was a `source` of `Dash`, as `Amount` has. A required one breaks the
+  39 places where tests build a dash. One that defaults to the text layer fails six tests of the
+  kit, and is untrue of a scan's dash wherever it is left out.
+  `test_a_sum_does_not_prove_the_glyph_of_a_dash_that_ocr_read`. Section 8.3.
