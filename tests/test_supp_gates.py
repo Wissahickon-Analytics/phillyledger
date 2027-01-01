@@ -89,10 +89,21 @@ def listing(*instances: str, absent: str | None = None) -> ExpectedTables:
 
 
 def gate_of(record: ExpectedTables | None, *pages: Page) -> Gate:
-    """Return the gate of pages whose file has one record of its statements, or none."""
+    """Return the gate of pages whose file has one record of its statements, or none.
+
+    Of the acknowledgments it keeps those whose failures are all on the pages.
+    """
     records = () if record is None else (record,)
     file = RecordsFile(FY2010.stem(), (), expected_tables=records)
-    return fy2010([parsed(*pages)], replace(snapshot(), records=RepoRecords((file,)))).gate
+    numbers = {each.number for each in pages}
+    of = snapshot()
+    acks = tuple(
+        replace(each, acknowledgments=own)
+        for each in of.acks
+        if (own := tuple(a for a in each.acknowledgments if {e.page for e in a.expects} <= numbers))
+    )
+    held = replace(of, records=RepoRecords((file,)), acks=acks)
+    return fy2010([parsed(*pages)], held).gate
 
 
 def held_to(record: ExpectedTables | None, *pages: Page) -> list[tuple[str, str, int | None]]:
@@ -102,7 +113,7 @@ def held_to(record: ExpectedTables | None, *pages: Page) -> list[tuple[str, str,
 
 def test_an_original_budget_on_page_73_blocks_though_every_sum_holds() -> None:
     of, listed = page(73), listing(WAGE_TAX_REDUCTION)
-    assert gate_of(listed, of).findings == ()
+    assert gate_of(listed, of).passed
     budgeted = word_changed(word_changed(of, "-", "1.00"), "-", "1.00", 3)
     (table,) = parsed(budgeted).tables
     assert [tuple(map(text, row.cells[:4])) for row in lines_of(table)] == [
@@ -110,7 +121,7 @@ def test_an_original_budget_on_page_73_blocks_though_every_sum_holds() -> None:
         ("1.00", "-", "-", "-"),
     ]
     gate = gate_of(listed, budgeted)
-    assert gate.blocking == ()
+    assert (gate.passed, gate.blocking, gate.unused) == (False, (), ())
     assert [(each.code, each.subject) for each in gate.findings] == [
         ("check_all_missing", f"b1fa884e:{table.id}:percent_collected")
     ]

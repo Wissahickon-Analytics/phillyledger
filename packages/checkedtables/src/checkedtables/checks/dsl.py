@@ -419,9 +419,9 @@ class Ratio:
     severity : Severity
         Whether a failure blocks the gate.
     zero_bases : tuple[ColumnRef, ...]
-        The columns that must be zero, beside the denominator, for `check_coverage` to warn of a
-        table whose every result is a dash, such as the original budget beside the final one. With
-        none, the default, such a table always blocks.
+        The columns that must be zero, beside the denominator, for `check_coverage` to warn and not
+        block when every result of a table misses an operand, such as the original budget beside
+        the final one. With none, the default, such a table always blocks.
     """
 
     id: str

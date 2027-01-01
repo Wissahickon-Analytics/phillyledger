@@ -269,8 +269,8 @@ def checks_for(era: str, period: Period) -> CheckSet:
 
     The sums and the differences are exact and block. The percent is the actual over the final
     budget, and its failures warn, as the old release never checked it. A statement whose every
-    percent is a dash blocks unless both of its budgets are zero in every row, as on FY2010 page 73
-    (decision 73).
+    percent is a dash blocks unless both of its budgets are zero in every row but a heading that
+    prints nothing, as on FY2010 page 73 (decision 73).
     """
     percent = Ratio(
         "percent_collected",
