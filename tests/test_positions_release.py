@@ -876,6 +876,27 @@ def test_a_dash_and_a_not_applicable_cell_give_a_row_with_no_value() -> None:
         }, shown
 
 
+def test_the_row_of_a_dash_prints_the_word_that_ocr_read_for_it() -> None:
+    (edition,) = [each for each in checked() if each.version.edition.id() == LAST]
+    (document,) = edition.parsed
+    table = table_in(document)
+    scope = scope_of(edition, table)
+    marked = changed(table, "actual_total", lambda cell: Dash(":", cell.words, DashMeaning.ZERO))
+    proof = proof_of(edition.report, edition.gate, [marked])
+    rows = to_release_rows(
+        DATASET,
+        scope,
+        marked,
+        cut_in(document),
+        document.doc,
+        measures_of(table, scope),
+        proof,
+        frozenset(),
+    )
+    found = {(row.printed, row.value) for row in rows if row.column == "actual_total"}
+    assert found == {(":", Decimal(0))}
+
+
 def test_the_row_of_a_cell_in_a_cut_word_has_the_box_of_its_part() -> None:
     (edition,) = [each for each in checked() if each.version.edition.id() == LAST]
     (document,) = edition.parsed

@@ -29,8 +29,8 @@ from datadesk.shell import cli
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.cli import check_command, main
 from datadesk.shell.gather import ACKS_PATH, RECORDS_PATH
-from datadesk.shell.ports import Deps, EffectError, IntegrityError, Rendered
-from datadesk.shell.run_ocr import run_ocr
+from datadesk.shell.ports import Deps, EffectError, IntegrityError, PreconditionFailed, Rendered
+from datadesk.shell.run_ocr import import_saved, run_ocr
 
 SHADES = (255, 230, 200)
 EDITION = EditionKey("qcmr", Period(date(2007, 4, 1), date(2007, 6, 30)))
@@ -112,6 +112,43 @@ class ScanReader:
 
 def drawn(page: OcrPage) -> Rendered:
     return PdfPlumberReader().render(SCAN, page.number, OCR_DPI, page.turn)
+
+
+SAVED_CONFIG = "a3b7235bd9eb1755dee8d098dd4e98b7f22810abf199d5db66e9ece5495b442f"
+SAVED_FIRST = OcrPage(SHA, 1, Turn.NONE, f"{OCR_CONFIG};render=pymupdf")
+SAVED_LAST = replace(SAVED_FIRST, number=3)
+ASKED = OcrPage(SHA, 2, Turn.NONE, OCR_CONFIG)
+
+
+def saved_response(number: int) -> bytes:
+    return response(((f"page-{number}", 99.0, (0.1, 0.2, 0.3, 0.1)),))
+
+
+def save(
+    folder: Path, number: int, report: str = "fy07", sha: str = SHA, config: str = SAVED_CONFIG
+) -> Path:
+    path = folder / report / sha / config / f"page_{number:03d}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(saved_response(number))
+    return path
+
+
+def with_saved_pages(root: Path) -> tuple[Deps, DictStore]:
+    deps = with_scan(root, Turn.NONE)
+    records = root / RECORDS_PATH / "qcmr" / f"{EDITION.stem()}.toml"
+    text = scan_records(Turn.NONE)
+    source, run = text.split("[[table_pages]]")
+    on_two_runs = run.replace("first = 2", 'first = 1\npages = [1, 3]\nrender = "pymupdf"')
+    between = run.replace("last = 3", "last = 2").replace("scan_p1", "scan_o2")
+    between = between.replace("qcmr_positions", "qcmr_obligations")
+    records.write_text(f"{source}[[table_pages]]{on_two_runs}[[table_pages]]{between}")
+    assert isinstance(deps.store, DictStore)
+    deps.store.puts.clear()
+    return deps, deps.store
+
+
+def saved_envelope(page: OcrPage) -> bytes:
+    return ocr_envelope(page, 612.0, 792.0, 0, saved_response(page.number))
 
 
 def archived_ocr(pages: Sequence[OcrPage] = (FIRST, SECOND)) -> ArchivedOcr:
@@ -247,6 +284,138 @@ def test_ocr_plans_only_declared_pages_that_lack_a_response(
     out, _ = capsys.readouterr()
     assert out.splitlines() == ["0 pages of 0 files lack an envelope, at one call a page"]
     assert (len(service.calls), deps.store.puts) == (1, [*puts, second.key])
+
+
+MIXED_PLAN = [
+    plan_line(ASKED, 0),
+    "1 pages of 1 files lack an envelope, at one call a page",
+    f"saved qcmr:2007-06-30:none {SHA[:8]} page 1 turn 0: {SAVED_FIRST.key}",
+    f"saved qcmr:2007-06-30:none {SHA[:8]} page 3 turn 0: {SAVED_LAST.key}",
+    "2 pages of 1 files wait for --saved, which calls no service",
+]
+
+
+def test_ocr_lists_the_pages_with_a_saved_response_apart_and_archives_none(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    deps, store = with_saved_pages(tmp_path)
+    commanded(monkeypatch, tmp_path, deps, None, ARCHIVE)
+    assert main(["ocr"]) == 0
+    out, err = capsys.readouterr()
+    assert out.splitlines() == [
+        *MIXED_PLAN,
+        "not asked: run again with --spend, which costs money",
+    ]
+    assert (err, store.puts) == ("", [])
+
+
+def test_each_saved_response_is_archived_once_in_the_envelope_of_its_page_and_none_is_asked_for(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    deps, store = with_saved_pages(tmp_path / "checkout")
+    saved = tmp_path / "saved"
+    for number in (1, 2, 3):
+        save(saved, number)
+    held = dict(store.objects)
+    built = commanded(monkeypatch, tmp_path / "checkout", deps, None, {**ARCHIVE, **TEXTRACT})
+    assert main(["ocr", "--saved", str(saved)]) == 0
+    out, err = capsys.readouterr()
+    assert out.splitlines() == [
+        *MIXED_PLAN,
+        f"wrote {SAVED_FIRST.key}",
+        f"wrote {SAVED_LAST.key}",
+    ]
+    assert (err, built) == ("", [])
+    assert store.puts == [SAVED_FIRST.key, SAVED_LAST.key]
+    written = {page.key: saved_envelope(page) for page in (SAVED_FIRST, SAVED_LAST)}
+    assert store.objects == {**held, **written}
+    pages = [(page, store.objects[page.key]) for page in (SAVED_FIRST, SAVED_LAST)]
+    read = textract_to_document(SHA, pages).pages
+    assert [(page.number, [word.text for word in page.words]) for page in read] == [
+        (1, ["page-1"]),
+        (3, ["page-3"]),
+    ]
+    assert main(["ocr", "--saved", str(saved)]) == 0
+    assert "wrote" not in capsys.readouterr().out
+    assert store.puts == [SAVED_FIRST.key, SAVED_LAST.key]
+
+
+def test_spend_asks_for_no_page_whose_response_is_saved(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    deps, store = with_saved_pages(tmp_path)
+    service = archived_ocr((ASKED,))
+    commanded(monkeypatch, tmp_path, deps, service, {**ARCHIVE, **TEXTRACT})
+    assert main(["ocr", "--spend"]) == 0
+    assert capsys.readouterr().out.splitlines() == [*MIXED_PLAN, f"wrote {ASKED.key}"]
+    assert (service.calls, store.puts) == ([drawn(ASKED).png], [ASKED.key])
+    assert main(["ocr", "--spend"]) == 0
+    assert (len(service.calls), store.puts) == (1, [ASKED.key])
+
+
+def test_an_import_with_spend_is_refused_and_builds_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    deps, store = with_saved_pages(tmp_path / "checkout")
+    saved = tmp_path / "saved"
+    for number in (1, 3):
+        save(saved, number)
+    built = commanded(monkeypatch, tmp_path / "checkout", deps, None, {**ARCHIVE, **TEXTRACT})
+    assert main(["ocr", "--spend", "--saved", str(saved)]) == 2
+    assert (built, store.puts) == ([], [])
+
+
+@pytest.mark.parametrize(
+    ("where", "said"),
+    [
+        pytest.param([], "0 saved responses", id="no_file"),
+        pytest.param([{"sha": "b" * 64}], "0 saved responses", id="under_another_sha"),
+        pytest.param([{"config": "c" * 64}], "0 saved responses", id="of_another_config"),
+        pytest.param([{}, {"report": "again"}], "2 saved responses", id="in_two_reports"),
+    ],
+)
+def test_a_page_with_no_one_saved_response_stops_the_import_before_any_write(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    where: list[dict[str, str]],
+    said: str,
+) -> None:
+    deps, store = with_saved_pages(tmp_path / "checkout")
+    saved = tmp_path / "saved"
+    save(saved, 1)
+    for each in where:
+        save(saved, 3, **each)
+    (saved / "fy07" / "page_003.json").write_bytes(saved_response(3))
+    commanded(monkeypatch, tmp_path / "checkout", deps, None, ARCHIVE)
+    assert main(["ocr", "--saved", str(saved)]) == 1
+    err = capsys.readouterr().err
+    assert err.startswith(f"datadesk: page 3 of {SHA} has {said}")
+    assert store.puts == []
+
+
+def test_a_saved_file_that_is_no_textract_response_stops_the_import_before_any_write(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    deps, store = with_saved_pages(tmp_path / "checkout")
+    saved = tmp_path / "saved"
+    save(saved, 1)
+    cut = save(saved, 3)
+    cut.write_bytes(saved_response(3)[:-9])
+    commanded(monkeypatch, tmp_path / "checkout", deps, None, ARCHIVE)
+    assert main(["ocr", "--saved", str(saved)]) == 1
+    assert str(cut) in capsys.readouterr().err
+    assert store.puts == []
+
+
+def test_an_import_never_writes_over_another_envelope(tmp_path: Path) -> None:
+    deps, store = with_saved_pages(tmp_path / "checkout")
+    save(tmp_path / "saved", 1)
+    other = ocr_envelope(SAVED_FIRST, 612.0, 792.0, 0, response(TITLE))
+    store.objects[SAVED_FIRST.key] = other
+    with pytest.raises(PreconditionFailed, match=SAVED_FIRST.key):
+        import_saved(deps, (SAVED_FIRST,), tmp_path / "saved")
+    assert store.objects[SAVED_FIRST.key] == other
 
 
 def test_one_missing_envelope_closes_its_own_edition_s_gate_alone(tmp_path: Path) -> None:

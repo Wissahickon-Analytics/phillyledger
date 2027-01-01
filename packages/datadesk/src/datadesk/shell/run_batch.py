@@ -220,8 +220,9 @@ def page_command(deps: Deps, repo: RepoSnapshot, root: Path) -> str:
 def piece_repo(repo: RepoSnapshot, cells: Sequence[BatchCell]) -> RepoSnapshot:
     """Return the checkout that the page and the figures of the last piece of `cells` come from.
 
-    It leaves out the unread places of a file, and a file archived after the piece, until a batch is
-    drawn with them (`without_later_additions`). Each adds a report of the piece's figures.
+    It leaves out the unread places of a file, a file archived after the piece, and a table of the
+    scans whose pages were declared after it, until a batch is drawn with them
+    (`without_later_additions`). The first two each add a report of the piece's figures.
     """
     return without_later_additions(repo, max(each.batch for each in cells) + 1)
 

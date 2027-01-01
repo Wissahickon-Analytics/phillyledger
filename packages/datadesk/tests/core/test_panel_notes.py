@@ -1,4 +1,4 @@
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import replace
 from datetime import date
 
@@ -67,8 +67,12 @@ def kept(readings: Sequence[Reading]) -> tuple[ReleaseRow, ...]:
 
 
 def held_with(*readings: Reading, panel: PanelNotes | None = None) -> ReleaseInputs:
+    return held_on(kept(readings), panel)
+
+
+def held_on(rows: Iterable[ReleaseRow], panel: PanelNotes | None) -> ReleaseInputs:
     editions = [blocked(e) if edition_id(e) == JUNE else e for e in checked(*FIVE)]
-    return replace(inputs(editions, previous_of(first(), kept(readings)), NEXT), panel=panel)
+    return replace(inputs(editions, previous_of(first(), rows), NEXT), panel=panel)
 
 
 def notes_of(outcome: object) -> tuple[str, ...]:
@@ -97,6 +101,30 @@ def test_the_notes_count_each_grade_and_list_the_other_candidates() -> None:
     assert "neither count measures these rows" in tail
     assert "error" not in uncertain
     assert tail.endswith("by review_id: p5 none; p6 23.8, 28.6.")
+
+
+def test_the_uncertain_note_names_a_row_with_no_word_only_where_the_panel_read_a_number() -> None:
+    rows = kept((UNCERTAIN,))
+    (read,) = (row for row in rows if row.reading is UNCERTAIN)
+    others = [row for row in rows if row.edition_id == JUNE and row is not read]
+    beside = next(row for row in others if row.row_key == read.row_key)
+    apart = next(row for row in others if row.row_key != read.row_key)
+    told = {}
+    for blank in (beside, apart):
+        null = replace(
+            blank,
+            value=None,
+            printed=None,
+            reading=Reading.REVIEWED,
+            review_id="n1",
+            proof=Proof.UNCHECKED,
+        )
+        held = [null if row is blank else row for row in rows]
+        outcome = plan_release(held_on(held, PanelNotes({"p1": ()}, SHARE, AGAIN)))
+        (note,) = (each for each in notes_of(outcome) if "reading is panel_uncertain" in each)
+        _, _, told[blank] = note.partition(" OCR read no word in some cell of each of these rows,")
+    assert f": {read.row_key} of {JUNE}. " in told[beside]
+    assert told[apart] == ""
 
 
 def test_a_release_with_no_panel_row_has_no_panel_note() -> None:

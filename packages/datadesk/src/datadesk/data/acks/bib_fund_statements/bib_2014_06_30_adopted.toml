@@ -1,0 +1,24 @@
+[[acknowledgment]]
+id = "bib-statements-fy2014-other-taxes-original-budget"
+kind = "source_arithmetic"
+reason = "On page 21, line 19, the subtotal of Other Taxes, prints an original budget of 484,468, and lines 13 to 18 add to 484,469. All seven amounts are the budget that lines 14 to 20 on page 24 of the FY2013 book print, so the page repeats that book's subtotal, which is short by the same 1 (BIB-Q82). Two blind reads by gpt-6.3-astra gave each of the 7 numbers as our words do."
+reviewed_by = "S11-C"
+reviewed_on = 2026-12-31
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "3896925388e864476b1d16a005f75b2645c8e6a5935bbfef538d39912e07d60a"
+  check = "rows_add_up"
+  table = "bib_revenue_schedule|fund=phl_fund_general|category=taxes"
+  row = "group=other taxes|line=subtotal"
+  column = "original_budget"
+  residual = "-1"
+  page = 21
+  operands = [
+    ["bib_revenue_schedule|fund=phl_fund_general|category=taxes", "group=other taxes|line=subtotal", "original_budget", "484468"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=taxes", "group=other taxes|label=amusement", "original_budget", "22064"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=taxes", "group=other taxes|label=other", "original_budget", "2778"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=taxes", "group=other taxes|label=parking", "original_budget", "75138"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=taxes", "group=other taxes|label=real property transfer", "original_budget", "124541"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=taxes", "group=other taxes|label=sales", "original_budget", "259317"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=taxes", "group=other taxes|label=smokeless tobacco", "original_budget", "631"],
+  ]

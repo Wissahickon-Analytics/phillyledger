@@ -211,9 +211,7 @@ def waits_of(
 
 
 def pages_of(record: TablePages) -> tuple[tuple[int, Turn], ...]:
-    return tuple(
-        (number, record.turn_of(number)) for number in range(record.first, record.last + 1)
-    )
+    return tuple((number, record.turn_of(number)) for number in record.numbers)
 
 
 def is_iso_date(text: str) -> bool:
@@ -425,7 +423,11 @@ def test_with_p1_and_the_bib_responses_archived_p1_parses_and_the_491_new_pages_
     archived = frozenset(page.key for pages in p1.values() for page in pages) | {
         page.key for page in bib
     }
-    assert (sum(len(pages) for pages in p1.values()), len(bib), len(archived)) == (60, 39, 99)
+    assert (sum(len(pages) for pages in p1.values()), len(bib), len(archived)) == (
+        60,
+        39 + 267,
+        99 + 267,
+    )
     held = archived | wage_scan_keys(repo)
     plan = plan_parse(ParseSnapshot(repo.index, repo.records, frozenset(), "tool", held))
     jobs = {
@@ -475,7 +477,7 @@ def test_with_no_envelope_the_o3_table_of_each_scan_waits_on_its_own_371_pages()
     assert sum(len(pages) for pages in o3.values()) == 371
 
 
-def test_with_the_219_paid_responses_archived_only_the_371_o3_pages_are_missing() -> None:
+def test_with_the_486_paid_responses_archived_only_the_371_o3_pages_are_missing() -> None:
     repo = scan_repo()
     scans = scan_editions()
     paid = {
@@ -495,7 +497,11 @@ def test_with_the_219_paid_responses_archived_only_the_371_o3_pages_are_missing(
         for page in ocr_pages(records_for(repo.records, version.sha256, version.edition.period))
     }
     archived = frozenset(page.key for page in paid | bib)
-    assert (len(paid), len(bib), len(archived)) == (60 + 120, 39, 219)
+    assert (len(paid), len(bib), len(archived)) == (
+        60 + 120,
+        39 + 267,
+        219 + 267,
+    )
     held = archived | wage_scan_keys(repo)
     plan = plan_parse(ParseSnapshot(repo.index, repo.records, frozenset(), "tool", held))
     missing = [(page.doc_sha256, page.number, page.turn) for page in plan.ocr_missing]

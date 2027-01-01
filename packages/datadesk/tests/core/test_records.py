@@ -28,6 +28,7 @@ from datadesk.core.records import (
     GlyphNames,
     NoteKind,
     RecordsFile,
+    Renderer,
     RepoRecords,
     TablePages,
     Turn,
@@ -86,6 +87,65 @@ def test_a_table_pages_record_needs_pages_in_order_from_page_1(first: int, last:
 
 def test_a_one_page_table_pages_record_is_kept() -> None:
     assert declared_run((replace(PAGES, last=35),), "qcmr_positions")[0] == PageRun(35, 35)
+
+
+RUNS = replace(PAGES, first=22, last=40, pages=(22, 24, 25, 40))
+
+
+def test_a_table_pages_record_declares_the_pages_it_lists_or_else_its_whole_run() -> None:
+    assert RUNS.numbers == (22, 24, 25, 40)
+    assert PAGES.numbers == (35, 36)
+
+
+@pytest.mark.parametrize(
+    "pages",
+    [
+        pytest.param((22, 25, 24, 40), id="out_of_order"),
+        pytest.param((22, 24, 24, 40), id="a_page_twice"),
+        pytest.param((24, 40), id="not_from_the_first"),
+        pytest.param((22, 24), id="not_to_the_last"),
+    ],
+)
+def test_a_table_pages_record_refuses_a_list_that_does_not_climb_from_first_to_last(
+    pages: tuple[int, ...],
+) -> None:
+    with pytest.raises(ValueError, match="tp1: the pages .* from 22 to 40"):
+        replace(PAGES, first=22, last=40, pages=pages)
+
+
+def test_a_page_between_two_runs_takes_no_turn_of_its_own() -> None:
+    turned = replace(RUNS, other_turns=((24, Turn.HALF),))
+    assert [turned.turn_of(page) for page in RUNS.numbers] == [
+        Turn.QUARTER,
+        Turn.HALF,
+        Turn.QUARTER,
+        Turn.QUARTER,
+    ]
+    with pytest.raises(ValueError, match="other turns"):
+        replace(RUNS, other_turns=((23, Turn.HALF),))
+
+
+def test_a_record_of_more_than_one_run_declares_no_one_run() -> None:
+    whole = replace(PAGES, pages=(35, 36))
+    assert declared_run((whole,), "qcmr_positions") == (PageRun(35, 36), frozenset({"tp1"}))
+    with pytest.raises(ValueError, match="tp1"):
+        declared_run((RUNS,), "qcmr_positions")
+
+
+@pytest.mark.parametrize(
+    ("turn", "other_turns"),
+    [
+        pytest.param(Turn.QUARTER, (), id="the_run"),
+        pytest.param(Turn.NONE, ((36, Turn.HALF),), id="one_page"),
+    ],
+)
+def test_a_page_that_pymupdf_drew_takes_no_turn(
+    turn: Turn, other_turns: tuple[tuple[int, Turn], ...]
+) -> None:
+    drawn = replace(PAGES, turn=Turn.NONE, render=Renderer.PYMUPDF)
+    assert drawn.numbers == (35, 36)
+    with pytest.raises(ValueError, match="tp1"):
+        replace(drawn, turn=turn, other_turns=other_turns)
 
 
 def run_of(*numbers: int) -> tuple[PageLines, ...]:

@@ -11,7 +11,7 @@ from typing import assert_never
 from checkedtables.cells import Amount, Blank, Cell, Dash, NotApplicable, Text, Unreadable
 from checkedtables.columns import ColumnSpec
 from checkedtables.lex import lex_cell
-from checkedtables.records import CellReading, DashRule, apply_reading, floored
+from checkedtables.records import CellReading, CellRecords, DashRule, apply_reading, left_by_floor
 from checkedtables.refs import WordRef
 from checkedtables.table import Finding, Row, Severity, Table
 from checkedtables.words import Document, Word
@@ -34,7 +34,7 @@ def verify_cell_provenance(
     covers takes its meaning, and one that two cover keeps its own. When the cell names a record,
     as an `Amount` that a record gave or an accepted `Unreadable` does, that record is applied
     with `apply_reading`, which holds it to the cell's box and source (68-4). Otherwise the
-    confidence floor applies through `floored`, as in `assemble` (68-16). The cell must equal
+    confidence floor applies through `left_by_floor`, as in `assemble` (68-16). The cell must equal
     the result. A ref that names no word of `doc`, as a ref of another file does, and a record
     that `readings` lacks or that does not apply are mismatches too.
 
@@ -48,7 +48,7 @@ def verify_cell_provenance(
     floor : float
         The OCR confidence floor that the parse applied.
     pinned_floor : float or None
-        The pinned floor of the table's catalog entry, which `floored` applies as `assemble`
+        The pinned floor of the table's catalog entry, which `left_by_floor` applies as `assemble`
         does (decision 46).
     dash_rules : Sequence[DashRule]
         The dash rules of the document. Those of another table are left out.
@@ -68,6 +68,7 @@ def verify_cell_provenance(
     words = words_of(doc, [table])
     named = {reading.id: reading for reading in readings if reading.table == table.id.name}
     rules = [rule for rule in dash_rules if rule.table == table.id.name]
+    floors = CellRecords((), (), floor, pinned_floor)
     found = (
         _mismatch(table, row, column.name, problem)
         for row in table.rows
@@ -80,8 +81,7 @@ def verify_cell_provenance(
                 words,
                 named,
                 [rule for rule in rules if rule.covers(column.name, row.key)],
-                floor,
-                pinned_floor,
+                floors,
             )
         )
         is not None
@@ -96,8 +96,7 @@ def _problem(
     words: dict[WordRef, Word],
     readings: dict[str, CellReading],
     rules: Sequence[DashRule],
-    floor: float,
-    pinned_floor: float | None,
+    floors: CellRecords,
 ) -> str | None:
     """Return why a cell is not what its words give, or None when it is."""
     refs = _refs(cell)
@@ -112,7 +111,7 @@ def _problem(
         read = rules[0].applied(read)
     review = _review_id(cell)
     if review is None:
-        read = floored(read, own, floor, pinned_floor)
+        read = left_by_floor(read, own, spec, floors)
     elif review not in readings:
         return f"the cell names the reading {review}, which the records lack"
     else:

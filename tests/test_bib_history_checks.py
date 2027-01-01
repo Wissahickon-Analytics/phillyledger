@@ -384,7 +384,7 @@ def assert_each_blank_note_out_stops_its_book(
     ]
     for file in files:
         for note in file.notes:
-            if note.kind is not NoteKind.BLANK_CELL:
+            if note.kind is not NoteKind.BLANK_CELL or note.table != TABLE:
                 continue
             year = year_of(file.stem)
             snapshot = without_record(note.id)

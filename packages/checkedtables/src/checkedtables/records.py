@@ -7,8 +7,10 @@ from decimal import Decimal
 from typing import assert_never
 
 from checkedtables.cells import Amount, Cell, Dash, NotApplicable, Reading, Unreadable
+from checkedtables.columns import ColumnSpec
 from checkedtables.kinds import DashMeaning, Grade, SourceKind, UnreadableReason
 from checkedtables.lex import (
+    _DASHES,
     _read_number,
     correction_ok,
     keeps_digits,
@@ -721,6 +723,19 @@ def _graded(
     return Amount(reading.values[0], cell.text, cell.words, SourceKind.OCR, how, reading.id, marks)
 
 
+def left_by_floor(cell: Cell, words: Sequence[Word], col: ColumnSpec, records: CellRecords) -> Cell:
+    """Return a cell that no reading accepted, as its column and the records' floors leave it.
+
+    A dash whose one word ``col.ocr_dashes`` lists stays a `Dash` at any confidence, since the list
+    rests on the pages and not on OCR (decision 71). Any other cell is as `floored` leaves it.
+    `assemble` calls this, and so must any reader that lexes a cell again, so that both apply one
+    floor (68-16).
+    """
+    if isinstance(cell, Dash) and cell.text in col.ocr_dashes:
+        return cell
+    return floored(cell, words, records.confidence_floor, records.pinned_floor)
+
+
 def floored(
     cell: Cell, words: Sequence[Word], floor: float, pinned_floor: float | None = None
 ) -> Cell:
@@ -735,10 +750,27 @@ def floored(
     """
     if pinned_floor is not None and pinnable(cell, words, floor, pinned_floor):
         return cell
-    low = any(word.confidence is not None and word.confidence < floor for word in words)
-    if low and isinstance(cell, Amount | Dash | NotApplicable):
+    if _any_under(floor, words) and isinstance(cell, Amount | Dash | NotApplicable):
         return Unreadable(cell.text, cell.words, UnreadableReason.LOW_CONFIDENCE)
     return cell
+
+
+def faint_dash(cell: Cell, words: Sequence[Word], floor: float) -> bool:
+    """Return whether a cell is a dash only because its column lists what OCR gives one.
+
+    OCR read its word under `floor`, or read a word that is no dash as printed, such as ``:``, at
+    any confidence. Without the list such a cell is `Unreadable`, so the list alone makes it a dash
+    (decision 71). It publishes, and a sum that reads it proves no other cell, since a number that
+    OCR misread as a dash and a faint number beside it could pass that sum with both wrong.
+    """
+    return isinstance(cell, Dash) and (
+        _any_under(floor, words) or cell.text.removeprefix("$ ") not in _DASHES
+    )
+
+
+def _any_under(floor: float, words: Sequence[Word]) -> bool:
+    """Return whether OCR read a word under the floor. A text layer gives no confidence."""
+    return any(word.confidence is not None and word.confidence < floor for word in words)
 
 
 def pinnable(cell: Cell, words: Sequence[Word], floor: float, pinned_floor: float) -> bool:

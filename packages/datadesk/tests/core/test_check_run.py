@@ -59,6 +59,7 @@ from datadesk.core.records import (
     WordSourcePlan,
 )
 from datadesk.core.registry.model import Registry
+from datadesk.core.tables.bib_fund_summary import TABLE as STATEMENT
 from datadesk.core.tables.catalog import entry
 from datadesk.core.tables.qcmr_positions import TABLE, checks_for
 from datadesk.core.vintage import VintagePolicy
@@ -152,6 +153,17 @@ def test_checks_for_document_declares_one_set_for_two_instances_of_one_era() -> 
     assert checks_for_document(entry(TABLE), [general, other], JUNE) == (
         checks_for("p1_ten_columns", JUNE),
     )
+
+
+def test_two_eras_with_the_same_checks_declare_one_set() -> None:
+    first = Table(
+        TableId(STATEMENT, (("fund", "a"),)), Sha256("a" * 64), "ruled_scan", (1,), (), ()
+    )
+    second = replace(
+        first, id=TableId(STATEMENT, (("fund", "b"),)), era="ruled_scan_with_no_change_year"
+    )
+    declared = checks_for_document(entry(STATEMENT), [first, second], JUNE)
+    assert declared == (entry(STATEMENT).checks_for("ruled_scan", JUNE),)
 
 
 def test_a_withheld_record_that_names_an_edition_the_index_lacks_stops_every_gate() -> None:

@@ -14,6 +14,33 @@ last = 82
 turn = 0
 reason = "The book is a scan, so no word shows the title that code finds the run by. Each page prints the title General Fund Obligation History for fiscal years 2010 to 2012 upright, and the BH-E build read the pages and their turn from the drawn pages on December 13, 2026 (BIB-Q36; docs/plans/bib-obligation-history.md, fact 2)."
 
+[[table_pages]]
+id = "bib_2012_06_30_adopted_fund_summary"
+doc_sha256 = "ef657d1057a7fff6f396073dc6091d363a8b9be4191848e885725fffa247a3a9"
+table = "bib_fund_summary"
+first = 19
+last = 71
+turn = 0
+pages = [
+    19, 20, 32, 36, 39, 42, 45, 48, 54, 58, 61, 64, 67, 69, 71,
+]
+render = "pymupdf"
+reason = "The book is a scan, and the two tables of its fund statements take turns, so each lists its pages. The title SUMMARY OF OPERATING BUDGET is among the words that the old repo paid Textract for on each page, and else only on the contents, pages 2 and 3. The S11-C build read the titles and the turn from those words on December 31, 2026 (docs/plans/step-11.md, facts 1 and 4)."
+
+[[table_pages]]
+id = "bib_2012_06_30_adopted_revenue_schedule"
+doc_sha256 = "ef657d1057a7fff6f396073dc6091d363a8b9be4191848e885725fffa247a3a9"
+table = "bib_revenue_schedule"
+first = 21
+last = 73
+turn = 0
+pages = [
+    21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 33, 34, 35, 37, 38, 40, 41, 43, 44, 46, 47,
+    49, 50, 51, 52, 53, 55, 56, 57, 59, 60, 62, 63, 65, 66, 68, 70, 72, 73,
+]
+render = "pymupdf"
+reason = "The book is a scan, and the two tables of its fund statements take turns, so each lists its pages. The title SUPPORTING SCHEDULES FOR REVENUES is among the words that the old repo paid Textract for on each page, and on no other page. The S11-C build read the titles and the turn from those words on December 31, 2026 (docs/plans/step-11.md, facts 1 and 4)."
+
 [[note]]
 id = "bib_2012_06_30_adopted_convention_center_purchase_actual_blank"
 kind = "blank_cell"
@@ -35,6 +62,38 @@ printed = "Purchase of Services"
 value = "prior_actual"
 row = "class=phl_class_purchase_of_services|dept=phl_dept_fleet_vehicle_lease_purchase"
 reason = "Under Fleet Management -Vehicle Lease/Purch. the line prints 1,000,000, 1,000,000, 3,500,000 and 4,500,000 in the last four columns and no number under Actual Obligations, and the page prints the label on eight rows. The BH-E build saw the blank on a 200 dpi crop of the page on December 13, 2026 (docs/plans/bib-obligation-history.md, fact 13)."
+
+[[note]]
+id = "bib_2012_06_30_adopted_aviation_summary_other_adjustments_increase_dash_again"
+kind = "drop_line"
+doc_sha256 = "ef657d1057a7fff6f396073dc6091d363a8b9be4191848e885725fffa247a3a9"
+table = "bib_fund_summary"
+page = 54
+printed = ":"
+value = ""
+reason = "OCR read the one dash under AMOUNT on line 27, Other Adjustments - Net, twice, as I and as :, and the two words overlap from 521.5 to 527.0 points. The page prints no line between lines 27 and 28. The S11-C build saw one dash there on a 200 dpi crop of the page on December 31, 2026."
+
+[[note]]
+id = "bib_2012_06_30_adopted_fund_summary_hotel_tax_prior_period_adjustments_actual_blank"
+kind = "blank_cell"
+doc_sha256 = "ef657d1057a7fff6f396073dc6091d363a8b9be4191848e885725fffa247a3a9"
+table = "bib_fund_summary"
+page = 45
+printed = "Prior Period Adjustments - Net"
+value = "actual"
+row = "line=prior_period_adjustments"
+reason = "The page prints nothing in this cell, and OCR read no word in it. Each of the six blind reads of batch 9 of the panel, two each by gpt-6.3-astra, gpt-6.2-sol and claude-opus-5-6, is blank, and the crop that they read shows only the lines of the table (BIB-Q83)."
+
+[[note]]
+id = "bib_2012_06_30_adopted_fund_summary_acute_care_hospital_payments_to_other_funds_actual_blank"
+kind = "blank_cell"
+doc_sha256 = "ef657d1057a7fff6f396073dc6091d363a8b9be4191848e885725fffa247a3a9"
+table = "bib_fund_summary"
+page = 67
+printed = "Payments to Other Funds"
+value = "actual"
+row = "line=payments_to_other_funds"
+reason = "The page prints nothing in this cell, and OCR read no word in it. Each of the six blind reads of batch 9 of the panel, two each by gpt-6.3-astra, gpt-6.2-sol and claude-opus-5-6, is blank, and the crop that they read shows only the lines of the table (BIB-Q83)."
 
 [[reading]]
 id = "bib_2012_06_30_adopted_city_treasurer_total_budget_increase"
@@ -79,3 +138,39 @@ source = "ocr"
 seen = "0"
 reading = "0"
 reason = "The crop prints 0, as Textract read. The BH-E build read the crop at 200 dpi on December 13, 2026."
+
+[[panel]]
+id = "bib_2012_06_30_adopted_fund_summary_community_development_commitments_cancelled_budget"
+doc_sha256 = "ef657d1057a7fff6f396073dc6091d363a8b9be4191848e885725fffa247a3a9"
+table = "bib_fund_summary"
+page = 58
+box = [474.93, 589.33, 479.09, 596.84]
+seen = "0"
+reading = "0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, increase of line=commitments_cancelled in increase passes beside an unsure cell, net_adjustments of line=subtotal_net_adjustments in budget passes beside an unsure cell and bib:2013-06-30:adopted prints it."
+
+[[panel]]
+id = "bib_2012_06_30_adopted_fund_summary_community_development_commitments_cancelled_increase"
+doc_sha256 = "ef657d1057a7fff6f396073dc6091d363a8b9be4191848e885725fffa247a3a9"
+table = "bib_fund_summary"
+page = 58
+box = [524.61, 589.68, 528.67, 597.11]
+seen = "0"
+reading = "0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, increase of line=commitments_cancelled in increase passes beside an unsure cell and net_adjustments of line=subtotal_net_adjustments in increase passes beside an unsure cell."
+
+[[panel]]
+id = "bib_2012_06_30_adopted_fund_summary_community_development_fund_balance_june_30_original_budget"
+doc_sha256 = "ef657d1057a7fff6f396073dc6091d363a8b9be4191848e885725fffa247a3a9"
+table = "bib_fund_summary"
+page = 58
+box = [371.54, 722.27, 375.53, 729.77]
+seen = "0"
+reading = "0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, closing_fund_balance of line=fund_balance_june_30 in original_budget passes beside an unsure cell and bib:2011-06-30:adopted prints it."

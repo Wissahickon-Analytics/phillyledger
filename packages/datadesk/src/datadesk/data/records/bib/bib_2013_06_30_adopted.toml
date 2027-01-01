@@ -14,6 +14,33 @@ last = 85
 turn = 0
 reason = "The book is a scan, so no word shows the title that code finds the run by. Each page prints the title General Fund Obligation History for fiscal years 2011 to 2013 upright, and the BH-E build read the pages and their turn from the drawn pages on December 13, 2026 (BIB-Q36; docs/plans/bib-obligation-history.md, fact 2)."
 
+[[table_pages]]
+id = "bib_2013_06_30_adopted_fund_summary"
+doc_sha256 = "6cfdabd711d07677efe81a97d0f9ffad0e581ea8e20004d9d69ef482e1e70dde"
+table = "bib_fund_summary"
+first = 22
+last = 73
+turn = 0
+pages = [
+    22, 23, 35, 39, 41, 44, 47, 50, 57, 61, 64, 67, 69, 71, 73,
+]
+render = "pymupdf"
+reason = "The book is a scan, and the two tables of its fund statements take turns, so each lists its pages. The title SUMMARY OF OPERATING BUDGET is among the words that the old repo paid Textract for on each page, and else only on the contents, pages 2 and 3. The S11-C build read the titles and the turn from those words on December 31, 2026 (docs/plans/step-11.md, facts 1 and 4)."
+
+[[table_pages]]
+id = "bib_2013_06_30_adopted_revenue_schedule"
+doc_sha256 = "6cfdabd711d07677efe81a97d0f9ffad0e581ea8e20004d9d69ef482e1e70dde"
+table = "bib_revenue_schedule"
+first = 24
+last = 75
+turn = 0
+pages = [
+    24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 36, 37, 38, 40, 42, 43, 45, 46, 48, 49, 51,
+    52, 53, 54, 55, 56, 58, 59, 60, 62, 63, 65, 66, 68, 70, 72, 74, 75,
+]
+render = "pymupdf"
+reason = "The book is a scan, and the two tables of its fund statements take turns, so each lists its pages. The title SUPPORTING SCHEDULES FOR REVENUES is among the words that the old repo paid Textract for on each page, and on no other page. The S11-C build read the titles and the turn from those words on December 31, 2026 (docs/plans/step-11.md, facts 1 and 4)."
+
 [[note]]
 id = "bib_2013_06_30_adopted_convention_center_advances_actual_blank"
 kind = "blank_cell"
@@ -34,6 +61,72 @@ printed = "Purchase of Services"
 value = "prior_actual"
 row = "class=phl_class_purchase_of_services|dept=phl_dept_fleet_vehicle_lease_purchase"
 reason = "Under Fleet Management -Vehicle Lease/Purch. the line prints 4,324,135, 4,324,135, 175,865 and 4,500,000 in the last four columns and no number under Actual Obligations, and the page prints the label on six rows. The BH-E build saw the blank on a 200 dpi crop of the page on December 13, 2026 (docs/plans/bib-obligation-history.md, fact 13)."
+
+[[note]]
+id = "bib_2013_06_30_adopted_fund_summary_water_revenue_adjustments_current_estimate_blank"
+kind = "blank_cell"
+doc_sha256 = "6cfdabd711d07677efe81a97d0f9ffad0e581ea8e20004d9d69ef482e1e70dde"
+table = "bib_fund_summary"
+page = 35
+printed = "Revenue Adjustments - Net"
+value = "current_estimate"
+row = "line=revenue_adjustments"
+reason = "The page prints nothing in this cell, and OCR read no word in it. Each of the six blind reads of batch 9 of the panel, two each by gpt-6.3-astra, gpt-6.2-sol and claude-opus-5-6, is blank, and the crop that they read shows only the lines of the table (BIB-Q83)."
+
+[[note]]
+id = "bib_2013_06_30_adopted_fund_summary_water_revenue_adjustments_budget_blank"
+kind = "blank_cell"
+doc_sha256 = "6cfdabd711d07677efe81a97d0f9ffad0e581ea8e20004d9d69ef482e1e70dde"
+table = "bib_fund_summary"
+page = 35
+printed = "Revenue Adjustments - Net"
+value = "budget"
+row = "line=revenue_adjustments"
+reason = "The page prints nothing in this cell, and OCR read no word in it. Each of the six blind reads of batch 9 of the panel, two each by gpt-6.3-astra, gpt-6.2-sol and claude-opus-5-6, is blank, and the crop that they read shows only the lines of the table (BIB-Q83)."
+
+[[note]]
+id = "bib_2013_06_30_adopted_fund_summary_hotel_tax_prior_period_adjustments_actual_blank"
+kind = "blank_cell"
+doc_sha256 = "6cfdabd711d07677efe81a97d0f9ffad0e581ea8e20004d9d69ef482e1e70dde"
+table = "bib_fund_summary"
+page = 47
+printed = "Prior Period Adjustments - Net"
+value = "actual"
+row = "line=prior_period_adjustments"
+reason = "The page prints nothing in this cell, and OCR read no word in it. Each of the six blind reads of batch 9 of the panel, two each by gpt-6.3-astra, gpt-6.2-sol and claude-opus-5-6, is blank, and the crop that they read shows only the lines of the table (BIB-Q83)."
+
+[[note]]
+id = "bib_2013_06_30_adopted_revenue_schedule_hotel_tax_taxes_commerce_hotel_room_rental_tax_prior_budget_blank"
+kind = "blank_cell"
+doc_sha256 = "6cfdabd711d07677efe81a97d0f9ffad0e581ea8e20004d9d69ef482e1e70dde"
+table = "bib_revenue_schedule"
+page = 48
+printed = "Hotel Room Rental Tax - Prior"
+value = "budget"
+row = "agency=phl_dept_commerce|label=hotel room rental tax prior"
+reason = "The page prints nothing in this cell, and OCR read no word in it. Each of the six blind reads of batch 9 of the panel, two each by gpt-6.3-astra, gpt-6.2-sol and claude-opus-5-6, is blank, and the crop that they read shows only the lines of the table (BIB-Q83)."
+
+[[note]]
+id = "bib_2013_06_30_adopted_revenue_schedule_hotel_tax_taxes_commerce_hospitality_promotion_tax_prior_budget_blank"
+kind = "blank_cell"
+doc_sha256 = "6cfdabd711d07677efe81a97d0f9ffad0e581ea8e20004d9d69ef482e1e70dde"
+table = "bib_revenue_schedule"
+page = 48
+printed = "Hospitality Promotion Tax - Prior"
+value = "budget"
+row = "agency=phl_dept_commerce|label=hospitality promotion tax prior"
+reason = "The page prints nothing in this cell, and OCR read no word in it. Each of the six blind reads of batch 9 of the panel, two each by gpt-6.3-astra, gpt-6.2-sol and claude-opus-5-6, is blank, and the crop that they read shows only the lines of the table (BIB-Q83)."
+
+[[note]]
+id = "bib_2013_06_30_adopted_revenue_schedule_grants_revenue_revenue_from_other_governments_mayors_office_of_transportation_and_utilities_federal_actual_blank"
+kind = "blank_cell"
+doc_sha256 = "6cfdabd711d07677efe81a97d0f9ffad0e581ea8e20004d9d69ef482e1e70dde"
+table = "bib_revenue_schedule"
+page = 54
+printed = "Federal"
+value = "actual"
+row = "agency=phl_dept_mayors_office_of_transportation_and_utilities|label=federal"
+reason = "The page prints nothing in this cell, and OCR read no word in it. Each of the six blind reads of batch 9 of the panel, two each by gpt-6.3-astra, gpt-6.2-sol and claude-opus-5-6, is blank, and the crop that they read shows only the lines of the table (BIB-Q83)."
 
 [[reading]]
 id = "bib_2013_06_30_adopted_licenses_and_inspections_total_budget_increase"
@@ -56,3 +149,55 @@ source = "ocr"
 seen = "0"
 reading = "0"
 reason = "The crop prints 0, as Textract read. The BH-E build read the crop at 200 dpi on December 13, 2026."
+
+[[reading]]
+id = "bib_2013_06_30_adopted_fund_summary_residual_debt_service_increase"
+doc_sha256 = "6cfdabd711d07677efe81a97d0f9ffad0e581ea8e20004d9d69ef482e1e70dde"
+table = "bib_fund_summary"
+page = 73
+box = [467.29, 418.07, 517.38, 427.26]
+source = "ocr"
+seen = ""
+reason = "The page prints two hyphens in this cell, in which OCR read no word. Each of the six blind reads of batch 9 of the panel, two each by gpt-6.3-astra, gpt-6.2-sol and claude-opus-5-6, is --, and the panel rule takes no value from one, so the cell has no value (BIB-Q83)."
+
+[[reading]]
+id = "bib_2013_06_30_adopted_fund_summary_residual_personal_services_pensions_actual"
+doc_sha256 = "6cfdabd711d07677efe81a97d0f9ffad0e581ea8e20004d9d69ef482e1e70dde"
+table = "bib_fund_summary"
+page = 73
+box = [268.25, 336.99, 312.47, 346.17]
+source = "ocr"
+seen = ""
+reason = "The page prints two hyphens in this cell, in which OCR read no word. Each of the six blind reads of batch 9 of the panel, two each by gpt-6.3-astra, gpt-6.2-sol and claude-opus-5-6, is --, and the panel rule takes no value from one, so the cell has no value (BIB-Q83)."
+
+[[reading]]
+id = "bib_2013_06_30_adopted_fund_summary_residual_taxes_current_estimate"
+doc_sha256 = "6cfdabd711d07677efe81a97d0f9ffad0e581ea8e20004d9d69ef482e1e70dde"
+table = "bib_fund_summary"
+page = 73
+box = [364.59, 187.41, 415.10, 197.33]
+source = "ocr"
+seen = ""
+reason = "The page prints two hyphens in this cell, in which OCR read no word. Each of the six blind reads of batch 9 of the panel, two each by gpt-6.3-astra, gpt-6.2-sol and claude-opus-5-6, is --, and the panel rule takes no value from one, so the cell has no value (BIB-Q83)."
+
+[[reading]]
+id = "bib_2013_06_30_adopted_fund_summary_residual_taxes_original_budget"
+doc_sha256 = "6cfdabd711d07677efe81a97d0f9ffad0e581ea8e20004d9d69ef482e1e70dde"
+table = "bib_fund_summary"
+page = 73
+box = [313.47, 187.41, 363.59, 197.33]
+source = "ocr"
+seen = ""
+reason = "The page prints two hyphens in this cell, in which OCR read no word. Each of the six blind reads of batch 9 of the panel, two each by gpt-6.3-astra, gpt-6.2-sol and claude-opus-5-6, is --, and the panel rule takes no value from one, so the cell has no value (BIB-Q83)."
+
+[[panel]]
+id = "bib_2013_06_30_adopted_fund_summary_grants_revenue_prior_period_adjustments_actual"
+doc_sha256 = "6cfdabd711d07677efe81a97d0f9ffad0e581ea8e20004d9d69ef482e1e70dde"
+table = "bib_fund_summary"
+page = 50
+box = [302.11, 621.11, 306.71, 628.93]
+seen = "0"
+reading = "0"
+grade = "agreed"
+others = []
+reason = "The panel rule reads 0 and grades it agreed. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR 0 and the classifier's votes 0:9. With 0, net_adjustments of line=subtotal_net_adjustments in actual passes beside an unsure cell."

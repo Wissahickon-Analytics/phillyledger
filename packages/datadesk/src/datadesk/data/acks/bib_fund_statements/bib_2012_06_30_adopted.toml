@@ -1,0 +1,36 @@
+[[acknowledgment]]
+id = "bib-statements-fy2012-grants-change-of-state"
+kind = "source_arithmetic"
+reason = "On page 53, in the summary that ends the Grants schedule, line 84, State, prints a change of 449,143, where its budget of 749,000 less its estimate of 299,938 is 449,062, which is 81 less. With it lines 83 to 86 add to 691,737, and the total on line 87 prints 691,656, which is its budget of 1,458,407 less its estimate of 766,751 and also 81 less. The page shows no cause for the change on line 84 (BIB-Q82). Two blind reads by gpt-6.3-astra gave each of the 7 numbers as our words do."
+reviewed_by = "S11-C"
+reviewed_on = 2026-12-31
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "ef657d1057a7fff6f396073dc6091d363a8b9be4191848e885725fffa247a3a9"
+  check = "increase"
+  table = "bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments"
+  row = "label=state|line=recap"
+  column = "increase"
+  residual = "81"
+  page = 53
+  operands = [
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "label=state|line=recap", "increase", "449143"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "label=state|line=recap", "budget", "749000"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "label=state|line=recap", "current_estimate", "299938"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "ef657d1057a7fff6f396073dc6091d363a8b9be4191848e885725fffa247a3a9"
+  check = "recap_adds_up"
+  table = "bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments"
+  row = "line=total"
+  column = "increase"
+  residual = "-81"
+  page = 53
+  operands = [
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "line=total", "increase", "691656"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "label=federal|line=recap", "increase", "125671"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "label=other governments|line=recap", "increase", "-3078"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "label=standby appropriations|line=recap", "increase", "120001"],
+    ["bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments", "label=state|line=recap", "increase", "449143"],
+  ]

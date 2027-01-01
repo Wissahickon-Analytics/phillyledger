@@ -27,6 +27,7 @@ from datadesk.core.records import (
     GlyphNames,
     NoteKind,
     RecordsFile,
+    Renderer,
     RepoRecords,
     TablePages,
     Turn,
@@ -258,6 +259,14 @@ def test_load_records_reads_the_turn_of_each_page_that_differs_from_its_run() ->
         )
 
 
+def test_load_records_reads_the_pages_of_a_table_on_more_than_one_run_and_what_drew_them() -> None:
+    text = P1.replace("last = 40", 'last = 44\npages = [39, 42, 44]\nrender = "pymupdf"')
+    runs = replace(PAGES, last=44, pages=(39, 42, 44), render=Renderer.PYMUPDF)
+    assert load_records([(PATH, text)], EMPTY, TABLES) == RepoRecords(
+        (RecordsFile("qcmr_2007_12_31", (), (runs,)),)
+    )
+
+
 @pytest.mark.parametrize(
     ("text", "expected"),
     [
@@ -315,6 +324,21 @@ def test_load_records_reads_the_turn_of_each_page_that_differs_from_its_run() ->
             P1.replace("first = 39", "first = 41"),
             [("records_bad_value", TABLE_PAGES)],
             id="pages_that_are_not_a_run",
+        ),
+        pytest.param(
+            P1.replace("last = 40", "last = 40\npages = [40, 39]"),
+            [("records_bad_value", TABLE_PAGES)],
+            id="listed_pages_out_of_order",
+        ),
+        pytest.param(
+            P1.replace("last = 40", 'last = 40\npages = ["39", "40"]'),
+            [("records_wrong_type", TABLE_PAGES)],
+            id="listed_pages_that_are_text",
+        ),
+        pytest.param(
+            P1.replace("last = 40", 'last = 40\nrender = "PyMuPDF"'),
+            [("records_bad_value", TABLE_PAGES)],
+            id="a_renderer_with_no_name",
         ),
         pytest.param(
             P1 + P1.replace("_p1", "_again").replace("last = 40", "last = 41"),

@@ -70,6 +70,13 @@ def test_column_spec_needs_a_name_a_caption_and_no_empty_group() -> None:
     assert ColumnSpec("b", "B", ValueKind.MONEY).caption == "B"
 
 
+def test_a_column_lists_no_number_and_only_whole_words_as_dashes() -> None:
+    assert ColumnSpec("b", "B", ValueKind.MONEY).ocr_dashes == ()
+    for word in ("", "0", "1:", "$ --", ": "):
+        with pytest.raises(ValueError, match="column b lists"):
+            ColumnSpec("b", "B", ValueKind.MONEY, ocr_dashes=("--", word))
+
+
 def test_an_era_needs_a_signature_distinct_names_and_a_required_column() -> None:
     start = (date(2020, 7, 1), None)
     with pytest.raises(ValueError, match="no signature"):

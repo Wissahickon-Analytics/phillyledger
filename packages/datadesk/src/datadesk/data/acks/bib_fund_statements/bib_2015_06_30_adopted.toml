@@ -1,0 +1,77 @@
+[[acknowledgment]]
+id = "bib-statements-fy2015-net-adjustments-of-the-general-fund"
+kind = "source_arithmetic"
+reason = "On page 21, line 30 of the General Fund, Subtotal Net Adjustments, prints an actual of 25,425, and lines 26 to 29 add to 25,424. On page 20, line 30 of All Funds prints 158,994, and its lines 26 to 29 add to 158,993. The 158,994 is the sum of the 13 funds' line 30, with the 25,425, and the other 12 add up, so All Funds carries the 1 of the General Fund. Line 31 of each page adds the subtotal as it is printed. The page shows no cause for the 1 (BIB-Q82). Two blind reads by gpt-6.3-astra gave each of the 10 numbers as our words do."
+reviewed_by = "S11-C"
+reviewed_on = 2026-12-31
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "60f958f0a96b023fa461a9123da35425da899ace9218d9c3520cb00d565d774a"
+  check = "net_adjustments"
+  table = "bib_fund_summary|fund=all"
+  row = "line=subtotal_net_adjustments"
+  column = "actual"
+  residual = "1"
+  page = 20
+  operands = [
+    ["bib_fund_summary|fund=all", "line=subtotal_net_adjustments", "actual", "158994"],
+    ["bib_fund_summary|fund=all", "line=commitments_cancelled", "actual", "159054"],
+    ["bib_fund_summary|fund=all", "line=other_adjustments", "actual", "0"],
+    ["bib_fund_summary|fund=all", "line=prior_period_adjustments", "actual", "-4"],
+    ["bib_fund_summary|fund=all", "line=revenue_adjustments", "actual", "-57"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "60f958f0a96b023fa461a9123da35425da899ace9218d9c3520cb00d565d774a"
+  check = "net_adjustments"
+  table = "bib_fund_summary|fund=phl_fund_general"
+  row = "line=subtotal_net_adjustments"
+  column = "actual"
+  residual = "1"
+  page = 21
+  operands = [
+    ["bib_fund_summary|fund=phl_fund_general", "line=subtotal_net_adjustments", "actual", "25425"],
+    ["bib_fund_summary|fund=phl_fund_general", "line=commitments_cancelled", "actual", "25441"],
+    ["bib_fund_summary|fund=phl_fund_general", "line=other_adjustments", "actual", "0"],
+    ["bib_fund_summary|fund=phl_fund_general", "line=prior_period_adjustments", "actual", "-4"],
+    ["bib_fund_summary|fund=phl_fund_general", "line=revenue_adjustments", "actual", "-13"],
+  ]
+
+[[acknowledgment]]
+id = "bib-statements-fy2015-change-of-sales"
+kind = "source_arithmetic"
+reason = "On page 22, line 12, Sales, prints a change of (110,241), where its budget of 154,643 less its estimate of 264,920 is (110,277), which is 36 less. With it lines 12 to 17 add to (91,871), and the subtotal on line 18 prints (91,907), which is its budget of 432,453 less its estimate of 524,360 and also 36 less. The page shows no cause for the change on line 12 (BIB-Q82). Two blind reads by gpt-6.3-astra gave each of the 9 numbers as our words do."
+reviewed_by = "S11-C"
+reviewed_on = 2026-12-31
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "60f958f0a96b023fa461a9123da35425da899ace9218d9c3520cb00d565d774a"
+  check = "increase"
+  table = "bib_revenue_schedule|fund=phl_fund_general|category=taxes"
+  row = "group=other taxes|label=sales"
+  column = "increase"
+  residual = "36"
+  page = 22
+  operands = [
+    ["bib_revenue_schedule|fund=phl_fund_general|category=taxes", "group=other taxes|label=sales", "increase", "-110241"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=taxes", "group=other taxes|label=sales", "budget", "154643"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=taxes", "group=other taxes|label=sales", "current_estimate", "264920"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "60f958f0a96b023fa461a9123da35425da899ace9218d9c3520cb00d565d774a"
+  check = "rows_add_up"
+  table = "bib_revenue_schedule|fund=phl_fund_general|category=taxes"
+  row = "group=other taxes|line=subtotal"
+  column = "increase"
+  residual = "-36"
+  page = 22
+  operands = [
+    ["bib_revenue_schedule|fund=phl_fund_general|category=taxes", "group=other taxes|line=subtotal", "increase", "-91907"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=taxes", "group=other taxes|label=amusement", "increase", "409"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=taxes", "group=other taxes|label=other", "increase", "28"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=taxes", "group=other taxes|label=parking", "increase", "1875"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=taxes", "group=other taxes|label=real property transfer", "increase", "16055"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=taxes", "group=other taxes|label=sales", "increase", "-110241"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=taxes", "group=other taxes|label=smokeless tobacco", "increase", "3"],
+  ]

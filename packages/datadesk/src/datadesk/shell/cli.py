@@ -80,7 +80,7 @@ from datadesk.shell.report import (
 from datadesk.shell.run_batch import page_command, sums_command
 from datadesk.shell.run_fetch import retried, run_fetch
 from datadesk.shell.run_glyphs import GlyphsStopped, glyphs_command, render_glyph_names
-from datadesk.shell.run_ocr import run_ocr
+from datadesk.shell.run_ocr import OcrStopped, import_saved, run_ocr
 from datadesk.shell.run_panel import (
     PANEL_PATH,
     PanelStopped,
@@ -157,10 +157,6 @@ class CheckStopped(Exception):
 
 class ReleaseStopped(Exception):
     """A release stopped before it read the archive or the release bucket. The message says why."""
-
-
-class OcrStopped(Exception):
-    """An OCR run stopped before it read the archive. The message says why."""
 
 
 class ReadingsStopped(Exception):
@@ -512,7 +508,7 @@ def readings_command(
 def _turn_of(repo: RepoSnapshot, version: DocumentVersion, page: int) -> Turn:
     """Return the turn that the `TablePages` record declaring a page of a file gives it, or NONE."""
     declared = records_for(repo.records, version.sha256, version.edition.period).table_pages
-    turns = [record.turn_of(page) for record in declared if record.first <= page <= record.last]
+    turns = [record.turn_of(page) for record in declared if page in record.numbers]
     return turns[0] if turns else Turn.NONE
 
 
@@ -579,7 +575,7 @@ def acks_migrate_command(
 
 
 def ocr_command(deps: Deps, root: Path) -> ParsePlan:
-    """Plan the parse of every current version, whose `ocr_missing` the ``ocr`` command reads.
+    """Plan the parse of every current version, whose `ocr_missing` the ``ocr`` command archives.
 
     `root` is the checkout. It lists the archived envelopes and reads the word cache's keys,
     and reads no PDF, draws no page and calls no service.
@@ -967,8 +963,14 @@ def ocr(
         bool,
         typer.Option("--spend", help="ask Textract for each page the plan lists, at a cost"),
     ] = False,
+    saved: Annotated[
+        Path | None,
+        typer.Option(help="the old repo's textract_cache, whose saved responses it archives"),
+    ] = None,
 ) -> None:
-    """Plan the Textract calls of scans' declared pages, and make them with --spend."""
+    """List scans' declared pages with no envelope, and archive them with --spend or --saved."""
+    if spend and saved is not None:
+        raise typer.BadParameter("--saved calls no service, so give it without --spend")
     try:
         settings = load_settings(environ)
         textract = load_textract_settings(environ) if spend else None
@@ -983,10 +985,14 @@ def ocr(
         deps = Deps(None, s3_store(settings), PdfPlumberReader(), cache, None, service)
         plan = ocr_command(deps, root)
         print(hide_keys(render_ocr_plan(plan), *loaded), end="")
-        if not spend:
+        if saved is not None:
+            written = import_saved(deps, plan.to_import, saved)
+        elif spend:
+            written = run_ocr(deps, plan.to_ask)
+        else:
             print(hide_keys("not asked: run again with --spend, which costs money", *loaded))
             return
-        for key in run_ocr(deps, plan.ocr_missing):
+        for key in written:
             print(hide_keys(f"wrote {key}", *loaded))
     except (OcrStopped, IntegrityError, EffectError) as error:
         print(hide_keys(f"datadesk: {error}", *loaded), file=sys.stderr)

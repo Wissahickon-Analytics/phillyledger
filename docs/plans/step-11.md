@@ -322,7 +322,8 @@ Owns C1 and P6.
 
 ## Needs his go
 
-One thing, and it stops only S11-C and what builds on it.
+One thing, which stopped only S11-C and what builds on it. He answered it on December 31, 2026:
+"Yes, add the dash exception" (decision 71).
 
 - **How a scan's dash is read.** Hard rule 4 says that a reading of a scanned cell is a record with
   a page, its readers and a reason, and that the panel rule reads each cell that needs one. A

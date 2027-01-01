@@ -66,7 +66,8 @@ within = "section=revenues"
 [[row]]
 key = "section=obligations"
 kind = "heading"
-labels = ["OBLIGATIONS / APPROPRIATIONS"]
+# OCR read the slash as a letter in the books of FY2012, FY2013 and FY2015.
+labels = ["OBLIGATIONS / APPROPRIATIONS", "OBLIGATIONS I APPROPRIATIONS"]
 
 [[row]]
 key = "line=personal_services"
@@ -204,7 +205,11 @@ until = "2022-06-30"
 [[row]]
 key = "line=total_obligations"
 kind = "subtotal"
-labels = ["Total Obligations / Appropriations", "Total Obligations / Appropriation"]
+labels = [
+  "Total Obligations / Appropriations",
+  "Total Obligations / Appropriation",
+  "Total Obligations I Appropriations",
+]
 within = "section=obligations"
 
 [[row]]

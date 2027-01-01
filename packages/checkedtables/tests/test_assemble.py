@@ -593,6 +593,35 @@ def test_an_ocr_dash_under_the_floor_is_low_confidence_whatever_a_dash_rule_says
     assert codes(assembled(na)) == ["unreadable_cell"]
 
 
+def test_a_listed_ocr_word_is_a_dash_over_and_under_the_floor() -> None:
+    listing = replace(ERA.columns[0], ocr_dashes=("--", ":", ";", "I"))
+    era = replace(ERA, columns=(listing, *ERA.columns[1:]))
+    zero = DashRule("d1", "staff", ("first_general",), EveryRow(), DashMeaning.ZERO, "page 2")
+    for seen in ("--", ":", ";", "I"):
+        row = values("Parks", seen, "3", "14", "4", "2")
+        for confidence in (10.0, 94.9, 95.0, 99.0):
+            cut = cut_of(row, confidence={seen: confidence}, era=era)
+            built = assembled(cut)
+            assert built.findings == (), (seen, confidence)
+            assert first_cell(built) == Dash(seen, refs(cut, 0, 0), DashMeaning.NO_VALUE)
+            ruled = assembled(cut, CellRecords((), (zero,), FLOOR))
+            assert first_cell(ruled) == Dash(seen, refs(cut, 0, 0), DashMeaning.ZERO, "d1")
+        unlisted = values("Parks", "3", seen, "14", "4", "2")
+        assert codes(assembled(cut_of(unlisted, confidence={seen: 10.0}, era=era))) == [
+            "unreadable_cell"
+        ]
+
+
+def test_a_record_of_a_listed_dash_is_refused_and_the_dash_stays() -> None:
+    listing = replace(ERA.columns[0], ocr_dashes=(":",))
+    era = replace(ERA, columns=(listing, *ERA.columns[1:]))
+    cut = cut_of(values("Parks", ":", "3", "14", "4", "2"), confidence={":": 44.0}, era=era)
+    null = reading(cut, ":", seen=":", read=None, source=SourceKind.OCR)
+    built = assembled(cut, CellRecords((null,), (), FLOOR))
+    assert codes(built) == ["reading_refused"]
+    assert first_cell(built) == Dash(":", refs(cut, 0, 0), DashMeaning.NO_VALUE)
+
+
 def test_one_ocr_word_of_a_cell_under_the_floor_makes_the_cell_low_confidence() -> None:
     cut = cut_of(values("Parks", "12 *", "3", "14", "4", "2"), confidence={"*": 50.0})
     built = assembled(cut)

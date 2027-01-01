@@ -6,6 +6,7 @@ one key through every book, whatever its number and its wording there, so a line
 (BIB-Q38, BIB-Q39) changes which keys a book has. ``data/rows/bib_fund_summary.toml`` holds them.
 """
 
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 from re import compile
@@ -39,9 +40,10 @@ from datadesk.core.measures import (
     Scope,
 )
 from datadesk.core.periods import fiscal_year_of
-from datadesk.core.records import blank_cells
+from datadesk.core.records import blank_cells, drop_noted_lines
 from datadesk.core.tables.bib_common import (
     FUND,
+    SCAN_DASHES,
     StatementPage,
     caption_findings,
     number_lanes,
@@ -55,8 +57,16 @@ from datadesk.core.tables.bib_common import (
 
 TABLE = "bib_fund_summary"
 TITLE = "SUMMARY OF OPERATING BUDGET"
-_BANNER = compile(r"(?m)^FUND NO\. TABLE\n(?P<fund>.+?)(?: (?P<code>(?:\d\d-)?\d{3}))? I[A-Z]?$")
+# BIB-Q80: OCR read the "I" of the table of every fund as "-" on page 20 of FY2015.
+_BANNER = compile(
+    r"(?m)^FUND NO\.? TABLE\n(?P<fund>.+?)(?: (?P<code>(?:\d\d-)?\d{3}))? (?:I[A-Z]?|-)$"
+)
 _SCHEDULE = ColumnSpec("schedule", r"SUPP\. SCHED\. NO\.", ValueKind.TEXT, density=Density.SPARSE)
+
+# BIB-Q79: page 69 of the FY2015 book leaves the box over AMOUNT and % empty, where every other
+# statement prints OVER / (UNDER) FY 2014, so its line of captions ends in the two of FISCAL 2014.
+_NO_CHANGE_YEAR = r"(?m)^LINE SCHED\. ORIGINAL CURRENT$"
+_SCAN_COLUMNS = statement_columns(Density.DENSE, DashMeaning.ZERO, SCAN_DASHES)
 
 # BIB-Q50: a dash is zero in every book. On page 19 of the FY2009 book the statement of all funds
 # prints 0 where each fund prints "--", and the sums of every statement read dashes (fact 9 of
@@ -64,9 +74,28 @@ _SCHEDULE = ColumnSpec("schedule", r"SUPP\. SCHED\. NO\.", ValueKind.TEXT, densi
 ERAS = (
     Era(
         "ruled",
-        statement_signature(r"200\d|201[0-5]"),
+        statement_signature(r"2009|2010"),
         (_SCHEDULE, *statement_columns(Density.DENSE, DashMeaning.ZERO)),
-        (date(2008, 7, 1), date(2015, 6, 30)),
+        (date(2008, 7, 1), date(2010, 6, 30)),
+    ),
+    Era(
+        "ruled_scan",
+        statement_signature(r"201[1-5]"),
+        (_SCHEDULE, *_SCAN_COLUMNS),
+        (date(2010, 7, 1), date(2015, 6, 30)),
+        excludes=(_NO_CHANGE_YEAR,),
+    ),
+    Era(
+        "ruled_scan_with_no_change_year",
+        (*statement_signature(r"2015"), _NO_CHANGE_YEAR),
+        (
+            _SCHEDULE,
+            *(
+                replace(column, group=None) if column.name in ("increase", "percent") else column
+                for column in _SCAN_COLUMNS
+            ),
+        ),
+        (date(2014, 7, 1), date(2015, 6, 30)),
     ),
     Era(
         "ruled_with_blanks",
@@ -221,22 +250,23 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
         no table.
     """
     schema = ctx.schema(TABLE)
-    pages = statement_pages(doc, TITLE)
+    pages, declared = statement_pages(doc, ctx, TABLE, TITLE)
     layout = Layout(TABLE, ERAS, statement_body(schema.drop, r"\d{1,2}"), number_lanes(pages))
     tables: list[Table] = []
     cuts: list[CutPages] = []
     findings: list[Finding] = []
-    used: set[str] = set()
+    used = set(declared)
     for page in pages:
         place = StatementPage(TABLE, ctx, page.number)
-        fund = _fund(page, place)
+        fund, corrected = _fund(page, place)
         if isinstance(fund, Finding):
             return Failed((fund,))
         table = TableId(TABLE, ((FUND, fund),))
         if table in [each.id for each in tables]:
             message = f"an earlier page prints the statement of {fund}"
             return Failed((place.block("several_runs", message),))
-        cut = cut_pages(layout, (page,), ctx.period.end)
+        lines, dropped = drop_noted_lines(page.lines, ctx.notes, page.number)
+        cut = cut_pages(layout, (replace(page, lines=lines),), ctx.period.end)
         if isinstance(cut, Finding):
             return Failed((cut,))
         matched = match_rows(cut.raws, schema)
@@ -253,15 +283,15 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
             return Failed(tuple(sorted(findings)))
         blanks, excused = blank_cells(built.table, ctx.notes)
         findings += blanks
-        used |= built.used | noted | excused
+        used |= built.used | corrected | dropped | noted | excused
         tables.append(built.table)
         cuts.append(cut)
     return Parsed(tuple(tables), tuple(cuts), tuple(sorted(findings)), frozenset(used))
 
 
-def _fund(page: PageLines, place: StatementPage) -> str | Finding:
-    """Return the fund that a page's banner names, under FUND NO. (BIB-Q14)."""
+def _fund(page: PageLines, place: StatementPage) -> tuple[str | Finding, frozenset[str]]:
+    """Return the fund that a page's banner names, under FUND NO. (BIB-Q14), and the note used."""
     banner = _BANNER.search(lines_text(page.lines))
     if banner is None:
-        return place.block("unknown_fund", "it prints no fund under FUND NO.")
+        return place.block("unknown_fund", "it prints no fund under FUND NO."), frozenset()
     return statement_fund(place, banner["fund"], banner["code"])

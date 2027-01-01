@@ -29,6 +29,7 @@ from tests.test_panel_reads import (
     documents_of_2006,
     documents_of_2007,
     documents_of_2023,
+    documents_of_the_scans,
     first_batch,
     held_deps,
     put_the_earlier_lines_in,
@@ -493,7 +494,7 @@ def test_the_counts_of_the_note_are_the_checkout_s() -> None:
     assert notes.proven == GradeCount(len(left), sum(left.values()), len(left))
     fy2008 = [each for each in scored_cells(PANEL) if each.score.edition in FY2008]
     assert notes.scored == count_grade(fy2008, THRESHOLDS, Grade.UNCERTAIN)
-    assert (notes.scored, notes.proven) == (GradeCount(103, 88, 103), GradeCount(316, 266, 316))
+    assert (notes.scored, notes.proven) == (GradeCount(103, 88, 103), GradeCount(321, 271, 321))
 
 
 @pytest.mark.parametrize("fault", ["another_pick", "a_missing_file"])
@@ -782,7 +783,12 @@ def records_that_differ(held: Iterable[Record], ruled: Iterable[Record]) -> dict
 
 KINDS = ("panel", "reading")
 CORRECTED_OF_2007 = "qcmr_2007_03_31_cash_balances_other_funds_m10"  # Decision 69.
-DOCUMENTS_OF = {4: documents_of_2006, 6: documents_of_2007, 8: documents_of_2023}
+DOCUMENTS_OF = {
+    4: documents_of_2006,
+    6: documents_of_2007,
+    8: documents_of_2023,
+    9: documents_of_the_scans,
+}
 
 
 def held_records(root: Path, kind: str = "panel") -> list[Record]:
@@ -872,12 +878,30 @@ def test_fy2007_records_are_what_decide_prints(tmp_path: Path) -> None:
 
 
 @pytest.mark.enable_socket
-def test_the_records_of_december_2023_are_what_decide_prints() -> None:
-    printed = decide_command(held_deps(), repo(), REPO)
+def test_the_records_of_december_2023_are_what_decide_prints(tmp_path: Path) -> None:
+    shutil.copytree(PANEL, tmp_path / PANEL_PATH)
+    put_the_earlier_lines_in(tmp_path, 8)
+    printed = decide_command(held_deps(), repo(), tmp_path)
     text = (REPO / RECORDS_PATH / WAGE / f"{WAGE}_2023_12_31.toml").read_text(encoding="utf-8")
     assert text[text.index("[[panel]]") :] == printed
     counts = {kind: len(each) for kind, each in loads(printed).items()}
     assert counts == {"panel": 95, "reading": 14}
+
+
+@pytest.mark.enable_socket
+def test_the_records_of_the_scanned_books_are_what_decide_prints(tmp_path: Path) -> None:
+    shutil.copytree(PANEL, tmp_path / PANEL_PATH)
+    put_the_earlier_lines_in(tmp_path, 9)
+    blocks = decide_command(held_deps(), repo(), tmp_path).removesuffix("\n").split("\n\n")
+    printed = []
+    for year, count in {2011: 6, 2012: 3, 2013: 1, 2014: 1, 2015: 1}.items():
+        version = versions()[f"bib:{year}-06-30:adopted"]
+        own = [block for block in blocks if f'doc_sha256 = "{version.sha256}"' in block]
+        path = REPO / RECORDS_PATH / "bib" / f"{version.edition.stem()}.toml"
+        assert path.read_text(encoding="utf-8").endswith("\n\n" + "\n\n".join(own) + "\n")
+        assert len(own) == count
+        printed += own
+    assert sorted(printed) == sorted(blocks)
 
 
 def assert_the_next_batch_is_the_second_pass(first: int, records: int) -> None:

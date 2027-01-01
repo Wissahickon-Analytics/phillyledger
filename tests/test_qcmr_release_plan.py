@@ -16,7 +16,8 @@ from packages.datadesk.tests.core.test_release_plan import (
     planned,
     previous_of,
 )
-from tests.bib_statements import every_book
+from tests.bib_statements import DATASET as STATEMENTS
+from tests.bib_statements import SCHEDULE, SUMMARY, VALUES, every_book, evidence
 from tests.collections_reports import archived
 from tests.tax_reports import BIRT, SALES
 from tests.test_bib_history_checks import checked as bib_texts
@@ -105,9 +106,6 @@ ARCHIVED_EDITIONS = Counter(
     {CITY: 147, SCHOOL: 145, BIRT: 6, SALES: 7, RESIDENCY: 4, TRANSFER: 60, WAGE: 108}
 )
 DATASETS = tuple(sorted((*PUBLISHED, *NEW)))
-STATEMENTS = "bib_fund_statements"
-# The five scans wait for S11-C.
-STATEMENTS_HELD = {(STATEMENTS, f"bib:{year}-06-30:adopted") for year in range(2011, 2016)}
 # One of the five gates that decision 48 held still stops, and FY2008_GATES in
 # tests/test_obligations_checks.py pins what stops it.
 OF_FY2007 = {(P1, edition) for edition in PAGES}
@@ -329,6 +327,13 @@ def listed_as_added_by_step_10() -> dict[str, int]:
     return {edition: int(rows.replace(",", "")) for edition, rows in lines}
 
 
+def cells_of_the_statement_pages() -> Counter[tuple[str, str]]:
+    cells: Counter[tuple[str, str]] = Counter()
+    for line in evidence("step-11/pages.tsv"):
+        cells[line["edition"], line["table"]] += len(VALUES) * int(line["rows"])
+    return cells
+
+
 @pytest.mark.enable_socket
 def test_every_edition_of_every_dataset_releases() -> None:
     every = {(each.dataset, each.version.edition.id()) for each in check_all([], repo())}
@@ -342,13 +347,17 @@ def test_every_edition_of_every_dataset_releases() -> None:
         CASH: 81,
         OBLIGATIONS: 80,
         PERSONAL_SERVICES: 81,
-        STATEMENTS: 19 - len(STATEMENTS_HELD),
+        STATEMENTS: 19,
         **ARCHIVED_EDITIONS,
     }
     release = planned_as_graded(checked)
-    held = HELD | STATEMENTS_HELD
-    assert_each_passing_gate_releases_and_the_others_are_left_out(checked, release, held)
+    assert_each_passing_gate_releases_and_the_others_are_left_out(checked, release, HELD)
     assert rows_added_by_step_10(release) == listed_as_added_by_step_10()
+    statements = parquet_rows(release, STATEMENTS)
+    assert Counter(row.table for row in statements) == {SUMMARY: 52_224, SCHEDULE: 50_838}
+    assert Counter((row.edition_id, row.table) for row in statements) == (
+        cells_of_the_statement_pages()
+    )
     before = held_release_to_fy2026()
     assert_the_published_datasets_keep_their_files_and_the_new_ones_are_added(before)
     assert_it_holds_the_pinned_files(before, {**FILES_2026_12_28, **O3_FILES_2026_12_28})

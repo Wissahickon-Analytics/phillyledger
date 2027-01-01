@@ -14,6 +14,33 @@ last = 94
 turn = 0
 reason = "The book is a scan, so no word shows the title that code finds the run by. Each page prints the title General Fund Obligation History for fiscal years 2009 to 2011 upright, and the BH-E build read the pages and their turn from the drawn pages on December 13, 2026 (BIB-Q36; docs/plans/bib-obligation-history.md, fact 2)."
 
+[[table_pages]]
+id = "bib_2011_06_30_adopted_fund_summary"
+doc_sha256 = "60225cf69c93ff0354a038867878aa8623c070facb5231c0ee1c95c6677b3898"
+table = "bib_fund_summary"
+first = 22
+last = 82
+turn = 0
+pages = [
+    22, 24, 36, 40, 44, 48, 52, 56, 62, 66, 70, 74, 78, 80, 82,
+]
+render = "pymupdf"
+reason = "The book is a scan, and the two tables of its fund statements take turns, so each lists its pages. The title SUMMARY OF OPERATING BUDGET is among the words that the old repo paid Textract for on each page, and else only on the contents, pages 2 and 3. The S11-C build read the titles and the turn from those words on December 31, 2026 (docs/plans/step-11.md, facts 1 and 4)."
+
+[[table_pages]]
+id = "bib_2011_06_30_adopted_revenue_schedule"
+doc_sha256 = "60225cf69c93ff0354a038867878aa8623c070facb5231c0ee1c95c6677b3898"
+table = "bib_revenue_schedule"
+first = 25
+last = 84
+turn = 0
+pages = [
+    25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 41, 42, 45, 46, 49, 50, 53, 54, 57,
+    58, 59, 60, 61, 63, 64, 65, 67, 68, 71, 72, 75, 76, 79, 81, 83, 84,
+]
+render = "pymupdf"
+reason = "The book is a scan, and the two tables of its fund statements take turns, so each lists its pages. The title SUPPORTING SCHEDULES FOR REVENUES is among the words that the old repo paid Textract for on each page, and on no other page. The S11-C build read the titles and the turn from those words on December 31, 2026 (docs/plans/step-11.md, facts 1 and 4)."
+
 [[note]]
 id = "bib_2011_06_30_adopted_convention_center_purchase_actual_blank"
 kind = "blank_cell"
@@ -58,6 +85,17 @@ value = "estimate_increase"
 row = "class=phl_class_purchase_of_services|dept=phl_dept_fleet_vehicle_lease_purchase"
 reason = "Under Fleet Management -Vehicle Lease/Purch. the line prints 0 under Estimated Obligations and 1,000,000 and 1,000,000 under the second change and the budget, and no number under Actual Obligations or the first change, and the page prints the label on nine rows. The BH-E build saw the blank on a 200 dpi crop of the page on December 13, 2026 (docs/plans/bib-obligation-history.md, fact 13)."
 
+[[note]]
+id = "bib_2011_06_30_adopted_fund_summary_community_development_advances_misc_payments_actual_blank"
+kind = "blank_cell"
+doc_sha256 = "60225cf69c93ff0354a038867878aa8623c070facb5231c0ee1c95c6677b3898"
+table = "bib_fund_summary"
+page = 66
+printed = "Advances and Miscellaneous Payments"
+value = "actual"
+row = "line=advances_misc_payments"
+reason = "The page prints nothing in this cell, and OCR read no word in it. Each of the six blind reads of batch 9 of the panel, two each by gpt-6.3-astra, gpt-6.2-sol and claude-opus-5-6, is blank, and the crop that they read shows only the lines of the table (BIB-Q83)."
+
 [[reading]]
 id = "bib_2011_06_30_adopted_finance_hero_scholarship_awards_total_budget_increase"
 doc_sha256 = "60225cf69c93ff0354a038867878aa8623c070facb5231c0ee1c95c6677b3898"
@@ -90,3 +128,105 @@ source = "ocr"
 seen = "56"
 reading = "56"
 reason = "The crop prints 56, as Textract read. The BH-E build read the crop at 200 dpi on December 13, 2026."
+
+[[reading]]
+id = "bib_2011_06_30_adopted_revenue_schedule_grants_revenue_revenue_from_other_governments_licenses_and_inspections_federal_actual"
+doc_sha256 = "60225cf69c93ff0354a038867878aa8623c070facb5231c0ee1c95c6677b3898"
+table = "bib_revenue_schedule"
+page = 59
+box = [248.63, 641.53, 285.63, 651.00]
+source = "ocr"
+seen = ""
+reason = "The page prints two hyphens in this cell, in which OCR read no word. Each of the six blind reads of batch 9 of the panel, two each by gpt-6.3-astra, gpt-6.2-sol and claude-opus-5-6, is --, and the panel rule takes no value from one, so the cell has no value (BIB-Q83)."
+
+[[reading]]
+id = "bib_2011_06_30_adopted_revenue_schedule_grants_revenue_revenue_from_other_governments_public_health_federal_actual"
+doc_sha256 = "60225cf69c93ff0354a038867878aa8623c070facb5231c0ee1c95c6677b3898"
+table = "bib_revenue_schedule"
+page = 59
+box = [248.63, 194.31, 285.63, 204.43]
+source = "ocr"
+seen = ""
+reason = "The page prints two hyphens in this cell, in which OCR read no word. Each of the six blind reads of batch 9 of the panel, two each by gpt-6.3-astra, gpt-6.2-sol and claude-opus-5-6, is --, and the panel rule takes no value from one, so the cell has no value (BIB-Q83)."
+
+[[reading]]
+id = "bib_2011_06_30_adopted_fund_summary_wage_tax_reduction_commitments_cancelled_current_estimate"
+doc_sha256 = "60225cf69c93ff0354a038867878aa8623c070facb5231c0ee1c95c6677b3898"
+table = "bib_fund_summary"
+page = 78
+box = [374.78, 592.11, 422.79, 601.21]
+source = "ocr"
+seen = ""
+reason = "The page prints two hyphens in this cell, in which OCR read no word. Each of the six blind reads of batch 9 of the panel, two each by gpt-6.3-astra, gpt-6.2-sol and claude-opus-5-6, is --, and the panel rule takes no value from one, so the cell has no value (BIB-Q83)."
+
+[[panel]]
+id = "bib_2011_06_30_adopted_fund_summary_aviation_advances_misc_payments_increase"
+doc_sha256 = "60225cf69c93ff0354a038867878aa8623c070facb5231c0ee1c95c6677b3898"
+table = "bib_fund_summary"
+page = 62
+box = [512.65, 444.47, 520.03, 452.51]
+seen = "O"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR O and no read of the classifier. With 0, before_transfers of line=subtotal_before_payments_to_other_funds in increase passes beside an unsure cell, increase of line=advances_misc_payments in increase passes and total_obligations of line=total_obligations in increase passes beside an unsure cell."
+
+[[panel]]
+id = "bib_2011_06_30_adopted_fund_summary_car_rental_tax_locally_generated_non_tax_increase"
+doc_sha256 = "60225cf69c93ff0354a038867878aa8623c070facb5231c0ee1c95c6677b3898"
+table = "bib_fund_summary"
+page = 70
+box = [506.32, 199.17, 512.97, 207.09]
+seen = "O"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR O and no read of the classifier. With 0, increase of line=locally_generated_non_tax in increase passes, own_and_governments of line=subtotal_before_other_funds in increase passes beside an unsure cell and total_revenue of line=total_revenue in increase passes beside an unsure cell."
+
+[[panel]]
+id = "bib_2011_06_30_adopted_fund_summary_car_rental_tax_purchase_of_services_increase"
+doc_sha256 = "60225cf69c93ff0354a038867878aa8623c070facb5231c0ee1c95c6677b3898"
+table = "bib_fund_summary"
+page = 70
+box = [506.42, 375.81, 513.51, 383.90]
+seen = "O"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR O and no read of the classifier. With 0, before_transfers of line=subtotal_before_payments_to_other_funds in increase misses an operand beside an unsure cell, increase of line=purchase_of_services in increase passes and total_obligations of line=total_obligations in increase misses an operand beside an unsure cell."
+
+[[panel]]
+id = "bib_2011_06_30_adopted_fund_summary_car_rental_tax_subtotal_before_payments_to_other_funds_increase"
+doc_sha256 = "60225cf69c93ff0354a038867878aa8623c070facb5231c0ee1c95c6677b3898"
+table = "bib_fund_summary"
+page = 70
+box = [506.54, 457.29, 513.60, 465.27]
+seen = "O"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR O and no read of the classifier. With 0, before_transfers of line=subtotal_before_payments_to_other_funds in increase misses an operand beside an unsure cell and increase of line=subtotal_before_payments_to_other_funds in increase passes."
+
+[[panel]]
+id = "bib_2011_06_30_adopted_fund_summary_car_rental_tax_total_obligations_increase"
+doc_sha256 = "60225cf69c93ff0354a038867878aa8623c070facb5231c0ee1c95c6677b3898"
+table = "bib_fund_summary"
+page = 70
+box = [506.64, 484.25, 513.61, 492.28]
+seen = "O"
+reading = "0"
+grade = "proven"
+others = []
+reason = "The panel rule reads 0 and grades it proven. The reads are astra 0 and 0, sol 0 and 0, opus 0 and 0, OCR O and no read of the classifier. With 0, increase of line=total_obligations in increase passes, operating_surplus of line=operating_surplus in increase passes and total_obligations of line=total_obligations in increase misses an operand beside an unsure cell."
+
+[[panel]]
+id = "bib_2011_06_30_adopted_revenue_schedule_grants_revenue_revenue_from_other_governments_records_federal_percent"
+doc_sha256 = "60225cf69c93ff0354a038867878aa8623c070facb5231c0ee1c95c6677b3898"
+table = "bib_revenue_schedule"
+page = 59
+box = [503.89, 705.02, 531.27, 712.61]
+seen = "-100.0%"
+reading = "-100.0"
+grade = "uncertain"
+others = []
+reason = "The panel rule reads -100.0 and grades it uncertain. The reads are astra -100.0% and -100.0%, sol -100.0% and -100.0%, opus -100.0% and -100.0%, OCR -100.0% and no read of the classifier. With -100.0, no sum reads the cell."

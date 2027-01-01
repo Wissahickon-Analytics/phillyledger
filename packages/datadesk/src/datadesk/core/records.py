@@ -178,6 +178,17 @@ class Turn(IntEnum):
     THREE_QUARTERS = 270
 
 
+class Renderer(StrEnum):
+    """The library that drew a scan's pages for the Textract call whose words they take.
+
+    ``datadesk ocr --spend`` draws with pdfium. The old repo drew with PyMuPDF, and a page it paid
+    for takes that response, imported and not asked for again (docs/plans/step-11.md, fact 4).
+    """
+
+    PDFIUM = "pdfium"
+    PYMUPDF = "pymupdf"
+
+
 @dataclass(frozen=True, slots=True)
 class TablePages:
     """A person's record of the pages that hold a table in one file, which code cannot find.
@@ -193,7 +204,8 @@ class TablePages:
     table
         The table's name, such as "qcmr_positions".
     first, last
-        The first and the last page of the table, both included, 1-based in the whole report.
+        The first and the last page of the table, both included, 1-based in the whole report. The
+        table is on every page between them, unless `pages` lists its pages.
     turn
         The `Turn` that sets each of the pages upright, but those that `other_turns` names. Only a
         page with no glyph reads it, since a page with glyphs takes its frame from them.
@@ -203,13 +215,21 @@ class TablePages:
         Each page of the run that lies another way than the rest, with the `Turn` that sets it
         upright, strictly ascending by page. A report may be scanned with a few pages of one table
         on their side, as pages 24, 31 and 34 of the report of March 31, 2007 are.
+    pages
+        Every page of a table that prints on more than one run, strictly ascending from `first` to
+        `last`. The fund summary of FY2011 is on pages 22, 24, 36 and twelve more, and the pages
+        between are of another table. Empty for a table on one run.
+    render
+        The `Renderer` that drew the pages for OCR.
 
     Raises
     ------
     ValueError
-        When `first` is under 1, `last` is before `first`, or a turn is not a `Turn`, and when
-        `other_turns` names a page outside the run, names one twice or out of order, or gives one
-        the run's own turn.
+        When `first` is under 1, `last` is before `first`, or a turn is not a `Turn`, when
+        `other_turns` names a page that is not the table's, names one twice or out of order, or
+        gives one the run's own turn, when `pages` does not climb from `first` to `last`, and when
+        a page that PyMuPDF drew has a turn. The old repo drew each page with its ``/Rotate``
+        alone, so its response holds no box of a turned page.
     """
 
     id: str
@@ -220,25 +240,41 @@ class TablePages:
     turn: Turn
     reason: str
     other_turns: tuple[tuple[int, Turn], ...] = ()
+    pages: tuple[int, ...] = ()
+    render: Renderer = Renderer.PDFIUM
 
     def __post_init__(self) -> None:
-        """Refuse pages that are not a run from page 1, and turns that its pages cannot take."""
+        """Refuse pages that are not runs from page 1, and turns that its pages cannot take."""
         if not 1 <= self.first <= self.last:
             raise ValueError(f"{self.id}: pages {self.first} to {self.last} are not a run")
+        listed = list(self.numbers)
+        ends = listed[0], listed[-1]
+        if listed != sorted(set(listed)) or ends != (self.first, self.last):
+            raise ValueError(
+                f"{self.id}: the pages {listed} are not strictly ascending from {self.first} "
+                f"to {self.last}"
+            )
         for turn in (self.turn, *(turn for _, turn in self.other_turns)):
             if not isinstance(turn, Turn):
                 raise ValueError(f"{self.id}: the turn {turn!r} is not a Turn")
-        pages = [page for page, _ in self.other_turns]
-        if pages != sorted(set(pages).intersection(range(self.first, self.last + 1))):
+        turned = [page for page, _ in self.other_turns]
+        if turned != sorted(set(turned).intersection(listed)):
             raise ValueError(
-                f"{self.id}: the pages {pages} of the other turns are not strictly ascending "
-                f"from {self.first} to {self.last}"
+                f"{self.id}: the pages {turned} of the other turns are not strictly ascending "
+                f"pages of the table from {self.first} to {self.last}"
             )
         if self.turn in (turn for _, turn in self.other_turns):
             raise ValueError(f"{self.id}: a page of the other turns takes the run's own turn")
+        if self.render is Renderer.PYMUPDF and (self.turn is not Turn.NONE or self.other_turns):
+            raise ValueError(f"{self.id}: PyMuPDF drew no page with a turn")
+
+    @property
+    def numbers(self) -> tuple[int, ...]:
+        """The page numbers of the table, ascending: those that `pages` lists, or its whole run."""
+        return self.pages or tuple(range(self.first, self.last + 1))
 
     def turn_of(self, page: int) -> Turn:
-        """Return the turn that sets a page of the run upright, its own or the run's."""
+        """Return the turn that sets a page of the table upright, its own or the run's."""
         return dict(self.other_turns).get(page, self.turn)
 
 
@@ -553,12 +589,15 @@ def declared_run(
     Raises
     ------
     ValueError
-        When two records name the table, since one file prints a table on one run of pages.
+        When two records name the table, or its record lists pages that are not one run. The parser
+        of such a table reads `TablePages.numbers`.
     """
     match [record for record in records if record.table == table]:
         case []:
             return None, frozenset()
         case [record]:
+            if len(record.numbers) != record.last - record.first + 1:
+                raise ValueError(f"{record.id} names more than one run of pages of {table}")
             return PageRun(record.first, record.last), frozenset({record.id})
         case found:
             ids = ", ".join(record.id for record in found)

@@ -184,8 +184,15 @@ _FOUND = MappingProxyType(
     }
 )
 _ID_TABLES = MappingProxyType(
-    {"qcmr_obligations": "o2", "qcmr_personal_services": "o3", "qcmr_positions": "p1"}
+    {
+        "bib_fund_summary": "fund_summary",
+        "bib_revenue_schedule": "revenue_schedule",
+        "qcmr_obligations": "o2",
+        "qcmr_personal_services": "o3",
+        "qcmr_positions": "p1",
+    }
 )
+_NOT_IN_AN_ID = compile(r"[^a-z0-9]+")
 _COMMA_AS_POINT = compile(r"(?<=[0-9])\.(?=[0-9]{3}(?![0-9]))")
 _CASH_COLUMNS = frozenset(
     column
@@ -716,15 +723,17 @@ def _new_id(name: CellName, stem: str) -> str:
     A cash table's name says its grid, so the id leaves that part of the row key out. The section
     or department comes first, then the line and the metric, or the breakdown of a Table P-1 row,
     as the page prints them. A report of wage by industry prints one row in two windows, so the id
-    names the window, as ``wage_industry_2023_12_31_quarter_education_pct_current``.
+    names the window, as ``wage_industry_2023_12_31_quarter_education_pct_current``. The window of a
+    fund statement is its fund and category, and a source is keyed by the words of its label, whose
+    spaces become underscores.
     """
     table, *windows = name.table.split("|")
     of = [] if stem.startswith(table) else [_ID_TABLES.get(table, table.removeprefix("qcmr_"))]
-    of += [window.partition("=")[2] for window in windows]
+    of += [window.partition("=")[2].removeprefix("phl_fund_") for window in windows]
     parts = {part: value for part, value in RowKey.parse(name.row_key).parts if part != "grid"}
     order = sorted(parts, key=lambda part: (part in {"breakdown", "line", "metric"}, part))
     row = [parts[part].removeprefix("phl_dept_") for part in order]
-    return "_".join((stem, *of, *row, name.column))
+    return _NOT_IN_AN_ID.sub("_", "_".join((stem, *of, *row, name.column)))
 
 
 def failing_blocks(decision: Decided) -> tuple[str, ...]:

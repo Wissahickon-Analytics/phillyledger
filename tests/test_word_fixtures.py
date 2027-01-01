@@ -17,7 +17,7 @@ from packages.datadesk.tests.fixtures.o3 import SCAN_RUNS as O3_SCAN_RUNS
 from packages.datadesk.tests.fixtures.p1 import OLDER_RUNS, RUNS, SCAN_RUNS, TEXT_RUNS
 from packages.datadesk.tests.fixtures.scans import RUNS as SCAN_TABLE_RUNS
 from packages.datadesk.tests.shell.fakes import DictCache, DictStore
-from tests.bib_statements import STATEMENT_PAGES
+from tests.bib_statements import SCAN_PAGES, STATEMENT_PAGES
 from tests.test_bib_history_rows import edition as bib_edition
 from tests.test_bib_history_scans import RUNS as BIB_SCAN_RUNS
 from tests.test_fy2007_pages import FY2007, TABLE_PAGES, WORD_FIXTURES, upright
@@ -71,12 +71,16 @@ def held_text_fixtures() -> dict[str, bytes]:
     return {name: data for name, data in held_fixtures("qcmr").items() if name not in scans}
 
 
-def bib_scan_fixtures() -> set[str]:
-    return {
-        f"bib_{year}_06_30_adopted_p{page}.py"
+def bib_scan_pages() -> set[tuple[int, int]]:
+    return SCAN_PAGES | {
+        (year, page)
         for year, (first, last) in BIB_SCAN_RUNS.items()
         for page in range(first, last + 1)
     }
+
+
+def bib_scan_fixtures() -> set[str]:
+    return {f"bib_{year}_06_30_adopted_p{page}.py" for year, page in bib_scan_pages()}
 
 
 def held_bib_text_fixtures() -> dict[str, bytes]:
@@ -174,7 +178,7 @@ def test_each_word_fixture_is_the_text_render_fixture_writes_of_its_page() -> No
     held = {series: held_fixtures(series) for series in HELD_PDFS}
     assert {series: len(names) for series, names in held.items()} == {
         "qcmr": 171 + 106 + 101 + 7 + 102 + 104 + 65 + 72,
-        "bib": 146 + len(STATEMENT_PAGES),
+        "bib": 146 + len(STATEMENT_PAGES) + len(SCAN_PAGES),
         "collections_city": 39,
         "collections_school": 17,
         "birt_sector": 2,
@@ -313,17 +317,17 @@ def test_each_table_page_of_the_four_fy2007_reports_has_an_ocr_fixture_of_its_in
 def test_each_table_page_of_the_five_bib_scans_has_an_ocr_fixture_of_its_indexed_sha() -> None:
     index = parse_index((REPO / INDEX_PATH).read_text(encoding="utf-8"))
     names = bib_scan_fixtures()
-    assert (len(names), len(held_bib_text_fixtures())) == (39, 107 + len(STATEMENT_PAGES))
+    held = len(names), len(held_bib_text_fixtures())
+    assert held == (39 + len(SCAN_PAGES), 107 + len(STATEMENT_PAGES))
     assert names <= set(held_fixtures("bib"))
-    for year, (first, last) in BIB_SCAN_RUNS.items():
-        for page in range(first, last + 1):
-            name = f"bib_{year}_06_30_adopted_p{page}"
-            module = fixture(name)
-            version = index.by_sha(module.SHA)
-            assert version is not None, name
-            assert version.edition.id() == bib_edition(year), name
-            assert (module.PAGE.number, module.PAGE.rotation) == (page, 0), name
-            assert module.PAGE.source.kind is SourceKind.OCR, name
+    for year, page in sorted(bib_scan_pages()):
+        name = f"bib_{year}_06_30_adopted_p{page}"
+        module = fixture(name)
+        version = index.by_sha(module.SHA)
+        assert version is not None, name
+        assert version.edition.id() == bib_edition(year), name
+        assert (module.PAGE.number, module.PAGE.rotation) == (page, 0), name
+        assert module.PAGE.source.kind is SourceKind.OCR, name
 
 
 def test_each_statement_fixture_is_a_text_page_of_its_indexed_book() -> None:

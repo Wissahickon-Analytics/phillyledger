@@ -9,12 +9,13 @@ from packages.datadesk.tests.core.editions import repo
 from tests.bib_statements import (
     SCHEDULE,
     SCHEDULE_FIXTURES,
+    TEXT_BOOKS,
     VALUES,
-    books,
     checked,
     codes_of,
     context,
     edition,
+    every_book,
     evidence,
     lines_of,
     parsed,
@@ -97,20 +98,36 @@ def test_both_grammars_give_the_same_rows_of_a_fixture_with_bold(year: int, page
     assert differing(year, [statement_page(year, page)], cuts) == (1, [])
 
 
+def test_the_text_grammar_on_a_scan_page_is_style_unavailable() -> None:
+    page = statement_page(2011, 26)
+    assert grammar_for(page) is SCAN_GRAMMAR
+    (cut,) = result_of(schedule(2011, 26)).cuts
+    lines, _ = schedule_lines(cut.raws, context(SCHEDULE, 2011))
+    found = read_grammar(lines, TEXT_GRAMMAR).findings
+    owners = {"Division of Technology", "Mayor", "Managing Director", "Police", "Streets", "Fire"}
+    blocked = {
+        finding.subject.rpartition(":")[2]
+        for finding in found
+        if (finding.code, finding.severity) == ("style_unavailable", Severity.BLOCK)
+    }
+    assert blocked == owners | {"Public Health"}
+    assert read_grammar(lines, SCAN_GRAMMAR).findings == ()
+
+
 @pytest.mark.enable_socket
 def test_both_grammars_give_the_same_rows_where_the_page_has_bold() -> None:
     held, differ = 0, []
-    for year, document in schedules_of_the_books().items():
+    for year, document in schedules_of_the_text_books().items():
         pages, found = differing(year, document.doc.pages, result_of(document).cuts)
         held += pages
         differ += found
     assert (held, differ) == (546 - 37 - len(NOT_BOLD_OF_FY2022), [])
 
 
-def schedules_of_the_books() -> dict[int, ParsedDocument]:
+def schedules_of_the_text_books() -> dict[int, ParsedDocument]:
     return {
-        year: next(document for document in book.parsed if document.table == SCHEDULE)
-        for year, book in books().items()
+        year: next(each for each in every_book()[year].parsed if each.table == SCHEDULE)
+        for year in TEXT_BOOKS
     }
 
 
@@ -180,7 +197,7 @@ def test_a_fixture_with_no_bold_takes_the_scan_grammar(year: int, page: int) -> 
 def test_a_page_with_no_bold_takes_the_scan_grammar() -> None:
     scan: set[tuple[int, int]] = set()
     of_fy2021: set[tuple[int, int]] = set()
-    for year, document in schedules_of_the_books().items():
+    for year, document in schedules_of_the_text_books().items():
         numbers = {page.number for cut in result_of(document).cuts for page in cut.pages}
         of_fy2021 |= {(year, number) for number in numbers if year == 2021}
         scan |= {
@@ -197,7 +214,7 @@ def test_a_page_with_no_bold_takes_the_scan_grammar() -> None:
 def test_the_pages_with_no_bold_are_read_as_they_are_labeled(year: int) -> None:
     rows = [
         shown(of, row, str(row.page))
-        for of in tables_of(books()[year], SCHEDULE)
+        for of in tables_of(every_book()[year], SCHEDULE)
         for row in lines_of(of)
         if year == 2021 or row.page in NOT_BOLD_OF_FY2022
     ]
@@ -207,7 +224,7 @@ def test_the_pages_with_no_bold_are_read_as_they_are_labeled(year: int) -> None:
 @pytest.mark.enable_socket
 def test_every_owner_is_the_entity_that_the_list_names() -> None:
     owners: dict[tuple[str, str], dict[int, set[int]]] = defaultdict(lambda: defaultdict(set))
-    for year, book in books().items():
+    for year, book in every_book().items():
         for of in tables_of(book, SCHEDULE):
             for row in of.rows:
                 if [name for name, _ in row.key.parts] == ["agency"]:

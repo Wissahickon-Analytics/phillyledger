@@ -14,6 +14,74 @@ last = 79
 turn = 0
 reason = "The book is a scan, so no word shows the title that code finds the run by. Each page prints the title General Fund Obligation History for fiscal years 2013 to 2015 upright, and the BH-E build read the pages and their turn from the drawn pages on December 13, 2026 (BIB-Q36; docs/plans/bib-obligation-history.md, fact 2)."
 
+[[table_pages]]
+id = "bib_2015_06_30_adopted_fund_summary"
+doc_sha256 = "60f958f0a96b023fa461a9123da35425da899ace9218d9c3520cb00d565d774a"
+table = "bib_fund_summary"
+first = 20
+last = 69
+turn = 0
+pages = [
+    20, 21, 33, 37, 39, 42, 45, 48, 55, 59, 62, 65, 67, 69,
+]
+render = "pymupdf"
+reason = "The book is a scan, and the two tables of its fund statements take turns, so each lists its pages. The title SUMMARY OF OPERATING BUDGET is among the words that the old repo paid Textract for on each page, and else only on the contents, pages 2 and 3. The S11-C build read the titles and the turn from those words on December 31, 2026 (docs/plans/step-11.md, facts 1 and 4)."
+
+[[table_pages]]
+id = "bib_2015_06_30_adopted_revenue_schedule"
+doc_sha256 = "60f958f0a96b023fa461a9123da35425da899ace9218d9c3520cb00d565d774a"
+table = "bib_revenue_schedule"
+first = 22
+last = 71
+turn = 0
+pages = [
+    22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 34, 35, 36, 38, 40, 41, 43, 44, 46, 47, 49,
+    50, 51, 52, 53, 54, 56, 57, 58, 60, 61, 63, 64, 66, 68, 70, 71,
+]
+render = "pymupdf"
+reason = "The book is a scan, and the two tables of its fund statements take turns, so each lists its pages. The title SUPPORTING SCHEDULES FOR REVENUES is among the words that the old repo paid Textract for on each page, and on no other page. The S11-C build read the titles and the turn from those words on December 31, 2026 (docs/plans/step-11.md, facts 1 and 4)."
+
+[[note]]
+id = "bib_2015_06_30_adopted_grants_other_funds_schedule_fund"
+kind = "header_misprint"
+doc_sha256 = "60f958f0a96b023fa461a9123da35425da899ace9218d9c3520cb00d565d774a"
+table = "bib_revenue_schedule"
+page = 54
+printed = "Gratns Revenue"
+value = "Grants Revenue"
+reason = "The page prints Gratns Revenue beside the number 080, which is the number of the Grants Revenue fund on every other page that prints either. The S11-C build read the banner on a 172 dpi crop of the page on December 31, 2026."
+
+[[note]]
+id = "bib_2015_06_30_adopted_water_residual_summary_increase_caption"
+kind = "header_misprint"
+doc_sha256 = "60f958f0a96b023fa461a9123da35425da899ace9218d9c3520cb00d565d774a"
+table = "bib_fund_summary"
+page = 69
+printed = "AMOUNT"
+value = "OVER / (UNDER) FY 2014 AMOUNT"
+reason = "The page leaves the box over AMOUNT and % empty, where every other statement of the book prints OVER / (UNDER) FY 2014. Each line's figure under AMOUNT is its budget less its current estimate of FY 2014, so line 2 prints 31, which is 1,194 less 1,163. The S11-C build saw the empty box on a 400 dpi crop of the page on December 31, 2026."
+
+[[note]]
+id = "bib_2015_06_30_adopted_water_residual_summary_percent_caption"
+kind = "header_misprint"
+doc_sha256 = "60f958f0a96b023fa461a9123da35425da899ace9218d9c3520cb00d565d774a"
+table = "bib_fund_summary"
+page = 69
+printed = "%"
+value = "OVER / (UNDER) FY 2014 %"
+reason = "The page leaves the box over AMOUNT and % empty, where every other statement of the book prints OVER / (UNDER) FY 2014. Each line's figure under % is the amount beside it over the current estimate of FY 2014, so line 2 prints 2.7%, which is 31 over 1,163. The S11-C build saw the empty box on a 400 dpi crop of the page on December 31, 2026."
+
+[[note]]
+id = "bib_2015_06_30_adopted_revenue_schedule_grants_revenue_revenue_from_other_governments_mayors_office_of_transportation_and_utilities_federal_actual_blank"
+kind = "blank_cell"
+doc_sha256 = "60f958f0a96b023fa461a9123da35425da899ace9218d9c3520cb00d565d774a"
+table = "bib_revenue_schedule"
+page = 52
+printed = "Federal"
+value = "actual"
+row = "agency=phl_dept_mayors_office_of_transportation_and_utilities|label=federal"
+reason = "The page prints nothing in this cell, and OCR read no word in it. Each of the six blind reads of batch 9 of the panel, two each by gpt-6.3-astra, gpt-6.2-sol and claude-opus-5-6, is blank, and the crop that they read shows only the lines of the table (BIB-Q83)."
+
 [[reading]]
 id = "bib_2015_06_30_adopted_commerce_convention_center_subsidy_total_budget_increase"
 doc_sha256 = "60f958f0a96b023fa461a9123da35425da899ace9218d9c3520cb00d565d774a"
@@ -35,3 +103,13 @@ source = "ocr"
 seen = "0"
 reading = "0"
 reason = "The crop prints 0, as Textract read. The BH-E build read the crop at 200 dpi on December 13, 2026."
+
+[[reading]]
+id = "bib_2015_06_30_adopted_fund_summary_residual_operating_surplus_percent"
+doc_sha256 = "60f958f0a96b023fa461a9123da35425da899ace9218d9c3520cb00d565d774a"
+table = "bib_fund_summary"
+page = 69
+box = [540.58, 518.95, 565.38, 527.19]
+source = "ocr"
+seen = "I -97.4%"
+reason = "The panel rule finds no value that a read allows. The reads are astra -97.4% and -97.4%, sol -97.4% and -97.4%, opus -97.4% and -97.4%, OCR I -97.4% and no read of the classifier."

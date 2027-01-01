@@ -18,7 +18,7 @@ from datadesk.core.ocr import (
     ocr_pages,
     textract_to_document,
 )
-from datadesk.core.records import EditionRecords, TablePages, Turn, WordSourcePlan
+from datadesk.core.records import EditionRecords, Renderer, TablePages, Turn, WordSourcePlan
 
 SHA = Sha256("dd05f1236aeb94dd0abd5eec080efee193daf95b175103213da8c1b73ca51d7b")
 OTHER = Sha256("b" * 64)
@@ -171,6 +171,25 @@ def test_a_page_with_a_turn_of_its_own_is_one_ocr_page_at_that_turn() -> None:
     upside_down = replace(NEXT, turn=Turn.HALF)
     assert ocr_pages(EditionRecords((SCAN,), (turned,))) == (PAGE, upside_down)
     assert ocr_pages(EditionRecords((SCAN,), (turned, cash))) == (PAGE, upside_down)
+
+
+def test_a_table_on_more_than_one_run_has_no_ocr_page_between_its_runs() -> None:
+    summary = replace(P1, first=22, last=36, pages=(22, 24, 36))
+    schedules = replace(P1, id="tp2", table="qcmr_cash", first=23, last=37, pages=(23, 25, 37))
+    found = ocr_pages(EditionRecords((SCAN,), (summary, schedules)))
+    assert [page.number for page in found] == [22, 23, 24, 25, 36, 37]
+    assert [page.number for page in ocr_pages(EditionRecords((SCAN,), (summary,)))] == [22, 24, 36]
+
+
+def test_a_page_that_pymupdf_drew_has_an_envelope_key_of_its_own() -> None:
+    drawn = replace(P1, turn=Turn.NONE, render=Renderer.PYMUPDF)
+    page, _ = ocr_pages(EditionRecords((SCAN,), (drawn,)))
+    config = "textract:AnalyzeDocument;FeatureTypes=TABLES;image=png;dpi=300;render=pymupdf"
+    assert page == OcrPage(SHA, 34, Turn.NONE, config)
+    digest = sha256(f'["{config}",0]'.encode()).hexdigest()
+    assert page.key == f"ocr/{SHA}/34/{digest}.json"
+    (asked, _) = ocr_pages(EditionRecords((SCAN,), (replace(drawn, render=Renderer.PDFIUM),)))
+    assert asked == OcrPage(SHA, 34, Turn.NONE, OCR_CONFIG)
 
 
 @pytest.mark.parametrize(

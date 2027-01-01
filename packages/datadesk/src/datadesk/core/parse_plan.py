@@ -29,7 +29,7 @@ from datadesk.core.context import (
 )
 from datadesk.core.domain import ArchiveIndex
 from datadesk.core.glyphs import named_tool
-from datadesk.core.ocr import OcrPage, ocr_pages
+from datadesk.core.ocr import OCR_CONFIG, OcrPage, ocr_pages
 from datadesk.core.records import (
     GlyphNames,
     RepoRecords,
@@ -214,7 +214,7 @@ class ParsePlan:
         For each table of a scan one of whose own declared pages has no envelope, the
         `Waiting` result that stands for its parse.
     ocr_missing : tuple[OcrPage, ...]
-        The declared pages with no archived envelope, which ``datadesk ocr --spend`` reads.
+        The declared pages with no archived envelope, each in `to_ask` or `to_import`.
     """
 
     extract: tuple[WordJob, ...]
@@ -222,6 +222,16 @@ class ParsePlan:
     parse: tuple[ParseJob, ...]
     waiting: tuple[ParsedDocument, ...]
     ocr_missing: tuple[OcrPage, ...]
+
+    @property
+    def to_ask(self) -> tuple[OcrPage, ...]:
+        """The missing pages that ``datadesk ocr --spend`` asks Textract for, one call each."""
+        return tuple(page for page in self.ocr_missing if page.config == OCR_CONFIG)
+
+    @property
+    def to_import(self) -> tuple[OcrPage, ...]:
+        """The missing pages whose saved responses ``datadesk ocr --saved`` archives."""
+        return tuple(page for page in self.ocr_missing if page.config != OCR_CONFIG)
 
 
 def plan_parse(snapshot: ParseSnapshot) -> ParsePlan:

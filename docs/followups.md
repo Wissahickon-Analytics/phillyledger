@@ -1607,9 +1607,6 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     March 31, 2007 (page 72) OCR and all six model reads gave -11.0 where the page prints a speck and
     11.0, so the owner corrected it (decision 69). A rule that takes such a dash for an open glyph
     needs his yes.
-  - The null note of `core/release/plan.py` says "a reviewer could not read the cell". For the blank
-    cell of Table O-3 of March 31, 2007 the panel rule found no value (decision 68), and no person read
-    it. Reword it in the next piece that changes a note.
   - `caption_printed` holds a caption as OCR read it, as `label_printed` does: `FY os ACTUAL` on 102 rows
     of Table O-2 of June 30, 2007, and `Targot Budget` and `Targot Budget Plan` on 468 rows of Table O-3
     of March 31. The other choice is the caption that the parser matched.
@@ -1621,8 +1618,8 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     second correction could add a minus back. Design section 16.4 lets a correction only drop one.
     `reading_for` refuses two corrections of one cell as `duplicate_reading`, so no row is affected.
 - **What the pull requests of step 9 leave** (December 30, 2026, S9-B to S9-E). S9-E checked those of
-  the three lower layers against the merged code of step 9. Its own are the last eight: four from the
-  review of pull request 148, two from the last read of the whole step, and two that stood only in
+  the three lower layers against the merged code of step 9. Its own are the last seven: four from the
+  review of pull request 148, one from the last read of the whole step, and two that stood only in
   that pull request's text.
   - `collections_period` refuses a caption whose year is on a line of its own, "MONTH OF DECEMBER"
     over "2014", as `period_unreadable`. The dossier lists that form, and none of the 292 saved reports
@@ -1687,9 +1684,6 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     SCAL YEAR TO DATE 2027` would be published. No saved report prints it.
   - No test fails when the dataset's note about amounts that a footnote puts elsewhere (MSCH-Q46) is
     taken out of `data/catalog.toml`.
-  - The generated note `_NULL_NOTE` of `core/release/plan.py` says that a reviewer could not read three
-    City cells with confidence. They are the percents that page 2 of July 2021 prints in the dollar
-    column `remaining` (MCITY-Q64), and the page prints them clearly.
   - No published note counts the rows with no value whose cell prints a dash or an N/A. There are 8,609
     in the City's dataset and 799 in the School's.
   - Design section 5.3 says that the hotel fund prints under TOTAL HOTEL FUND after September 2024.
@@ -1754,10 +1748,6 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     holds only the year of the other three. With the `Jan 2012` of January 2014 made `Feb 2012`,
     the amount of January 2012 publishes under that caption. The review found no such caption in
     the 108 reports that a note does not correct.
-  - The generated note `_NULL_NOTE` of `core/release/plan.py` also counts the 14 blank growths of the
-    wage report of December 2023, and says that a reviewer could not read them. The panel rule takes
-    no value from a model's read of a percent. The note of the dataset in `data/catalog.toml` gives
-    OCR's comma as the reason (WAGE-Q15).
   - A page that prints the head of a table of wage by industry and no line below it raises
     `ValueError` in `_lanes`, where design section 9 asks for `Failed` with a finding. No held
     report prints one.
@@ -1778,7 +1768,8 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - The generated note on uncertain rows in `core/release/plan.py` says that "the sums rank these rows
     first". No sum reads the 95 growths of the wage report of December 2023, and each of their
     records says so. The note needs words for rows that no sum reads. All six reads of the models
-    give the digits that OCR read, and each rate follows from the taxes beside it (WAGE-Q15).
+    give the digits that OCR read, and each rate follows from the taxes beside it (WAGE-Q15). Since
+    step 11 the note also counts two percents of the fund statements that no sum reads.
   - The realty transfer note does not say that 464 printed subjects have no canonical row. They are the
     classes of 2020 and 2024 that a later report prints in a column of an earlier year.
   - `docs/evidence/step-10/acks.tsv` lists the acknowledgments of the other families and not the two of

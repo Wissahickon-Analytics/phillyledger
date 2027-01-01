@@ -1,9 +1,14 @@
+import os
 from collections import Counter
+from dataclasses import replace
 from decimal import Decimal
 from functools import cache
+from pathlib import Path
 
+import pytest
 from packages.checkedtables.tests.ink import cell_refs
 from packages.datadesk.tests.core.editions import checked_of
+from packages.datadesk.tests.shell.fakes import DictCache, DictStore
 from tests.test_bib_history_checks import (
     GENERAL_FUND,
     acknowledged,
@@ -51,7 +56,8 @@ from checkedtables.table import Finding, RowKey, Severity
 from checkedtables.words import Word
 from datadesk.core.checks.run import CheckedEdition
 from datadesk.core.context import Parsed
-from datadesk.core.ocr import OcrPage, ocr_pages
+from datadesk.core.fetch import pdf_key
+from datadesk.core.ocr import OcrPage, ocr_pages, textract_to_document
 from datadesk.core.parse_plan import (
     CONFIDENCE_FLOOR,
     ParseJob,
@@ -59,12 +65,28 @@ from datadesk.core.parse_plan import (
     ocr_word_key,
     plan_parse,
 )
-from datadesk.core.records import Turn, label_printed, records_for
+from datadesk.core.records import EditionRecords, Renderer, Turn, label_printed, records_for
 from datadesk.core.tables.bib_history import TABLE
+from datadesk.core.tables.catalog import TABLES
+from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
+from datadesk.shell.ports import Deps
+from datadesk.shell.run_ocr import import_saved
 
 SCANS = (2011, 2012, 2013, 2014, 2015)
+# Each table of the books, in the catalog's order.
+OF_THE_BOOKS = tuple(each.name for each in TABLES if each.series == "bib")
 # Fact 2: the first and the last page of the table in each scan, each drawn upright.
 RUNS = {2011: (87, 94), 2012: (75, 82), 2013: (78, 85), 2014: (72, 79), 2015: (73, 79)}
+ENVELOPE = "a4345e765811053b8cc1cb99a0372928e717158a48e86067336b3e860cfa6c06"
+SHAS = {
+    2011: "60225cf69c93ff0354a038867878aa8623c070facb5231c0ee1c95c6677b3898",
+    2012: "ef657d1057a7fff6f396073dc6091d363a8b9be4191848e885725fffa247a3a9",
+    2013: "6cfdabd711d07677efe81a97d0f9ffad0e581ea8e20004d9d69ef482e1e70dde",
+    2014: "3896925388e864476b1d16a005f75b2645c8e6a5935bbfef538d39912e07d60a",
+    2015: "60f958f0a96b023fa461a9123da35425da899ace9218d9c3520cb00d565d774a",
+}
+HELD_PDFS = "DATADESK_HELD_BIB_PDFS"
+SAVED_OCR = "DATADESK_SAVED_OCR"
 FIVE = ["prior_actual", "estimate_increase", "estimate", "budget_increase", "budget"]
 
 # Fact 10, BIB-Q65: FY2012's "Total, General Fund", read by eye, misses its two row differences
@@ -146,8 +168,7 @@ def checked_scans() -> dict[int, CheckedEdition]:
 
 
 def readings_of(year: int) -> tuple[CellReading, ...]:
-    version = versions()[edition(year)]
-    return records_for(repo().records, version.sha256, version.edition.period).readings
+    return records_of(year, TABLE).readings
 
 
 def needed(year: int) -> list[tuple[int, str, tuple[Word, ...]]]:
@@ -192,6 +213,7 @@ def test_every_table_pages_record_of_the_scans_is_used() -> None:
         for file in repo().records.files
         if file.stem.startswith("bib_")
         for record in file.table_pages
+        if record.table == TABLE
     }
     assert records == {
         history_id(year): (versions()[edition(year)].sha256, TABLE, first, last, Turn.NONE)
@@ -249,6 +271,61 @@ def declared_pages() -> dict[Sha256, tuple[OcrPage, ...]]:
     }
 
 
+def records_of(year: int, table: str) -> EditionRecords:
+    version = versions()[edition(year)]
+    records = records_for(repo().records, version.sha256, version.edition.period)
+    return records.of_tables(frozenset({table}))
+
+
+def test_the_history_pages_keep_their_keys() -> None:
+    keys = [page.key for year in SCANS for page in ocr_pages(records_of(year, TABLE))]
+    assert keys == [
+        f"ocr/{SHAS[year]}/{page}/{ENVELOPE}.json"
+        for year, (first, last) in RUNS.items()
+        for page in range(first, last + 1)
+    ]
+    assert len(keys) == 39
+
+
+def test_the_saved_responses_read_the_history_pages_as_their_envelopes_do() -> None:
+    books, saved = os.environ.get(HELD_PDFS), os.environ.get(SAVED_OCR)
+    if not books or not saved:
+        pytest.skip(f"set {HELD_PDFS} to the saved books and {SAVED_OCR} to the old repo's cache")
+    counts: Counter[str] = Counter()
+    for year in SCANS:
+        sha = versions()[edition(year)].sha256
+        store = DictStore({pdf_key(sha): Path(books, f"bib-{year}-adopted.pdf").read_bytes()})
+        deps = Deps(None, store, PdfPlumberReader(), DictCache(), None, None)
+        records = records_of(year, TABLE)
+        (run,) = records.table_pages
+        wanted = ocr_pages(replace(records, table_pages=(replace(run, render=Renderer.PYMUPDF),)))
+        assert import_saved(deps, wanted, Path(saved)) == tuple(page.key for page in wanted)
+        read = textract_to_document(sha, [(page, store.get(page.key)) for page in wanted])
+        for page, archived in zip(read.pages, document(year).pages, strict=True):
+            assert (page.number, page.width, page.height, page.rotation) == (
+                archived.number, archived.width, archived.height, archived.rotation,
+            )  # fmt: skip
+            texts = [Counter(word.text for word in each.words) for each in (page, archived)]
+            counts["saved"] += len(page.words)
+            counts["archived"] += len(archived.words)
+            counts["pages alike"] += texts[0] == texts[1]
+            counts["within two points"] += sum(
+                any(
+                    word.text == other.text
+                    and abs(word.box.x0 - other.box.x0) <= 2
+                    and abs(word.box.top - other.box.top) <= 2
+                    for other in page.words
+                )
+                for word in archived.words
+            )
+    assert counts == {
+        "saved": 12017,
+        "archived": 12016,
+        "within two points": 12011,
+        "pages alike": 32,
+    }
+
+
 def test_a_scan_with_every_envelope_archived_is_read_from_them_alone() -> None:
     declared = declared_pages()
     archived = frozenset(page.key for each in declared.values() for page in each)
@@ -256,12 +333,14 @@ def test_a_scan_with_every_envelope_archived_is_read_from_them_alone() -> None:
     assert (plan.waiting, plan.ocr_missing) == ((), ())
     for year, (first, last) in RUNS.items():
         sha = versions()[edition(year)].sha256
+        own = {table: ocr_pages(records_of(year, table)) for table in OF_THE_BOOKS}
+        assert [page.number for page in own[TABLE]] == list(range(first, last + 1)), year
         decoded = [page for page in plan.decode if page.doc_sha256 == sha]
-        assert decoded == list(declared[sha]), year
-        assert [page.number for page in decoded] == list(range(first, last + 1)), year
-        keys = tuple(ocr_word_key(page) for page in decoded)
+        assert decoded == [page for pages in own.values() for page in pages], year
+        assert sorted(decoded, key=lambda page: page.number) == list(declared[sha]), year
         assert [job for job in plan.parse if job.doc_sha256 == sha] == [
-            ParseJob(sha, TABLE, keys)
+            ParseJob(sha, table, tuple(ocr_word_key(page) for page in pages))
+            for table, pages in own.items()
         ], year
         assert [job for job in plan.extract if job.doc_sha256 == sha] == [], year
 
@@ -272,7 +351,7 @@ def test_a_scan_with_a_page_s_envelope_gone_waits() -> None:
     archived = frozenset(page.key for each in declared.values() for page in each)
     for year, (first, last) in RUNS.items():
         version = versions()[edition(year)]
-        own = declared[version.sha256]
+        own = ocr_pages(records_of(year, TABLE))
         assert [(page.number, page.turn) for page in own] == [
             (number, Turn.NONE) for number in range(first, last + 1)
         ]

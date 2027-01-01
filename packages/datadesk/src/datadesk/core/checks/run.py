@@ -16,7 +16,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import assert_never
 
-from checkedtables.cells import Amount, Cell, Reading
+from checkedtables.cells import Amount, Cell, Dash, Reading
 from checkedtables.checks.acks import (
     AckKind,
     Acknowledgment,
@@ -31,6 +31,7 @@ from checkedtables.records import (
     CellReading,
     PanelReading,
     correction_keeps_digits,
+    faint_dash,
     pinnable,
     seen_value,
 )
@@ -48,6 +49,7 @@ from datadesk.core.records import (
     ocr_source,
     records_for,
     unused_records,
+    words_of,
 )
 from datadesk.core.release.proof import CellAt
 from datadesk.core.release.provenance import verify_cell_provenance
@@ -98,12 +100,13 @@ def checks_for_document(
     """Declare the checks of each table of one file, from the table's era and the edition's period.
 
     The sets are those of `entry.checks_for`, one for each era that the tables print. A set runs
-    on every instance of its table, so two instances of one era take one set, and `run_checks`
+    on every instance of its table, so two instances of one era take one set, and so do two eras
+    that declare the same checks, as the FY2015 book's two eras of a summary do. `run_checks`
     refuses two sets of one table (65-3). The checks between the tables of a family come from
     `cross_checks_for`, once for each edition.
     """
     eras = dict.fromkeys(table.era for table in tables)
-    return tuple(entry.checks_for(era, period) for era in eras)
+    return tuple(dict.fromkeys(entry.checks_for(era, period) for era in eras))
 
 
 def cross_checks_for(documents: Sequence[ParsedDocument]) -> tuple[CheckSet, ...]:
@@ -135,8 +138,9 @@ def unsure_cells(edition: CheckedEdition) -> frozenset[CellAt]:
 
     Such a cell is untested, or its own proof is a sum: a corrected cell that changes a digit, as
     `unproven_corrections` tells one, a number that `unpinned_cells` finds unpinned, or a cell that
-    the panel rule graded proven. A cell that it graded uncertain has no proof at all. A sum that
-    reads two of them can pass with both wrong.
+    the panel rule graded proven. A cell that it graded uncertain has no proof at all, nor has a
+    dash that only its column's list makes one (`_faint_dashes`). A sum that reads two of them can
+    pass with both wrong.
     """
     return _unsure(edition.parsed, edition.report)
 
@@ -152,6 +156,7 @@ def _unsure(documents: Sequence[ParsedDocument], report: CheckReport) -> frozens
     return (
         frozenset(_untested(tables))
         | _unsettled(tables)
+        | _faint_dashes(documents)
         | _needs_a_sum(tables, _declared_decimals(documents))
         | frozenset(unpinned_cells(documents, report))
     )
@@ -186,12 +191,12 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     result of severity WARN with no exact proof, and a cell with no proof, unless it keeps every
     digit OCR saw in a column whose `ColumnSpec`, of its table's era, declares its decimals. A proof
     is one PASS result that refutes the value OCR read and reads no untested cell, no panel cell
-    graded proven or uncertain, and no other corrected cell that needs one. A corrected part of a
-    BLOCK FAIL is no finding of its own: that failure stops the gate unless an acknowledgment covers
-    it, and the acknowledgment pins the corrected value among its operands. The report alone cannot
-    find such a cell, since an `Operand` holds no reading kind, so the tables are read for it. It
-    joins the report before any acknowledgment is matched, so no acknowledgment can cover an
-    ``unproven_correction``.
+    graded proven or uncertain, no faint dash, and no other corrected cell that needs one. A
+    corrected part of a BLOCK FAIL is no finding of its own: that failure stops the gate unless an
+    acknowledgment covers it, and the acknowledgment pins the corrected value among its operands.
+    The report alone cannot find such a cell, since an `Operand` holds no reading kind, so the
+    tables are read for it. It joins the report before any acknowledgment is matched, so no
+    acknowledgment can cover an ``unproven_correction``.
 
     Each untested `Amount` that `refused_untested_readings` refuses is a BLOCK
     ``refused_untested_reading`` finding on its row's page (decision 51, design section 16.5). It
@@ -310,7 +315,7 @@ def _checked(
         *checked.findings,
         *_unmatched(checks, tables, version.sha256),
         *(f for document in documents for f in _blocks(document, records)),
-        *unproven_corrections(tables, checks, checked, declared),
+        *unproven_corrections(tables, checks, checked, declared, _faint_dashes(documents)),
         *refused_untested_readings(tables, checks, checked),
         *unpinned_values(documents, checked),
         *refused_panel_readings(tables, checks, checked, records.readings, unsure),
@@ -400,6 +405,7 @@ def unproven_corrections(
     checks: Sequence[CheckSet],
     report: CheckReport,
     declared: frozenset[tuple[TableId, str]],
+    dashes: frozenset[CellAt] = frozenset(),
 ) -> tuple[Finding, ...]:
     """Return an ``unproven_correction`` finding for each corrected cell that lacks its proof.
 
@@ -412,9 +418,10 @@ def unproven_corrections(
     a total of 73 whose lines are 63 and 10, so each needs a proof of its own. An untested cell
     could hold the scan's value, and the sum could then pass with the value OCR read for both cells,
     so it proves nothing either (decision 51). Nor does a sum that reads a panel cell graded proven,
-    whose own proof is another sum, or uncertain, which has none (decision 52). Under a tolerance a
-    proof shows that the value OCR read cannot stand while the sum's other cells are right, and it
-    picks no value: the value is the reader's (fact 2 of ``docs/plans/fy2008-cash.md``).
+    whose own proof is another sum, or uncertain, which has none (decision 52), nor one that reads
+    one of `dashes`, the edition's faint dashes (decision 71). Under a tolerance a proof shows that
+    the value OCR read cannot stand while the sum's other cells are right, and it picks no value:
+    the value is the reader's (fact 2 of ``docs/plans/fy2008-cash.md``).
 
     A corrected cell stops when it is the total of a FAIL result or a MISSING_TOTAL result reads
     it. A cell that a FAIL result of severity WARN reads as a part also stops, whether or not it
@@ -450,7 +457,7 @@ def unproven_corrections(
         proofs = [
             result
             for result in refuting
-            if (cells_read(result) & (needs | untested | unsettled)) <= {at}
+            if (cells_read(result) & (needs | untested | unsettled | dashes)) <= {at}
         ]
         exact = any(proof.severity is Severity.BLOCK and proof.bound == 0 for proof in proofs)
         if at in stopped or (at in warned and not exact):
@@ -459,6 +466,8 @@ def unproven_corrections(
             continue
         elif not passing:
             why = "no passing check reads"
+        elif any(cells_read(result) & dashes for result in refuting):
+            why = "each check that proves it reads a faint dash or another unsure cell beside"
         elif any(cells_read(result) & unsettled for result in refuting):
             why = (
                 "each check that proves it reads a panel cell, an untested cell or another"
@@ -798,6 +807,39 @@ def _unsettled(tables: Sequence[Table]) -> frozenset[CellAt]:
     )
 
 
+def _faint_dashes(documents: Sequence[ParsedDocument]) -> frozenset[CellAt]:
+    """Return each cell that is a dash only because its column lists what OCR read there.
+
+    `faint_dash` tells one, and only a column with `ocr_dashes` holds one (decision 71). It
+    publishes, and no sum that reads it pins, proves or grades another cell. A `PlusIfPrinted` or a
+    `PlusLines` drops a dash with no value and its result does not name it, so a table whose columns
+    list such words adds them with `Plus`.
+    """
+    found: set[CellAt] = set()
+    for document in documents:
+        listing = {
+            (table.id, spec.name)
+            for table in document.tables
+            for spec in _columns(entry(document.table), table.era)
+            if spec.ocr_dashes
+        }
+        if not listing:
+            continue
+        words = words_of(document.doc, document.tables)
+        found.update(
+            (table.id, row.key, column.name)
+            for table in document.tables
+            for row in table.rows
+            for column, cell in zip(table.columns, row.cells, strict=True)
+            if (table.id, column.name) in listing
+            and isinstance(cell, Dash)
+            and faint_dash(
+                cell, [words[ref] for ref in cell.words if ref in words], CONFIDENCE_FLOOR
+            )
+        )
+    return frozenset(found)
+
+
 def unpinned_values(
     documents: Sequence[ParsedDocument], report: CheckReport
 ) -> tuple[Finding, ...]:
@@ -815,12 +857,13 @@ def unpinned_cells(
     bound of zero pins such a cell when it reads the cell, as its total or a part, and every
     other cell it reads is sure: a word at or over the floor, a reading, a correction, or a cell
     pinned the same way. A panel cell graded proven or uncertain is not sure, since a sum that reads
-    it and a faint number could pass with both wrong. Pins are taken until no check pins another
-    cell. A WARN check, a check that misses an operand, a rounded check and an acknowledged failure
-    pin nothing, so a cell that no check pins needs a reading, and two cells that one check reads
-    and nothing else pins stay unpinned, since any one wrong value printed in both could pass it. A
-    finding is BLOCK on the row's page, with the subject ``"<doc sha8>:<table id>:<row key>"`` and a
-    message that opens with the column's name.
+    it and a faint number could pass with both wrong. Nor is a faint dash (`_faint_dashes`), which
+    is itself no finding. Pins are taken until no check pins another cell. A WARN check, a check
+    that misses an operand, a rounded check and an acknowledged failure pin nothing, so a cell that
+    no check pins needs a reading, and two cells that one check reads and nothing else pins stay
+    unpinned, since any one wrong value printed in both could pass it. A finding is BLOCK on the
+    row's page, with the subject ``"<doc sha8>:<table id>:<row key>"`` and a message that opens with
+    the column's name.
     """
     faint: dict[CellAt, Finding] = {}
     for document in documents:
@@ -847,6 +890,7 @@ def unpinned_cells(
                         Severity.BLOCK, "unpinned_value", subject, message, row.page, sha
                     )
     unsettled = _unsettled([table for document in documents for table in document.tables])
+    unsettled |= _faint_dashes(documents)
     exact = [
         cells_read(result)
         for result in report.results

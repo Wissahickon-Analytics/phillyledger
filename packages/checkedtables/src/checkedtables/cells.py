@@ -92,7 +92,8 @@ class Dash:
     Attributes
     ----------
     text : str
-        The dash as printed.
+        The dash as printed, or the word that OCR read for it where the column lists that word
+        (`ColumnSpec.ocr_dashes`).
     words : tuple[WordRef, ...]
         The words of the dash. Never empty.
     meaning : DashMeaning

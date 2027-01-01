@@ -61,6 +61,7 @@ FONT_CODE_CELLS = (
 )
 MINUS_GLYPHS = ("-", "\u2212", "\u2013", "\u2014")
 DASHES = ("-", "--", "\u2013", "\u2014")
+OCR_DASHES = ("--", ":", ";", "I")
 GROUPINGS = ("", ",")
 NEGATIVES = ("()", *MINUS_GLYPHS)
 DOLLARS = (("", ""), ("$", ""), ("", "$"), ("$ ", ""))
@@ -915,6 +916,19 @@ def test_dashes_and_marks_are_never_zero() -> None:
         assert lexed(dash, CASH) == Dash(dash, (WordRef(SHA, 1, 0),), DashMeaning.NO_VALUE), dash
     for text in ("*", "---", "\u2212", "- -"):
         assert isinstance(lexed(text, CASH), Unreadable), text
+
+
+def test_a_word_that_its_column_lists_is_a_dash_alone_on_an_ocr_page() -> None:
+    ref = (WordRef(SHA, 1, 0),)
+    listing = replace(CASH, dash=DashMeaning.ZERO, ocr_dashes=OCR_DASHES)
+    for seen in OCR_DASHES:
+        assert lexed(f"#ocr\n{seen}", listing) == Dash(seen, ref, DashMeaning.ZERO), seen
+    for seen in OCR_DASHES[1:]:
+        unread = Unreadable(seen, ref, UnreadableReason.NOT_A_NUMBER)
+        assert lexed(seen, listing) == unread, seen
+        assert lexed(f"#ocr\n{seen}", CASH) == unread, seen
+        for text in (f"{seen} 5.0", f"5.0 {seen}", f"{seen} *", f"$ {seen}", f"{seen} {seen}"):
+            assert isinstance(lexed(f"#ocr\n{text}", listing), Unreadable), text
 
 
 def test_not_applicable_cells_are_never_numbers() -> None:

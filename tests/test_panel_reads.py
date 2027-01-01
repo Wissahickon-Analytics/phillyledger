@@ -14,6 +14,8 @@ from tomllib import loads
 import pytest
 from packages.datadesk.tests.fixtures.scans import RUNS as SCANS
 from packages.datadesk.tests.shell.test_panel_commands import ASKED, NO_BUCKET
+from tests import bib_statements
+from tests.bib_statements import every_book, evidence, statement_page
 from tests.collections_reports import archived
 from tests.test_fy2007_pages import (
     DECEMBER,
@@ -112,13 +114,21 @@ from datadesk.shell.loaders.panel import (
     load_score_cells,
 )
 from datadesk.shell.ports import Deps
-from datadesk.shell.run_panel import PANEL_PATH, PanelStopped, call_line, ink_command
+from datadesk.shell.run_panel import (
+    PANEL_PATH,
+    PanelStopped,
+    call_line,
+    ink_command,
+    panel_reads,
+)
 from datadesk.shell.run_parse import run_parse
 from datadesk.shell.settings import MissingSettings, load_settings
 
 PANEL = REPO / PANEL_PATH
 FY2008 = ("qcmr:2007-09-30:none", "qcmr:2007-12-31:none")
 WAGE_SCAN = "wage_industry:2023-12-31:none"
+STATEMENTS = bib_statements.TABLES
+STATEMENT_SCANS = {year: bib_statements.edition(year) for year in range(2011, 2016)}
 EARLIER_LINES = {
     "approval.tsv": "30aa6a3edc9c8e7274a9f7c9dcd4acb25c70f338a83e4afdd6b84023b5ef96ef",
     "batch_2.md": "17a1e69a03df95136155fdf45d581e5bea316f3ee6186fb44c3591652efbd741",
@@ -159,7 +169,7 @@ AT_THE_SEVENTH_BATCH = {
     "reads/sol.tsv": "adab43725cac63c8c946345994b7207db574e817283e1b00673504518636346a",
     "runs.tsv": "49bf3555ff6269e13e1cf33a1292eb0367dc4d3106b9f0ef1ba38e637a43a1d9",
 }
-PINNED = {
+AT_THE_EIGHTH_BATCH = {
     **AT_THE_SEVENTH_BATCH,
     "batch_cells.tsv": "6b637dd83b1168abfbe2d5e339592abdf5ec09e5899b6fd261ccc8ad91100e82",
     "reads/astra.tsv": "c166090335b06c56150ab3faaaa3793929ccecf193c37768878612629cbe95f9",
@@ -167,6 +177,15 @@ PINNED = {
     "reads/opus.tsv": "2c56dc349de194bb072130fb9242941d93687a31b28e14196534e3406a7ae176",
     "reads/sol.tsv": "1bbeec68a6c7a93b02d7866d442ef99b98a0e203a2aa640eb4d67cb87dc12286",
     "runs.tsv": "677a5ac6f93b9acca49bb822e695f9c02e702e80d1b7f67d83d926a93517c668",
+}
+PINNED = {
+    **AT_THE_EIGHTH_BATCH,
+    "batch_cells.tsv": "895d4ad6b4568ad3b53abe9f502d7d759f4f73b311c8b52b32f3d596b26a1cee",
+    "reads/astra.tsv": "8a42b322ffd4dbde153f44ecdb3a45c9e3dfb6608ba9d7bc81ec774dfb9f7cc1",
+    "reads/ink.tsv": "1623465c97ed39ec5076b84662877c7a9ed53af5898d28d90579a61b9538771c",
+    "reads/opus.tsv": "874fbdc6b9d85abeeddc1e4a55a06a71f4b2b06f1304bbbe9e875f208687a2f3",
+    "reads/sol.tsv": "44e197fd13e6f9a4a3f0a42edc08615ead45cffdd11bc0a001b3a1bfbd4b570f",
+    "runs.tsv": "fa71112abd8298388edc2c7b2509d27894fff41df20152175bbef0b8bceac054",
 }
 FIRST_READS = {
     "reads/astra.tsv": "66b54aebeb1e2601d1267447f3991893178f4b570c65254e87f9190c13921023",
@@ -191,7 +210,10 @@ BATCHES = {
     4: set(product(DATASETS, PAGES)),
     6: set(product((*DATASETS, P1), (MARCH, JUNE))),
     8: {(WAGE, WAGE_SCAN)},
+    9: set(product((bib_statements.DATASET,), STATEMENT_SCANS.values())),
 }
+# docs/deviations/step-11.md says why batch 9 holds no doubted number.
+RULE_CELLS_ALONE = {1, 9}
 SECOND_BATCH = {
     ("qcmr_obligations", BatchKind.RULE): 239,
     ("qcmr_personal_services", BatchKind.RULE): 555,
@@ -238,6 +260,10 @@ SEVENTH_BATCH = {
     (JUNE, PERSONAL_SERVICES, BatchKind.FREED): 1,
 }
 EIGHTH_BATCH = {(WAGE_SCAN, WAGE, BatchKind.RULE): 109}
+NINTH_BATCH = {
+    (STATEMENT_SCANS[year], bib_statements.DATASET, BatchKind.RULE): count
+    for year, count in {2011: 10, 2012: 5, 2013: 11, 2014: 2, 2015: 2}.items()
+}
 WITH_NO_POINT = {
     ("grid=expense|line=contributions_indemnities", "m04"): "13",
     ("grid=expense|line=contributions_indemnities", "m08"): "27",
@@ -315,6 +341,18 @@ def with_only(
             file,
             notes=tuple(filter(keep, file.notes)),
             readings=tuple(filter(keep, file.readings)),
+        )
+        for file in snapshot.records.files
+    )
+    return replace(snapshot, records=RepoRecords(files))
+
+
+def with_no_statement_of_a_scan(snapshot: RepoSnapshot) -> RepoSnapshot:
+    files = tuple(
+        replace(
+            file,
+            table_pages=tuple(each for each in file.table_pages if each.table not in STATEMENTS),
+            readings=tuple(each for each in file.readings if each.table not in STATEMENTS),
         )
         for file in snapshot.records.files
     )
@@ -450,8 +488,13 @@ def test_undoing_a_batch_drawn_before_the_unread_places_drops_them() -> None:
     sha = document.version.sha256
     before_batch_4 = with_only(
         repo(),
-        lambda each: isinstance(each, EditionNote) or each.doc_sha256 not in _ARCHIVED_FROM,
+        lambda each: (
+            each.kind is not NoteKind.BLANK_CELL or each.table not in STATEMENTS
+            if isinstance(each, EditionNote)
+            else each.doc_sha256 not in _ARCHIVED_FROM
+        ),
     )
+    before_batch_4 = with_no_statement_of_a_scan(before_batch_4)
     stems = {each.edition.stem() for each in repo().index.versions if each.edition.id() in FY2007}
     acks = tuple(file for file in repo().acks if file.stem not in stems)
     later = {MARCH, JUNE, WAGE_SCAN}
@@ -469,7 +512,7 @@ def test_undoing_a_batch_drawn_before_the_unread_places_drops_them() -> None:
     before = tuple(each for each in repo().index.versions if each.edition.id() not in late)
     cut_by_hand = replace(cut_by_hand, index=ArchiveIndex(before))
     gone = (len(notes_of(repo()) - notes_of(cut_by_hand)), len(readings_of(before_batch_4)))
-    assert gone == (6, len(readings_of(cut_by_hand)) + 50)
+    assert gone == (6 + 11, len(readings_of(cut_by_hand)) + 50)
     (by_hand,) = reparsed([document], repo(), cut_by_hand)
     for number in (1, 2, 3):
         snapshot = unread_repo(number)
@@ -498,7 +541,23 @@ def test_each_late_report_was_archived_after_the_batches_that_leave_it_out() -> 
         assert held.keys() - left == {*FY2007, WAGE_SCAN}, number
     fourth = {version.edition.id() for version in unread_repo(4).index.versions}
     assert held.keys() - fourth == {MARCH, JUNE, WAGE_SCAN}
-    assert without_later_additions(repo(), 9) == repo()
+    assert without_later_additions(repo(), 10) == repo()
+
+
+def pages_and_readings(snapshot: RepoSnapshot) -> Counter[str]:
+    return Counter(
+        each.table
+        for file in snapshot.records.files
+        for each in (*file.table_pages, *file.readings)
+    )
+
+
+def test_the_statements_of_the_scans_are_in_no_batch_before_the_ninth() -> None:
+    held = pages_and_readings(repo())
+    assert {held[table] > 0 for table in STATEMENTS} == {True}
+    for number in range(1, 9):
+        assert pages_and_readings(unread_repo(number)).keys().isdisjoint(STATEMENTS), number
+    assert without_later_additions(repo(), 9) == with_no_statement_of_a_scan(repo())
 
 
 def other_reports_of_the_second_batch(snapshot: RepoSnapshot) -> list[str]:
@@ -726,6 +785,55 @@ def test_undoing_a_batch_drops_the_acknowledgments_that_its_command_wrote() -> N
     assert before_the_panel(planted, of_the_first, 1).acks == planted.acks
 
 
+def test_undoing_a_batch_puts_back_the_null_reading_of_each_cell_that_a_note_calls_blank() -> None:
+    blank = [each for each in batch(9) if not each.cell.seen]
+    of_the_cell = {
+        each.before: EditionNote(
+            f"{each.before}_blank",
+            NoteKind.BLANK_CELL,
+            each.cell.name.doc_sha256,
+            each.cell.name.table.partition("|")[0],
+            each.cell.page,
+            "The label.",
+            each.cell.name.column,
+            "The page prints nothing in this cell.",
+            RowKey.parse(each.cell.name.row_key),
+        )
+        for each in blank
+    }
+    noted = next(iter(of_the_cell.values()))
+    others = (
+        replace(noted, id="of_another_row", row=RowKey.of(line="made_up")),
+        replace(noted, id="of_another_column", value="made_up"),
+        replace(noted, id="of_another_table", table="made_up"),
+        replace(noted, id="of_another_kind", kind=NoteKind.DROP_LINE, row=None),
+    )
+    files = tuple(
+        replace(
+            file,
+            readings=tuple(each for each in file.readings if each.id not in of_the_cell),
+            notes=(
+                *file.notes,
+                *(
+                    note
+                    for note in (*of_the_cell.values(), *others)
+                    if any(note.doc_sha256 == own.doc_sha256 for own in file.table_pages)
+                ),
+            ),
+        )
+        for file in unread_repo(9).records.files
+    )
+    planted = replace(repo(), records=RepoRecords(files))
+    undone = before_the_panel(planted, batch_cells(), 9)
+    assert notes_of(undone) - notes_of(unread_repo(9)) == set(others)
+
+    def told(snapshot: RepoSnapshot) -> set[CellReading]:
+        return {replace(each, reason="made up") for each in readings_of(snapshot)}
+
+    assert told(undone) == told(unread_repo(9))
+    assert notes_of(before_the_panel(planted, batch_cells(), 10)) == notes_of(planted)
+
+
 def test_undoing_a_batch_removes_a_null_reading_that_the_batch_brought() -> None:
     brought = {
         f"brought_{at}": ReviewedReading(
@@ -796,7 +904,12 @@ def documents_of_2006() -> tuple[ParsedDocument, ...]:
 
 
 def counts_of(number: int) -> Counter[tuple[str, str, BatchKind]]:
-    dataset = {**DATASET_OF, P1: P1, WAGE: WAGE}
+    dataset = {
+        **DATASET_OF,
+        P1: P1,
+        WAGE: WAGE,
+        **dict.fromkeys(STATEMENTS, bib_statements.DATASET),
+    }
     return Counter(
         (edition_of(each.cell), dataset[each.cell.name.table.partition("|")[0]], each.kind)
         for each in batch(number)
@@ -847,6 +960,85 @@ def test_the_eighth_batch_is_each_growth_that_ocr_left_unread() -> None:
     assert Counter(each.code for each in edition.gate.findings) == {"unreadable_cell": 109}
     drawn = drawn_batch_cells([scan], lambda _: {}, (8,))
     assert drawn.splitlines() == lines_of_the_batches((8,))
+
+
+@cache
+def documents_of_the_scans() -> tuple[ParsedDocument, ...]:
+    return tuple(
+        bib_statements.parsed(table, year, *(statement_page(year, page) for page in pages))
+        for (table, year), pages in bib_statements.PANEL_PAGES.items()
+    )
+
+
+def test_the_ninth_batch_is_the_open_cells_of_the_statements_and_no_other() -> None:
+    assert counts_of(9) == NINTH_BATCH
+    listed = {
+        (line["edition"], line["page"], line["table"], line["row"], line["column"], line["ocr"])
+        for line in evidence("step-11/open-cells.tsv")
+    }
+    assert len(listed) == len(batch(9)) == 30
+    assert {
+        (
+            edition_of(cell),
+            str(cell.page),
+            cell.name.table,
+            cell.name.row_key,
+            cell.name.column,
+            cell.seen,
+        )
+        for cell in (each.cell for each in batch(9))
+    } == listed
+
+
+def test_each_cell_of_the_ninth_batch_on_a_summary_s_fixture_is_the_rule_s() -> None:
+    pinned = {each.cell.name: each.other_reports for each in batch_cells()}
+    summaries = [each for each in documents_of_the_scans() if each.table == bib_statements.SUMMARY]
+    drawn = drawn_batch_cells(summaries, lambda _: pinned, (9,)).splitlines()
+    shas = {document.version.sha256: document.doc.pages for document in summaries}
+    pages = {(sha, str(page.number)) for sha, held in shas.items() for page in held}
+    header, *lines = lines_of_the_batches((9,))
+    held = [line for line in lines if (line.split("\t")[2], line.split("\t")[6]) in pages]
+    found = Counter(int(line.split("\t")[6]) for line in held)
+    assert found == {50: 1, 58: 3, 62: 1, 69: 1, 70: 4, 73: 4}
+    assert drawn == [header, *held]
+
+
+def test_each_cell_of_the_ninth_batch_with_no_word_has_a_null_reading_of_its_own() -> None:
+    nulls = {each.id: each for each in readings_of(unread_repo(9)) if each.reading is None}
+    own = {each.before: each.cell for each in batch(9) if not each.cell.seen}
+    assert len(own) == 18
+    assert {each.before for each in batch(9) if each.cell.seen} == {None}
+    assert all(name and record_reads(nulls[name], cell) for name, cell in own.items())
+    of_the_scans = {id for id, each in nulls.items() if each.table in STATEMENTS}
+    assert of_the_scans == own.keys()
+
+    blank = CellReads({ModelRun(reader, run): "blank" for reader in Reader for run in RUNS}, None)
+    stems = {version.sha256: version.edition.stem() for version in repo().index.versions}
+    written = render_panel([NoCandidate(each.cell, blank) for each in batch(9)], [], stems, {})
+    ids = [str(record["id"]) for record in loads(written)["reading"]]
+    assert len(set(ids)) == 30
+    assert own.keys() <= set(ids)
+    assert [id for id in ids if not re.fullmatch(r"[a-z0-9_]+", id)] == []
+
+
+def test_the_six_reads_of_each_cell_of_the_ninth_batch_are_what_its_page_prints() -> None:
+    listed = {
+        (line["page"], line["table"], line["row"], line["column"]): (line["prints"], line["reads"])
+        for line in evidence("step-11/open-cells.tsv")
+    }
+    assert [reads for prints, reads in listed.values() if reads != (prints or "blank")] == []
+    assert Counter(reads for _, reads in listed.values() if reads in ("blank", "--")) == {
+        "blank": 11,
+        "--": 7,
+    }
+    given = {
+        (str(cell.page), cell.name.table, cell.name.row_key, cell.name.column): reads.models
+        for cell, reads in panel_reads(PANEL, [each.cell for each in batch(9)]).items()
+    }
+    assert {len(models) for models in given.values()} == {6}
+    assert {at: set(models.values()) for at, models in given.items()} == {
+        at: {reads} for at, (_, reads) in listed.items()
+    }
 
 
 def test_the_fourth_batch_moves_no_record_of_fy2008_q1() -> None:
@@ -1267,7 +1459,12 @@ def put_the_earlier_lines_in(root: Path, last: int = 3) -> None:
 
 @pytest.mark.parametrize(
     ("last", "lines"),
-    [(3, EARLIER_LINES), (5, AT_THE_FIFTH_BATCH), (7, AT_THE_SEVENTH_BATCH)],
+    [
+        (3, EARLIER_LINES),
+        (5, AT_THE_FIFTH_BATCH),
+        (7, AT_THE_SEVENTH_BATCH),
+        (8, AT_THE_EIGHTH_BATCH),
+    ],
 )
 def test_the_lines_of_the_earlier_batches_are_unchanged(last: int, lines: dict[str, str]) -> None:
     held = {path: sha256(earlier_lines(path, last).encode()).hexdigest() for path in lines}
@@ -1276,7 +1473,7 @@ def test_the_lines_of_the_earlier_batches_are_unchanged(last: int, lines: dict[s
 
 def test_each_cell_has_two_reads_of_each_of_the_three_models() -> None:
     names = names_read()
-    assert len(names) == 603 + 812 + 43 + 862 + 3 + 2507 + 379 + 109
+    assert len(names) == 603 + 812 + 43 + 862 + 3 + 2507 + 379 + 109 + 30
     for reader, path in READS.items():
         reads = load_reads(reader, (PANEL / path).read_text(encoding="utf-8"), names)
         assert isinstance(reads, tuple), reads
@@ -1581,7 +1778,7 @@ def drawn_batch_cells(
                 continue
             rule = rule_cells(edition, snapshot.catalog.dataset(edition.dataset))
             found |= dict.fromkeys(rule, BatchKind.RULE)
-            if number > 1:
+            if number not in RULE_CELLS_ALONE:
                 doubted |= doubted_in(edition, {cell.name for cell in rule}, reports)
         found |= {panel_cell(each): BatchKind.DOUBTED for each in doubted.values()}
         if doubted:
@@ -1653,6 +1850,13 @@ def test_batch_8_is_the_draw_of_december_2023() -> None:
     parsed = [document for each in archived(WAGE).values() for document in each.parsed]
     drawn = drawn_batch_cells(parsed, reports_of_the_archive, (8,))
     assert drawn.splitlines() == lines_of_the_batches((8,))
+
+
+@pytest.mark.enable_socket
+def test_batch_9_is_the_draw_of_the_fund_statements() -> None:
+    parsed = [document for each in every_book().values() for document in each.parsed]
+    drawn = drawn_batch_cells(parsed, reports_of_the_archive, (9,))
+    assert drawn.splitlines() == lines_of_the_batches((9,))
 
 
 @pytest.mark.enable_socket

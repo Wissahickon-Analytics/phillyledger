@@ -45,6 +45,7 @@ from datadesk.core.records import (
     GlyphNames,
     NoteKind,
     RecordsFile,
+    Renderer,
     RepoRecords,
     TablePages,
     Turn,
@@ -386,6 +387,19 @@ def test_a_scan_with_a_page_that_has_no_envelope_waits_and_every_other_file_is_p
     assert plan.decode == ()
     none = plan_parse(ParseSnapshot(index, SCAN_RECORDS, frozenset(), TOOL, frozenset()))
     assert none.ocr_missing == (FIRST, SECOND)
+
+
+def test_a_page_whose_response_is_saved_is_imported_and_never_asked_for() -> None:
+    saved = replace(
+        SCAN_PAGES, id="tp2", table="qcmr_obligations", last=36, pages=(34, 36), turn=Turn.NONE,
+        render=Renderer.PYMUPDF,
+    )  # fmt: skip
+    records = RepoRecords((RecordsFile(SCAN_EDITION.stem(), (SCAN_SOURCE,), (SCAN_PAGES, saved)),))
+    plan = plan_parse(ParseSnapshot(scan_index(), records, frozenset(), TOOL, frozenset()))
+    drawn = OcrPage(SCAN_SHA, 34, Turn.NONE, f"{OCR_CONFIG};render=pymupdf")
+    assert plan.to_ask == (FIRST, SECOND)
+    assert plan.to_import == (drawn, replace(drawn, number=36))
+    assert plan.ocr_missing == (*plan.to_ask, *plan.to_import)
 
 
 def test_a_word_source_that_sends_no_page_to_ocr_leaves_the_file_on_its_text_layer() -> None:
