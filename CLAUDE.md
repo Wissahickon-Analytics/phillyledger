@@ -316,8 +316,9 @@ Step 1 creates these. Keep this list true as tooling changes.
    61: in the cash tables alone, a number read with no decimal mark gets its point before the last
    digit. A second exception stands, by decision 71: in the fund summary and the revenue
    schedules of the Budget in Brief for FY2011 to FY2015, which are scans, a cell that OCR read
-   as `--`, `:`, `;` or `I` alone is the dash that the page prints, however sure OCR was. A list
-   names each such cell with its ink, and a test rebuilds it from the pages.
+   as `--`, `:`, `;` or `I` alone is the dash that the page prints, however sure OCR was. So is a
+   cell of those tables in which OCR read no word, when all six panel reads give it as two hyphens
+   (decision 72). A list names each such cell with its ink, and a test rebuilds it from the pages.
 5. Public functions in `checkedtables` take no `bool` parameters, and its types have no flag
    fields. The shape test enforces this.
 6. Closed lists stay closed. Adding a member to a pinned list (check relations, note kinds, the
