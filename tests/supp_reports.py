@@ -249,6 +249,8 @@ def contents(pages: Sequence[Lines]) -> tuple[tuple[Listed, ...], tuple[str, ...
                 re.search(r"FUNDS?( \(CONTINUED\))?$", line) and not GROUPS.fullmatch(line)
             ):
                 findings.append(f"page {page}: the contents line {line!r} is not read")
+    if not listed:
+        findings.append("no contents page lists a statement")
     return tuple(listed), tuple(findings)
 
 

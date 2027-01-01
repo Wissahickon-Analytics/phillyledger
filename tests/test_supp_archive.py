@@ -207,6 +207,10 @@ def test_the_contents_page_gives_each_statement_the_fund_it_stands_under() -> No
     ]
 
 
+def test_a_report_whose_contents_page_is_not_read_is_a_finding() -> None:
+    assert contents(REPORT_2003[1:]) == ((), ("no contents page lists a statement",))
+
+
 def test_the_list_and_the_contents_page_are_compared_both_ways() -> None:
     placed, listed = PLACED_2003, contents(REPORT_2003)[0]
     assert against_contents(placed, listed) == ()
