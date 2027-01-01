@@ -51,6 +51,11 @@ def test_the_file_has_a_line_for_each_old_record() -> None:
     ]
 
 
+def test_each_line_of_the_file_names_another_cell() -> None:
+    cells = [tuple(line[name] for name in ("edition", "table", "row", "column")) for line in LINES]
+    assert len(set(cells)) == len(LINES)
+
+
 @pytest.mark.parametrize(
     ("changes", "expected"),
     [
