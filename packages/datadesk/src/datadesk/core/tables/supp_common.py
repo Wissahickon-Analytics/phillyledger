@@ -13,8 +13,9 @@ from checkedtables.columns import Binding
 from checkedtables.labels import Label
 from checkedtables.lines import PageLines, lines_text, page_lines
 from checkedtables.pages import BodyRule
+from checkedtables.pipeline import CutPages
 from checkedtables.rows import RawRow, join_rows
-from checkedtables.table import Finding, Severity, TableId
+from checkedtables.table import Finding, Severity, Table, TableId
 from checkedtables.text import parse_label
 from checkedtables.words import Document
 from datadesk.core.context import ParseContext
@@ -129,6 +130,17 @@ def statement_id(statement: Statement) -> TableId | Finding:
             return statement.finding("unknown_fund", message, page)
         case _:
             assert_never(found)
+
+
+def listed_as(table: Table, cut: CutPages) -> str:
+    """Name a statement by the schedule over its first page and its fund.
+
+    An `ExpectedTables` record lists it so, as ``"I-D-2 phl_fund_general"``. A statement of every
+    fund has its schedule alone. The cut holds the schedule, and the table does not, since its
+    letters move from report to report (SUPOP-Q09).
+    """
+    schedules = _SCHEDULE.findall(lines_text(cut.pages[0].header))
+    return " ".join((*schedules[:1], *(entity for _, entity in table.id.instance)))
 
 
 def statement_body(

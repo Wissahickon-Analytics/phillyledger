@@ -27,6 +27,7 @@ from checkedtables.checks.acks import (
 from checkedtables.checks.dsl import CellsEqual, CheckSet
 from checkedtables.checks.engine import CheckReport, FailureKey, Outcome, Result, run_checks
 from checkedtables.columns import ColumnSpec
+from checkedtables.pipeline import CutPages
 from checkedtables.records import (
     CellReading,
     PanelReading,
@@ -45,6 +46,7 @@ from datadesk.core.glyphs import named_tool
 from datadesk.core.parse_plan import CONFIDENCE_FLOOR
 from datadesk.core.records import (
     EditionRecords,
+    ExpectedTables,
     GlyphNames,
     ocr_source,
     records_for,
@@ -173,7 +175,9 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     `printed_on`, that finding is instead one for each page whose title names the table and that
     no parsed table holds, so a file with no such page passes without it. Each of the last
     two names the document's own file, so an edition whose parse `Failed` or gave no table
-    never passes, whatever file the parse's own findings name. A check set that names no table
+    never passes, whatever file the parse's own findings name. Where the table's entry gives
+    `listed_as`, the tables of a `Parsed` result are held to the statements that the
+    `ExpectedTables` of the file list, as `_not_as_listed` tells it. A check set that names no table
     of the edition, and holds a check that runs on its own table, is a BLOCK
     ``check_set_unmatched`` finding, since none of its checks ran (finding 2 of
     ``docs/reviews/codex-2026-12-03.md``). Each record of the edition's file and of a table of
@@ -183,7 +187,8 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     it is used when a parse of any table of the file used it. The `ocr_source` of a scan counts
     as used, since the plan read the scan's words through it. The `[[glyph_names]]` of a file count
     as used when every page of the edition's parses has the tool string that `named_tool` gives for
-    all of them, and otherwise each is an ``unused_record``.
+    all of them, and otherwise each is an ``unused_record``. An `ExpectedTables` counts as used
+    when the entry of its table gives `listed_as`.
 
     Each corrected `Amount` of the edition's tables that `unproven_corrections` finds unproven is a
     BLOCK ``unproven_correction`` finding on its row's page (decisions 36, 42 and 49, design section
@@ -302,6 +307,8 @@ def _checked(
         used |= {source.id}
     if _read_through(documents, records.glyph_names):
         used |= {names.id for names in records.glyph_names}
+    listed = {each.table for each in documents if entry(each.table).listed_as is not None}
+    used |= {record.id for record in records.expected_tables if record.table in listed}
     ran = bool(documents) and not any(isinstance(d.result, Waiting) for d in documents)
     spec = repo.catalog.dataset(dataset)
     lacked, unindexed = _unused(spec, version, tables, repo.index)
@@ -1006,8 +1013,12 @@ def _blocks(document: ParsedDocument, records: EditionRecords) -> tuple[Finding,
     sha = document.version.sha256
     subject = f"{sha[:8]}:{document.table}"
     match document.result:
-        case Parsed(tables=tables, findings=found):
-            own = (*found, *_no_table(document, tables, table_entry.printed_on))
+        case Parsed(findings=found) as result:
+            own = (
+                *found,
+                *_no_table(document, result.tables, table_entry.printed_on),
+                *_not_as_listed(document, result, table_entry.listed_as, records.expected_tables),
+            )
         case Failed(findings=found):
             message = f"the parse of {document.table} failed"
             own = (*found, Finding(Severity.BLOCK, "parse_failed", subject, message, None, sha))
@@ -1048,6 +1059,55 @@ def _no_table(
     return tuple(
         Finding(Severity.BLOCK, "no_table", subject, message, page, sha) for page in lacking
     )
+
+
+def _not_as_listed(
+    document: ParsedDocument,
+    result: Parsed,
+    listed_as: Callable[[Table, CutPages], str] | None,
+    records: Sequence[ExpectedTables],
+) -> tuple[Finding, ...]:
+    """Return a finding for each statement that a parse and its file's records do not share.
+
+    A listed statement that no parsed table is gives ``statement_missing``, unless its record says
+    why it is absent. A parsed table gives ``statement_unlisted`` on its first page when no record
+    lists it, when one says that it is absent, and when an earlier table of the parse is the same
+    statement. Each subject is ``"<sha8>:<table>:<statement>"``.
+    """
+    if listed_as is None:
+        return ()
+    due = [
+        instance
+        for record in records
+        if record.table == document.table
+        for instance in record.instances
+        if instance not in dict(record.absent)
+    ]
+    sha = document.version.sha256
+    subject = f"{sha[:8]}:{document.table}"
+    unlisted: list[Finding] = []
+    for table, cut in zip(result.tables, result.cuts, strict=True):
+        named = listed_as(table, cut)
+        if named in due:
+            due.remove(named)
+            continue
+        message = "the parse gave a statement that no record lists, or gave it again"
+        unlisted.append(
+            Finding(
+                Severity.BLOCK,
+                "statement_unlisted",
+                f"{subject}:{named}",
+                message,
+                table.pages[0],
+                sha,
+            )
+        )
+    message = "a record lists the statement, and the parse gave no table of it"
+    missing = (
+        Finding(Severity.BLOCK, "statement_missing", f"{subject}:{each}", message, None, sha)
+        for each in due
+    )
+    return (*unlisted, *missing)
 
 
 def _unused(

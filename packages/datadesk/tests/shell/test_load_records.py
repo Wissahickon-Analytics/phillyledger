@@ -24,6 +24,7 @@ from datadesk.core.parse_plan import ParseJob, parse_context
 from datadesk.core.records import (
     DashRuleRecord,
     EditionNote,
+    ExpectedTables,
     GlyphNames,
     NoteKind,
     RecordsFile,
@@ -1022,3 +1023,67 @@ def test_a_dash_rule_under_another_edition_is_misfiled() -> None:
     index = ArchiveIndex((version(SHA, SEPTEMBER),))
     refused = [("records_wrong_edition", "qcmr_2007_12_31_no_adopted")]
     assert codes(load_records([(PATH, DASHED)], index, TABLES)) == refused
+
+
+LISTED = f"""
+[[expected_tables]]
+id = "qcmr_2007_12_31_statements"
+doc_sha256 = "{SHA}"
+table = "qcmr_positions"
+instances = ["P-1 phl_fund_general", "P-2 phl_fund_water"]
+absent = {{ "P-2 phl_fund_water" = "No page prints it." }}
+"""
+EXPECTED_TABLES = f"{PATH}:expected_tables 1"
+
+
+def test_load_records_reads_the_statements_of_a_table_and_why_one_is_absent() -> None:
+    record = ExpectedTables(
+        "qcmr_2007_12_31_statements",
+        SHA,
+        "qcmr_positions",
+        ("P-1 phl_fund_general", "P-2 phl_fund_water"),
+        (("P-2 phl_fund_water", "No page prints it."),),
+    )
+    absent = LISTED.splitlines()[-1]
+    for text, expected in (
+        (LISTED, record),
+        (LISTED.replace(absent, ""), replace(record, absent=())),
+    ):
+        file = RecordsFile("qcmr_2007_12_31", (), expected_tables=(expected,))
+        assert load_records([(PATH, text)], EMPTY, TABLES) == RepoRecords((file,))
+
+
+@pytest.mark.parametrize(
+    ("before", "after", "expected"),
+    [
+        pytest.param(
+            '["P-1 phl_fund_general"',
+            '["P-2 phl_fund_water"',
+            [("records_bad_value", EXPECTED_TABLES)],
+            id="one_twice",
+        ),
+        pytest.param(
+            '{ "P-2', '{ "P-3', [("records_bad_value", EXPECTED_TABLES)], id="absent_and_not_listed"
+        ),
+        pytest.param(
+            '"No page prints it."', '" "', [("records_bad_value", EXPECTED_TABLES)], id="no_reason"
+        ),
+        pytest.param(
+            '"qcmr_positions"',
+            '"qcmr_budget"',
+            [("records_unknown_table", "qcmr_2007_12_31_statements")],
+            id="an_unknown_table",
+        ),
+    ],
+)
+def test_load_records_refuses_a_list_of_statements_it_cannot_use(
+    before: str, after: str, expected: list[tuple[str, str]]
+) -> None:
+    assert LISTED.count(before) == 1
+    assert codes(load_records([(PATH, LISTED.replace(before, after))], EMPTY, TABLES)) == expected
+
+
+def test_a_list_of_statements_under_another_edition_is_misfiled() -> None:
+    index = ArchiveIndex((version(SHA, SEPTEMBER),))
+    refused = [("records_wrong_edition", "qcmr_2007_12_31_statements")]
+    assert codes(load_records([(PATH, LISTED)], index, TABLES)) == refused

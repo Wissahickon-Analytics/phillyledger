@@ -45,8 +45,8 @@ def parsed(*pages: Page) -> ParsedDocument:
     return run_parse_job(job, document, parse_context(job, snapshot()))
 
 
-def fy2010(documents: Sequence[ParsedDocument]) -> CheckedEdition:
-    (edition,) = check_all(documents, snapshot())
+def fy2010(documents: Sequence[ParsedDocument], of: RepoSnapshot | None = None) -> CheckedEdition:
+    (edition,) = check_all(documents, of or snapshot())
     return edition
 
 

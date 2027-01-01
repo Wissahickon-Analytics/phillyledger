@@ -4,10 +4,10 @@ A records file is ``data/records/<series>/<stem>.toml``, and its stem names one 
 `EditionKey.stem` writes it, such as ``qcmr_2007_12_31``, since an edition id holds colons. It
 holds an array of tables for each kind of record. ``[[word_source]]``, ``[[table_pages]]``,
 ``[[note]]``, ``[[reading]]``, ``[[correction]]``, ``[[untested]]``, ``[[panel]]``,
-``[[glyph_names]]`` and ``[[dash_rule]]`` have readers, and each other kind joins with its reader
-(design section 2.2), so an array of another name is an unknown field. Each record is read on its
-own, and its reader builds the core's value, so a value that breaks the rule of its dataclass is a
-finding of the record.
+``[[glyph_names]]``, ``[[dash_rule]]`` and ``[[expected_tables]]`` have readers, and each other kind
+joins with its reader (design section 2.2), so an array of another name is an unknown field. Each
+record is read on its own, and its reader builds the core's value, so a value that breaks the rule
+of its dataclass is a finding of the record.
 """
 
 from collections import Counter
@@ -37,6 +37,7 @@ from datadesk.core.domain import ArchiveIndex
 from datadesk.core.records import (
     DashRuleRecord,
     EditionNote,
+    ExpectedTables,
     GlyphNames,
     NoteKind,
     RecordsFile,
@@ -415,6 +416,36 @@ class _DashRule(BaseModel):
 
 
 _DASH_RULE = TypeAdapter(Annotated[DashRuleRecord, built_by(_DashRule.dash_rule, _DashRule)])
+
+
+class _ExpectedTables(BaseModel):
+    """One ``[[expected_tables]]``, whose ``absent`` is a table from a statement to its reason.
+
+    A record of a file that prints every statement omits ``absent``.
+    """
+
+    model_config = ConfigDict(strict=True, extra="forbid")
+
+    id: str
+    doc_sha256: Annotated[Sha256, built_by(Sha256)]
+    table: str
+    instances: list[str]
+    absent: dict[str, str] = Field(default_factory=dict)
+
+    def expected_tables(self) -> ExpectedTables:
+        """Return the list as the core holds it, which refuses a repeat and a bad absence."""
+        return ExpectedTables(
+            self.id,
+            self.doc_sha256,
+            self.table,
+            tuple(self.instances),
+            tuple(self.absent.items()),
+        )
+
+
+_EXPECTED_TABLES = TypeAdapter(
+    Annotated[ExpectedTables, built_by(_ExpectedTables.expected_tables, _ExpectedTables)]
+)
 _KINDS = (
     "word_source",
     "table_pages",
@@ -425,6 +456,7 @@ _KINDS = (
     "panel",
     "glyph_names",
     "dash_rule",
+    "expected_tables",
 )
 
 
@@ -448,8 +480,9 @@ def load_records(
     tables : frozenset[str]
         The names of the `TABLES` entries, each the table of a catalog dataset. A
         ``[[table_pages]]``, ``[[note]]``, ``[[reading]]``, ``[[correction]]``, ``[[untested]]``,
-        ``[[panel]]`` or ``[[dash_rule]]`` names one of them, and a ``[[word_source]]`` and a
-        ``[[glyph_names]]`` name none, since each holds for the whole file.
+        ``[[panel]]``, ``[[dash_rule]]`` or ``[[expected_tables]]`` names one of them, and a
+        ``[[word_source]]`` and a ``[[glyph_names]]`` name none, since each holds for the whole
+        file.
 
     Returns
     -------
@@ -469,8 +502,9 @@ def load_records(
         clause 1 or clause 6 of design section 16.2, a correction that fails `correction_ok`, an
         untested reading that fails `untested_ok`, a panel reading whose grade is no `Grade` or
         whose candidates are not each another number, glyph names whose code is no number or that
-        `GlyphNames` refuses, or a dash rule whose meaning is no `DashMeaning`, whose row is no
-        `RowKey`, or whose list of columns or of rows is empty;
+        `GlyphNames` refuses, a dash rule whose meaning is no `DashMeaning`, whose row is no
+        `RowKey`, or whose list of columns or of rows is empty, or a list of statements that
+        `ExpectedTables` refuses;
         records_duplicate_id, with the id as subject, for two records of any kinds;
         records_two_word_sources, with the sha as subject, for two word sources of one file;
         records_two_table_pages, with ``"<sha>:<table>"``, for two `TablePages` of one file
@@ -499,6 +533,7 @@ def load_records(
         readings: list[CellReading] = []
         names: list[GlyphNames] = []
         rules: list[DashRuleRecord] = []
+        expected: list[ExpectedTables] = []
         for name, records in arrays.items():
             if name not in _KINDS:
                 message = f"no reader reads the array {name}"
@@ -529,8 +564,10 @@ def load_records(
                             readings.append(_PANEL.validate_python(record))
                         case "glyph_names":
                             names.append(_GLYPH_NAMES.validate_python(record))
-                        case _:
+                        case "dash_rule":
                             rules.append(_DASH_RULE.validate_python(record))
+                        case _:
+                            expected.append(_EXPECTED_TABLES.validate_python(record))
                 except ValidationError as error:
                     findings.append(finding("records", f"{path}:{name} {number}", error))
         stem = PurePosixPath(path).stem
@@ -543,6 +580,7 @@ def load_records(
                 tuple(readings),
                 tuple(names),
                 tuple(rules),
+                tuple(expected),
             )
         )
     findings += _repeated(files)
@@ -647,6 +685,7 @@ def _unknown_tables(files: Sequence[RecordsFile], tables: frozenset[str]) -> lis
             *file.notes,
             *file.readings,
             *(ruled.rule for ruled in file.dash_rules),
+            *file.expected_tables,
         )
     )
     return [
@@ -665,4 +704,5 @@ def _named(file: RecordsFile) -> tuple[tuple[str, Sha256], ...]:
         *((reading.id, reading.doc_sha256) for reading in file.readings),
         *((names.id, names.doc_sha256) for names in file.glyph_names),
         *((ruled.rule.id, ruled.doc_sha256) for ruled in file.dash_rules),
+        *((record.id, record.doc_sha256) for record in file.expected_tables),
     )
