@@ -365,3 +365,19 @@ def test_a_blank_cell_beside_a_label_that_wraps_has_its_lane_across_both_lines()
         "actual": "309.00,455.25,376.20,473.49",
         "prior_actual": "425.10,455.25,492.30,473.49",
     }
+
+
+def test_rows_under_another_departments_heading_are_the_one_their_sub_total_names() -> None:
+    # SUPOP-Q93
+    parts = {"category": GOVERNMENTS, "department": "phl_dept_managing_directors_office"}
+    document = parsed(page(20, 2018))
+    assert (
+        "misprinted_heading",
+        "\"Mayor's Office:\" stands over the sources of 'Managing Director Sub \u2010 Total'",
+    ) in warned(document)
+    before = {each: values[2] for each, values in under(table(20, year=2017), **parts).items()}
+    after = {each: values[4] for each, values in under(document.tables[0], **parts).items()}
+    assert after == before
+    assert after["Managing Director Sub \u2010 Total"] == "7,737,908.21"
+    (of,) = document.tables
+    assert of.row(RowKey.of(category=GOVERNMENTS, department="phl_dept_mayors_office")) is None

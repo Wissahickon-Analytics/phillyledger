@@ -39,7 +39,7 @@ from checkedtables.words import Document
 from datadesk.core.context import Failed, ParseContext, Parsed, ParseResult
 from datadesk.core.domain import Period
 from datadesk.core.measures import Basis, Derived, Meaning, MeasureSet, MeasureSpec, Scope, Stated
-from datadesk.core.registry.model import EntityKind, LookupScope, Resolution, Unknown
+from datadesk.core.registry.model import EntityKind, LookupScope, Resolution, Resolved, Unknown
 from datadesk.core.registry.resolve import resolve
 from datadesk.core.tables.common import link_sections, with_rows
 from datadesk.core.tables.supp_common import (
@@ -131,6 +131,7 @@ _TAX_GROUPS = (
     r"|Tourism and Marketing Tax|Hospitality and Promotion Tax|Car Rental Tax"
     r"|Acute Care Hospital Assessment"
 )
+_SOURCES = r"Philadelphia Gas Works|SEPTA"
 _SOURCE_GROUPS = r"Federal|State|Other Governments|Licenses and Permits|Other Revenue"
 _HEADING, _ITEM, _SUBTOTAL, _TOTAL = (
     RowKind.HEADING,
@@ -220,7 +221,7 @@ _RULES = (
     _opens("tax", rf"(?:{_TAXES}):$", within="tax_group"),
     _opens("tax_group", rf"(?:{_TAX_GROUPS}):?$", within="category"),
     _opens("source_group", rf"(?:{_SOURCE_GROUPS})::?$", within="department"),
-    _opens("source", r"(?:Philadelphia Gas Works|SEPTA):$", within="source_group"),
+    _opens("source", rf"(?:{_SOURCES}):$", within="source_group"),
     _opens("department", rf"{_NO_TOTAL}.+", within="category"),
     RowRule("adjustments", _ITEM, r"Adjustments$", _PRESENT, key=("category", "label")),
     *(
@@ -333,40 +334,66 @@ def checks_for(era: str, period: Period) -> CheckSet:
 def _headed(
     raws: Sequence[RawRow], statement: Statement
 ) -> tuple[tuple[RawRow, ...], tuple[Finding, ...]]:
-    """Name a department that prints no heading by the Sub-Total under its sources.
+    """Name a department by its Sub-Total where its heading is missing or another's.
 
     SUPOP-Q90: FY2018 page 21 opens with "Federal:" and its sources, under no department. Their
     total is "Public Health Sub-Total", and FY2017 page 21 prints the same sources under "Public
-    Health:".
+    Health:". SUPOP-Q93: FY2018 to FY2022 print "Mayor's Office:" over the sources of "Managing
+    Director Sub-Total" on page 20. FY2017 page 20 prints the same amounts under "Managing
+    Director:", and FY2023 page 20 under "Managing Director's Office:".
 
     Returns
     -------
     tuple[tuple[RawRow, ...], tuple[Finding, ...]]
-        The lines, with a heading made of the words of each such Sub-Total over its first source,
-        and a WARN ``unprinted_heading`` for each.
+        The lines, each such heading made of the words of its Sub-Total, and a WARN for each:
+        ``unprinted_heading`` for one put over the first source, and ``misprinted_heading`` for one
+        put in place of another department's.
     """
     lines: list[RawRow] = []
     findings: list[Finding] = []
     first = 0
-    headed = False
+    heading: int | None = None
     for raw in raws:
-        text = parse_label(raw.prefix, raw.label_words).text
+        text = _text(raw)
         total = SUB_TOTAL.fullmatch(text) is not None
-        if total and not headed:
-            name = tuple(takewhile(lambda word: word.text[:3] != "Sub", raw.label_words))
-            if name:
-                empty = tuple((column, ()) for column, _ in raw.cells)
-                over = lines[first]
-                lines.insert(first, RawRow(over.page, (), name, empty, (), raw.bold, over.x0))
+        name = tuple(takewhile(lambda word: word.text[:3] != "Sub", raw.label_words))
+        if total and name:
+            over = lines[first if heading is None else heading]
+            named = RawRow(over.page, (), name, over.cells, (), raw.bold, over.x0)
+            if heading is None:
+                lines.insert(
+                    first, replace(named, cells=tuple((each, ()) for each, _ in raw.cells))
+                )
                 message = f"the department of {text!r} prints no heading"
                 code = "unprinted_heading"
                 findings.append(statement.finding(code, message, over.page, Severity.WARN))
+            elif _is_another(named, over, statement.ctx):
+                lines[heading] = named
+                message = f"{_text(over)!r} stands over the sources of {text!r}"
+                code = "misprinted_heading"
+                findings.append(statement.finding(code, message, over.page, Severity.WARN))
         lines.append(raw)
         if total or not text or text.startswith("Total ") or _is(_BANNER, text):
-            first, headed = len(lines), False
-        elif not raw.has_values() and not _is(rf"(?:{_SOURCE_GROUPS})::?$", text):
-            headed = True
+            first, heading = len(lines), None
+        elif not raw.has_values() and not _is(rf"(?:{_SOURCE_GROUPS}|{_SOURCES})::?$", text):
+            heading = len(lines) - 1
     return tuple(lines), tuple(findings)
+
+
+def _text(raw: RawRow) -> str:
+    return parse_label(raw.prefix, raw.label_words).text
+
+
+def _is_another(total: RawRow, heading: RawRow, ctx: ParseContext) -> bool:
+    """Whether a Sub-Total names a department of the registry and its heading names another.
+
+    The two share no word then. "Recreation Sub-Total" under "Recreation & Fairmount Park:" is a
+    short form, and so is "MDO Sub-Total", which the registry does not know.
+    """
+    name, over = (parse_label((), each.label_words) for each in (total, heading))
+    scope = LookupScope(TABLE, ctx.fiscal_year, ctx.version.sha256)
+    found = resolve(ctx.registry, EntityKind.DEPARTMENT, name, scope)
+    return isinstance(found, Resolved) and not {*name.norm.split()} & {*over.norm.split()}
 
 
 def _is(pattern: str, text: str) -> bool:
