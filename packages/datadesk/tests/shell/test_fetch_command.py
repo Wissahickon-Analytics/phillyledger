@@ -965,6 +965,7 @@ def test_a_saved_folder_gives_the_23_supplemental_reports_once(tmp_path: Path) -
     catalog = (REPO / CATALOG_FILE).read_text(encoding="utf-8")
     root = checkout(tmp_path / "checkout", render_index(ArchiveIndex(others)), catalog)
     shutil.rmtree(root / RECORDS_PATH / "supplemental")
+    shutil.rmtree(root / ACKS_PATH / "supplemental_operating")
     store = DictStore()
     deps = Deps(SavedHttp(folder), store, FakePdf(covers), DictCache(), None, None)
 
