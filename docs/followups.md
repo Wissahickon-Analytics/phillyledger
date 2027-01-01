@@ -1776,8 +1776,8 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - `docs/evidence/step-10/acks.tsv` lists the acknowledgments of the other families and not the two of
     `wage_industry` for March 2022.
 - **What the pull requests of step 11 leave** (January 1, 2027, S11-B to S11-D). The first seven
-  are from the two Codex reads of S11-B, the next is of the S11-C build, and the last seven are from
-  the Codex read of S11-C.
+  are from the two Codex reads of S11-B, the next is of the S11-C build, the next seven are from
+  the Codex read of S11-C, and the last four are from that of S11-D.
   - The comparison with the old release does not check the released value of a cell that only the new
     tables have (clause P2), and no test holds the released keys of the fund summary.
     `test_no_source_has_two_keys_for_one_budget_year` reads those of the schedules alone. The review
@@ -1816,3 +1816,13 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
   - `datadesk ocr` ends with "run again with --spend" also when only saved pages wait, which
     `--spend` does not read.
   - The comment over `OF_THE_BOOKS` in `tests/test_bib_history_scans.py` repeats its line.
+  - No test fails when a sum of the funds that fails stops blocking (clause C1).
+    `test_a_cell_fails_without_its_acknowledgment` takes away an acknowledgment of
+    `schedule_feeds_summary` alone. Without their acknowledgments all 26 failures block.
+  - A `CellsEqual` leaves out the empty place of an optional column that the page does not print, as
+    it leaves out a blank cell, so a comparison that reads one passes on its other parts and proves
+    them. Before S11-D it missed its operand. No comparison of a released dataset or of step 11
+    reads such a column.
+  - `funds_sum_to_all_funds` takes its lines from the funds. A line that all funds prints and no fund
+    does is not compared. In FY2024 the sum of the obligations fails in that case.
+  - The comment over `FUND_IDS` in `tests/test_bib_cross.py` cites no quirk. It is BIB-Q14.
