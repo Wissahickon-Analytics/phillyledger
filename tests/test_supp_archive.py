@@ -1,5 +1,6 @@
 import csv
 import os
+from datetime import date
 
 import pytest
 from tests.supp_reports import (
@@ -13,6 +14,7 @@ from tests.supp_reports import (
 )
 from tests.test_registry_data import REPO, registry
 
+from datadesk.core.domain import EditionKey, Holding, Period, Via
 from datadesk.core.fetch import INDEX_PATH
 from datadesk.core.index import parse_index
 from datadesk.shell.adapters.cache_dir import DirCache
@@ -371,25 +373,43 @@ def evidence(name: str) -> list[dict[str, str]]:
         return list(csv.DictReader(file, delimiter="\t"))
 
 
+REPORTS = tuple(
+    EditionKey("supplemental", Period(date(year - 1, 7, 1), date(year, 6, 30)))
+    for year in range(2003, 2026)
+)
+
+
+def test_the_index_holds_the_23_reports() -> None:
+    reports = [
+        version
+        for version in parse_index((REPO / INDEX_PATH).read_text(encoding="utf-8")).versions
+        if version.edition.series == "supplemental"
+    ]
+    assert [(report.edition, report.printed_period) for report in reports] == [
+        (edition, edition.period) for edition in REPORTS
+    ]
+    assert {(report.holding, report.via) for report in reports} == {(Holding.WHOLE, Via.PUBLISHER)}
+    files = [(row["edition"], row["sha256"]) for row in evidence("files.tsv")]
+    assert files == [(report.edition.id(), report.sha256) for report in reports]
+    listed = dict.fromkeys(row["edition"] for row in evidence("pages.tsv"))
+    assert list(listed) == [edition.id() for edition in REPORTS]
+    assert PRINTED_SO.keys() <= listed.keys()
+
+
 @pytest.mark.enable_socket
-def test_the_list_is_what_the_contents_page_says() -> None:
+@pytest.mark.parametrize("edition", [edition.id() for edition in REPORTS])
+def test_the_list_is_what_the_contents_page_says(edition: str) -> None:
     try:
         store = s3_store(load_settings(os.environ))
     except MissingSettings as error:
         pytest.skip(f"the reports are in the archive bucket: {error}")
     index = parse_index((REPO / INDEX_PATH).read_text(encoding="utf-8"))
-    shas = {v.edition.id(): v.sha256 for v in index.versions if v.edition.series == "supplemental"}
-    assert len(shas) == 23
-    assert {row["edition"]: row["sha256"] for row in evidence("files.tsv")} == shas
-    cache, reader = DirCache(REPO / ".cache/words"), PdfPlumberReader()
-    found: list[tuple[str, ...]] = []
-    differ: dict[str, tuple[str, ...]] = {}
-    for edition, sha in shas.items():
-        pages = page_texts(store, cache, reader, sha)
-        placed, findings = statements(pages)
-        listed, unread = contents(pages)
-        found += [(edition, *map(str, each)) for each in placed]
-        if every := (*findings, *unread, *against_contents(placed, listed)):
-            differ[edition] = every
-    assert [tuple(row.values()) for row in evidence("pages.tsv")] == found
-    assert differ == PRINTED_SO
+    [sha] = [v.sha256 for v in index.versions if v.edition.id() == edition]
+    pages = page_texts(store, DirCache(REPO / ".cache/words"), PdfPlumberReader(), sha)
+    placed, findings = statements(pages)
+    listed, unread = contents(pages)
+    assert [tuple(row.values()) for row in evidence("pages.tsv") if row["edition"] == edition] == [
+        (edition, *map(str, each)) for each in placed
+    ]
+    found = (*findings, *unread, *against_contents(placed, listed))
+    assert found == PRINTED_SO.get(edition, ())
