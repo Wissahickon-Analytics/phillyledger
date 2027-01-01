@@ -116,6 +116,7 @@ def test_notes_say_how_september_2026_was_read() -> None:
         "wage_residency",
         "rtt",
         "wage_industry",
+        "supplemental_operating",
     ]
     assert not any("September 30, 2026" in note for each in others for note in each.notes)
 

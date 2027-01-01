@@ -46,3 +46,61 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   six columns. U+2010 is a minus in four amounts, and not in percents alone. More captions name a
   wrong year than those of FY2022. `docs/evidence/step-12/eras.md` has the pages, and the layer that
   reads each table takes it from there. The eras of design section 6.1 change with that layer.
+- **FY2010 Water needs no grammar of its own** (January 1, 2027, S12-C). Design section 5.2 had a
+  rule for a bold line with values, `_BOLD_PARENT`, in `GRAMMAR_WATER_FY2010`. The bold lines of
+  page 77 are its banner and its three category headings, and none holds a value (fact 9). So one
+  grammar reads all 14 statements, and the third clause of the step's check is settled by the three
+  checks that fail on two printed increases. `test_fy2010_water_fails_three_checks_on_two_cells` and
+  `test_the_bold_lines_of_fy2010_water_are_headings_above_their_rows`. Sections 5.2, 6.1, 11.3, 13,
+  17.1 and 17.4. SUPOP-Q21 is a fact of the old repo and loses its line in `coverage.tsv`.
+- **A statement's schedule names its table** (January 1, 2027, S12-C). The design kept the schedule
+  as evidence and split a report by its titles, and four titles of the held reports name another
+  table (fact 5, SUPOP-Q47). `test_the_schedule_names_the_table_and_the_title_does_not`. The plan
+  gives the revenue table one layout. It has two eras, since FY2010 page 82 prints no "Original" and
+  no "Final" (SUPOP-Q53), and one caption pattern for both forms publishes the caption of every
+  other page without the word. No page of FY2010 prints `Prior Year`, so that caption leaves the design.
+  Sections 5.2 and 6.1.
+- **A revenue row keeps each heading over it** (January 1, 2027, S12-C). Its key had `category`,
+  `department` and `label`. It gains `tax_group`, `tax`, `source_group` and `source`, as the plan
+  asks. `source` is a call of the build, for "Philadelphia Gas Works:" on FY2010 page 22, which
+  stands under "Other Governments:". A name that the registry lacks is BLOCK and not WARN, since
+  the key needs its id. Sections 5.2 and 7.1.
+- **A dash is zero in a money column** (January 1, 2027, S12-C). SUPOP-Q24 said that it has no
+  value, from the old repo and not from a page. On the 14 statements of FY2010, 518 of 520 sums hold
+  exactly, and 168 of those add a dash as zero.
+  `test_a_dash_is_zero_in_a_money_column_and_no_value_in_the_percent`. Section 5.2.
+- **The gate holds a file to the statements its record lists** (January 1, 2027, S12-C). Design
+  section 18.3 gave `ExpectedTables` the instances of the contents page, and the plan names each by
+  its schedule and fund. A `Table` holds no schedule, so `TableEntry.listed_as` takes the table and
+  its cut, whose header prints it. `instances` also lists a statement that a page prints and the
+  contents page leaves out, as in FY2025 (SUPOP-Q50). A table that is the same statement as an
+  earlier one blocks as unlisted. No finding named it before.
+  `test_a_missing_statement_and_an_unlisted_one_block`, `test_a_statement_read_twice_is_listed_once`
+  and `test_no_released_table_is_listed`. Sections 2.2, 3.2, 5.2 and 18.3.
+- **Four acknowledgments cover the twelve failures of FY2010** (January 1, 2027, S12-C, a choice of
+  the run). Each names one cause. Three increases of the General Fund print a dash where their
+  actuals differ, which three totals over them add as zero. Its total of other funds is 86,590,851.15
+  over its parts, and its grand total carries both faults. The fourth is a total of Water that leaves
+  out Witness and Jury Fees, 1,427.00. The first three are `source_arithmetic` and the fourth is
+  `source_omission`. `test_each_old_difference_is_settled` finds the six differences of records 14 to
+  19 of the old repo among them. No design section changes but the count in 5.2.
+- **Three counts of the plan change** (January 1, 2027, S12-C). FY2010 prints 502 valued rows of net
+  revenue, not 503 (fact 17), and 3,002 printed cells, not 3,003 (the table of fact 3). The one more
+  of each is the heading of page 53 with its lone dash (SUPOP-Q56). Of the 14 grand totals, 4 add
+  category totals alone, 3 add category totals and rows, and 7 add rows alone, not 4, 2 and 8 (fact
+  14). `test_every_grand_total_adds_its_category_totals`. No design section changes.
+- **A percent column with no budget to divide by warns** (January 1, 2027, S12-C, decision 73).
+  `check_all_missing` blocked every check whose results on a table all miss an operand. FY2010 page
+  73, the Wage Tax Reduction Fund, prints a dash for every budget and every percent, and that one
+  finding stopped the edition. `Ratio` gains `zero_bases`, the columns that must be zero beside its
+  denominator. The finding is now WARN for a `Ratio` that names some, when each row prints a dash for
+  it and all of those budgets are zero, and BLOCK in every other case. The net revenue names the
+  original and the final budget, and no other check names any, so no released table can take the
+  warning. The dashes of the budgets are zero by the column's rule, so the check looks at the value
+  and not at the kind of cell. Only a heading that prints nothing in the check's columns is passed
+  over, since a budget beside a heading is a budget too.
+  `test_a_ratio_whose_every_row_is_a_dash_over_a_zero_budget_warns` and the four tests after it, and
+  `test_an_original_budget_on_page_73_blocks_though_every_sum_holds`. A gate carries its BLOCK
+  findings alone, so its text does not print the warning.
+  `test_the_percents_with_no_budget_to_divide_by_are_the_ones_listed` names each table that takes it,
+  page 73 alone today. Sections 3, 5.2 and 8.2.

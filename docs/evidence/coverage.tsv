@@ -457,15 +457,15 @@ SUPCAP-Q47	datadesk.core.tables.supp_capital.parse	A comma with no digit beside 
 SUPCAP-Q48	datadesk.core.tables.supp_capital.parse	The sign of each table is declared for the years that print it.
 SUPCAP-Q49	DATA:Acknowledgment	Each is a printed total or balance that its row does not give.
 SUPCAP-Q50	datadesk.core.tables.common.dedupe_overprint	A word printed twice in one place is one word.
-SUPOP-Q01	datadesk.core.tables.supp_common.split_statements	Title is the table identifier.
-SUPOP-Q02	datadesk.core.tables.supp_common.split_statements	Title variants in the regex.
+SUPOP-Q01	datadesk.core.tables.supp_common.split_statements	The schedule names the table, and no title is read (SUPOP-Q47).
+SUPOP-Q02	datadesk.core.tables.supp_common.split_statements	No title is read, so no variant matters.
 SUPOP-Q03	datadesk.core.tables.supp_common.split_statements	Every statement title, its own included, starts a zone, so stacked statements stay apart.
-SUPOP-Q04	datadesk.core.tables.supp_common.split_statements	NOTE: block ends the statement body.
-SUPOP-Q05	datadesk.core.tables.supp_common.split_statements	Encumbrance statements recognised and skipped.
+SUPOP-Q04	datadesk.core.tables.supp_common.statement_body	The body ends at the grand total, and a note under it is furniture.
+SUPOP-Q05	datadesk.core.tables.supp_common.split_statements	A page whose schedule is not one of the table's is in no statement.
 SUPOP-Q06	datadesk.core.tables.supp_common.split_statements	Fund banner read under the city line; summary pages get fund scope "operating".
 SUPOP-Q07	datadesk.core.tables.supp_activity.parse	Single-agency fund seeds the agency slot.
 SUPOP-Q08	datadesk.core.tables.supp_common.split_statements	Both header shapes and "Exhibit" accepted.
-SUPOP-Q09	datadesk.core.tables.supp_common.split_statements	Schedule letters are kept as evidence only, never in keys.
+SUPOP-Q09	datadesk.core.tables.supp_common.split_statements	The schedule names the table and is in no key.
 SUPOP-Q10	checkedtables.grammar.read_grammar	Colon banner and "Subtotal X:" rules.
 SUPOP-Q11	checkedtables.columns.bind_columns	Header words are assigned to lanes, so "Percent of" stays in the header block.
 SUPOP-Q12	checkedtables.lex.lex_cell	percent_sign optional on percent columns; bound by caption, never guessed.
@@ -474,10 +474,9 @@ SUPOP-Q16	checkedtables.grammar.read_grammar	Class 100 detail lines matched by t
 SUPOP-Q17	checkedtables.grammar.read_grammar	An agency banner line with values is an ITEM keyed by the agency.
 SUPOP-Q18	datadesk.core.tables.supp_common.lift_subtotal_labels	Moves the Sub-Total label words onto the values-only line below.
 SUPOP-Q19	checkedtables.text.squash	Squashed matching reads "PublicHealthSub-Total"; lift_subtotal_labels handles the label.
-SUPOP-Q20	checkedtables.grammar.read_grammar	A banner reprinted with the open slot's label continues the slot; one later Sub-Total closes the whole department.
-SUPOP-Q21	datadesk.core.tables.supp_revenues.GRAMMAR_WATER_FY2010	GRAMMAR_WATER_FY2010 adds a Style.BOLD valued opener that owns its department, for FY2010 Water only. On a page without style it blocks with style_unavailable. Above or below its children is not verified.
+SUPOP-Q20	datadesk.core.tables.supp_common.statement_lines	A category that a page prints again opens nothing, and a department that is printed again continues its slot, so one later Sub-Total closes the whole department.
 SUPOP-Q23	checkedtables.checks.coverage.check_coverage	An all-dash Sub-Total with no children gives no instance and no coverage finding, because it holds no Amount; with valued children it is MISSING_TOTAL.
-SUPOP-Q24	checkedtables.checks.engine.run_checks	Dash total with valued parts is MISSING_TOTAL.
+SUPOP-Q24	DATA:DashRule	A dash is ZERO in the money columns and NO_VALUE in the percent. A dashed total over valued rows takes a rule of no value and is MISSING_TOTAL; FY2010's revenue has none.
 SUPOP-Q25	checkedtables.checks.dsl.CheckSet	RowDifference on Increase; failures acknowledged.
 SUPOP-Q26	DATA:Acknowledgment	Pinned in both editions.
 SUPOP-Q27	DATA:Acknowledgment	Pinned.
@@ -489,10 +488,10 @@ SUPOP-Q32	checkedtables.text.normalize_label	U+2010 and spaced hyphens normalise
 SUPOP-Q33	checkedtables.grammar.read_grammar	Grand total rule accepts both forms.
 SUPOP-Q34	DATA:Registry	Fund alias with the misspelling, scoped to the supplemental tables and bound to the editions that print it.
 SUPOP-Q35	checkedtables.pages.slice_body	Footer and repeated header lines dropped by pattern.
-SUPOP-Q36	DATA:MeasureSpec	Prior Year Actual has value_year offset -1.
+SUPOP-Q36	DATA:MeasureSpec	prior_actual has year -1, and `caption_findings` holds the year over it to that.
 SUPOP-Q37	checkedtables.pages.slice_body	Release cites the PDF page; printed folio kept as text.
 SUPOP-Q39	DATA:Registry	Dated names and table-scoped aliases.
-SUPOP-Q40	datadesk.core.tables.supp_common.link_departments	Unknown agencies are WARN with entity_status unknown.
+SUPOP-Q40	datadesk.core.tables.supp_revenues.parse	A name over a revenue row that no entity has is BLOCK unknown_department, since the row's key needs the id. Each name of FY2010 resolves.
 SUPOP-Q44	datadesk.core.tables.supp_common.split_statements	No bridging; stacked pages are zoned by title.
 SUPOP-Q45	datadesk.core.measures.MeasureSpec	Percent of Obligations gets a declared measure or is withheld by DatasetSpec.
 SUPOP-Q46	NOT_HANDLED	Comparison with budget books is budget detail work and stays in gov-budget-data.
@@ -501,6 +500,13 @@ SUPOP-Q48	datadesk.core.tables.supp_common.split_statements	The encumbrance stat
 SUPOP-Q49	datadesk.core.tables.supp_common.split_statements	A page that repeats another is read once. `tests/supp_reports.py` reports it (S12-B).
 SUPOP-Q50	datadesk.core.tables.supp_common.split_statements	The schedule is read from the statement's own page, and this encumbrance statement is not published. `tests/supp_reports.py` reads the split words of the contents page (S12-B).
 SUPOP-Q51	DATA:Registry	The banner names the fund, phl_fund_budget_stabilization, as `tests/supp_reports.py` files it (S12-B).
+SUPOP-Q52	datadesk.core.tables.supp_common.statement_lines	The upper line joins the line below, a WARN joined_label.
+SUPOP-Q53	datadesk.core.tables.supp_revenues.ERAS	An era of its own, chosen by the missing "Original", binds the two budgets in print order.
+SUPOP-Q54	datadesk.core.tables.supp_revenues.GRAMMAR	The taxes and the groups of taxes are two closed lists. A heading in neither reads as a department, and blocks as unknown.
+SUPOP-Q55	datadesk.core.tables.supp_revenues.parse	The row after a total with no label tells whose it is.
+SUPOP-Q56	datadesk.core.tables.supp_common.statement_lines	The dash is left out of the heading, a WARN stray_word.
+SUPOP-Q57	datadesk.core.tables.supp_revenues.COLUMNS	The captions of the budgets and the actuals allow the last word of the caption to their left.
+SUPOP-Q58	DATA:EditionNote	A DROP_LINE note for page 51.
 SUPOP-Q70	datadesk.core.tables.supp_common.split_statements	A statement is found by its own page, never by the contents page. `tests/supp_reports.py` reports the folio (S12-B).
 SUPOP-Q71	datadesk.core.tables.supp_common.split_statements	The schedule is read from the statement's own page, and the banner names the fund. `tests/supp_reports.py` reports each letter that differs (S12-B).
 SUPOP-Q72	datadesk.core.tables.supp_activity.parse	The page is bound by the columns of page 81. `tests/supp_reports.py` files such a page only under its statement's own title and reports it (S12-B).

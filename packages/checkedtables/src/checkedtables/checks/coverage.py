@@ -1,4 +1,4 @@
-"""What the declared checks leave unchecked, as BLOCK findings beside the results.
+"""What the declared checks leave unchecked, as findings beside the results.
 
 A declared check that gives no result would otherwise pass in silence, as a remaining-budget
 check did when its column was not bound (MSCH-Q14), and so would a total whose parts were lost
@@ -22,7 +22,17 @@ from checkedtables.checks.dsl import (
     RowDifference,
     RowSum,
 )
-from checkedtables.checks.engine import FailureKey, Outcome, Result, _names, _scope
+from checkedtables.checks.engine import (
+    CellKind,
+    FailureKey,
+    Outcome,
+    Result,
+    _names,
+    _operand,
+    _resolve,
+    _scope,
+    _select,
+)
 from checkedtables.table import Finding, Row, RowKey, RowKind, Severity, Table, TableId
 
 _FirstCell = tuple[str, TableId, RowKey | None, str | None]
@@ -31,13 +41,20 @@ _FirstCell = tuple[str, TableId, RowKey | None, str | None]
 def check_coverage(
     tables: Sequence[Table], checks: Sequence[CheckSet], results: Sequence[Result]
 ) -> tuple[Finding, ...]:
-    """Return a BLOCK finding for each check or total that the results leave unchecked.
+    """Return a finding for each check or total that the results leave unchecked.
+
+    Each is BLOCK but for the one case of ``check_all_missing`` below.
 
     - ``check_not_evaluated``: a declared check with no result on a table in its scope. A
       `CellsEqual` runs on the tables its cells name, and every other relation on each table
       named as its set is.
     - ``check_all_missing``: every result of a check on one table is MISSING_OPERAND, so
-      evidence that disappears does not pass.
+      evidence that disappears does not pass. It is WARN, whatever the check's severity, for a
+      `Ratio` that names `zero_bases`, all of them columns of the table, when each row it selects
+      prints a dash for the ratio, and its denominator and each of those columns are zero there
+      (decision 73). A heading that prints nothing in the check's columns is passed over. FY2010
+      page 73 of the supplemental report prints a dash for every budget and every percent, so
+      nothing is lost there.
     - ``total_without_parts``: a TOTAL or SUBTOTAL row of any table that holds an `Amount`, has
       no child, and is named as its total by no `ColumnSum` in scope and no `CellsEqual`.
 
@@ -85,10 +102,31 @@ def _unevaluated(
         )
     if all(result.outcome is Outcome.MISSING_OPERAND for result in own):
         message = f"every result of {check.id} misses an operand"
-        return (
-            Finding(Severity.BLOCK, "check_all_missing", subject, message, None, table.doc_sha256),
-        )
+        undivided = isinstance(check, Ratio) and _every_base_is_zero(check, table)
+        severity = Severity.WARN if undivided else Severity.BLOCK
+        return (Finding(severity, "check_all_missing", subject, message, None, table.doc_sha256),)
     return ()
+
+
+def _every_base_is_zero(check: Ratio, table: Table) -> bool:
+    """Return whether each row prints a dash for its ratio over bases that are all zero.
+
+    The bases are the denominator and the `zero_bases`. It is False when the check names no
+    `zero_bases` or the table lacks one. It reads the rows and not the results, since a row whose
+    cells hold no value gives no result and its budget can still be blank.
+    """
+    refs = (check.result, check.numerator, check.denominator, *check.zero_bases)
+    columns = tuple(name for ref in refs if (name := _resolve(ref, table)) is not None)
+    if not check.zero_bases or len(columns) != len(refs):
+        return False
+    for row in _select(check.rows, table):
+        cells = tuple(_operand(table, row, column) for column in columns)
+        if row.kind is RowKind.HEADING and all(each.cell is CellKind.BLANK for each in cells):
+            continue
+        result, _, *bases = cells
+        if result.cell is not CellKind.DASH or any(base.value != 0 for base in bases):
+            return False
+    return True
 
 
 def _first_cell(check_id: str, cell: CellRef) -> _FirstCell:

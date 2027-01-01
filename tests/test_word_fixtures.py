@@ -45,6 +45,7 @@ HELD_PDFS = {
     "wage_residency": "DATADESK_HELD_RESIDENCY_PDFS",
     "rtt": "DATADESK_HELD_RTT_PDFS",
     "wage_industry": "DATADESK_HELD_WAGE_PDFS",
+    "supplemental": "DATADESK_HELD_SUPPLEMENTAL_PDFS",
 }
 # Fact 7 of docs/plans/step-07.md: the P-1 pages of these 20 editions draw their glyphs a quarter
 # turn round, and the reader reads them upright.
@@ -186,6 +187,7 @@ def test_each_word_fixture_is_the_text_render_fixture_writes_of_its_page() -> No
         "wage_residency": 5,
         "rtt": 8,
         "wage_industry": 5 + 2,
+        "supplemental": 11,
     }
     assert sum(map(len, held.values())) == len(list(FIXTURES.glob("*.py")))
     for names in held.values():

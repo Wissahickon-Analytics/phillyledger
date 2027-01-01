@@ -1153,7 +1153,8 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     print one (97-4, pull request 97).
   - `link_departments` raises `KeyError` on the Water grammar of design section 5.2, whose valued
     opener is keyed `("category", "label")`. It matters to the first supplemental-table caller
-    (97-5, pull request 97).
+    (97-5, pull request 97). Closed by S12-C: FY2010 page 77 has no valued opener, so the Water
+    grammar left the design, and `supp_revenues` links each category's names with `link_sections`.
   - Losing the final title silently drops the end of the table. Without the word "History" on
     FY2027 p88, the parse is `Parsed` on pages 81 to 87 with no grand total and no BLOCK. No held
     book does this (97-6, pull request 97).
@@ -1820,3 +1821,7 @@ by its title is in `docs/plan-notes.md`, `docs/progress.md` or `docs/deviations/
     does is not compared. In FY2024 the sum of the obligations fails in that case.
   - `docs/deviations/step-11.md` counts 39 places where tests build a dash. The fix round added one,
     so there are 40.
+- **What S12-C leaves** (January 1, 2027, step 12).
+  - The gate does not hold a Budget in Brief to the statements it is due to print (BIB-Q75). The rule
+    is `ExpectedTables` of design section 18.3. It needs a `listed_as` for `bib_fund_summary` and
+    `bib_revenue_schedule`, and a record for each of the 19 books.

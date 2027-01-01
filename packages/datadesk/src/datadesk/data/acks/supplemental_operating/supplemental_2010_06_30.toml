@@ -1,0 +1,203 @@
+[[acknowledgment]]
+id = "supplemental-fy2010-general-three-increases-printed-as-dashes"
+kind = "source_arithmetic"
+reason = "Three lines under Revenue from Other Governments print a dash as their Increase (Decrease), and their two actuals differ. National URr&S-Response-2010 of Fire, on page 21, prints 20,008.18 for fiscal 2010 and a dash for fiscal 2009. PICA Excess Interest Earnings of the City Treasurer, on page 22, prints 25,000,000.00 and a dash. Adjustments (Note 1), on page 23, prints 746,793.60 and (3,963,562.36), which are 4,710,355.96 apart. Each total over them prints the sum of the increases under it, with the dash as zero. So the increase of the Sub-Total of Fire, (82,771.67), is 20,008.18 under the difference of its own two actuals, that of the Sub-Total of the City Treasurer, (1,699,845.79), is 25,000,000.00 under, and that of Total Revenue from Other Governments on page 23, 53,214,076.62, is 29,730,364.14 under, which is the three amounts together. Two blind reads by gpt-6.3-astra gave each of the 18 numbers and dashes as our words do."
+reviewed_by = "S12-C"
+reviewed_on = 2027-01-01
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "b1fa884e591cd82cb44c1ca01f8d7f7f25133a0bb863f4fe794c32c0315a50e6"
+  check = "increase_is_actual_less_prior"
+  table = "supplemental_revenues|fund=phl_fund_general"
+  row = "category=revenue_from_other_governments|department=phl_dept_fire|label=national urr and s response 2010|source_group=federal"
+  column = "increase"
+  residual = "-20008.18"
+  page = 21
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|department=phl_dept_fire|label=national urr and s response 2010|source_group=federal", "increase", "0"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|department=phl_dept_fire|label=national urr and s response 2010|source_group=federal", "actual", "20008.18"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|department=phl_dept_fire|label=national urr and s response 2010|source_group=federal", "prior_actual", "0"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "b1fa884e591cd82cb44c1ca01f8d7f7f25133a0bb863f4fe794c32c0315a50e6"
+  check = "increase_is_actual_less_prior"
+  table = "supplemental_revenues|fund=phl_fund_general"
+  row = "category=revenue_from_other_governments|department=phl_dept_fire|line=subtotal"
+  column = "increase"
+  residual = "-20008.18"
+  page = 21
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|department=phl_dept_fire|line=subtotal", "increase", "-82771.67"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|department=phl_dept_fire|line=subtotal", "actual", "375077.65"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|department=phl_dept_fire|line=subtotal", "prior_actual", "437841.14"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "b1fa884e591cd82cb44c1ca01f8d7f7f25133a0bb863f4fe794c32c0315a50e6"
+  check = "increase_is_actual_less_prior"
+  table = "supplemental_revenues|fund=phl_fund_general"
+  row = "category=revenue_from_other_governments|department=phl_dept_city_treasurer|label=pica excess interest earnings|source_group=other governments"
+  column = "increase"
+  residual = "-25000000.00"
+  page = 22
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|department=phl_dept_city_treasurer|label=pica excess interest earnings|source_group=other governments", "increase", "0"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|department=phl_dept_city_treasurer|label=pica excess interest earnings|source_group=other governments", "actual", "25000000.00"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|department=phl_dept_city_treasurer|label=pica excess interest earnings|source_group=other governments", "prior_actual", "0"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "b1fa884e591cd82cb44c1ca01f8d7f7f25133a0bb863f4fe794c32c0315a50e6"
+  check = "increase_is_actual_less_prior"
+  table = "supplemental_revenues|fund=phl_fund_general"
+  row = "category=revenue_from_other_governments|department=phl_dept_city_treasurer|line=subtotal"
+  column = "increase"
+  residual = "-25000000.00"
+  page = 22
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|department=phl_dept_city_treasurer|line=subtotal", "increase", "-1699845.79"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|department=phl_dept_city_treasurer|line=subtotal", "actual", "305848433.83"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|department=phl_dept_city_treasurer|line=subtotal", "prior_actual", "282548279.62"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "b1fa884e591cd82cb44c1ca01f8d7f7f25133a0bb863f4fe794c32c0315a50e6"
+  check = "increase_is_actual_less_prior"
+  table = "supplemental_revenues|fund=phl_fund_general"
+  row = "category=revenue_from_other_governments|label=adjustments"
+  column = "increase"
+  residual = "-4710355.96"
+  page = 23
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|label=adjustments", "increase", "0"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|label=adjustments", "actual", "746793.60"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|label=adjustments", "prior_actual", "-3963562.36"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "b1fa884e591cd82cb44c1ca01f8d7f7f25133a0bb863f4fe794c32c0315a50e6"
+  check = "increase_is_actual_less_prior"
+  table = "supplemental_revenues|fund=phl_fund_general"
+  row = "category=revenue_from_other_governments|line=total"
+  column = "increase"
+  residual = "-29730364.14"
+  page = 23
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|line=total", "increase", "53214076.62"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|line=total", "actual", "1076380555.62"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|line=total", "prior_actual", "993436114.86"],
+  ]
+
+[[acknowledgment]]
+id = "supplemental-fy2010-general-other-funds-increase"
+kind = "source_arithmetic"
+reason = "On page 24, Total Revenue from Other Funds prints an increase of (16,802,025.39). The increases of its five funds on pages 23 and 24 add to (103,392,876.54), and its own actuals, 31,945,126.64 and 135,338,003.18, differ by the same. The printed increase is 86,590,851.15 over both. That is the 86,544,851.15 of State Gaming Wage Tax Relief on page 23, whose increase prints (86,544,851.15), plus 46,000.00, which no line of the section prints. Two blind reads by gpt-6.3-astra gave each of the 8 numbers as our words do."
+reviewed_by = "S12-C"
+reviewed_on = 2027-01-01
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "b1fa884e591cd82cb44c1ca01f8d7f7f25133a0bb863f4fe794c32c0315a50e6"
+  check = "increase_is_actual_less_prior"
+  table = "supplemental_revenues|fund=phl_fund_general"
+  row = "category=revenue_from_other_funds|line=total"
+  column = "increase"
+  residual = "86590851.15"
+  page = 24
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_funds|line=total", "increase", "-16802025.39"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_funds|line=total", "actual", "31945126.64"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_funds|line=total", "prior_actual", "135338003.18"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "b1fa884e591cd82cb44c1ca01f8d7f7f25133a0bb863f4fe794c32c0315a50e6"
+  check = "sections_add_up"
+  table = "supplemental_revenues|fund=phl_fund_general"
+  row = "category=revenue_from_other_funds|line=total"
+  column = "increase"
+  residual = "86590851.15"
+  page = 24
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_funds|line=total", "increase", "-16802025.39"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_funds|department=phl_fund_aviation|label=services performed and costs borne by the general fund", "increase", "-33288.00"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_funds|department=phl_fund_grants_revenue|line=subtotal", "increase", "-13815548.61"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_funds|department=phl_fund_other|line=subtotal", "increase", "-219874.53"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_funds|department=phl_fund_wage_tax_reduction|label=state gaming wage tax relief", "increase", "-86544851.15"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_funds|department=phl_fund_water|line=subtotal", "increase", "-2779314.25"],
+  ]
+
+[[acknowledgment]]
+id = "supplemental-fy2010-general-total-net-revenues-increase"
+kind = "source_arithmetic"
+reason = "On page 24, Total Net Revenues prints an increase of 73,304,800.19, the sum of the increases of its four category totals. Its own actuals, 3,654,325,170.39 and 3,637,880,857.21, differ by 16,444,313.18, which is 56,860,487.01 less. Two of the four miss the difference of their own actuals: Total Revenue from Other Funds on page 24 is 86,590,851.15 over and Total Revenue from Other Governments on page 23 is 29,730,364.14 under. The first less the second is the 56,860,487.01. Two blind reads by gpt-6.3-astra gave each of the 3 numbers as our words do."
+reviewed_by = "S12-C"
+reviewed_on = 2027-01-01
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "b1fa884e591cd82cb44c1ca01f8d7f7f25133a0bb863f4fe794c32c0315a50e6"
+  check = "increase_is_actual_less_prior"
+  table = "supplemental_revenues|fund=phl_fund_general"
+  row = "line=total_net_revenue"
+  column = "increase"
+  residual = "56860487.01"
+  page = 24
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_general", "line=total_net_revenue", "increase", "73304800.19"],
+    ["supplemental_revenues|fund=phl_fund_general", "line=total_net_revenue", "actual", "3654325170.39"],
+    ["supplemental_revenues|fund=phl_fund_general", "line=total_net_revenue", "prior_actual", "3637880857.21"],
+  ]
+
+[[acknowledgment]]
+id = "supplemental-fy2010-water-witness-and-jury-fees"
+kind = "source_omission"
+reason = "On page 77, Total Locally Generated Non-Tax Revenue prints an increase of 31,838,826.21. The seven lines and sub-totals under it add to 31,840,253.21, and its own actuals, 516,378,370.55 and 484,538,117.34, differ by the same. The printed increase is 1,427.00 under both. Witness and Jury Fees prints an increase of 1,427.00, and the other six add to the printed 31,838,826.21, so the total leaves that line out. Total Net Revenues prints 3,266,306.10, the sum of the increases of its three category totals, and its own actuals, 546,743,438.11 and 543,475,705.01, differ by 3,267,733.10, which is 1,427.00 more. Two blind reads by gpt-6.3-astra gave each of the 13 numbers as our words do."
+reviewed_by = "S12-C"
+reviewed_on = 2027-01-01
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "b1fa884e591cd82cb44c1ca01f8d7f7f25133a0bb863f4fe794c32c0315a50e6"
+  check = "increase_is_actual_less_prior"
+  table = "supplemental_revenues|fund=phl_fund_water"
+  row = "category=locally_generated_non_tax|line=total"
+  column = "increase"
+  residual = "-1427.00"
+  page = 77
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|line=total", "increase", "31838826.21"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|line=total", "actual", "516378370.55"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|line=total", "prior_actual", "484538117.34"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "b1fa884e591cd82cb44c1ca01f8d7f7f25133a0bb863f4fe794c32c0315a50e6"
+  check = "sections_add_up"
+  table = "supplemental_revenues|fund=phl_fund_water"
+  row = "category=locally_generated_non_tax|line=total"
+  column = "increase"
+  residual = "-1427.00"
+  page = 77
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|line=total", "increase", "31838826.21"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|department=phl_dept_city_treasurer|label=interest and earnings income", "increase", "-9223220.48"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|department=phl_dept_fleet_management|label=sale of vehicles and equipment", "increase", "20407.84"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|department=phl_dept_licenses_and_inspections|label=miscellaneous charges", "increase", "429.06"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|department=phl_dept_office_of_innovation_and_technology|label=witness and jury fees", "increase", "1427.00"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|department=phl_dept_procurement|label=sale of vehicles and equipment", "increase", "-36247.39"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|department=phl_dept_revenue|line=subtotal", "increase", "35798901.55"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|department=phl_dept_water|line=subtotal", "increase", "5278555.63"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "b1fa884e591cd82cb44c1ca01f8d7f7f25133a0bb863f4fe794c32c0315a50e6"
+  check = "increase_is_actual_less_prior"
+  table = "supplemental_revenues|fund=phl_fund_water"
+  row = "line=total_net_revenue"
+  column = "increase"
+  residual = "-1427.00"
+  page = 77
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_water", "line=total_net_revenue", "increase", "3266306.10"],
+    ["supplemental_revenues|fund=phl_fund_water", "line=total_net_revenue", "actual", "546743438.11"],
+    ["supplemental_revenues|fund=phl_fund_water", "line=total_net_revenue", "prior_actual", "543475705.01"],
+  ]

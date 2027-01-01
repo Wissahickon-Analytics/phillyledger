@@ -309,6 +309,13 @@ names = [{ value = "Office of Public Safety" }]
 id = "phl_dept_office_of_sustainability"
 names = [{ value = "Office of Sustainability" }]
 
+# Page 20 of the supplemental report of FY2010 prints it last among the General Fund's own revenue,
+# over one line of no department, budgeted at (12,500,000.00).
+[[department]]
+id = "phl_dept_other_departments"
+names = [{ value = "Other Departments", tables = ["supplemental_revenues"] }]
+residual = "yes"
+
 [[department]]
 id = "phl_dept_parks_and_recreation"
 names = [{ value = "Parks and Recreation" }]

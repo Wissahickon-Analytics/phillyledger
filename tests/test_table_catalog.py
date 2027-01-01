@@ -115,6 +115,7 @@ def table_of(table: TableEntry, version: DocumentVersion) -> TableId:
         "birt_sector": (("tax_year", year),),
         "sales_sector": (("fiscal_year", year),),
         "wage_industry": (("window", "month"),),
+        "supplemental_revenues": (("fund", "phl_fund_general"),),
     }
     return TableId(table.name, instances.get(table.name, ()))
 
@@ -459,6 +460,7 @@ def test_every_table_of_the_catalog_keeps_the_catalog_rules() -> None:
         "rtt_fiscal_year",
         "rtt_calendar_year",
         "wage_industry",
+        "supplemental_revenues",
     ]
     for table in TABLES:
         assert catalog_problems(table, fund_ids()) == [], table.name
@@ -519,6 +521,8 @@ def test_two_columns_of_one_table_never_share_a_description() -> None:
         ("rtt_fiscal_year", "fiscal_year"),
         ("rtt_calendar_year", "calendar_year"),
         ("wage_industry", "nine"),
+        ("supplemental_revenues", "net_revenue"),
+        ("supplemental_revenues", "net_revenue_unnamed_budgets"),
     }
 
 

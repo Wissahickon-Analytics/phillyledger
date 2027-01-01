@@ -388,10 +388,13 @@ def test_two_headings_that_resolve_to_one_id_are_a_duplicate_row() -> None:
 # The owner of two sources on page 26 of the FY2027 book, which no obligation history names
 # (docs/evidence/labeled/bib_revenue_schedule_owners.tsv).
 STATE_AUTHORITY = "phl_pennsylvania_intergovernmental_cooperation_authority"
+# The heading over one source of no department on page 20 of the supplemental report of FY2010.
+OTHER_DEPARTMENTS = "phl_dept_other_departments"
+IN_NO_HISTORY = {STATE_AUTHORITY, OTHER_DEPARTMENTS}
 
 
 def test_a_department_with_no_parent_is_one_of_table_p_1_or_is_listed() -> None:
-    listed_ids = {row["entity"] for row in listed()} | {STATE_AUTHORITY}
+    listed_ids = {row["entity"] for row in listed()} | IN_NO_HISTORY
     assert unlisted_departments(registry(), table_p1_entities(), listed_ids) == []
     headings = {
         (year, row.page, row.label.norm): row.entity
@@ -423,7 +426,7 @@ def test_a_department_under_a_second_id_is_named() -> None:
     second = "phl_dept_board_of_ethics_office"
     alone = Entity(second, EntityKind.DEPARTMENT, (Dated("Board of Ethics", None, None),))
     plant = replace(registry(), entities=(*registry().entities, alone))
-    listed_ids = {row["entity"] for row in listed()} | {STATE_AUTHORITY}
+    listed_ids = {row["entity"] for row in listed()} | IN_NO_HISTORY
     assert unlisted_departments(plant, table_p1_entities(), listed_ids) == [second]
     block = replace(alone, parents=(Dated("phl_dept_aviation", None, None),))
     plant = replace(registry(), entities=(*registry().entities, block))

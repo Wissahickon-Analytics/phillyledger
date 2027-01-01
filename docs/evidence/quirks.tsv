@@ -603,10 +603,10 @@ SUPOP-Q17	inherent	A small agency prints one amount row with no classes.
 SUPOP-Q18	inherent	Revenue Sub-Total label sits on the last item's baseline; its amounts print a line below.
 SUPOP-Q19	unsure	Text layer drops spaces ("PublicHealthSub-Total").
 SUPOP-Q20	inherent	Parent banners repeat on continuation pages; a later Sub-Total closes the whole parent.
-SUPOP-Q21	inherent	Some hierarchy is shown only by bold type (FY10 Water).
+SUPOP-Q21	artifact	The old repo held that bold type alone shows some hierarchy of FY2010 Water; the bold lines of page 77 are its banner and its three category headings, which hold no value and stand above their rows.
 SUPOP-Q22	artifact	Two value-less banners in a row (category then department) between money rows.
 SUPOP-Q23	inherent	An all-dash department Sub-Total sits under live rows of the previous section.
-SUPOP-Q24	inherent	Dash means no value; dash on a total with valued contributors is a source fault.
+SUPOP-Q24	inherent	A dash is zero in a money column, where the printed sums add up with it, and no value in a percent column; dash on a total with valued contributors is a source fault.
 SUPOP-Q25	inherent	Increase (Decrease) is unnumbered and derived; the source breaks it 20 times.
 SUPOP-Q26	inherent	FY23 and FY24 Grants print 6,895,171.96 prior actual on two departments.
 SUPOP-Q27	inherent	FY20 Total Special Revenue Funds omits Grants Revenue's original appropriation only.
@@ -634,6 +634,13 @@ SUPOP-Q48	inherent	FY2015 prints the Special Gasoline Tax encumbrances twice, as
 SUPOP-Q49	inherent	FY2015 page 82 is page 81 again, every word but the folio
 SUPOP-Q50	inherent	The contents page of FY2025 leaves out Schedule I-O-4, which page 81 prints, and splits a word, two schedules and a folio ("Approp riation", "I -N- 3", "6 9")
 SUPOP-Q51	inherent	Schedule I-D-6 is of the "General Fund - Budget Stabilization Reserve Fund", and the contents list it under General Fund (page 33 of FY2020 and FY2023 to FY2025)
+SUPOP-Q52	inherent	A label can wrap onto the valued line below, with no mark (FY2010 pages 20, 23, 24, 62, 77 and 85). Its upper line stands right of the heading over it, and a heading with no colon stands at that heading's edge (pages 20, 51 and 53).
+SUPOP-Q53	inherent	FY2010 page 82 prints neither "Original" nor "Final" over its two budgets.
+SUPOP-Q54	inherent	FY2010 page 16 prints "Other Taxes:", a group of taxes, at the edge of "Net Profits Tax:", a tax of the group above, so the indent does not tell a tax from a group.
+SUPOP-Q55	inherent	FY2010 prints three totals with no label: two of a category on page 62 and one of a department, Records, on page 69.
+SUPOP-Q56	inherent	FY2010 page 53 prints a lone dash under the increase beside "Mayor's Office- Mural Arts", a heading.
+SUPOP-Q57	inherent	A caption can reach past the right edge of the values under it, and so into the lane of the next column: "Estimate" on FY2010 page 73 and "Collected" on page 35.
+SUPOP-Q58	inherent	The text layer of FY2010 page 51 holds a line that the page does not show, "type orig final thisyr per 45,618.00 dif".
 SUPOP-Q70	inherent	The contents page of FY2006 gives Schedule I-M-3 folio 53, the page of the City's seal; the statement starts on folio 54
 SUPOP-Q71	inherent	The contents page of FY2013 letters Water, Water Residual and Aviation I-O, I-P and I-Q, and their pages print I-N, I-O and I-P
 SUPOP-Q72	inherent	FY2019 page 82 goes on with Schedule I-O-3 under its title and prints no column captions

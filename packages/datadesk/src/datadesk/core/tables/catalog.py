@@ -10,6 +10,7 @@ from dataclasses import dataclass
 
 from checkedtables.checks.dsl import CheckSet
 from checkedtables.columns import Era
+from checkedtables.pipeline import CutPages
 from checkedtables.table import Table, TableId
 from checkedtables.words import Document
 from datadesk.core.context import ParseContext, ParseResult
@@ -29,6 +30,8 @@ from datadesk.core.tables import (
     qcmr_positions,
     rtt,
     sales,
+    supp_common,
+    supp_revenues,
     wage_industry,
     wage_residency,
 )
@@ -71,6 +74,10 @@ class TableEntry:
         Names the table's lines across editions, for a table whose own id differs from one
         edition to the next, such as one whose instance is its year. None where the id itself
         names them.
+    listed_as : Callable[[Table, CutPages], str] or None
+        Names a parsed table, from it and its cut, as an `ExpectedTables` record lists it. Each
+        parsed table must then be one that a record of its file lists, and each listed one parsed.
+        None for a table that no record lists.
     """
 
     name: str
@@ -84,6 +91,7 @@ class TableEntry:
     pinned_floor: float | None = None
     printed_on: Callable[[Document], frozenset[int]] | None = None
     series_id: Callable[[TableId], TableId] | None = None
+    listed_as: Callable[[Table, CutPages], str] | None = None
 
 
 def _across_years(table: TableId) -> TableId:
@@ -285,6 +293,16 @@ TABLES: tuple[TableEntry, ...] = (
         wage_industry.checks_for,
         wage_industry.ERAS,
         wage_industry.measures,
+    ),
+    TableEntry(
+        supp_revenues.TABLE,
+        "supplemental_operating",
+        "supplemental",
+        supp_revenues.parse,
+        supp_revenues.checks_for,
+        supp_revenues.ERAS,
+        supp_revenues.measures,
+        listed_as=supp_common.listed_as,
     ),
 )
 

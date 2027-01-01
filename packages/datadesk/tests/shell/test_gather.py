@@ -100,6 +100,7 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
             "wage_residency_detail",
             *(rtt.table_name(era.name) for era in rtt.ERAS),
             "wage_industry",
+            "supplemental_revenues",
         }
     )
     assert repo.records == load_records(texts(RECORDS_PATH), repo.index, tables)
@@ -109,6 +110,7 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
         "collections": 7,
         "wage": 6,
         "rtt": 42,
+        "supplemental": 1,
     }
     assert (ACKS_FILE, text(ACKS_FILE)) in texts(ACKS_PATH)
     assert repo.acks == load_acks(texts(ACKS_PATH), repo.index)
@@ -283,6 +285,7 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
         ("rtt", "rtt_2022_12_31"),
         ("rtt", "rtt_2023_03_31"),
         ("rtt", "rtt_2025_03_31"),
+        ("supplemental_operating", "supplemental_2010_06_30"),
         ("wage_industry", "wage_industry_2022_03_31"),
         ("wage_residency", "wage_residency_2020_12_31"),
         ("wage_residency", "wage_residency_2021_12_31"),

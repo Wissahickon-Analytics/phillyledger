@@ -1,0 +1,7 @@
+record	edition	page	table	row	column	residual	outcome	check	acknowledgment
+14	supplemental:2010-06-30:none	24	supplemental_revenues|fund=phl_fund_general	category=revenue_from_other_funds|line=total	increase	86590851.15	acknowledged	increase_is_actual_less_prior	supplemental-fy2010-general-other-funds-increase
+15	supplemental:2010-06-30:none	77	supplemental_revenues|fund=phl_fund_water	category=locally_generated_non_tax|line=total	increase	-1427.00	acknowledged	increase_is_actual_less_prior	supplemental-fy2010-water-witness-and-jury-fees
+16	supplemental:2010-06-30:none	21	supplemental_revenues|fund=phl_fund_general	category=revenue_from_other_governments|department=phl_dept_fire|line=subtotal	increase	-20008.18	acknowledged	increase_is_actual_less_prior	supplemental-fy2010-general-three-increases-printed-as-dashes
+17	supplemental:2010-06-30:none	22	supplemental_revenues|fund=phl_fund_general	category=revenue_from_other_governments|department=phl_dept_city_treasurer|line=subtotal	increase	-25000000.00	acknowledged	increase_is_actual_less_prior	supplemental-fy2010-general-three-increases-printed-as-dashes
+18	supplemental:2010-06-30:none	24	supplemental_revenues|fund=phl_fund_general	line=total_net_revenue	increase	56860487.01	acknowledged	increase_is_actual_less_prior	supplemental-fy2010-general-total-net-revenues-increase
+19	supplemental:2010-06-30:none	77	supplemental_revenues|fund=phl_fund_water	line=total_net_revenue	increase	-1427.00	acknowledged	increase_is_actual_less_prior	supplemental-fy2010-water-witness-and-jury-fees

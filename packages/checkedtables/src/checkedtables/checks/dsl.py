@@ -418,6 +418,10 @@ class Ratio:
         The rows it holds in.
     severity : Severity
         Whether a failure blocks the gate.
+    zero_bases : tuple[ColumnRef, ...]
+        The columns that must be zero, beside the denominator, for `check_coverage` to warn of a
+        table whose every result is a dash, such as the original budget beside the final one. With
+        none, the default, such a table always blocks.
     """
 
     id: str
@@ -427,6 +431,7 @@ class Ratio:
     scale: Decimal = Decimal(100)
     rows: RowSel = AllRows()
     severity: Severity = Severity.BLOCK
+    zero_bases: tuple[ColumnRef, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

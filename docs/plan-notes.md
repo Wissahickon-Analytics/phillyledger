@@ -672,8 +672,8 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   natural source.
 - **What step 11 leaves** (December 31, 2026, S11-B. Updated January 1, 2027, S11-D).
   - No rule yet holds a book to the statements it is due to print. FY2009 has no schedule IF-1
-    (BIB-Q75), and only a test reads `pages.tsv`, which lists each statement. The `ExpectedTables`
-    records of design section 18.3 would be the rule. They wait for the step 12 plan, whose
-    supplemental reports are the first open family (call 9 of `docs/plans/step-11.md`).
+    (BIB-Q75), and only a test reads `pages.tsv`, which lists each statement. Step 12 (S12-C) built
+    the rule, the `ExpectedTables` records of design section 18.3, for the supplemental reports. The
+    Budget in Brief takes it with a `listed_as` and a record for each book (`docs/followups.md`).
   - For the step 13 plan: when a line splits, its old key and its new ones are all canonical for the
     year between (`docs/followups.md`, "What the pull requests of step 11 leave").
