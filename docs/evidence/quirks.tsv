@@ -546,7 +546,7 @@ SUPCAP-Q10	unsure	Older reports stack several statements on one page
 SUPCAP-Q11	inherent	Two header layouts: caps with units and schedule on one line, then title case with units beside the period
 SUPCAP-Q12	inherent	Capital statements print a fund banner: "Capital Projects Funds", "Capital Improvement Fund(s)" or the Industrial and Commercial Development Fund
 SUPCAP-Q13	unsure	Capital summary pages lose or lack unit context; table published unitless
-SUPCAP-Q14	inherent	Activity gains a leading numeric column in a later era
+SUPCAP-Q14	inherent	Activity has a leading numeric column, the project number, in FY2011 to FY2016 alone
 SUPCAP-Q15	artifact	Roles mapped from the right edge, leading columns left unknown
 SUPCAP-Q16	artifact	Sparse page detects one fewer column; fragments re-binned onto densest page
 SUPCAP-Q17	artifact	Two value-less banners (agency, category) sit between money rows
@@ -561,7 +561,7 @@ SUPCAP-Q25	inherent	Project label form changes: name with "-FY2001" suffix, then
 SUPCAP-Q26	unsure	Same project in several fiscal-year rows; sums can coincide
 SUPCAP-Q27	inherent	Project year in a label is not the report year
 SUPCAP-Q28	inherent	Dash means blank, not zero
-SUPCAP-Q29	inherent	Summary subtotal excludes the reporting-year row
+SUPCAP-Q29	inherent	Summary subtotal excludes the reporting-year row in FY2006, FY2016 and FY2020 to FY2024
 SUPCAP-Q30	inherent	Reporting year read from a header date "6-30-21"
 SUPCAP-Q31	inherent	Budget year prints as both label and numeric cell
 SUPCAP-Q32	unsure	Summary subtotal may carry no printed label; old code synthesizes "Subtotal <section>"
@@ -578,6 +578,11 @@ SUPCAP-Q42	inherent	Report also holds three statement types never published: enc
 SUPCAP-Q43	inherent	Text layer present (geometric backend) in every cited edition; no Textract or LLM config
 SUPCAP-Q44	inherent	The activity title of FY2022, pages 88 to 98, says 2021 over "JUNE 30, 2022"
 SUPCAP-Q45	inherent	The cover prints "Fiscal Year Ended June 30, <YYYY>", and its words split the year in FY2015 and FY2021 to FY2025 ("201 5", "20 21")
+SUPCAP-Q46	inherent	The captions or the title of a capital statement can name the year before (FY2007 page 103, FY2012 page 95, FY2016 page 110)
+SUPCAP-Q47	inherent	FY2014 page 93 prints two stray commas after each value of the subtotal line, and one subtotal of prior years' activity a stray dash in each report of FY2007 to FY2012
+SUPCAP-Q48	inherent	The merged column of prior years' activity is subtracted to FY2014 and in FY2019, and added in FY2015 to FY2018 and from FY2020
+SUPCAP-Q49	inherent	Totals of prior years' activity print an ending balance that their own row does not give, seven in FY2017 and ten in FY2018, and two project rows of FY2018 page 94 print a dash for it
+SUPCAP-Q50	inherent	FY2014 pages 103 and 109 each print one row twice in the same place
 SUPOP-Q01	inherent	No form code; the printed statement title is the only table identifier. Case varies (caps in FY05).
 SUPOP-Q02	inherent	Title variants: "Net Revenue" or "Net Revenues"; "Current Year" inserted in the summary activity title.
 SUPOP-Q03	inherent	Older editions stack several statements on one page.
@@ -624,11 +629,22 @@ SUPOP-Q43	artifact	A comment about the region bridge sits inside an ack, 50 line
 SUPOP-Q44	unsure	The bridge option is documented as unsafe for stacked tables, yet this family stacks older pages.
 SUPOP-Q45	unsure	Percent of Obligations is mapped to `unknown` and not a published measure.
 SUPOP-Q46	inherent	FY2020 cells differ from the FY2021 book (Water class 800, 74m against 69m).
-SUPOP-Q47	inherent	The printed title can name another table than the schedule under it (FY2003 pages 13 to 21 and 52, FY2004 page 53, FY2005 page 51); the contents page and the columns agree with the schedule
+SUPOP-Q47	inherent	The printed title can name another table than the schedule under it (FY2003 pages 13 to 21 and 52, FY2004 page 53, FY2005 page 51, FY2006 page 53, FY2011 page 41, FY2012 page 42, FY2013 page 42); the contents page and the columns agree with the schedule
 SUPOP-Q48	inherent	FY2015 prints the Special Gasoline Tax encumbrances twice, as Schedule I-E-4 on page 36 and I-F-4 on page 40, and the County Liquid Fuels ones on no page
 SUPOP-Q49	inherent	FY2015 page 82 is page 81 again, every word but the folio
 SUPOP-Q50	inherent	The contents page of FY2025 leaves out Schedule I-O-4, which page 81 prints, and splits a word, two schedules and a folio ("Approp riation", "I -N- 3", "6 9")
 SUPOP-Q51	inherent	Schedule I-D-6 is of the "General Fund - Budget Stabilization Reserve Fund", and the contents list it under General Fund (page 33 of FY2020 and FY2023 to FY2025)
+SUPOP-Q70	inherent	The contents page of FY2006 gives Schedule I-M-3 folio 53, the page of the City's seal; the statement starts on folio 54
+SUPOP-Q71	inherent	The contents page of FY2013 letters Water, Water Residual and Aviation I-O, I-P and I-Q, and their pages print I-N, I-O and I-P
+SUPOP-Q72	inherent	FY2019 page 82 goes on with Schedule I-O-3 under its title and prints no column captions
+SUPOP-Q73	inherent	A revenue caption can name a wrong year or none: FY2007 page 52 and FY2014 page 47
+SUPOP-Q74	inherent	The revenue captions of the Water Residual fund leave out "Original" and "Final" (FY2008 page 76, FY2009 page 84, FY2010 page 82)
+SUPOP-Q75	inherent	The Grants agency statement of FY2018, pages 53 to 56, prints no Expenditures column
+SUPOP-Q76	inherent	Stray marks stand between the columns of an activity row: a dash after each amount and a label "x" (Philadelphia Prisons, FY2013 page 58, FY2016 page 55, FY2017 page 55), and one dash on FY2008 page 29, FY2009 page 31 and FY2012 page 57
+SUPOP-Q77	inherent	U+2010 that touches a number is its minus in eleven value cells of FY2016 to FY2019 and FY2021, four of them amounts
+SUPOP-Q78	inherent	The captions or the period line of an activity statement can name the year before (FY2004 pages 22 to 31, FY2013 pages 36, 84 and 85, FY2015 page 88, FY2019 pages 34 and 35, FY2021 page 52)
+SUPOP-Q79	inherent	FY2018 page 43 prints the encumbrances, 76,469,380.68, as both appropriations of HealthChoices class 200; page 42 prints 1,298,400,000.00
+SUPOP-Q80	inherent	FY2020 page 12 splits one amount into two words, "1 ,737,957,000.00"
 VAL-Q01	artifact	Word source per edition chosen by arithmetic rank, stored outside git
 VAL-Q02	inherent	QCMR cash FY07 Q4: Textract digits wrong and tie better; text layer right
 VAL-Q03	inherent	School 2016-04, 2016-11: overprinted text layer loses amounts, reads 77,500,000
