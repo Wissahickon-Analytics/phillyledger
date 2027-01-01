@@ -278,10 +278,12 @@ def test_each_unnamed_total_is_its_departments_or_its_categorys() -> None:
 
 
 def warnings(*numbers: int) -> list[tuple[int | None, str, str]]:
+    """Return what warns on pages of a statement that do not hold its grand total."""
     result = parsed(*map(page, numbers)).result
     assert isinstance(result, Parsed), result
-    assert {each.severity for each in result.findings} == {Severity.WARN}
-    return [(each.page, each.code, each.message) for each in result.findings]
+    warned = [each for each in result.findings if each.severity is Severity.WARN]
+    assert [each.code for each in result.findings if each not in warned] == ["no_grand_total"]
+    return [(each.page, each.code, each.message) for each in warned]
 
 
 def test_a_category_printed_again_opens_nothing_on_the_pages_of_the_grants_fund() -> None:

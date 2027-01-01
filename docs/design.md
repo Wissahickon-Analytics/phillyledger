@@ -5682,7 +5682,9 @@ def checks_for(era: str, period: Period) -> CheckSet: ...
     # percent_collected: Ratio at WARN, never checked before (SUPOP section 6). Its zero_bases are
     # the original and the final budget (decision 73)
 def parse(doc: Document, ctx: ParseContext) -> ParseResult: ...
-    # one table for each statement, and Failed when one of them cannot be read
+    # one table for each statement, and Failed when one of them cannot be read. A statement that
+    # prints no grand total is BLOCK no_grand_total, since a page whose schedule is not read is in no
+    # statement (S12-D)
 ```
 
 The family helper does the work that is the same for the six operating tables:

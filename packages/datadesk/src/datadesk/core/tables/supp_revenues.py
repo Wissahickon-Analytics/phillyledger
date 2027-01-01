@@ -416,6 +416,9 @@ def _read(statement: Statement) -> Parsed | Failed:
     )
     if built.table is None:
         return Failed(findings)
+    if built.table.row(TOTAL) is None:
+        message = "no page of the statement prints its grand total"
+        findings += (statement.finding("no_grand_total", message, statement.pages[-1].number),)
     return Parsed((built.table,), (cut,), findings, built.used)
 
 

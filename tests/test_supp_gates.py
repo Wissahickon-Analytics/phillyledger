@@ -9,6 +9,7 @@ from tests.test_bib_fund_summary import text, word_changed
 
 from checkedtables.cells import Dash
 from checkedtables.checks.acks import Gate
+from checkedtables.lines import page_lines
 from checkedtables.table import Severity
 from checkedtables.words import Page
 from datadesk.core.checks import run
@@ -19,6 +20,7 @@ from datadesk.core.tables.catalog import TABLES, TableEntry, entry
 from datadesk.core.tables.supp_common import listed_as
 
 WATER, RESIDUAL = "I-O-1 phl_fund_water", "I-P-1 phl_fund_residual"
+GRANTS = "I-I-1 phl_fund_grants_revenue"
 WAGE_TAX_REDUCTION = "I-M-1 phl_fund_wage_tax_reduction"
 ID = "statements"
 
@@ -122,6 +124,10 @@ def missing(statement: str) -> tuple[str, str, None]:
     return "statement_missing", f"b1fa884e:{REVENUES}:{statement}", None
 
 
+def no_total(schedule: str, number: int) -> tuple[str, str, int]:
+    return "no_grand_total", f"b1fa884e:{REVENUES}:{schedule}", number
+
+
 @pytest.mark.parametrize(
     ("record", "schedule", "expected"),
     [
@@ -170,7 +176,31 @@ def test_a_missing_statement_and_an_unlisted_one_block(
 
 def test_a_statement_read_twice_is_listed_once() -> None:
     general = "I-D-2 phl_fund_general"
-    assert held_to(listing(general), page(16), page(22)) == [unlisted(general, 22)]
+    assert held_to(listing(general), page(16), page(22)) == [
+        no_total("I-D-2", 16),
+        no_total("I-D-2", 22),
+        unlisted(general, 22),
+    ]
+
+
+def without_line(of: Page, start: str) -> Page:
+    (line,) = (line for line in page_lines(of).lines if line.text.startswith(start))
+    return replace(of, words=tuple(word for word in of.words if word not in line.words))
+
+
+def test_a_statement_that_prints_no_grand_total_blocks() -> None:
+    assert held_to(listing(WATER), page(77)) == []
+    unended = without_line(page(77), "Total Net Revenues")
+    assert held_to(listing(WATER), unended) == [no_total("I-O-1", 77)]
+
+
+def test_a_page_whose_schedule_is_not_read_splits_its_statement_and_blocks() -> None:
+    pages = [page(51), word_changed(page(52), "Schedule", "Schedu1e"), page(53)]
+    assert held_to(listing(GRANTS), *pages) == [
+        no_total("I-I-1", 51),
+        no_total("I-I-1", 53),
+        unlisted(GRANTS, 53),
+    ]
 
 
 @pytest.mark.enable_socket
