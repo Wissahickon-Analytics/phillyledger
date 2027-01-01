@@ -15,7 +15,7 @@ from typing import Any, Never
 from checkedtables.kinds import SourceKind
 from checkedtables.refs import Box, Sha256, WordRef
 from checkedtables.words import Document, Page, Word, WordSource
-from datadesk.core.records import EditionRecords, Turn, ocr_source
+from datadesk.core.records import EditionRecords, Renderer, TablePages, Turn, ocr_source
 
 OCR_DPI = 300
 OCR_CONFIG = f"textract:AnalyzeDocument;FeatureTypes=TABLES;image=png;dpi={OCR_DPI}"
@@ -53,7 +53,9 @@ class OcrPage:
     turn : Turn
         The clockwise turn from the page as drawn with its ``/Rotate`` to the page upright.
     config : str
-        What Textract is asked and how the page is drawn for it, such as `OCR_CONFIG`.
+        What Textract is asked and how the page is drawn for it. `OCR_CONFIG` is the one call
+        this repo makes. A page whose saved response is imported adds its `Renderer`, as
+        ``;render=pymupdf``, so its envelope is never taken for the answer to that call.
     """
 
     doc_sha256: Sha256
@@ -87,11 +89,17 @@ def ocr_pages(records: EditionRecords) -> tuple[OcrPage, ...]:
     if ocr_source(records) is None:
         return ()
     pages = {
-        OcrPage(record.doc_sha256, number, record.turn_of(number), OCR_CONFIG)
+        OcrPage(record.doc_sha256, number, record.turn_of(number), _config(record))
         for record in records.table_pages
-        for number in range(record.first, record.last + 1)
+        for number in record.numbers
     }
-    return tuple(sorted(pages, key=lambda page: (page.number, page.turn)))
+    return tuple(sorted(pages, key=lambda page: (page.number, page.turn, page.config)))
+
+
+def _config(record: TablePages) -> str:
+    if record.render is Renderer.PDFIUM:
+        return OCR_CONFIG
+    return f"{OCR_CONFIG};render={record.render}"
 
 
 def ocr_envelope(

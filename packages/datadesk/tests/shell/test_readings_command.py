@@ -144,6 +144,22 @@ def test_the_sheets_draw_a_page_in_the_turn_of_its_own(tmp_path: Path) -> None:
     }
 
 
+def test_a_page_between_the_runs_of_a_table_is_drawn_in_the_turn_of_its_own_record(
+    tmp_path: Path,
+) -> None:
+    root = scan_checkout(tmp_path / "checkout")
+    path = root / RECORDS_PATH / "qcmr" / "qcmr_2007_12_31.toml"
+    around = (
+        f'[[table_pages]]\nid = "around"\ndoc_sha256 = "{SCAN}"\ntable = "qcmr_obligations"\n'
+        'first = 38\nlast = 41\npages = [38, 41]\nturn = 0\nreason = "scan"\n\n'
+    )
+    path.write_text(around + path.read_text(encoding="utf-8"), encoding="utf-8")
+    reader = DrawingReader()
+    readings_command(store(), reader, root, folder=tmp_path / "sheets")
+    drawn = {(page, turn) for page, _, turn in reader.calls if page in (39, 40)}
+    assert drawn == {(39, Turn.QUARTER), (40, Turn.QUARTER)}
+
+
 def test_a_reading_crop_is_its_box_and_the_pad_at_200_dpi() -> None:
     page = BytesIO()
     Image.new("RGB", (1700, 2200), "white").save(page, "PNG")

@@ -1,13 +1,13 @@
 """Build a table from its cut pages and matched rows, lexing each cell and applying its records."""
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import assert_never
 
 from checkedtables.cells import Amount, Blank, Cell, Dash, NotApplicable, Text, Unreadable
 from checkedtables.columns import ColumnSpec
 from checkedtables.kinds import SourceKind, ValueKind
-from checkedtables.lex import _read_number, lex_cell
+from checkedtables.lex import _DASHES, _read_number, lex_cell
 from checkedtables.pipeline import CutPage, CutPages
 from checkedtables.records import (
     CellReading,
@@ -19,7 +19,7 @@ from checkedtables.records import (
     UntestedReading,
     _finding,
     apply_reading,
-    floored,
+    left_by_floor,
     reading_for,
 )
 from checkedtables.refs import Sha256
@@ -69,10 +69,11 @@ def assemble(
     two number words, is refused first (design section 16.2), and so is a correction or an
     untested reading that prints other decimals than its column declares, when the column
     declares them (section 16.4). A cell that no reading accepts is
-    as `floored` leaves it: one that reads as an `Amount`, a `Dash` or a `NotApplicable` and
+    as `left_by_floor` leaves it: one that reads as an `Amount`, a `Dash` or a `NotApplicable` and
     holds an OCR word under the records' floor is `Unreadable` with "low_confidence", whether
     no reading covers it or its reading is refused or stale (design section 8.3, F027, F028),
-    unless it is a number that the records' pinned floor keeps for a check (decision 46).
+    unless it is a number that the records' pinned floor keeps for a check (decision 46) or a dash
+    whose word its column lists (decision 71).
 
     Parameters
     ----------
@@ -187,19 +188,25 @@ def _read(
     A record that is refused or stale leaves the cell as the floor leaves it, so an OCR word
     under the floor never reads as a number without a record that applies (F028).
     """
-    floor, pinned_floor = records.confidence_floor, records.pinned_floor
+    unread = left_by_floor(cell, words, spec, records)
     match found:
         case None:
-            return _Step(floored(cell, words, floor, pinned_floor))
+            return _Step(unread)
         case Finding():
-            return _Step(floored(cell, words, floor, pinned_floor), (found,))
+            return _Step(unread, (found,))
         case ReviewedReading() | CorrectedReading() | UntestedReading() | PanelReading():
-            refused = _count_refusal(cell, spec, found) or _decimals_refusal(spec, found)
+            refused = (
+                _count_refusal(cell, spec, found)
+                or _decimals_refusal(spec, found)
+                or _dash_refusal(spec, found)
+            )
             applied = apply_reading(cell, words, source, found) if refused is None else refused
             match applied:
                 case Finding():
-                    return _Step(floored(cell, words, floor, pinned_floor), (applied,))
-                case Amount() | Dash() | NotApplicable() | Blank() | Unreadable() | Text():
+                    return _Step(unread, (applied,))
+                case Dash():
+                    return _Step(replace(applied, meaning=spec.dash), used=(found.id,))
+                case Amount() | NotApplicable() | Blank() | Unreadable() | Text():
                     return _Step(applied, used=(found.id,))
                 case _:
                     assert_never(applied)
@@ -240,6 +247,14 @@ def _decimals_refusal(spec: ColumnSpec, reading: CellReading) -> Finding | None:
     if number is None or len(f"{number:f}".partition(".")[2]) == spec.fmt.decimals:
         return None
     message = f"{reading.reading!r} prints other decimals than the column's {spec.fmt.decimals}"
+    return _finding("reading_refused", reading, message)
+
+
+def _dash_refusal(spec: ColumnSpec, reading: CellReading) -> Finding | None:
+    """Refuse a record that reads a dash in a column whose `ocr_dashes` does not list that dash."""
+    if reading.reading not in _DASHES or reading.reading in spec.ocr_dashes:
+        return None
+    message = f"the column lists no dash of a scan as {reading.reading!r}"
     return _finding("reading_refused", reading, message)
 
 

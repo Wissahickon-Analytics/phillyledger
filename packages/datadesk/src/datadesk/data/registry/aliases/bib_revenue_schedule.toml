@@ -99,6 +99,20 @@ label = "Mural Arts"
 tables = ["bib_revenue_schedule"]
 
 [[alias]]
+entity = "phl_dept_mural_arts_program"
+label = "Mayor's Office - Mural Arts Program"
+tables = ["bib_revenue_schedule"]
+first_fy = 2012
+last_fy = 2014
+
+[[alias]]
+entity = "phl_dept_office_of_arts_and_culture"
+label = "Mayor's Office of Arts & Culture"
+tables = ["bib_revenue_schedule"]
+first_fy = 2012
+last_fy = 2014
+
+[[alias]]
 entity = "phl_dept_office_of_arts_and_culture"
 label = "Office of Arts and Culture"
 tables = ["bib_revenue_schedule"]
@@ -147,6 +161,13 @@ entity = "phl_dept_office_of_human_resources"
 label = "Personnel"
 tables = ["bib_revenue_schedule"]
 first_fy = 2010
+
+[[alias]]
+entity = "phl_dept_office_of_innovation_and_technology"
+label = "Division of Technology"
+tables = ["bib_revenue_schedule"]
+first_fy = 2012
+last_fy = 2012
 
 [[alias]]
 entity = "phl_dept_office_of_innovation_and_technology"
@@ -215,13 +236,22 @@ tables = ["bib_revenue_schedule"]
 entity = "phl_group_city_representative_commerce"
 label = "Commerce / City Representative"
 tables = ["bib_revenue_schedule"]
-last_fy = 2010
+last_fy = 2012
 
 [[alias]]
 entity = "phl_group_streets_sanitation"
 label = "Streets"
 tables = ["bib_revenue_schedule"]
 last_fy = 2025
+
+# BIB-Q80: OCR read the slash of Behavioral Health / Intellectual Disability as a letter in the
+# schedules of the Grants Revenue Fund of FY2012, FY2013 and FY2015.
+[[alias]]
+entity = "phl_dept_office_of_behavioral_health_and_intellectual_dis"
+label = "Behavioral Health I Intellectual Disability"
+tables = ["bib_revenue_schedule"]
+first_fy = 2012
+last_fy = 2015
 
 [[alias]]
 entity = "phl_dept_camp_william_penn"

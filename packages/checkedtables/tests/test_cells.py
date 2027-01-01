@@ -58,3 +58,10 @@ def test_dash_needs_words() -> None:
         with pytest.raises(ValueError, match="needs the words"):
             Dash("-", (), meaning)
         assert Dash("-", (REF,), meaning).words == (REF,)
+
+
+def test_dash_refuses_an_empty_review_id() -> None:
+    with pytest.raises(ValueError, match="empty review id"):
+        Dash("", (REF,), DashMeaning.ZERO, review_id="")
+    assert Dash("", (REF,), DashMeaning.ZERO, review_id="r").review_id == "r"
+    assert Dash("-", (REF,), DashMeaning.ZERO).review_id is None

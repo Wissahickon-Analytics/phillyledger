@@ -2,6 +2,7 @@ from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 
+import pytest
 from packages.checkedtables.tests.grid import (
     ERA,
     FIRST,
@@ -591,6 +592,65 @@ def test_an_ocr_dash_under_the_floor_is_low_confidence_whatever_a_dash_rule_says
     assert first_cell(built) == Unreadable("-", refs(cut, 0, 0), UnreadableReason.LOW_CONFIDENCE)
     na = cut_of(values("Parks", "N/A", "3", "14", "4", "2"), confidence={"N/A": 10.0})
     assert codes(assembled(na)) == ["unreadable_cell"]
+
+
+def test_a_listed_ocr_word_is_a_dash_over_and_under_the_floor() -> None:
+    listing = replace(ERA.columns[0], ocr_dashes=("--", ":", ";", "I"))
+    era = replace(ERA, columns=(listing, *ERA.columns[1:]))
+    zero = DashRule("d1", "staff", ("first_general",), EveryRow(), DashMeaning.ZERO, "page 2")
+    for seen in ("--", ":", ";", "I"):
+        row = values("Parks", seen, "3", "14", "4", "2")
+        for confidence in (10.0, 94.9, 95.0, 99.0):
+            cut = cut_of(row, confidence={seen: confidence}, era=era)
+            built = assembled(cut)
+            assert built.findings == (), (seen, confidence)
+            assert first_cell(built) == Dash(seen, refs(cut, 0, 0), DashMeaning.NO_VALUE)
+            ruled = assembled(cut, CellRecords((), (zero,), FLOOR))
+            assert first_cell(ruled) == Dash(seen, refs(cut, 0, 0), DashMeaning.ZERO, "d1")
+        unlisted = values("Parks", "3", seen, "14", "4", "2")
+        assert codes(assembled(cut_of(unlisted, confidence={seen: 10.0}, era=era))) == [
+            "unreadable_cell"
+        ]
+
+
+def test_a_record_of_a_listed_dash_is_refused_and_the_dash_stays() -> None:
+    listing = replace(ERA.columns[0], ocr_dashes=(":",))
+    era = replace(ERA, columns=(listing, *ERA.columns[1:]))
+    cut = cut_of(values("Parks", ":", "3", "14", "4", "2"), confidence={":": 44.0}, era=era)
+    null = reading(cut, ":", seen=":", read=None, source=SourceKind.OCR)
+    built = assembled(cut, CellRecords((null,), (), FLOOR))
+    assert codes(built) == ["reading_refused"]
+    assert first_cell(built) == Dash(":", refs(cut, 0, 0), DashMeaning.NO_VALUE)
+
+
+def with_no_text(cut: CutPages, text: str) -> CutPages:
+    def unread(words: tuple[Word, ...]) -> tuple[Word, ...]:
+        return tuple(replace(word, text="") if word.text == text else word for word in words)
+
+    (page,) = cut.pages
+    raws = [replace(raw, cells=tuple((c, unread(ws)) for c, ws in raw.cells)) for raw in page.raws]
+    return replace(cut, pages=(replace(page, raws=tuple(raws)),))
+
+
+@pytest.mark.parametrize("meaning", DashMeaning)
+def test_a_dash_read_where_ocr_read_no_word_means_what_its_column_says(
+    meaning: DashMeaning,
+) -> None:
+    row = values("Parks", "9", "3", "14", "4", "2")
+    for listed in (("--", ":"), (":",), ()):
+        column = replace(ERA.columns[0], dash=meaning, ocr_dashes=listed)
+        era = replace(ERA, columns=(column, *ERA.columns[1:]))
+        cut = cut_of(row, confidence={"9": 0.0}, era=era)
+        dash = reading(cut, "9", seen="", read="--", source=SourceKind.OCR)
+        built = assembled(with_no_text(cut, "9"), CellRecords((dash,), (), FLOOR))
+        if "--" in listed:
+            assert built.findings == (), listed
+            assert built.used == frozenset({"r1"}), listed
+            assert first_cell(built) == Dash("", refs(cut, 0, 0), meaning, review_id="r1"), listed
+        else:
+            assert codes(built) == ["reading_refused", "unreadable_cell"], listed
+            assert built.used == frozenset(), listed
+            assert isinstance(first_cell(built), Unreadable), listed
 
 
 def test_one_ocr_word_of_a_cell_under_the_floor_makes_the_cell_low_confidence() -> None:

@@ -1,0 +1,31 @@
+edition	page	table	row	column	ocr	prints	read_by	reads	published	reading
+bib:2011-06-30:adopted	59	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_licenses_and_inspections|label=federal	actual		--	agent opus 2026-12-31	--		reviewed
+bib:2011-06-30:adopted	59	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_public_health|label=federal	actual		--	agent opus 2026-12-31	--		reviewed
+bib:2011-06-30:adopted	59	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_records|label=federal	percent	-100.0%	-100.0%	agent opus 2026-12-31	-100.0%	-100.0	panel_uncertain
+bib:2011-06-30:adopted	62	bib_fund_summary|fund=phl_fund_aviation	line=advances_misc_payments	increase	O	0	agent opus 2026-12-31	0	0	panel_proven
+bib:2011-06-30:adopted	66	bib_fund_summary|fund=phl_fund_community_development	line=advances_misc_payments	actual			agent opus 2026-12-31	blank		direct
+bib:2011-06-30:adopted	70	bib_fund_summary|fund=phl_fund_car_rental_tax	line=locally_generated_non_tax	increase	O	0	agent opus 2026-12-31	0	0	panel_proven
+bib:2011-06-30:adopted	70	bib_fund_summary|fund=phl_fund_car_rental_tax	line=purchase_of_services	increase	O	0	agent opus 2026-12-31	0	0	panel_proven
+bib:2011-06-30:adopted	70	bib_fund_summary|fund=phl_fund_car_rental_tax	line=subtotal_before_payments_to_other_funds	increase	O	0	agent opus 2026-12-31	0	0	panel_proven
+bib:2011-06-30:adopted	70	bib_fund_summary|fund=phl_fund_car_rental_tax	line=total_obligations	increase	O	0	agent opus 2026-12-31	0	0	panel_proven
+bib:2011-06-30:adopted	78	bib_fund_summary|fund=phl_fund_wage_tax_reduction	line=commitments_cancelled	current_estimate		--	agent opus 2026-12-31	--	0	reviewed
+bib:2012-06-30:adopted	45	bib_fund_summary|fund=phl_fund_hotel_tax	line=prior_period_adjustments	actual			agent opus 2026-12-31	blank		direct
+bib:2012-06-30:adopted	58	bib_fund_summary|fund=phl_fund_community_development	line=commitments_cancelled	budget	0	0	agent opus 2026-12-31	0	0	panel_agreed
+bib:2012-06-30:adopted	58	bib_fund_summary|fund=phl_fund_community_development	line=commitments_cancelled	increase	0	0	agent opus 2026-12-31	0	0	panel_agreed
+bib:2012-06-30:adopted	58	bib_fund_summary|fund=phl_fund_community_development	line=fund_balance_june_30	original_budget	0	0	agent opus 2026-12-31	0	0	panel_agreed
+bib:2012-06-30:adopted	67	bib_fund_summary|fund=phl_fund_acute_care_hospital	line=payments_to_other_funds	actual			agent opus 2026-12-31	blank		direct
+bib:2013-06-30:adopted	35	bib_fund_summary|fund=phl_fund_water	line=revenue_adjustments	budget			agent opus 2026-12-31	blank		direct
+bib:2013-06-30:adopted	35	bib_fund_summary|fund=phl_fund_water	line=revenue_adjustments	current_estimate			agent opus 2026-12-31	blank		direct
+bib:2013-06-30:adopted	47	bib_fund_summary|fund=phl_fund_hotel_tax	line=prior_period_adjustments	actual			agent opus 2026-12-31	blank		direct
+bib:2013-06-30:adopted	48	bib_revenue_schedule|fund=phl_fund_hotel_tax|category=taxes	agency=phl_dept_commerce|label=hospitality promotion tax prior	budget			agent opus 2026-12-31	blank		direct
+bib:2013-06-30:adopted	48	bib_revenue_schedule|fund=phl_fund_hotel_tax|category=taxes	agency=phl_dept_commerce|label=hotel room rental tax prior	budget			agent opus 2026-12-31	blank		direct
+bib:2013-06-30:adopted	50	bib_fund_summary|fund=phl_fund_grants_revenue	line=prior_period_adjustments	actual	0	0	agent opus 2026-12-31	0	0	panel_agreed
+bib:2013-06-30:adopted	54	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_mayors_office_of_transportation_and_utilities|label=federal	actual			agent opus 2026-12-31	blank		direct
+bib:2013-06-30:adopted	73	bib_fund_summary|fund=phl_fund_residual	line=debt_service	increase		--	agent opus 2026-12-31	--	0	reviewed
+bib:2013-06-30:adopted	73	bib_fund_summary|fund=phl_fund_residual	line=personal_services_pensions	actual		--	agent opus 2026-12-31	--	0	reviewed
+bib:2013-06-30:adopted	73	bib_fund_summary|fund=phl_fund_residual	line=taxes	current_estimate		--	agent opus 2026-12-31	--	0	reviewed
+bib:2013-06-30:adopted	73	bib_fund_summary|fund=phl_fund_residual	line=taxes	original_budget		--	agent opus 2026-12-31	--	0	reviewed
+bib:2014-06-30:adopted	51	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_mayors_office_of_transportation_and_utilities|label=federal	actual			agent opus 2026-12-31	blank		direct
+bib:2014-06-30:adopted	51	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_auditing_city_controllers_office|label=other governments	percent	0.0%	0.0%	agent opus 2026-12-31	0.0%	0.0	panel_uncertain
+bib:2015-06-30:adopted	52	bib_revenue_schedule|fund=phl_fund_grants_revenue|category=revenue_from_other_governments	agency=phl_dept_mayors_office_of_transportation_and_utilities|label=federal	actual			agent opus 2026-12-31	blank		direct
+bib:2015-06-30:adopted	69	bib_fund_summary|fund=phl_fund_residual	line=operating_surplus	percent	I -97.4%	-97.4%	agent opus 2026-12-31	-97.4%		reviewed

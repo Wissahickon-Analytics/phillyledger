@@ -33,6 +33,7 @@ from checkedtables.table import Finding
 from checkedtables.words import Page, Word
 from datadesk.core.checks.run import CheckedEdition
 from datadesk.core.checks.series import Comparison, SeriesReport
+from datadesk.core.ocr import OcrPage
 from datadesk.core.parse_plan import ParsePlan
 from datadesk.core.release.diff import RowChange, RowDiff, RowState
 from datadesk.core.release.plan import (
@@ -173,19 +174,28 @@ def _difference(each: Comparison) -> str:
 def render_ocr_plan(plan: ParsePlan) -> str:
     """Return the pages that ``datadesk ocr --spend`` would ask Textract for, and their count.
 
-    Each page of `plan.ocr_missing` gets a line with its edition, its file's first eight
-    characters, its number, its turn and the key its envelope would take. The last line counts
-    the pages and their files, at one AnalyzeDocument call a page.
+    Each page of `plan.to_ask` gets a line with its edition, its file's first eight characters,
+    its number, its turn and the key its envelope would take. The line after them counts the pages
+    and their files, at one AnalyzeDocument call a page. The pages of `plan.to_import`, when there
+    are any, follow as lines that begin with ``saved``, with a count of their own, so the first
+    count is that of the calls alone.
     """
     editions = {doc.version.sha256: doc.version.edition.id() for doc in plan.waiting}
-    pages = plan.ocr_missing
-    lines = [
-        f"ocr {editions[page.doc_sha256]} {page.doc_sha256[:8]} page {page.number} "
-        f"turn {int(page.turn)}: {page.key}"
-        for page in pages
-    ]
-    files = len({page.doc_sha256 for page in pages})
-    lines.append(f"{len(pages)} pages of {files} files lack an envelope, at one call a page")
+
+    def listed(word: str, pages: Sequence[OcrPage], waits: str) -> list[str]:
+        files = len({page.doc_sha256 for page in pages})
+        return [
+            *(
+                f"{word} {editions[page.doc_sha256]} {page.doc_sha256[:8]} page {page.number} "
+                f"turn {int(page.turn)}: {page.key}"
+                for page in pages
+            ),
+            f"{len(pages)} pages of {files} files {waits}",
+        ]
+
+    lines = listed("ocr", plan.to_ask, "lack an envelope, at one call a page")
+    if plan.to_import:
+        lines += listed("saved", plan.to_import, "wait for --saved, which calls no service")
     return "\n".join(lines) + "\n"
 
 

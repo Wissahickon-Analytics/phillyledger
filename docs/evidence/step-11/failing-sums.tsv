@@ -1,4 +1,13 @@
 edition	check	instance	row	column	residual	pages	note
+bib:2012-06-30:adopted	increase	fund=phl_fund_grants_revenue|category=revenue_from_other_governments	label=state|line=recap	increase	81	53	Line 84 prints 449,143, and 749,000 less 299,938 is 449,062.
+bib:2012-06-30:adopted	recap_adds_up	fund=phl_fund_grants_revenue|category=revenue_from_other_governments	line=total	increase	-81	53	Lines 83 to 86 add to 691,737 with the change of line 84, which is 81 too high, and line 87 prints 691,656.
+bib:2013-06-30:adopted	rows_add_up	fund=phl_fund_general|category=taxes	group=other taxes|line=subtotal	budget	-1	24	Lines 14 to 19 add to 484,469, and line 20 prints 484,468.
+bib:2013-06-30:adopted	rows_add_up	fund=phl_fund_general|category=taxes	group=other taxes|line=subtotal	increase	-1	24	Lines 14 to 19 add to 17,628, and line 20 prints 17,627.
+bib:2014-06-30:adopted	rows_add_up	fund=phl_fund_general|category=taxes	group=other taxes|line=subtotal	original_budget	-1	21	Lines 13 to 18 add to 484,469, and line 19 prints 484,468, as the FY2013 book does for the same budget.
+bib:2015-06-30:adopted	increase	fund=phl_fund_general|category=taxes	group=other taxes|label=sales	increase	36	22	Line 12 prints (110,241), and 154,643 less 264,920 is (110,277).
+bib:2015-06-30:adopted	net_adjustments	fund=all	line=subtotal_net_adjustments	actual	1	20	Lines 26 to 29 add to 158,993, and line 30 prints 158,994.
+bib:2015-06-30:adopted	net_adjustments	fund=phl_fund_general	line=subtotal_net_adjustments	actual	1	21	Lines 26 to 29 add to 25,424, and line 30 prints 25,425.
+bib:2015-06-30:adopted	rows_add_up	fund=phl_fund_general|category=taxes	group=other taxes|line=subtotal	increase	-36	22	Lines 12 to 17 add to (91,871) with the change of line 12, which is 36 too high, and line 18 prints (91,907).
 bib:2018-06-30:adopted	increase	fund=phl_fund_general|category=locally_generated_non_tax	agency=phl_dept_finance|label=burglar alarm license fees	increase	2965	25	The line prints a change of 0 beside a budget of 0 and a current estimate that is not 0.
 bib:2018-06-30:adopted	increase	fund=phl_fund_general|category=locally_generated_non_tax	agency=phl_dept_finance|label=false burglar alarm fines	increase	1910	25	The line prints a change of 0 beside a budget of 0 and a current estimate that is not 0.
 bib:2018-06-30:adopted	increase	fund=phl_fund_general|category=locally_generated_non_tax	agency=phl_dept_finance|label=solid waste code violation fees sweep	increase	5375	25	The line prints a change of 0 beside a budget of 0 and a current estimate that is not 0.

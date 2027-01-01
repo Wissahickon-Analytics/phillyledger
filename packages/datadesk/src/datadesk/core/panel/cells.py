@@ -22,7 +22,7 @@ from checkedtables.kinds import Grade, SourceKind, UnreadableReason
 from checkedtables.pipeline import CutPages
 from checkedtables.records import CellReading, PanelReading, ReviewedReading
 from checkedtables.refs import Box, Sha256
-from checkedtables.table import Column, Row, Table
+from checkedtables.table import Column, Row, RowKey, Table
 from checkedtables.words import Page, Word
 from datadesk.core.catalog import DatasetSpec
 from datadesk.core.checks.run import CheckedEdition, check_all, unpinned_cells
@@ -39,6 +39,7 @@ from datadesk.core.panel.reads import (
     plan_batches,
 )
 from datadesk.core.records import (
+    EditionNote,
     NoteKind,
     RecordsFile,
     RepoRecords,
@@ -160,6 +161,7 @@ _ARCHIVED_FROM = MappingProxyType(
         Sha256("6dc2cb07ff082ad9aa91615a9688f150c804dbd63728671916e69aba0773bad0"): 8,
     }
 )
+_DECLARED_FROM = MappingProxyType({"bib_fund_summary": 9, "bib_revenue_schedule": 9})
 
 
 class BatchKind(StrEnum):
@@ -173,7 +175,9 @@ class BatchKind(StrEnum):
         A sure number with no record that something else on paper contradicts: a ``BLOCK`` sum that
         fails with it and reads no rule cell, or another report, when one prints the figure in sure
         words and none prints it the same. A tax of wage by industry is not one for another report's
-        number, since later reports restate it (WAGE-Q47). From the fourth batch on, a sure number
+        number, since later reports restate it (WAGE-Q47). The fund statements of the Budget in
+        Brief have none, since two blind reads hold the numbers of their failing sums and the next
+        book restates a budget (docs/deviations/step-11.md). From the fourth batch on, a sure number
         of a cash table in whose word OCR read no decimal point is one too, since OCR drops the
         point of some numbers (QCASH-Q21).
         In the third batch it is a number that the check of the sums reads otherwise, or one that
@@ -300,7 +304,8 @@ def before_the_panel(repo: RepoSnapshot, cells: Sequence[BatchCell], batch: int)
     """Return the checkout as it stood before a batch, from every line of ``batch_cells.tsv``.
 
     Each cell of that batch or a later one has the record that its `before` names, and any other
-    record of the cell is gone, a null reading that the batch brought included. A person's record of
+    record of the cell is gone, a null reading that the batch brought included. So is a BLANK_CELL
+    note of it, which a build writes once the reads say `blank` (BIB-Q83). A person's record of
     the cell of `is_read_again` stays, since the panel no longer reads it. Gone too are the
     acknowledgments that ``datadesk panel sums`` wrote for a file with such a cell, since it writes
     them from the values of the batch, what the checkout gained after the batch
@@ -333,7 +338,7 @@ def before_the_panel(repo: RepoSnapshot, cells: Sequence[BatchCell], batch: int)
 
 
 def without_later_additions(repo: RepoSnapshot, batch: int) -> RepoSnapshot:
-    """Return the checkout without the unread places and the files that a batch was drawn before.
+    """Return the checkout without the places, files and tables that a batch was drawn before.
 
     An unread place is a LABEL_UNREAD note, or a record that saw no word (`unread_places`). The rows
     that they bind in Table O-2 of FY2008 Q1 give the classifier other known digits of that report
@@ -346,18 +351,26 @@ def without_later_additions(repo: RepoSnapshot, batch: int) -> RepoSnapshot:
     each file of `_ARCHIVED_FROM` for each batch before the one it names, the first drawn with the
     file in the archive.
 
+    The five scans of the Budget in Brief were in the archive before the first batch, and their fund
+    statements came with the ninth. Six score cells sit in the history of two of the books, and the
+    numbers of the statements would join the known digits that vote on them. So the pages and the
+    readings of a table of `_DECLARED_FROM` are left out for each batch before the one it names.
+    With no page declared, a scan's table gives no cell and no known digit.
+
     Parameters
     ----------
     batch : int
-        The number of the batch. The places of a file, or the file, stay when the first batch with
-        them is an earlier one.
+        The number of the batch. The places of a file, the file or the pages of a table stay when
+        the first batch with them is an earlier one.
     """
     late = _late_files(batch)
+    undeclared = {table for table, first in _DECLARED_FROM.items() if first >= batch}
     index = ArchiveIndex(tuple(each for each in repo.index.versions if each.sha256 not in late))
     gone = {sha for sha, first in _UNREAD_FROM.items() if first >= batch}
     files = tuple(
         replace(
             file,
+            table_pages=tuple(each for each in file.table_pages if each.table not in undeclared),
             notes=tuple(
                 note
                 for note in file.notes
@@ -366,7 +379,8 @@ def without_later_additions(repo: RepoSnapshot, batch: int) -> RepoSnapshot:
             readings=tuple(
                 reading
                 for reading in file.readings
-                if reading.seen or reading.doc_sha256 not in gone
+                if (reading.seen or reading.doc_sha256 not in gone)
+                and reading.table not in undeclared
             ),
         )
         for file in repo.records.files
@@ -387,7 +401,10 @@ def _follows(ack: Acknowledgment, scans: frozenset[Sha256]) -> bool:
 
 
 def _undo(file: RecordsFile, undone: Mapping[PageAt, Sequence[BatchCell]]) -> RecordsFile:
-    """Return a records file with the first record of each undone cell as it stood before."""
+    """Return a records file with the first record of each undone cell as it stood before.
+
+    A BLANK_CELL note of such a cell becomes the null reading that stood there, over the cell's box.
+    """
     kept: list[CellReading] = []
     stood: set[str] = set()
     for record in file.readings:
@@ -400,7 +417,37 @@ def _undo(file: RecordsFile, undone: Mapping[PageAt, Sequence[BatchCell]]) -> Re
         elif cell.before is not None and cell.before not in stood:
             kept.append(_unread(record, cell.before, cell.cell.name))
             stood.add(cell.before)
-    return replace(file, readings=tuple(kept))
+    notes = []
+    for note in file.notes:
+        own = () if note.page is None else undone.get((note.doc_sha256, note.page), ())
+        before = _reading_before(note, own)
+        if before is None:
+            notes.append(note)
+        else:
+            kept.append(before)
+    return replace(file, notes=tuple(notes), readings=tuple(kept))
+
+
+def _reading_before(note: EditionNote, own: Sequence[BatchCell]) -> CellReading | None:
+    """Return the null reading that a BLANK_CELL note of a batch's cell took the place of."""
+    if note.kind is not NoteKind.BLANK_CELL or note.row is None:
+        return None
+    for each in own:
+        name = each.cell.name
+        at = (name.table.partition("|")[0], RowKey.parse(name.row_key), name.column)
+        if each.before is not None and at == (note.table, note.row, note.value):
+            return ReviewedReading(
+                each.before,
+                note.doc_sha256,
+                note.table,
+                each.cell.page,
+                each.cell.box,
+                SourceKind.OCR,
+                each.cell.seen,
+                None,
+                note.reason,
+            )
+    return None
 
 
 def _unread(record: CellReading, before: str, cell: CellName) -> CellReading:

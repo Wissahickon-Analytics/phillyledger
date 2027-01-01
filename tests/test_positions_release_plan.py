@@ -115,8 +115,8 @@ PINNED_76_DATA_FILES = {
 }
 BLANK_NOTE = "Rows with no value and no printed text, since the page prints the cell blank"
 NULL_NOTE = (
-    "Rows with no value, since a reviewer could not read the cell on the page with confidence, "
-    "so printed holds the words read and review_id names the reading"
+    "Rows whose cell a record leaves with no value, so printed holds the words read and "
+    "review_id names the record"
 )
 CORRECTED_NOTE = (
     "Rows whose value a named reader gave in place of the scan's words, so printed holds those "

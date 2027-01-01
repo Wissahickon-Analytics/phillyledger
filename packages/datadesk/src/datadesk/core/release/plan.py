@@ -680,8 +680,8 @@ def _null_notes(rows: Sequence[ReleaseRow]) -> tuple[str, ...]:
 
 _BLANK_NOTE = "Rows with no value and no printed text, since the page prints the cell blank"
 _NULL_NOTE = (
-    "Rows with no value, since a reviewer could not read the cell on the page with confidence, "
-    "so printed holds the words read and review_id names the reading"
+    "Rows whose cell a record leaves with no value, so printed holds the words read and "
+    "review_id names the record"
 )
 _NO_WORD_NOTE = (
     "Rows of a cell where OCR read no word, so printed is null and review_id names the record "
@@ -703,8 +703,8 @@ def _panel_notes(rows: Sequence[ReleaseRow], panel: PanelNotes | None) -> tuple[
 
     The note on uncertain rows also gives the two counts of `PanelNotes`, says what they do not
     measure, and lists each row's other candidates, since no column of a row holds them. It names
-    each printed row that OCR read in part, since no scored cell is one of such a row. A dataset
-    with no panel row gets no note.
+    each printed row that OCR read in part and the panel read a number of, since no scored cell is
+    one of such a row. A dataset with no panel row gets no note.
     """
     counts = Counter(row.reading for row in rows)
     no_word = [row for row in rows if row.printed is None and row.review_id is not None]
@@ -721,7 +721,8 @@ def _panel_notes(rows: Sequence[ReleaseRow], panel: PanelNotes | None) -> tuple[
     listed = "; ".join(
         f"{record} {', '.join(values) or 'none'}" for record, values in sorted(others.items())
     )
-    unread = sorted({(row.edition_id, row.row_key) for row in no_word})
+    paneled = {_line_of(row) for row in rows if row.reading in _PANEL_NOTES}
+    unread = sorted({(row.edition_id, row.row_key) for row in no_word if _line_of(row) in paneled})
     in_part = "; ".join(f"{row} of {edition}" for edition, row in unread)
     *before, last = notes
     return (
@@ -737,6 +738,11 @@ def _panel_notes(rows: Sequence[ReleaseRow], panel: PanelNotes | None) -> tuple[
         " The other candidates of each row, as the page prints them and in its unit, by review_id:"
         f" {listed}.",
     )
+
+
+def _line_of(row: ReleaseRow) -> tuple[str, str, str, str]:
+    """Return the printed row that a release row is a cell of."""
+    return row.edition_id, row.table, row.table_instance, row.row_key
 
 
 _OR_NULL = ", or is null where OCR read none"

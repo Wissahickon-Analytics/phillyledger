@@ -45,6 +45,7 @@ from datadesk.core.registry.model import EntityKind, LookupScope, Resolution, Un
 from datadesk.core.registry.resolve import resolve
 from datadesk.core.tables.bib_common import (
     FUND,
+    SCAN_DASHES,
     StatementPage,
     caption_findings,
     number_lanes,
@@ -68,7 +69,7 @@ CATEGORIES = (
     ("Revenue from Other Funds", "revenue_from_other_funds"),
 )
 _BANNER = compile(
-    r"(?m)^FUND NO\.\n(?P<fund>.+?) (?P<code>(?:\d\d-)?\d{3})\nREVENUE SCHEDULE NO\.\n"
+    r"(?m)^FUND NO\.?\n(?P<fund>.+?) (?P<code>(?:\d\d-)?\d{3})\nREVENUE SCHEDULE NO\.\n"
     rf"(?P<category>{'|'.join(escape(printed) for printed, _ in CATEGORIES)}) I[A-Z]-\d$"
 )
 
@@ -79,9 +80,16 @@ _BANNER = compile(
 ERAS = (
     Era(
         "ruled",
-        statement_signature(r"200\d|201[0-5]"),
+        statement_signature(r"2009|2010"),
         statement_columns(Density.DENSE, DashMeaning.NO_VALUE),
-        (date(2008, 7, 1), date(2015, 6, 30)),
+        (date(2008, 7, 1), date(2010, 6, 30)),
+    ),
+    Era(
+        "ruled_scan",
+        # BIB-Q79: page 53 of the FY2014 book prints FY 20143 over its budget.
+        statement_signature(r"201[1-5]|20143"),
+        statement_columns(Density.DENSE, DashMeaning.NO_VALUE, SCAN_DASHES),
+        (date(2010, 7, 1), date(2015, 6, 30)),
     ),
     Era(
         "ruled_with_blanks",
@@ -315,10 +323,11 @@ def _rules(refinement: Style, banner: Style) -> tuple[RowRule, ...]:
             "no_owner",
             _ITEM,
             r"(?:Other Adjustments|Other Authorized Adjustments|PICA City Account"
+            r"|PICA ?- ?(?:Excess Interest Earnings|J\.P\. Morgan Settlement)"
             r"|Fund Balance Adjustment)$",
             key=("label",),
         ),
-        # The Grants schedule of a fund's own revenue prints one line for each department.
+        # BIB-Q21: the Grants schedule of a fund's own revenue prints one line for each department.
         RowRule("agency_line", _ITEM, source, key=("label",), fixed=(_AGENCY_LINE,)),
     )
 
@@ -404,19 +413,20 @@ def _prints_no_value(cell: Cell) -> bool:
     return isinstance(cell, Dash) and cell.meaning is DashMeaning.NO_VALUE
 
 
-def _banner(page: PageLines, place: StatementPage) -> TableId | Finding:
-    """Return the schedule that a page's banner names (BIB-Q18).
+def _banner(page: PageLines, place: StatementPage) -> tuple[TableId | Finding, frozenset[str]]:
+    """Return the schedule that a page's banner names (BIB-Q18), and the ids of the notes used.
 
     The letter and number beside the category are not read, since seven text pages print those of
     another fund or category (BIB-Q68).
     """
     banner = _BANNER.search(lines_text(page.lines))
     if banner is None:
-        return place.block("unknown_schedule", "it prints no fund and category over its captions")
-    fund = statement_fund(place, banner["fund"], banner["code"])
+        message = "it prints no fund and category over its captions"
+        return place.block("unknown_schedule", message), frozenset()
+    fund, used = statement_fund(place, banner["fund"], banner["code"])
     if isinstance(fund, Finding):
-        return fund
-    return TableId(TABLE, ((FUND, fund), (CATEGORY, dict(CATEGORIES)[banner["category"]])))
+        return fund, used
+    return TableId(TABLE, ((FUND, fund), (CATEGORY, dict(CATEGORIES)[banner["category"]]))), used
 
 
 _UPPER_LINES = compile(
@@ -533,6 +543,22 @@ _OWNER_CHANGES = (
         "phl_dept_aviation",
         (("phl_fund_aviation", _OWN_REVENUE), ("phl_fund_aviation", _GOVERNMENTS)),
     ),
+    # BIB-Q49: 185 and 200 (page 23 of FY2010 and page 27 of FY2011), and 49 (pages 48 and 57).
+    _OwnerChange(
+        2010,
+        "phl_dept_fairmount_park",
+        "phl_dept_parks_and_recreation",
+        (("phl_fund_general", _OWN_REVENUE), ("phl_fund_grants_revenue", _OWN_REVENUE)),
+    ),
+    # BIB-Q49: 6,599 and 1,078 (page 50 of FY2010 and page 59 of FY2011). The two schedules above
+    # print lines of Recreation beside those of Fairmount Park to FY2010, so Recreation keeps its
+    # own id there.
+    _OwnerChange(
+        2010,
+        "phl_dept_recreation",
+        "phl_dept_parks_and_recreation",
+        (("phl_fund_grants_revenue", _GOVERNMENTS),),
+    ),
     # 397 (page 50 of FY2020 and page 52 of FY2021).
     _OwnerChange(
         2020,
@@ -580,24 +606,26 @@ _OWNER_CHANGES = (
 
 # BIB-Q77: the sources that books print under two labels, by the owner that their keys take, each
 # with the label its key takes. Each carries its money across: the budget of the last book with the
-# first label is the original budget of the first book with the second. Two have no budget to carry,
-# the S.S.I. payments, which budget nothing in both books, and the FEMA reimbursements, plural in
-# FY2023 and singular in FY2026. Two labels with nothing to show that they are one source stay two,
-# as "Reimbursement - SCAAP Program" of FY2010 page 28 and "State Criminal Alien Assist. Program" of
-# FY2016 page 32 do.
+# first label is the original budget of the first book with the second. Three have no budget to
+# carry: the S.S.I. payments and the aid to needy families, which budget nothing in both books, and
+# the FEMA reimbursements, plural in FY2023 and singular in FY2026. Two labels with nothing to show
+# that they are one source stay two, as "Reimbursement - SCAAP Program" of FY2010 page 28 and "State
+# Criminal Alien Assist. Program" of FY2016 page 32 do.
 _WATER_CHARGES = "water and sewer charges for city facilities"
 _FOR_THE_GENERAL_FUND = "services performed and costs borne by the general fund"
 _RELABELED = (
     # FY2009 to FY2010: 28,000.
     ("phl_fund_general", f"{_WATER_CHARGES} and fire protection servcie", _WATER_CHARGES),
-    # FY2011 to FY2012: 2,780.
+    # FY2010 to FY2011: 300. FY2011 to FY2012: 200, 2,780 and 4,000.
+    ("phl_dept_prisons", "work release board receipts", "work release board fees"),
     (
         "phl_dept_finance",
         "reimbursement of prior year expenditures",
         "reimbursement prior year expenditures",
     ),
-    # FY2012 to FY2013: 3,000, 1,100, none, 200, 308, 1,300, 3,000, 2,422, 5,420 with 4,436 of the
-    # State's, 32,000 and 250.
+    ("phl_dept_revenue", "gaminig fees", "gaming fees moved to rev from other govts"),
+    # FY2012 to FY2013: 3,000, 1,100, none, none, 200, 308, 1,300, 3,000, 2,422, 5,420 with 4,436
+    # of the State's, 32,000, 250 and 3,000. The FY2014 book prints Airport Security Projects again.
     (
         "phl_dept_streets_sanitation",
         "disposal of salvage recyclables",
@@ -612,6 +640,11 @@ _RELABELED = (
         "phl_dept_human_services",
         "payments for children s care s s i",
         "payments for children s care",
+    ),
+    (
+        "phl_dept_human_services",
+        "temporary assistance to needy families tanf",
+        "temporary assistance to needy families",
     ),
     ("phl_dept_prisons", "work release board increase", "work release board fees"),
     ("phl_dept_prisons", "inmate account fee", "inmate account fees"),
@@ -637,6 +670,9 @@ _RELABELED = (
         "reimbursement deferred cases eeoc",
         "reimbursement deferred eeoc cases",
     ),
+    ("phl_dept_aviation", "airport security", "airport security projects"),
+    # FY2014 to FY2015: 500.
+    ("phl_dept_managing_directors_office", "dog licenses", "licenses animal control"),
     # FY2017 to FY2018: 6,929. FY2018 to FY2019: 9,046, and 32,392 of the water charges. FY2023 to
     # FY2024: 7,614.
     (
@@ -675,8 +711,8 @@ _ONE_LINE = (
         RowKey.of(group="sweetened beverage tax", label="current"),
         RowKey.of(group="other taxes", label="philadelphia beverage"),
     ),
-    # BIB-Q77, FY2018 to FY2019: 6,800. The books of FY2016 to FY2018 print it under First Judicial
-    # District, over the Clerk of Courts.
+    # BIB-Q77, FY2012 to FY2013: 9,750. FY2018 to FY2019: 6,800. The books between print it under
+    # First Judicial District, over the Clerk of Courts.
     (
         RowKey.of(agency="phl_dept_first_judicial_district", label="traffic court fines"),
         RowKey.of(
@@ -752,10 +788,11 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
         keys need the id, or when an assembly builds no table.
     """
     schedules: dict[TableId, list[PageLines]] = {}
-    used: set[str] = set()
-    for page in statement_pages(doc, TITLE):
+    listed, declared = statement_pages(doc, ctx, TABLE, TITLE)
+    used = set(declared)
+    for page in listed:
         place = StatementPage(TABLE, ctx, page.number)
-        table = _banner(page, place)
+        table, corrected = _banner(page, place)
         if isinstance(table, Finding):
             return Failed((table,))
         run = schedules.setdefault(table, [])
@@ -764,7 +801,7 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
             return Failed((place.block("several_runs", message),))
         lines, dropped = drop_noted_lines(page.lines, ctx.notes, page.number)
         run.append(replace(page, lines=lines))
-        used |= dropped
+        used |= dropped | corrected
     grammars = {page.number: grammar_for(page) for page in doc.pages}
     layout_body = statement_body(_DROP, _PREFIX)
     tables: list[Table] = []

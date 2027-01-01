@@ -20,7 +20,6 @@ from tests.bib_statements import (
     SUMMARY_FIXTURES,
     TABLES,
     VALUES,
-    books,
     checked,
     edition,
     every_book,
@@ -30,6 +29,7 @@ from tests.bib_statements import (
     statement_page,
     tables_of,
 )
+from tests.test_bib_history_scans import SCANS
 from tests.test_positions_names import ARCHIVE, MANIFEST_SHA256, OLD_RELEASE, unique
 from tests.test_registry_data import REPO, registry
 from tests.test_tax_names import listed_differences, number_in, pages_cited, settled
@@ -45,7 +45,7 @@ from datadesk.core.release.rows import ReleaseRow
 from datadesk.core.vintage import select_canonical
 
 OLD_KINDS = {SUMMARY: "operating_fund_summary", SCHEDULE: "operating_revenue_schedule"}
-OLD_CELLS_AND_ROWS = {SUMMARY: (34_875, 6_309), SCHEDULE: (36_261, 6_178)}
+OLD_CELLS_AND_ROWS = {SUMMARY: (47_489, 8_596), SCHEDULE: (49_765, 8_477)}
 OLD_COLUMNS = dict(
     zip(
         (
@@ -61,7 +61,7 @@ OLD_COLUMNS = dict(
     )
 )
 FIELDS = ("edition", "page", "fund", "category", "top", "label", *VALUES)
-STATEMENTS = {SUMMARY: 215, SCHEDULE: 546}
+STATEMENTS = {SUMMARY: 215 + 73, SCHEDULE: 546 + 194}
 
 
 # The captions of the six columns, with the fiscal year each names less the book's own.
@@ -73,16 +73,34 @@ CAPTIONS = {
     "increase": ("OVER / (UNDER) FY {} AMOUNT", -1),
     "percent": ("OVER / (UNDER) FY {} %", -1),
 }
-# Fact 2 of docs/plans/step-11.md: the pages whose captions print something else.
+# BIB-Q72, BIB-Q79: the pages whose captions print something else.
 MISPRINTS = {
-    SUMMARY: {(2018, 21): {"increase": "OVER / (UNDER) FY 2017 ``"}},
+    SUMMARY: {
+        (2015, 69): {"increase": "AMOUNT", "percent": "%"},
+        (2018, 21): {"increase": "OVER / (UNDER) FY 2017 ``"},
+    },
     SCHEDULE: {
+        (2014, 53): {"budget": "FY 20143 BUDGET"},
         (2023, 70): {
             "increase": "OVER / (UNDER) FY 2021 AMOUNT",
             "percent": "OVER / (UNDER) FY 2021 %",
-        }
+        },
     },
 }
+# BIB-Q80: the captions that a page prints as due and OCR read otherwise.
+OCR_SPELLED = {
+    SUMMARY: {
+        (2011, 62): {
+            "increase": "OVER / (UN DER) FY 2010 AMOUNT",
+            "percent": "OVER / (UN DER) FY 2010 %",
+        }
+    },
+    SCHEDULE: {},
+}
+# BIB-Q80: the number of the table of every fund, which that page prints as I.
+OCR_NUMBERS = {(2015, 20): "-"}
+# BIB-Q79: the page that prints another name for its fund than any other page does.
+FUND_MISPRINTS = {(SCHEDULE, 54)}
 
 
 class Shown(NamedTuple):
@@ -102,7 +120,7 @@ RESTATED_FIELDS = (
     "budget",
 )
 # The lines whose original budget is the budget that the book before prints for them.
-UNCHANGED = {SUMMARY: 5_254, SCHEDULE: 5_023}
+UNCHANGED = {SUMMARY: 7_971, SCHEDULE: 7_664}
 OPENING = {"line=fund_balance_prior_june_30", "line=adjusted_fund_balance_prior_june_30"}
 
 
@@ -125,7 +143,8 @@ def baseline_lines(book: str, cells: Iterable[dict[str, Any]]) -> Iterator[str]:
         years.add((column, cell["value_year"]))
         unit = None if column == "percent" else "USD"
         printed = None if cell["value"] is None else Decimal(str(cell["value"])) / scale_of(column)
-        assert (number_in(cell["value_text"]), cell["value_unit"]) == (printed, unit), cell
+        assert cell["value_unit"] == unit, cell
+        assert printed == number_in(cell["value_text"]) or (cell["value_text"], printed) == ("O", 0)
     for (page, _), row in sorted(rows.items()):
         ((fund, category, label),) = {
             (cell["ctx_fund"], cell.get("ctx_revenue_category") or "", cell["label"])
@@ -148,7 +167,8 @@ def baseline_bytes(folder: Path, table: str) -> bytes:
     lines: list[str] = ["\t".join(FIELDS)]
     held = 0
     for year in BOOKS:
-        path = f"resolved/budget_in_brief_adopted_fy{year % 100:02d}/geometric.parquet"
+        parser = "textract_geometric" if year in SCANS else "geometric"
+        path = f"resolved/budget_in_brief_adopted_fy{year % 100:02d}/{parser}.parquet"
         content = (data / path).read_bytes()
         assert sha256(content).hexdigest() == shas[path], path
         old = pq.read_table(BufferReader(content)).to_pylist()
@@ -168,12 +188,16 @@ def test_the_baseline_is_the_pinned_old_release(table: str) -> None:
 
 
 def instance_of(row: dict[str, str]) -> str:
-    """Return the table instance that an old row's fund and category name."""
+    """Return the table instance that an old row's fund and category name.
+
+    A fund with no entity keeps its name, which is the fund of no statement.
+    """
     name, year = row["fund"], int(row["edition"][4:8])
     if name in ("All", "All Funds"):
         return "fund=all"
     found = resolve_fund(registry(), name, None, year)
-    assert isinstance(found, Resolved), row
+    if not isinstance(found, Resolved):
+        return f"fund={name}"
     category = f"|category={row['category'].lower().replace(' ', '_').replace('-', '_')}"
     return f"fund={found.entity_id}" + (category if row["category"] else "")
 
@@ -197,7 +221,7 @@ def old_rows(table: str) -> tuple[dict[str, list[dict[str, str]]], dict[str, dic
 def released(year: int, table: str) -> dict[tuple[int, str, str], dict[str, ReleaseRow]]:
     """Return the release rows of a table of a book by page, instance and row key."""
     rows: dict[tuple[int, str, str], dict[str, ReleaseRow]] = defaultdict(dict)
-    for row in edition_rows(books()[year], repo().catalog.dataset(DATASET), ()):
+    for row in edition_rows(every_book()[year], repo().catalog.dataset(DATASET), ()):
         if row.table == table:
             rows[row.page, row.table_instance, row.row_key][row.column] = row
     return rows
@@ -210,9 +234,9 @@ def top_of(row: ReleaseRow) -> float:
 def compared(table: str) -> tuple[int, Counter[str], dict[str, set[tuple[str, str]]]]:
     """Hold each cell to the old release both ways, and count each listed difference.
 
-    An old row and a new one are one line of a page when each cell that both hold stands at one
-    height on the page and they have one fund and category. With the counts comes each edition
-    and page that shows a difference.
+    An old row and a new one are one line of a page when the highest of the cells that both hold
+    stands at one height on the page. With the counts comes each edition and page that shows a
+    difference.
     """
     old, years = old_rows(table)
     cells = 0
@@ -241,16 +265,18 @@ def compared(table: str) -> tuple[int, Counter[str], dict[str, set[tuple[str, st
                 key
                 for key, line in new.items()
                 if key[0] == int(theirs["page"])
-                and all(abs(top_of(line[each]) - int(theirs["top"])) < 2 for each in printed)
+                and abs(min(top_of(line[each]) for each in printed) - int(theirs["top"])) < 2
             ]
             if not found:
                 left_out(theirs, printed)
                 cells += len(printed)
                 continue
             (key,) = found
-            assert (key[1], key in met) == (instance_of(theirs), False), theirs
+            assert key not in met, theirs
             met.add(key)
             first = new[key]["actual"]
+            if key[1] != (instance := instance_of(theirs)):
+                differ(first, "instance", "instance", key[1], instance)
             if first.label_printed != theirs["label"]:
                 differ(first, "label", "label", first.label_printed, theirs["label"])
             for column, own in new[key].items():
@@ -259,12 +285,15 @@ def compared(table: str) -> tuple[int, Counter[str], dict[str, set[tuple[str, st
                     differ(own, column, "cell", prints, "")
                     continue
                 cells += 1
-                assert prints == held, (own, held)
+                if prints != held:
+                    differ(own, column, "printed", prints, held)
                 number = number_in(held)
                 if number is None:
                     assert own.value in (0, None), own
                     if own.value is not None:
-                        differ(own, column, "value", "-", "")
+                        differ(own, column, "value", *(("O", "O") if held == "O" else ("-", "")))
+                elif own.value is None:
+                    differ(own, column, "value", prints, held)
                 else:
                     assert own.value == number * scale_of(column), (own, held)
                 if column == "percent":
@@ -291,22 +320,18 @@ def test_every_cell_matches_the_old_release(table: str) -> None:
 
 
 @pytest.mark.enable_socket
-def test_every_text_book_passes_its_gate_and_each_scan_waits_for_its_pages() -> None:
-    assert sorted(every_book()) == list(range(2009, 2028))
-    codes = {
-        year: ({finding.code for finding in book.gate.findings}, book.gate.passed)
+def test_every_book_passes_its_gate_with_no_finding() -> None:
+    assert {
+        year: ([finding.code for finding in book.gate.findings], book.gate.passed)
         for year, book in every_book().items()
-    }
-    assert codes == {
-        year: (set(), True) if year in BOOKS else ({"not_parsed"}, False) for year in codes
-    }
+    } == {year: ([], True) for year in range(2009, 2028)}
 
 
 @pytest.mark.enable_socket
 def test_the_failing_sums_are_the_ones_that_their_pages_print() -> None:
     failed = Counter()
-    for year, book in books().items():
-        assert book.gate.blocking == ()
+    for year, book in every_book().items():
+        assert book.gate.blocking == (), year
         for result, _ in book.gate.covered:
             pages = sorted({each.page for each in (result.total, *result.parts)})
             shown = (
@@ -325,7 +350,7 @@ def test_the_failing_sums_are_the_ones_that_their_pages_print() -> None:
 
 
 def money(cell: Cell) -> Decimal:
-    """Return an amount, or zero for a dash or a blank cell, which every sum reads as nothing."""
+    """Return an amount, or zero for a dash or a blank cell."""
     match cell:
         case Amount():
             return cell.printed
@@ -386,10 +411,10 @@ def test_the_original_budget_is_the_budget_of_the_book_before(table: str) -> Non
     listed = evidence("step-11/new-lines.tsv")
     equal = 0
     for year in BOOKS:
-        if year - 1 not in BOOKS:
+        if year == BOOKS[0]:
             continue
-        before = column_shown(tables_of(books()[year - 1], table), "budget")
-        after = column_shown(tables_of(books()[year], table), "original_budget")
+        before = column_shown(tables_of(every_book()[year - 1], table), "budget")
+        after = column_shown(tables_of(every_book()[year], table), "original_budget")
         differ, alone = restated(before, after)
         equal += len(before.keys() & after.keys()) - len(differ)
         both = {name for name, _ in before} & {name for name, _ in after}
@@ -416,9 +441,11 @@ def test_the_original_budget_is_the_budget_of_the_book_before(table: str) -> Non
             assert each["page"] in shown_on[at], each
 
 
-# The lines that hold one amount of one budget year and are two: the total that FY2018 prints a
-# second time (BIB-Q71), the aid of two acts, a source that FY2024 joins to another, and the PICA
-# City Account, which FY2027 prints as two sources with a Subtotal. new-lines.tsv has each.
+# The lines that hold one amount of one budget year and are two: the Subtotal of Business Privilege,
+# whose current and prior lines FY2013 prints as one under the tax's new name (BIB-Q77), the total
+# that FY2018 prints a second time (BIB-Q71), the aid of two acts, a source that FY2024 joins to
+# another, and the PICA City Account, which FY2027 prints as two sources with a Subtotal.
+# new-lines.tsv has each.
 _GRANTS = "fund=phl_fund_grants_revenue|category=revenue_from_other_governments"
 _AVIATION = "fund=phl_fund_aviation|category=revenue_from_other_governments"
 _ARPA = "agency=phl_dept_aviation|label=crrsa and arpa grants|refine=federal"
@@ -426,6 +453,12 @@ _ARPA_AND_SECURITY = (
     "agency=phl_dept_aviation|label=crrsa arpa grants and airport security projects|refine=federal"
 )
 TWO_LINES = {
+    (
+        2012,
+        "fund=phl_fund_general|category=taxes",
+        "group=business taxes|line=subtotal|tax=business privilege",
+        "group=business taxes|label=current and prior|tax=business income and receipts",
+    ),
     (2017, _GRANTS, "line=subtotal", "line=summary_total"),
     (2018, _GRANTS, "line=summary_total", "line=subtotal"),
     (2022, _AVIATION, "agency=phl_dept_aviation|label=cares act|refine=federal", _ARPA),
@@ -467,7 +500,7 @@ def two_keys(rows: Iterable[ReleaseRow]) -> set[tuple[int, str, str, str]]:
 @pytest.mark.enable_socket
 def test_no_source_has_two_keys_for_one_budget_year() -> None:
     catalog = repo().catalog.dataset(DATASET)
-    rows = [row for book in books().values() for row in edition_rows(book, catalog, ())]
+    rows = [row for book in every_book().values() for row in edition_rows(book, catalog, ())]
     assert two_keys(rows) == TWO_LINES
 
 
@@ -531,7 +564,7 @@ def test_one_label_under_two_funds_is_two_lines() -> None:
 def test_every_caption_names_its_period(table: str) -> None:
     misprinted: dict[tuple[int, int], dict[str, str]] = defaultdict(dict)
     pages = 0
-    for year, book in books().items():
+    for year, book in every_book().items():
         for document in book.parsed:
             if document.table != table:
                 continue
@@ -548,14 +581,15 @@ def test_every_caption_names_its_period(table: str) -> None:
                 own = CAPTIONS["budget" if name in ("increase", "percent") else name][1]
                 assert row.value_year == year + own - (row.row_key in OPENING), row
     assert pages == STATEMENTS[table]
-    assert misprinted == MISPRINTS[table]
+    assert misprinted == MISPRINTS[table] | OCR_SPELLED[table]
     noted = {
         (note.table, note.page)
         for file in repo().records.files
         for note in file.notes
         if note.kind is NoteKind.HEADER_MISPRINT and note.table == table
     }
-    assert noted == {(table, page) for _, page in MISPRINTS[table]}
+    of_funds = {each for each in FUND_MISPRINTS if each[0] == table}
+    assert noted == {(table, page) for _, page in MISPRINTS[table]} | of_funds
 
 
 @pytest.mark.enable_socket
@@ -565,7 +599,7 @@ def test_every_statement_is_on_its_pages(table: str) -> None:
     assert len(listed) == STATEMENTS[table]
     found = Counter(
         (edition(year), str(row.page), *(value for _, value in each.id.instance))
-        for year, book in books().items()
+        for year, book in every_book().items()
         for each in tables_of(book, table)
         for row in lines_of(each)
     )
@@ -576,6 +610,8 @@ def test_every_statement_is_on_its_pages(table: str) -> None:
         for line in listed
     }
     for line in listed:
-        document = books()[int(line["edition"][4:8])].parsed[0].doc
-        (page,) = [page for page in document.pages if page.number == int(line["page"])]
-        assert line["printed"] in {word.text for word in page.words}, line
+        year, number = int(line["edition"][4:8]), int(line["page"])
+        (document,) = [each.doc for each in every_book()[year].parsed if each.table == table]
+        (page,) = [page for page in document.pages if page.number == number]
+        printed = OCR_NUMBERS.get((year, number), line["printed"])
+        assert printed in {word.text for word in page.words}, line

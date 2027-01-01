@@ -280,9 +280,11 @@ As it stands:
 > 1. The cells. The rule reads each cell of a scanned page that has no value, a null reading's cell
 >    among them, and each number under the confidence floor that `unpinned_values` names, since no
 >    exact sum pins it. A cell whose text holds no digit and is more than one glyph is a label, and
->    it is not the rule's subject. A cell that takes its value from a build's record keeps that
->    record. A cell that the owner signed keeps his record (clause 9), and a cell that the catalog
->    withholds stays withheld.
+>    it is not the rule's subject. A cell of the fund summary or the revenue schedules of the Budget
+>    in Brief for FY2011 to FY2015 in which OCR read no word, and which all six reads of the panel
+>    give as two hyphens, is a dash, and the rule does not decide it (decision 72). A cell that takes
+>    its value from a build's record keeps that record. A cell that the owner signed keeps his record
+>    (clause 9), and a cell that the catalog withholds stays withheld.
 
 ### Clause 2
 

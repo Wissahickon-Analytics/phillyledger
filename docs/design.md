@@ -377,9 +377,12 @@ class ColumnSpec:
                                              # of columns, searched in the caption of the rule
                                              # band that holds the lane (bind_columns)
     density: Density = Density.DENSE         # step 8, S8-A
+    ocr_dashes: tuple[str, ...] = ()         # the words that OCR gives a dash of the column, such
+                                             # as "--" and ":" (step 11, S11-C, decision 71)
 
     def __post_init__(self) -> None: ...     # ValueError: an empty name, an empty caption or an
-                                             # empty group
+                                             # empty group, or a listed dash that is empty or
+                                             # holds a space or a digit
 
 
 @dataclass(frozen=True, slots=True)
@@ -512,10 +515,12 @@ class Amount:
 
 @dataclass(frozen=True, slots=True)
 class Dash:
-    text: str
+    text: str                      # as printed, or the word of ocr_dashes that OCR read for it, or
+                                   # empty where a record read it and OCR no word (decision 72)
     words: tuple[WordRef, ...]
     meaning: DashMeaning
     rule_id: str | None = None     # the DashRule that set ZERO, if any
+    review_id: str | None = None   # the ReviewedReading that read it where OCR read no word
 
     def __post_init__(self) -> None:
         if not self.words:
@@ -1497,6 +1502,11 @@ class Turn(IntEnum):                 # the clockwise turn that sets a page with 
     THREE_QUARTERS = 270
 
 
+class Renderer(StrEnum):             # what drew a scan's page for its Textract call
+    PDFIUM = "pdfium"                # datadesk ocr --spend
+    PYMUPDF = "pymupdf"              # the old repo, whose saved response is imported
+
+
 @dataclass(frozen=True, slots=True)
 class TablePages:
     id: str
@@ -1509,8 +1519,14 @@ class TablePages:
     reason: str                      # "scan; no text to find the TABLE P-1 band"
     other_turns: tuple[tuple[int, Turn], ...] = ()  # each page of the run that lies another way
                                      # than turn, strictly ascending; the constructor refuses a
-                                     # page outside the run and one that takes the run's turn
+                                     # page that is not the table's and one that takes the
+                                     # run's turn
+    pages: tuple[int, ...] = ()      # every page of a table on more than one run, strictly
+                                     # ascending from first to last, as the constructor checks
+    render: Renderer = Renderer.PDFIUM  # the constructor refuses a turn on a PYMUPDF page
 
+    @property
+    def numbers(self) -> tuple[int, ...]: ...       # pages, or first to last with none listed
     def turn_of(self, page: int) -> Turn: ...       # the page's own turn, or the run's
 
 
@@ -1613,6 +1629,18 @@ page 72. In the report of June 30, 2007, pages 35 and 36 of Table O-3 lie a quar
 ten others. A file and table have one record, so the record keeps the turn of its run and names each
 page that differs, as `other_turns = { 24 = 90, 31 = 90, 34 = 90 }`. A record whose pages all lie
 one way leaves the key out.
+
+`pages` exists because the two tables of the Budget in Brief's fund statements take turns. FY2011
+prints its fund summaries on pages 22, 24, 36 and twelve more, with its revenue schedules between
+them (`docs/plans/step-11.md`, fact 3). A record for each run would take about 150 records. Such a
+record lists every page of its table, and `declared_run` refuses it, since a `PageRun` from its
+first page to its last would hold the other table's pages. Its parser reads `numbers`.
+
+`render` exists because the old repo paid Textract for every page of the five Budget in Brief scans,
+and drew each with PyMuPDF (fact 4 of that plan). A record with `render = "pymupdf"` takes those
+responses, which `datadesk ocr --saved` imports (section 4.3). PyMuPDF drew each page with its
+`/Rotate` alone, so such a record takes no turn. A record that leaves both keys out reads as it did
+before step 11, and its envelopes keep their keys.
 
 `GlyphNames` exists because eight fonts of the report of September 30, 2026 do not say which
 characters they draw (QPOS-Q38). Each is a Type0 font with the encoding `Identity-H`, an identity
@@ -2211,7 +2239,8 @@ class ReleaseRow:
     period_end: date
     basis: Basis
     reading: Reading
-    review_id: str | None          # the reading that gave the value, or accepted the cell as null
+    review_id: str | None          # the reading that gave the value or the dash, or accepted the
+                                   # cell as null
     page: int
     box: str                       # "x0,top,x1,bottom" rounded to 0.01 pt; for a blank cell,
                                    # its lane across its row's line
@@ -2494,7 +2523,8 @@ def lex_cell(words: Sequence[Word], col: ColumnSpec, source: SourceKind) -> Cell
     # columns -> Text; one word "N/A", "NA", "n/a", "#DIV/0!", "#VALUE!" or "#REF!" ->
     # NotApplicable, its text kept (decision 15; step 9, S9-C; step 10, S10-D); one word "-", "--", en or em
     # dash, alone or after one "$" word ("$ -", RTT-Q39) -> Dash(col.dash), so one word that
-    # holds a space, such as "$ -", is neither.
+    # holds a space, such as "$ -", is neither. On an OCR page one word of col.ocr_dashes, alone
+    # in the cell, is a Dash too, with the text OCR read (step 11, S11-C, decision 71).
     # Marks then leave the end of the cell into Amount.marks: *, †, ‡, §, #, a backtick,
     # Unicode superscript digits, and a last word of one digit, alone or with those glyphs after
     # it ("1*"), under 0.7 of the size of the number word just before it whose bottom sits above
@@ -2607,6 +2637,9 @@ def apply_reading(cell: Cell, words: Sequence[Word], source: SourceKind,
     #    applies to it (section 16.2, decision 18).
     # 3. A None reading gives Unreadable(accepted_by=id). An Unreadable keeps its reason, and
     #    an Amount gets "reviewed_null".
+    # 3a. A reading of a dash, such as "--", gives an OCR cell with no text Dash("", its words,
+    #    NO_VALUE, review_id=id), and the caller gives it its column's meaning. Any other cell
+    #    refuses it under 4 (step 11, S11-C, decision 72).
     # 4. Any other reading must pass transliteration_ok(kept, reading), where kept is the
     #    cell's text less each mark that ends an Amount, with a space before it or none (the
     #    whole-word marks, such as a small raised digit, are the last words of the text, and a
@@ -2634,13 +2667,21 @@ def apply_reading(cell: Cell, words: Sequence[Word], source: SourceKind,
     # Every finding of both functions is BLOCK, on the reading's page, with the subject
     # "<doc sha8>:reading:<reading id>", or with correction, untested or panel in place of
     # reading for a record of that kind. They have no table name for the form of Finding.subject.
+def left_by_floor(cell: Cell, words: Sequence[Word], col: ColumnSpec,
+                  records: CellRecords) -> Cell: ...
+    # step 11 (S11-C, decision 71): a Dash whose text col.ocr_dashes lists comes back as it is, at
+    # any confidence, and any other cell as floored leaves it under the records' two floors.
+    # assemble and verify_cell_provenance both call it, so they apply one floor (68-16)
 def floored(
     cell: Cell, words: Sequence[Word], floor: float, pinned_floor: float | None = None
 ) -> Cell: ...
     # step 7 (S7-E): an Amount, a Dash or a NotApplicable that holds an OCR word whose
     # confidence is under `floor` is Unreadable("low_confidence"); any other cell is as it is.
-    # assemble and verify_cell_provenance both call it, so they apply one floor (68-16).
     # Step 8 (S8-G, decision 46, the pinned rule): a cell that pinnable keeps comes back as it is
+def faint_dash(cell: Cell, words: Sequence[Word], floor: float) -> bool: ...
+    # step 11 (S11-C, decision 71): a Dash that only its column's ocr_dashes makes one, since OCR
+    # read its word under `floor` or read a word that prints no dash, such as ":", at any
+    # confidence. No proof leans on one (check_all)
 def seen_value(amount: Amount) -> Decimal | None: ...
     # the number of a read cell's text, kept as apply_reading keeps it, with the sign of the
     # number the cell prints, so "(5,678)‡" gives -5,678; the text's own sign when the cell
@@ -2713,11 +2754,14 @@ def assemble(table_id: TableId, cut: CutPages, rows: Sequence[KeyedRow],
     # is BLOCK reading_refused before apply_reading runs (section 16.2), and so is a correction, an
     # untested reading or a panel reading that prints another count of decimals than its column's
     # fmt.decimals, when that is not None (decisions 49, 51 and 52): "12.037.221" reads as
-    # 12,037,221 alone where a column declares decimals=0. A plain reading keeps its rule. A cell
+    # 12,037,221 alone where a column declares decimals=0. A plain reading keeps its rule. A
+    # reading of a dash that the column's ocr_dashes does not list is reading_refused too, and one
+    # that applies makes a Dash with the column's meaning (step 11, S11-C, decision 72). A cell
     # that no reading accepts, whether none covers it or its reading is refused or stale, is as
-    # floored leaves it: an Amount, a Dash or a NotApplicable that holds an OCR word under the
+    # left_by_floor leaves it: an Amount, a Dash or a NotApplicable that holds an OCR word under the
     # confidence floor becomes Unreadable("low_confidence"), a dash under a ZERO rule included
-    # (F027, F028, F039), unless pinnable keeps it under the records' pinned_floor (step 8, S8-G).
+    # (F027, F028, F039), unless pinnable keeps it under the records' pinned_floor (step 8, S8-G)
+    # or it is a dash whose word its column lists (step 11, S11-C).
     # An Unreadable cell without an accepting reading is BLOCK unreadable_cell.
     # A record is in `used` when it changed a cell.
     # Duplicate keys (duplicate_key) or dangling parents (dangling_parent) give table=None
@@ -3359,7 +3403,8 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex,
     # GlyphNames refuses, and adds records_two_glyph_names, with "<sha>:<font>", for two records of
     # one file and font. The reports of 2007 add other_turns to [[table_pages]], a TOML table from
     # a page, written as a code of [[glyph_names]] is, to its turn. It refuses as records_bad_value
-    # a key that is no page, a turn that Turn does not hold and what TablePages refuses. S9-C reads
+    # a key that is no page, a turn that Turn does not hold and what TablePages refuses. S11-C adds
+    # pages and render, and refuses as records_bad_value a render that is no Renderer. S9-C reads
     # [[dash_rule]]: a meaning that is no DashMeaning, a row that is no RowKey and a blank id are
     # records_bad_value, and an empty list of columns or of rows is records_wrong_type. Later kinds
     # add their own refusals
@@ -3421,7 +3466,7 @@ def reread_headers(
     # Tables O-2 and O-3 call it
 def declared_run(records: Sequence[TablePages], table: str) -> tuple[PageRun | None, frozenset[str]]: ...
     # the run a TablePages record names for this table, and its id for the used set; raises
-    # ValueError when two records name the table
+    # ValueError when two records name the table, or when its record lists more than one run
 def unread_places(
     doc: Document, table: str, notes: Sequence[EditionNote], readings: Sequence[CellReading]
 ) -> tuple[Document, tuple[Finding, ...], frozenset[str]]: ...
@@ -3632,7 +3677,11 @@ class ParsePlan:
                                          # but a table of a scan that waits or declares no page
     waiting: tuple[ParsedDocument, ...]  # a Waiting result for each table of a scan with a
                                          # page of its own that has no envelope
-    ocr_missing: tuple[OcrPage, ...]     # those pages, which datadesk ocr --spend reads
+    ocr_missing: tuple[OcrPage, ...]     # those pages
+    @property
+    def to_ask(self) -> tuple[OcrPage, ...]: ...     # those of OCR_CONFIG, for ocr --spend
+    @property
+    def to_import(self) -> tuple[OcrPage, ...]: ...  # the others, for ocr --saved
 def plan_parse(snapshot: ParseSnapshot) -> ParsePlan: ...
     # a version is current when no version of its edition supersedes it, and a series no
     # TABLES entry names gets no job. A scan, whose records give ocr_pages, is read from the
@@ -3701,7 +3750,8 @@ class OcrPage:                           # one declared page of a scan, read by 
     doc_sha256: Sha256
     number: int
     turn: Turn                           # turn_of its TablePages record
-    config: str                          # OCR_CONFIG
+    config: str                          # OCR_CONFIG, with ";render=pymupdf" for a page of a
+                                         # record whose render is PYMUPDF
     @property
     def key(self) -> str: ...            # ocr/<sha>/<page>/<sha256 of [config, turn]>.json
     @property
@@ -3789,6 +3839,8 @@ class CheckedEdition:
     gate: Gate
     # the constructor refuses a member of parsed whose version is not version
 def checks_for_document(entry: TableEntry, tables: Sequence[Table], period: Period) -> tuple[CheckSet, ...]: ...
+    # one set for each era the tables print, and one for two eras that declare the same checks (step
+    # 11, S11-C)
     # entry.checks_for(era, period) for each era the tables print
 def cross_checks_for(documents: Sequence[ParsedDocument]) -> tuple[CheckSet, ...]: ...
     # each distinct TableEntry.cross_checks of the parses' tables, once, on all their tables;
@@ -3843,6 +3895,10 @@ def check_all(parsed: Sequence[ParsedDocument], repo: RepoSnapshot) -> tuple[Che
     # the checks once more for each untested cell and each pair that one result reads. The finding
     # joins the report beside those of unproven_corrections, so no acknowledgment covers one
     # (decision 51, section 16.5).
+    # Step 11 (S11-C, decision 71): a faint_dash is a dash only because its column lists the word,
+    # so it is no finding of its own and no proof leans on it. unpinned_cells counts it as not
+    # sure, unsure_cells holds it, so no panel cell is graded or stays proven through it, and
+    # unproven_corrections takes no proof that reads one.
     # refused_panel_readings(tables, checks, report, readings, unsure) -> tuple[Finding, ...]
     # gives each Amount that a PanelReading graded proven the BLOCK finding refused_panel_reading
     # on the row's page, with the subject "<sha8>:panel:<record id>", unless its value is the one
@@ -4077,11 +4133,12 @@ def verify_cell_provenance(table: Table, doc: Document, cut_formats: Sequence[Co
     # differs, a ref that names no word of words_of(doc), as a ref of another file does, and a
     # named reading that readings lack or that does not apply are the BLOCK finding
     # provenance_mismatch, on the row's page. Step 7
-    # (S7-E): a cell that names no reading is read through floored with `floor`, as assemble
+    # (S7-E): a cell that names no reading is read through left_by_floor with `floor`, as assemble
     # reads it (68-16), and apply_reading holds a named reading to the cell's box and source.
-    # Step 8 (S8-G): floored takes `pinned_floor` too, the table entry's, as assemble's records
-    # give it (decision 46). Step 9 (S9-C): a dash takes the meaning of the one rule of its table
-    # that covers it, before the floor, as assemble gives it
+    # Step 8 (S8-G): left_by_floor takes `pinned_floor` too, the table entry's, as assemble's
+    # records give it (decision 46), and the column's spec of the era (step 11, S11-C). Step 9
+    # (S9-C): a dash takes the meaning of the one rule of its table that covers it, before the
+    # floor, as assemble gives it. A Dash that a reading gave takes its column's meaning (S11-C)
 def encode_parquet(rows: Iterable[ReleaseRow]) -> bytes: ...
 def decode_parquet(data: bytes) -> tuple[ReleaseRow, ...]: ...
 def encode_csv(rows: Iterable[ReleaseRow]) -> bytes: ...
@@ -4529,7 +4586,8 @@ or page size, so the envelope binds it to its file, page, config, turn and the p
 rotation in the frame of the image, and holds the sha256 of the response's bytes beside the
 response as text. The config hash is the sha256 of the JSON list of the config and the turn, so
 a new config or a corrected turn gives a new key and an old envelope is never read for an image
-drawn in another frame. The config names what decides the call: the operation, its feature
+drawn in another frame. An imported page has a config of its own, which the Textract adapter
+refuses, so no run pays for it (step 11, S11-C). The config names what decides the call: the operation, its feature
 `TABLES`, a PNG and 300 dpi. It names no library version and no region. A response is archived
 once and never asked for again (step 7 plan, risk 9), so a new pdfium or pdfplumber must not
 orphan the 52 paid envelopes. The region is a setting that only `ocr --spend` reads, and the
@@ -4954,6 +5012,19 @@ a `held_address` with the `.pdf` of the folder that has its sha256, and any othe
 # datadesk/shell/run_ocr.py
 def run_ocr(deps: Deps, pages: Sequence[OcrPage]) -> tuple[str, ...]:
     service = given(deps.ocr, "the OCR service")
+
+    def ask(page: OcrPage, png: bytes) -> bytes:
+        return retried(partial(service.analyze, png, page.config))
+
+    return _archive(deps, pages, ask)
+
+
+def import_saved(deps: Deps, pages: Sequence[OcrPage], folder: Path) -> tuple[str, ...]:
+    saved = {page: _saved_response(folder, page) for page in pages}   # OcrStopped before any put
+    return _archive(deps, pages, lambda page, _: saved[page])
+
+
+def _archive(deps, pages, response_to) -> tuple[str, ...]:
     held: dict[Sha256, bytes] = {}
     written: list[str] = []
     for page in pages:
@@ -4963,7 +5034,7 @@ def run_ocr(deps: Deps, pages: Sequence[OcrPage]) -> tuple[str, ...]:
                 raise IntegrityError(pdf_key(page.doc_sha256))
             held[page.doc_sha256] = data
         drawn = deps.pdf.render(held[page.doc_sha256], page.number, OCR_DPI, page.turn)
-        response = retried(partial(service.analyze, drawn.png, page.config))
+        response = response_to(page, drawn.png)
         envelope = ocr_envelope(page, drawn.width, drawn.height, drawn.rotation, response)
         digest = Sha256(sha256(envelope).hexdigest())
         retried(partial(put_immutable, deps.store, page.key, envelope, digest))
@@ -4978,21 +5049,26 @@ def ocr_command(deps: Deps, root: Path) -> ParsePlan:
 
 
 @app.command()
-def ocr(spend: bool = False) -> None:                         # --spend
+def ocr(spend: bool = False, saved: Path | None = None) -> None:  # both: a usage error
     settings = load_settings(environ)
     textract = load_textract_settings(environ) if spend else None
     service = None if textract is None else textract_ocr(textract)
     deps = Deps(None, s3_store(settings), PdfPlumberReader(), cache, None, service)
     plan = ocr_command(deps, Path.cwd())
     print(render_ocr_plan(plan))        # each page, its edition, turn and key, and the count
-    if spend:
-        for key in run_ocr(deps, plan.ocr_missing):
-            print(f"wrote {key}")
+    if saved is not None:
+        written = import_saved(deps, plan.to_import, saved)
+    elif spend:
+        written = run_ocr(deps, plan.to_ask)
+    else:
+        return
+    for key in written:
+        print(f"wrote {key}")
 ```
 
 Textract runs only here. No other command calls `OcrService`, so `watch`, `parse` and `release`
 can never spend money (change 15). The CLI flag decides whether to spend.
-No executor branches on data to decide it. The plan is `ocr_missing`, the declared pages of a
+No executor branches on data to decide it. The plan is `to_ask`, the declared pages of a
 scan with no archived envelope, so a page whose envelope exists is never asked for again and a
 second run after a whole run plans nothing. `datadesk ocr` without `--spend` builds no Textract
 client, reads only the four archive variables, lists the envelopes and reads the word cache's
@@ -5003,6 +5079,18 @@ raises `EffectError`. Every line it prints passes through `hide_keys` with every
 loaded. The 52 pages of step 7 draw as PNGs of 122,677 to 347,168 bytes and at most 3,317 pixels
 a side at 300 dpi, against the synchronous limits of 10 MB and 10,000 pixels a side that AWS
 documents for `AnalyzeDocument` (step 7, S7-D).
+
+`datadesk ocr --saved <folder>` archives a page that the old repo already paid for, and calls no
+service (step 11, S11-C). The folder is that repo's `textract_cache`, which it only reads. The
+pages are `to_import`, which the plan lists on lines of their own with their own count. The
+response to a page is the one file at `<folder>/*/<sha>/<config>/page_NNN.json`, with the sha256 of
+the archived PDF and the one config folder that stands for Textract's `TABLES` on a 300 dpi PNG.
+The old repo's older files name no sha, so none is read. A page with no such file or with two, or
+whose file is not a response that `textract_to_document` reads, stops the import with
+`OcrStopped` before it puts any envelope. The envelope takes the page's size from `render`, as
+that of a paid page does. On the 39 pages of the obligation history, which both repos read, the
+saved responses hold 12,017 words and the archived envelopes 12,016, and 12,011 have the same text
+within two points.
 
 ### 4.4 `parse`
 
@@ -5099,6 +5187,7 @@ def load_previous_release(public: ObjectStore) -> PreviousRelease | None:
 def release_command(deps: Deps, root: Path, release_id: ReleaseId, created_at: datetime,
                     accepted_diff: Sha256 | None) -> ReleasePlanned | ReleaseBlocked:
     repo = _snapshot(root, ReleaseStopped)                    # a checkout it cannot read stops it
+    refuse_unread_dashes(root / PANEL_PATH, repo.records)     # decision 72
     previous = load_previous_release(given(deps.public, "the release bucket"))
     checked = check_all(run_parse(deps, repo), repo)          # as check_command does
     notes = tuple(note for file in repo.records.files for note in file.notes)
@@ -5141,6 +5230,10 @@ another page each stop it.
 values. It reads the read files only when a record is graded `uncertain`, and it raises
 `PanelStopped` when a read of a counted cell is missing or when `THRESHOLDS` is not the setting that
 the score cells pick.
+
+`refuse_unread_dashes` raises `PanelStopped` for a record that reads a dash unless a batch holds its
+cell and each of the panel's six reads of it is two hyphens (decision 72). The parse reads no file
+of the panel, so `datadesk check` passes such a record.
 
 `load_previous_release` reads the pointer's etag before and after its body and reads again when
 the two differ, so the etag the plan keeps is that of the body it read. It then holds each part
@@ -6310,8 +6403,8 @@ Column eras per table, as they will be declared:
 | Sales | `three` and `eleven` (growth captions) | none | BSALES-Q35 |
 | RTT | `monthly_grid`, `monthly_comparison` (14), `quarter`, `fytd`, `fiscal_year`, `calendar_year`, each the one era of a table of its own, `rtt_monthly_grid` and so on, chosen by the title over a zone. A column's caption is the period printed over its pair and its own words | none: a grid prints no percents and each other form does | RTT-Q19, Q20 |
 | BiB obligation history | `five`, `six` ("Prior Adopted"), `seven` ("Prior Increase") | none | BIB-Q32 |
-| BiB fund summary | `ruled` (FY2009 to FY2015) and `ruled_with_blanks` (from FY2016, whose columns are `SPARSE`), told apart by the fiscal year over the budget column. The schedule reference is a TEXT column that is not published, and LINE NO. is the row's prefix. A dash is zero | none: each text page prints six columns | BIB-Q26, Q29, Q30, Q50 |
-| BiB revenue schedules | `ruled`, `ruled_with_blanks` (FY2016 to FY2018) and `ruled_with_blanks_and_zeros` (from FY2019), told apart in the same way. A dash is no value to FY2018 and zero from FY2019 | none | BIB-Q26, Q30, Q50 |
+| BiB fund summary | `ruled` (FY2009 and FY2010), `ruled_scan` (FY2011 to FY2015, whose columns list the dashes of a scan, section 8.3) and `ruled_with_blanks` (from FY2016, whose columns are `SPARSE`), told apart by the fiscal year over the budget column. `ruled_scan_with_no_change_year` reads page 69 of FY2015, which prints no year over its change, and two HEADER_MISPRINT notes date it (BIB-Q79). The schedule reference is a TEXT column that is not published, and LINE NO. is the row's prefix. A dash is zero | none: each text page prints six columns | BIB-Q26, Q29, Q30, Q50 |
+| BiB revenue schedules | `ruled`, `ruled_scan`, `ruled_with_blanks` (FY2016 to FY2018) and `ruled_with_blanks_and_zeros` (from FY2019), told apart in the same way. A dash is no value to FY2018 and zero from FY2019 | none | BIB-Q26, Q30, Q50 |
 | Supplemental activity | `seven`, with FAMIS and "Fd BAL/AP Adjs" optional | FAMIS, adjustments | SUPOP-Q15 (unsure) |
 | Supplemental capital activity | `nine` and `ten` (leading numeric column) | none | SUPCAP-Q14 |
 | QSMR CF-3 | `one_up`, `two_up` | none | QSMR-Q10 |
@@ -6550,8 +6643,8 @@ refines it and its own label, so a new owner or a new label would start a new se
 budget of the last book with one label is the original budget of the first book with another,
 `_ONE_LINE` of `bib_revenue_schedule.py` gives both one key. Where the money of a schedule carries
 across from one owner to another in the same way, `_OWNER_CHANGES` gives every line that the older
-owner has there the newer owner's id, its Subtotal too, up to the last book before the change. The
-General Fund's own revenue goes line by line, since only the collection lines of Streets moved to
+owner has there the newer owner's id, its Subtotal too, up to the last book before the change. For
+Streets the General Fund's own revenue goes line by line, since only its collection lines moved to
 Sanitation in FY2026. So an owner's id in a key may be newer than the book. The row's entity is the
 owner that its own book prints. Two labels or two owners with nothing on the page to show that they
 are one source stay two, and `docs/evidence/step-11/new-lines.tsv` lists each line that starts or
@@ -6624,7 +6717,7 @@ One home for each spelling (change 11):
   salvage that Sanitation owns from FY2026, so the department's name `Streets` to FY2013 names the
   four tables it holds in. The Pennsylvania Intergovernmental Cooperation Authority, a state
   authority, is an owner in FY2027 alone.
-  `docs/evidence/labeled/bib_revenue_schedule_owners.tsv` lists the 94 printed names with the
+  `docs/evidence/labeled/bib_revenue_schedule_owners.tsv` lists the 99 printed names with the
   entity, the books and a page of each.
 - Lines that belong to one table (cohorts, cash lines, collection lines, industries, RTT
   classes) keep their labels in that table's row schema. Putting them in a shared registry is
@@ -6888,6 +6981,23 @@ recorded call, which he reads in its digest (decision 53).
 
 OCR words below the confidence floor need a reviewed reading before they lex as a number.
 
+A column may list the words that OCR gives a dash the page prints (`ColumnSpec.ocr_dashes`, step
+11, S11-C, decision 71). On an OCR page a cell of that column that holds one listed word and no
+other is a `Dash`, over the floor or under it, with no record. A page with a text layer is never
+read this way, and a dash word that the list lacks keeps the floor. The release's `printed` stays
+the word that OCR read. Such a dash is faint when its word is under the floor or prints no dash, as
+`:` does. A sum that reads a faint dash still runs, and it pins no number under the floor, proves no
+correction and proves no cell of the panel. OCR can misread a number as a dash, and a sum of that
+dash and a second faint cell could pass with both wrong. So `docs/evidence/step-11/scan_dashes.tsv`
+names each of the 4,288 cells so read, with what OCR read, its confidence and the size of the bars
+that the page prints there, and `test_every_scan_dash_is_a_dash_on_the_page` measures them again. It
+also names the seven cells in which OCR read no word (decision 72, section 16.6), with no `read`.
+Each is one bar or two on one line, 4 to 8.3 points wide and at most 1.4 high. A `PlusIfPrinted` or a `PlusLines` term
+drops a dash with no value, and its result does not name the cell, so a table that lists such words
+adds with `Plus`, under which that dash is a missing operand. Only the fund summary and the revenue
+schedules of the Budget in Brief may list such words, and
+`test_only_the_fund_statements_may_list_the_dashes_of_a_scan` holds that.
+
 ### 8.4 Acknowledgments
 
 One TOML file per edition: `datadesk/data/acks/<dataset>/<stem>.toml`, where the stem is
@@ -7014,7 +7124,7 @@ failed effect, a bug or the operator's stop, a `KeyboardInterrupt`.
 | Table pages not found, two page runs, era not chosen, a page that binds no columns or other columns than page 1 | `Failed` with findings; the table stops | gate; the owner fixes a band rule, an era or a note |
 | Unknown, ambiguous, duplicate or missing row | `Finding` (BLOCK); the parse continues | gate; the owner adds a label, a schema row or a registry alias |
 | A rule needs bold on a page without style | `Finding` (BLOCK) `style_unavailable` | the owner scopes the rule by era |
-| Unreadable cell, or an OCR value under the confidence floor, without a reading | `Finding` (BLOCK) `unreadable_cell` | the Build agent reads the cell from a 200 dpi crop and writes a `ReviewedReading`, and the owner checks the sheet that `datadesk readings` draws before the release (decision 30); or a `WordSourcePlan` |
+| Unreadable cell, or an OCR value under the confidence floor, without a reading. A dash whose word its column lists for a scan is neither (section 8.3, decision 71) | `Finding` (BLOCK) `unreadable_cell` | the Build agent reads the cell from a 200 dpi crop and writes a `ReviewedReading`, and the owner checks the sheet that `datadesk readings` draws before the release (decision 30); or a `WordSourcePlan` |
 | A value cell of a printed column with no word | `Finding` (BLOCK) `blank_cell` | the Build agent looks at the page and writes a `BLANK_CELL` note when the page prints the cell blank (QPOS-Q21, 68-2) |
 | Stale or refused reading (the text in its box changed, or the reading breaks section 16.2) | `Finding` (BLOCK) `stale_reading` or `reading_refused`; a cell under the floor stays `Unreadable` | the Build agent reads the crop again |
 | A `HEADER_MISREAD` note that no other page of its run proves, or whose own page is no scan that reads its words once in its header (section 3.2) | `Finding` (BLOCK) `header_note_unproven` | the Build agent looks at the page and fixes or removes the note |
@@ -7026,9 +7136,9 @@ failed effect, a bug or the operator's stop, a `KeyboardInterrupt`.
 | An acknowledgment of the kind `uncertain_reading` on a failure that reads no uncertain cell or has no residual, or one of another kind on a failure that reads an uncertain cell | `Finding` (BLOCK) `refused_acknowledgment`, before any acknowledgment is matched (decision 57) | a Build agent runs `datadesk panel sums` again and puts in the records it prints |
 | A release with a panel row and no approval of the score page as it is now | `Finding` (BLOCK) `panel_not_approved`, from `approval_problem`; `--publish` exits 1 and a dry run prints it (decision 52) | the owner reads the page and approves it |
 | An uncertain panel row whose other candidates no record gives | `ReleaseBlocked` with `panel_candidates_missing` (decision 52) | a Build agent puts the record back, or the owner's own record replaces it |
-| A number that OCR read under the floor, in Table O-2, Table O-3 or a cash table, that no exact BLOCK check pins: no passing check with a bound of zero reads it with every other cell sure, a reading, a correction or pinned | `Finding` (BLOCK) `unpinned_value` (decision 46) | a reading of the cell |
+| A number that OCR read under the floor, in Table O-2, Table O-3 or a cash table, that no exact BLOCK check pins: no passing check with a bound of zero reads it with every other cell sure, a reading, a correction or pinned. A faint dash is not sure (section 8.3) | `Finding` (BLOCK) `unpinned_value` (decision 46) | a reading of the cell |
 | Unused record of any kind | `Finding` (BLOCK) `unused_record` | the owner removes or fixes it |
-| A declared page of a scan with no archived OCR envelope | `Finding` (BLOCK) `ocr_missing` on its edition alone | the owner runs `datadesk ocr --spend` |
+| A declared page of a scan with no archived OCR envelope | `Finding` (BLOCK) `ocr_missing` on its edition alone | the owner runs `datadesk ocr --spend`, or `--saved` for a page that the old repo paid for |
 | An archived OCR envelope that its page refuses | `IntegrityError` | stop; never read again |
 | Declared check with no evaluation, or a total with an Amount and no parts | `Finding` (BLOCK) | the owner fixes the declaration or the schema |
 | Arithmetic failure | `Result` in the report; blocks its edition through `Gate` | the owner acknowledges after reading the page; for a failure that reads an uncertain cell, `datadesk panel sums` writes the record, and the release names the sum (decision 57) |
@@ -7500,7 +7610,7 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `pipeline.py` | `Layout`, `CutPage`, `CutPages`, `cut_pages` with the page agreement check | 130 |
 | `cells.py` | the `Cell` union and `Reading` | 90 |
 | `lex.py` | `split_numeric_runs`, `lex_cell`, `transliteration_ok`, `digits_kept`, `prints_confusable`, `correction_ok`, `keeps_digits`, `untested_ok` | 265 |
-| `records.py` | `ReviewedReading`, `CorrectedReading`, `UntestedReading`, `PanelReading`, `CellReading`, `DashRule`, `CellRecords`, `reading_for`, `apply_reading`, `seen_value`, `correction_keeps_digits`, `floored`, `pinnable` | 210 |
+| `records.py` | `ReviewedReading`, `CorrectedReading`, `UntestedReading`, `PanelReading`, `CellReading`, `DashRule`, `CellRecords`, `reading_for`, `apply_reading`, `seen_value`, `correction_keeps_digits`, `left_by_floor`, `floored`, `faint_dash`, `pinnable` | 210 |
 | `table.py` | `RowKind`, `Additivity`, `RowKey`, `Finding`, `TableId`, `Column`, `Row`, `Table` | 190 |
 | `rows.py` | `RawRow`, `RowDef`, `RowSchema`, `KeyedRow`, `RowMatch`, `match_rows`, `join_rows`, `starts_known_row`, `stray_findings` | 290 |
 | `grammar.py` | `Values`, `Style`, `AllSlots`, `RowRule`, `Unique`, `Occurrences`, `RowGrammar`, `read_grammar` | 260 |
@@ -7621,9 +7731,9 @@ pull request of decision 52 was built, `records.py` holds 328, `core/checks/run.
 | `shell/run_watch.py` | watch executor | 85 |
 | `shell/run_fetch.py` | fetch executor | 60 |
 | `shell/run_glyphs.py` | `datadesk glyphs`: `glyphs_command`, `render_glyph_names` | 69 |
-| `shell/run_ocr.py` | OCR executor, only behind `--spend` | 50 |
+| `shell/run_ocr.py` | the OCR executors: `run_ocr`, only behind `--spend`, and `import_saved`, behind `--saved` | 50 |
 | `shell/run_parse.py` | parse executor: `run_parse`, `parse_snapshot`, `extract_words`, `decode_ocr`, `merged_document` | 90 |
-| `shell/run_panel.py` | `datadesk panel`: `batches_command`, `collect_command`, `ink_command`, `panel_reads`, `score_command`, `decide_command`, `panel_clauses`, `panel_notes`, `panel_approval`, the drawing of the batches and the cut of a word into glyphs | 633 |
+| `shell/run_panel.py` | `datadesk panel`: `batches_command`, `collect_command`, `ink_command`, `panel_reads`, `score_command`, `decide_command`, `panel_clauses`, `panel_notes`, `refuse_unread_dashes`, `panel_approval`, the drawing of the batches and the cut of a word into glyphs | 633 |
 | `shell/run_batch.py` | the two commands of a batch that has its records: `sums_command`, `page_command`, `open_sums_of`, `piece_repo` and `piece_page` | 315 |
 | `shell/run_release.py` | release executor: `Released`, `StagingCorrupted`, `staged_key`, `release_key`, `run_release`, `load_previous_release` | 75 |
 | `shell/report.py` | printing findings, plans and gates: `render_gates`, `render_plan`, from step 8 `render_series`; from step 4, the crop file's `CropRow` and `read_crop_rows`, `row_line`, and the row bands and sheet that `datadesk crops` draws; from step 7, `reading_crop`, `reading_caption` and `reading_sheet` for `datadesk readings` | 140 |
@@ -8261,7 +8371,7 @@ and what he was shown. His answer asks for a write-up of both rules. Sections 16
 | 5 | QCMR positions FY2008 Q2 | Withheld for now, fixed later. The release notes list it. |
 | 6 | QSMR repeated labels | The printed vendor number when the edition prints one, unique within the edition. Otherwise an occurrence number within the edition. No vendor identity across editions, and no acknowledgment may target an occurrence key. Decided on November 22 after both Codex runs recommended it. |
 | 7 | What happens to a withheld edition | Keep the previous release's rows. An edition never released, such as FY2008 Q2, is simply absent. |
-| 8 | OCR confidence floor | One floor of 95 for every series. Decision 45 narrowed it for a lone zero, and decision 46 replaced that rule with the pinned rule. |
+| 8 | OCR confidence floor | One floor of 95 for every series. Decision 45 narrowed it for a lone zero, and decision 46 replaced that rule with the pinned rule. Decision 71 takes the dashes of the five scanned Budget in Brief books out of it. |
 | 9 | A wrapped supplemental source label | WARN on each join. |
 | 10 | Keep `verify_cell_provenance` | Keep. |
 | 11 | Six captions where the kind of number is a judgment | As filed in section 2.2. The owner confirmed that Budget in Brief "Current Estimate" and collections "Current Estimates" are projections. |
@@ -8324,6 +8434,8 @@ and what he was shown. His answer asks for a write-up of both rules. Sections 16
 | 68 | "Should I change the staffing cost check to allow that one blank, and update the fingerprint for the four reworded explanations?" | "Sure". He answered on December 29, 2026, in the session of the run, and said nothing else. The message above the question said that an older check "says no staffing cost table may ever have a blank from a number we couldn't read", and that March 2007 has one, "the Zoning Board's gap between projected and target spending", where the page shows "a zero with a speck in front, so the models read `.0` or `,0`." It said that the number is almost certainly 0, since the projection and the target both read 396,718, and: "But your rules don't let me fill it in from the other numbers, so it stays blank." It recommended to "change the check to allow that one blank and no other." The other choice it gave was "to leave out the whole March table, 2,574 numbers, over one zero." On the fingerprint of the December 2007 records it said that the rule change of decision 67 "also reworded the explanations on four of them", and: "No number or grade changed." |
 | 69 | None was put to him as a question. A message of the run said: "March 2007 cash shows "Other Funds" at April 30 as -11.0, marked uncertain. I looked at the page: that minus sign is a stray speck, and the column only adds up with +11.0. But the scan text and all six model reads gave -11.0, so your rules don't let me correct it without you." | "Correct and acknowledge that number". He answered on December 29, 2026, in the session of the run, and said nothing else. He had the message and no image. The session sent him the crop of page 72 after he answered. Worked out after he answered, and not his words: the cell takes a correction with him as its reader. Decision 49 let no correction change a sign, so a correction may now also drop the one minus that leads a number word, when it changes nothing else and a sum proves it. No other cell takes one by this decision. |
 | 70 | "Should I use the City's current June 2021 report and make those three changes?" | "Yes". He answered on December 30, 2026, in the session of the run, and said nothing else. The message above the question said: "Step 9's check says every one of the old project's 74 notes about City totals that don't add up must still match its page. **73 can, but June 2021's can't**, because the City replaced that report in December 2021." A table gave the gap of the "Total General Fund and PICA" line in the old version and in the City's current report: last year's June, 63,969,128 in both; last year, year to date, 63,969,133 and 65,350,121; this year, year to date, 53 and 52. It named three changes: the check "would say 73 notes carry over as they are, and June 2021's is rewritten for the current report"; in the list of old amounts "the two changed gaps get their new values"; and the June 2021 note "would cover all eight amounts on that line that don't add up in the current report, each checked against the page." It said that the City's numbers are still published "exactly as printed, with the mismatch noted." The other choice it gave was "to publish the preliminary version, which leaves the check alone but uses numbers the City has since replaced." Not in the message: the current report prints the year to date twice, before and with accruals, and last year's gap before accruals is still 63,969,133. |
+| 71 | "Should I add this exception to hard rule 4 in `CLAUDE.md`, so the five scanned books can be published?" | "Yes, add the dash exception". He answered on December 31, 2026, in the session of the run, and said nothing else. The message above the question gave the words for the rule: "One exception stands: in the fund summary and the revenue schedules of the Budget in Brief for FY2011 to FY2015, which are scans, a cell that OCR read as `--`, `:`, `;` or `I` alone is the dash that the page prints, however sure OCR was. A list names each such cell with its ink, and a test rebuilds it from the pages." It said that the software "was unsure of about 3,250 of those marks, and read about 1,000 more as `:`, `;` or `I`", that "every one is a `--`", and that with them as zero in the fund summaries "17,005 of 17,007 sums come out exactly, and the other two are off by 1". It also said: "In the fund summaries the dash would count as zero. In the revenue schedules it would stay "no value", because some subtotals there include amounts that aren't itemized", and "This also relaxes your 95% confidence minimum for those cells." He had two sheets of crops with it, 107 crops of cells that OCR read as `:`, `I` or `;`. He was reminded of it once: "a yes or no on the dashes in the five scanned books". Worked out after he answered, and not his words: the rule already held one exception, that of decision 61, so its sentence begins "A second exception stands, by decision 71". |
+| 72 | "Should I make these three edits, so the seven cells count as dashes?" | "Yes". He answered on December 31, 2026, in the session of the run, and said nothing else. The message above the question gave the three edits: hard rule 4 in `CLAUDE.md` adds "So is a cell of those tables in which OCR read no word, when all six panel reads give it as two hyphens."; the first clause of the panel rule is to "say that such a cell is a dash, so the panel doesn't decide it"; and the accuracy page is to "update its wording to match. If any score changes, I'll come back to you before going further." It said that the seven are cells "of the fiscal 2011 and 2013 books" in which "the page prints `--`, but the scanning software read nothing", that "three AI models each read them twice and saw `--` every time", and that with a yes "five become zeros in the fund summaries, and two are recorded as dashes with no value in the revenue schedules". With a no, "the fiscal 2011 and 2013 books stay out of this release". The session had sent him one sheet of crops earlier that day, of the 18 cells in which OCR read no word, with the caption "The first seven print two hyphens, and the other eleven print nothing." Not in the message: the cells are two on page 59 and one on page 78 of the FY2011 book, and four on page 73 of the FY2013 book (BIB-Q83). |
 
 ### 16.1 Supplemental reports the City posts
 
@@ -8712,9 +8824,11 @@ and changes no gate, so an edition whose gate fails for another reason stays hel
 1. The cells. The rule reads each cell of a scanned page that has no value, a null reading's cell
    among them, and each number under the confidence floor that `unpinned_values` names, since no
    exact sum pins it. A cell whose text holds no digit and is more than one glyph is a label, and
-   it is not the rule's subject. A cell that takes its value from a build's record keeps that
-   record. A cell that the owner signed keeps his record (clause 9), and a cell that the catalog
-   withholds stays withheld.
+   it is not the rule's subject. A cell of the fund summary or the revenue schedules of the Budget
+   in Brief for FY2011 to FY2015 in which OCR read no word, and which all six reads of the panel
+   give as two hyphens, is a dash, and the rule does not decide it (decision 72). A cell that takes
+   its value from a build's record keeps that record. A cell that the owner signed keeps his record
+   (clause 9), and a cell that the catalog withholds stays withheld.
 2. The readers. Three models of two vendors read the crop of the cell, each twice:
    `gpt-6.3-astra`, `gpt-6.2-sol` and `claude-opus-5-6`. A read is blind: the reader sees the crop
    and is told no sum, no other read, no other report and no candidate. The digit classifier,
@@ -8848,11 +8962,13 @@ numbers (QCASH-Q21). No cell is in batch 4 for that alone: the four such numbers
 under the floor. Batch 6 is 2,507 cells of the reports for March 31 and June 30, 2007, and the first
 with cells of Table P-1: the 2,340 of clause 1, 165 sure numbers that a failing sum or every other
 report contradicts, and two that are there only because OCR read no decimal point in them. Its second
-pass is the 379 cells of batch 7, as batch 5 is of batch 4. For each cell of a batch or of a later
-one, `before_the_panel` puts back the null reading that the list names and drops any other record. It
-also drops each acknowledgment that `datadesk panel sums` wrote for the file of such a cell. So a
-record of batch 2 moves no word that batch 1 was read beside. A cell of a batch that is also a score
-cell keeps the reads it has.
+pass is the 379 cells of batch 7, as batch 5 is of batch 4. Batch 8 is of a wage report and batch 9
+of the fund statements of the Budget in Brief (below). For each cell of a batch or of a later
+one, `before_the_panel` puts back the null reading that the list names and drops any other record. A
+`BLANK_CELL` note of such a cell gives way to that null reading too. It also drops each
+acknowledgment that `datadesk panel sums` wrote for the file of such a cell. So a record of batch 2
+moves no word that batch 1 was read beside. A cell of a batch that is also a score cell keeps the
+reads it has.
 
 The clauses leave open the order in which a batch is decided, and the plan of the second batch sets
 it. `decide_batch` in `core/panel/batch.py` calls `decide` for each decision. A sure number of the
@@ -8972,6 +9088,28 @@ unpublished (decision 59), so no batch of the checkout holds a cell of it.
   no tax that another report prints otherwise, since later reports restate the taxes (WAGE-Q47). The
   rule grades 95 of them uncertain and leaves 14 blank. A model's read of a percent gives no value,
   since `parse_read` knows no percent sign.
+- **The fund statements of the five scans come with batch 9** (step 11). The five books were in the
+  archive before batch 1, so `_ARCHIVED_FROM` cannot leave them out. Their history holds six score
+  cells, and the known digits of a cell come from every page of its file that has a table. So
+  `_DECLARED_FROM` names the two tables with batch 9, and the checkout that `before_the_panel` gives
+  for an earlier batch declares no page of them and holds no reading of them. Batch 9 is 30 cells,
+  which `docs/evidence/step-11/open-cells.tsv` lists with what the page prints: 18 in which OCR read
+  no word, five zeros that it read as `O`, the `-97.4%` of FY2015 page 69 that it read with an `I`
+  before it, and four numbers and two percents under the floor that no exact sum pins. It holds no
+  sure number. Two blind reads hold the 47 of the nine sums that fail, and 24 more are 12 budgets
+  that two books in a row print otherwise (`docs/evidence/step-11/restated.tsv`). The rule reads the
+  nine zeros, five `proven` and four `agreed`, and grades the two percents under the floor
+  `uncertain`. The `-97.4%` has no value, since no model's read of a percent gives one. Of the 18
+  cells with no word all six reads of 11 are `blank`, and each of those has a `BLANK_CELL` note in
+  place of its null reading. All six of the other seven are `--`.
+- **A cell that all six reads give as two hyphens is a dash by its record** (step 11, decision 72).
+  Its `[[reading]]` has an empty `seen`, as its null reading had, and reads `--`. The `Dash` has no
+  text, names the record and takes the meaning of its column: zero in five cells of the fund
+  summary, and no value in two of the schedules. Its row has `printed` null, `reading` `reviewed`
+  and the record's `review_id`. A zero has the proof of the sums that read it, and as a faint dash
+  it pins no number. Four things are refused: the record in a column that lists no `--`, on a page
+  with a text layer, where OCR read a word, and, at a release, where one of the six reads is
+  anything else.
 - **The second pass of a later piece comes straight from its sums, with no check.** In the piece of
   FY2008 Q2 the check read as held five numbers that the sums pointed to, and the panel then gave
   each another. `second_pass` gives each number that `unread_operands` names, less the score cells

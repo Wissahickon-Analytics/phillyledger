@@ -72,11 +72,17 @@ class ColumnSpec:
         Never empty.
     density : Density
         Whether a cell of the column that prints no word is a finding or holds nothing.
+    ocr_dashes : tuple[str, ...]
+        The words that OCR gives a dash of the column, such as ``--`` and ``:``, for a scan whose
+        dashes were looked at on the page (decision 71). On an OCR page a cell that holds one of
+        them and no other word is a `Dash`, however sure OCR was. A dash word that the list lacks
+        keeps the floor. Empty for every other column.
 
     Raises
     ------
     ValueError
-        When `name`, `caption` or `group` is empty.
+        When `name`, `caption` or `group` is empty, or when `ocr_dashes` lists what is not one
+        whole word or holds a digit, since no list may take a number for a dash.
     """
 
     name: str
@@ -87,15 +93,19 @@ class ColumnSpec:
     dash: DashMeaning = DashMeaning.NO_VALUE
     group: str | None = None
     density: Density = Density.DENSE
+    ocr_dashes: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
-        """Refuse a column with an empty name, caption or group."""
+        """Refuse an empty name, caption or group, and a listed dash that is no word or a number."""
         if not self.name:
             raise ValueError(f"a column has an empty name: {self}")
         if not self.caption:
             raise ValueError(f"column {self.name} has an empty caption")
         if self.group == "":
             raise ValueError(f"column {self.name} has an empty group")
+        for word in self.ocr_dashes:
+            if not word or any(glyph.isspace() or glyph.isdigit() for glyph in word):
+                raise ValueError(f"column {self.name} lists {word!r} as a dash")
 
 
 @dataclass(frozen=True, slots=True)

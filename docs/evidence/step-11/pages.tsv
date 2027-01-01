@@ -106,6 +106,273 @@ bib:2010-06-30:adopted	69	bib_revenue_schedule	phl_fund_acute_care_hospital	taxe
 bib:2010-06-30:adopted	70	bib_fund_summary	phl_fund_residual		IN	32
 bib:2010-06-30:adopted	71	bib_revenue_schedule	phl_fund_residual	locally_generated_non_tax	IN-2	2
 bib:2010-06-30:adopted	72	bib_revenue_schedule	phl_fund_residual	revenue_from_other_funds	IN-4	4
+bib:2011-06-30:adopted	22	bib_fund_summary	all		I	32
+bib:2011-06-30:adopted	24	bib_fund_summary	phl_fund_general		IA	32
+bib:2011-06-30:adopted	25	bib_revenue_schedule	phl_fund_general	taxes	IA-1	21
+bib:2011-06-30:adopted	26	bib_revenue_schedule	phl_fund_general	locally_generated_non_tax	IA-2	31
+bib:2011-06-30:adopted	27	bib_revenue_schedule	phl_fund_general	locally_generated_non_tax	IA-2	28
+bib:2011-06-30:adopted	28	bib_revenue_schedule	phl_fund_general	locally_generated_non_tax	IA-2	35
+bib:2011-06-30:adopted	29	bib_revenue_schedule	phl_fund_general	locally_generated_non_tax	IA-2	22
+bib:2011-06-30:adopted	30	bib_revenue_schedule	phl_fund_general	locally_generated_non_tax	IA-2	25
+bib:2011-06-30:adopted	31	bib_revenue_schedule	phl_fund_general	revenue_from_other_governments	IA-3	23
+bib:2011-06-30:adopted	32	bib_revenue_schedule	phl_fund_general	revenue_from_other_governments	IA-3	26
+bib:2011-06-30:adopted	33	bib_revenue_schedule	phl_fund_general	revenue_from_other_governments	IA-3	16
+bib:2011-06-30:adopted	34	bib_revenue_schedule	phl_fund_general	revenue_from_other_funds	IA-4	12
+bib:2011-06-30:adopted	36	bib_fund_summary	phl_fund_water		IB	32
+bib:2011-06-30:adopted	37	bib_revenue_schedule	phl_fund_water	locally_generated_non_tax	IB-2	16
+bib:2011-06-30:adopted	38	bib_revenue_schedule	phl_fund_water	revenue_from_other_governments	IB-3	4
+bib:2011-06-30:adopted	39	bib_revenue_schedule	phl_fund_water	revenue_from_other_funds	IB-4	5
+bib:2011-06-30:adopted	40	bib_fund_summary	phl_fund_county_liquid_fuels		IC	32
+bib:2011-06-30:adopted	41	bib_revenue_schedule	phl_fund_county_liquid_fuels	locally_generated_non_tax	IC-2	2
+bib:2011-06-30:adopted	42	bib_revenue_schedule	phl_fund_county_liquid_fuels	revenue_from_other_governments	IC-3	2
+bib:2011-06-30:adopted	44	bib_fund_summary	phl_fund_special_gasoline_tax		ID	32
+bib:2011-06-30:adopted	45	bib_revenue_schedule	phl_fund_special_gasoline_tax	locally_generated_non_tax	ID-2	2
+bib:2011-06-30:adopted	46	bib_revenue_schedule	phl_fund_special_gasoline_tax	revenue_from_other_governments	ID-3	2
+bib:2011-06-30:adopted	48	bib_fund_summary	phl_fund_healthchoices_behavioral_health		IE	32
+bib:2011-06-30:adopted	49	bib_revenue_schedule	phl_fund_healthchoices_behavioral_health	locally_generated_non_tax	IE-2	4
+bib:2011-06-30:adopted	50	bib_revenue_schedule	phl_fund_healthchoices_behavioral_health	revenue_from_other_governments	IE-3	2
+bib:2011-06-30:adopted	52	bib_fund_summary	phl_fund_hotel_tax		IF	32
+bib:2011-06-30:adopted	53	bib_revenue_schedule	phl_fund_hotel_tax	taxes	IF-1	10
+bib:2011-06-30:adopted	54	bib_revenue_schedule	phl_fund_hotel_tax	locally_generated_non_tax	IF-2	4
+bib:2011-06-30:adopted	56	bib_fund_summary	phl_fund_grants_revenue		IG	32
+bib:2011-06-30:adopted	57	bib_revenue_schedule	phl_fund_grants_revenue	locally_generated_non_tax	IG-2	26
+bib:2011-06-30:adopted	58	bib_revenue_schedule	phl_fund_grants_revenue	revenue_from_other_governments	IG-3	28
+bib:2011-06-30:adopted	59	bib_revenue_schedule	phl_fund_grants_revenue	revenue_from_other_governments	IG-3	26
+bib:2011-06-30:adopted	60	bib_revenue_schedule	phl_fund_grants_revenue	revenue_from_other_governments	IG-3	23
+bib:2011-06-30:adopted	61	bib_revenue_schedule	phl_fund_grants_revenue	revenue_from_other_governments	IG-3	10
+bib:2011-06-30:adopted	62	bib_fund_summary	phl_fund_aviation		IH	32
+bib:2011-06-30:adopted	63	bib_revenue_schedule	phl_fund_aviation	locally_generated_non_tax	IH-2	15
+bib:2011-06-30:adopted	64	bib_revenue_schedule	phl_fund_aviation	revenue_from_other_governments	IH-3	5
+bib:2011-06-30:adopted	65	bib_revenue_schedule	phl_fund_aviation	revenue_from_other_funds	IH-4	2
+bib:2011-06-30:adopted	66	bib_fund_summary	phl_fund_community_development		II	32
+bib:2011-06-30:adopted	67	bib_revenue_schedule	phl_fund_community_development	locally_generated_non_tax	II-2	5
+bib:2011-06-30:adopted	68	bib_revenue_schedule	phl_fund_community_development	revenue_from_other_governments	II-3	9
+bib:2011-06-30:adopted	70	bib_fund_summary	phl_fund_car_rental_tax		IJ	32
+bib:2011-06-30:adopted	71	bib_revenue_schedule	phl_fund_car_rental_tax	taxes	IJ-1	4
+bib:2011-06-30:adopted	72	bib_revenue_schedule	phl_fund_car_rental_tax	locally_generated_non_tax	IJ-2	2
+bib:2011-06-30:adopted	74	bib_fund_summary	phl_fund_housing_trust		IK	32
+bib:2011-06-30:adopted	75	bib_revenue_schedule	phl_fund_housing_trust	locally_generated_non_tax	IK-2	3
+bib:2011-06-30:adopted	76	bib_revenue_schedule	phl_fund_housing_trust	revenue_from_other_funds	IK-4	2
+bib:2011-06-30:adopted	78	bib_fund_summary	phl_fund_wage_tax_reduction		IL	32
+bib:2011-06-30:adopted	79	bib_revenue_schedule	phl_fund_wage_tax_reduction	revenue_from_other_governments	IL-3	2
+bib:2011-06-30:adopted	80	bib_fund_summary	phl_fund_acute_care_hospital		IM	32
+bib:2011-06-30:adopted	81	bib_revenue_schedule	phl_fund_acute_care_hospital	taxes	IM-1	4
+bib:2011-06-30:adopted	82	bib_fund_summary	phl_fund_residual		IN	32
+bib:2011-06-30:adopted	83	bib_revenue_schedule	phl_fund_residual	locally_generated_non_tax	IN-2	2
+bib:2011-06-30:adopted	84	bib_revenue_schedule	phl_fund_residual	revenue_from_other_funds	IN-4	2
+bib:2012-06-30:adopted	19	bib_fund_summary	all		I	32
+bib:2012-06-30:adopted	20	bib_fund_summary	phl_fund_general		IA	32
+bib:2012-06-30:adopted	21	bib_revenue_schedule	phl_fund_general	taxes	IA-1	21
+bib:2012-06-30:adopted	22	bib_revenue_schedule	phl_fund_general	locally_generated_non_tax	IA-2	30
+bib:2012-06-30:adopted	23	bib_revenue_schedule	phl_fund_general	locally_generated_non_tax	IA-2	25
+bib:2012-06-30:adopted	24	bib_revenue_schedule	phl_fund_general	locally_generated_non_tax	IA-2	30
+bib:2012-06-30:adopted	25	bib_revenue_schedule	phl_fund_general	locally_generated_non_tax	IA-2	25
+bib:2012-06-30:adopted	26	bib_revenue_schedule	phl_fund_general	locally_generated_non_tax	IA-2	21
+bib:2012-06-30:adopted	27	bib_revenue_schedule	phl_fund_general	locally_generated_non_tax	IA-2	13
+bib:2012-06-30:adopted	28	bib_revenue_schedule	phl_fund_general	revenue_from_other_governments	IA-3	26
+bib:2012-06-30:adopted	29	bib_revenue_schedule	phl_fund_general	revenue_from_other_governments	IA-3	27
+bib:2012-06-30:adopted	30	bib_revenue_schedule	phl_fund_general	revenue_from_other_governments	IA-3	20
+bib:2012-06-30:adopted	31	bib_revenue_schedule	phl_fund_general	revenue_from_other_funds	IA-4	11
+bib:2012-06-30:adopted	32	bib_fund_summary	phl_fund_water		IB	32
+bib:2012-06-30:adopted	33	bib_revenue_schedule	phl_fund_water	locally_generated_non_tax	IB-2	16
+bib:2012-06-30:adopted	34	bib_revenue_schedule	phl_fund_water	revenue_from_other_governments	IB-3	4
+bib:2012-06-30:adopted	35	bib_revenue_schedule	phl_fund_water	revenue_from_other_funds	IB-4	5
+bib:2012-06-30:adopted	36	bib_fund_summary	phl_fund_county_liquid_fuels		IC	32
+bib:2012-06-30:adopted	37	bib_revenue_schedule	phl_fund_county_liquid_fuels	locally_generated_non_tax	IC-2	2
+bib:2012-06-30:adopted	38	bib_revenue_schedule	phl_fund_county_liquid_fuels	revenue_from_other_governments	IC-3	2
+bib:2012-06-30:adopted	39	bib_fund_summary	phl_fund_special_gasoline_tax		ID	32
+bib:2012-06-30:adopted	40	bib_revenue_schedule	phl_fund_special_gasoline_tax	locally_generated_non_tax	ID-2	2
+bib:2012-06-30:adopted	41	bib_revenue_schedule	phl_fund_special_gasoline_tax	revenue_from_other_governments	ID-3	2
+bib:2012-06-30:adopted	42	bib_fund_summary	phl_fund_healthchoices_behavioral_health		IE	32
+bib:2012-06-30:adopted	43	bib_revenue_schedule	phl_fund_healthchoices_behavioral_health	locally_generated_non_tax	IE-2	4
+bib:2012-06-30:adopted	44	bib_revenue_schedule	phl_fund_healthchoices_behavioral_health	revenue_from_other_governments	IE-3	2
+bib:2012-06-30:adopted	45	bib_fund_summary	phl_fund_hotel_tax		IF	32
+bib:2012-06-30:adopted	46	bib_revenue_schedule	phl_fund_hotel_tax	taxes	IF-1	10
+bib:2012-06-30:adopted	47	bib_revenue_schedule	phl_fund_hotel_tax	locally_generated_non_tax	IF-2	4
+bib:2012-06-30:adopted	48	bib_fund_summary	phl_fund_grants_revenue		IG	32
+bib:2012-06-30:adopted	49	bib_revenue_schedule	phl_fund_grants_revenue	locally_generated_non_tax	IG-2	24
+bib:2012-06-30:adopted	50	bib_revenue_schedule	phl_fund_grants_revenue	revenue_from_other_governments	IG-3	27
+bib:2012-06-30:adopted	51	bib_revenue_schedule	phl_fund_grants_revenue	revenue_from_other_governments	IG-3	23
+bib:2012-06-30:adopted	52	bib_revenue_schedule	phl_fund_grants_revenue	revenue_from_other_governments	IG-3	22
+bib:2012-06-30:adopted	53	bib_revenue_schedule	phl_fund_grants_revenue	revenue_from_other_governments	IG-3	15
+bib:2012-06-30:adopted	54	bib_fund_summary	phl_fund_aviation		IH	32
+bib:2012-06-30:adopted	55	bib_revenue_schedule	phl_fund_aviation	locally_generated_non_tax	IH-2	15
+bib:2012-06-30:adopted	56	bib_revenue_schedule	phl_fund_aviation	revenue_from_other_governments	IH-3	5
+bib:2012-06-30:adopted	57	bib_revenue_schedule	phl_fund_aviation	revenue_from_other_funds	IH-4	3
+bib:2012-06-30:adopted	58	bib_fund_summary	phl_fund_community_development		II	32
+bib:2012-06-30:adopted	59	bib_revenue_schedule	phl_fund_community_development	locally_generated_non_tax	II-2	5
+bib:2012-06-30:adopted	60	bib_revenue_schedule	phl_fund_community_development	revenue_from_other_governments	II-3	9
+bib:2012-06-30:adopted	61	bib_fund_summary	phl_fund_car_rental_tax		IJ	32
+bib:2012-06-30:adopted	62	bib_revenue_schedule	phl_fund_car_rental_tax	taxes	IJ-1	4
+bib:2012-06-30:adopted	63	bib_revenue_schedule	phl_fund_car_rental_tax	locally_generated_non_tax	IJ-2	2
+bib:2012-06-30:adopted	64	bib_fund_summary	phl_fund_housing_trust		IK	32
+bib:2012-06-30:adopted	65	bib_revenue_schedule	phl_fund_housing_trust	locally_generated_non_tax	IK-2	3
+bib:2012-06-30:adopted	66	bib_revenue_schedule	phl_fund_housing_trust	revenue_from_other_funds	IK-4	2
+bib:2012-06-30:adopted	67	bib_fund_summary	phl_fund_acute_care_hospital		IL	32
+bib:2012-06-30:adopted	68	bib_revenue_schedule	phl_fund_acute_care_hospital	taxes	IL-1	4
+bib:2012-06-30:adopted	69	bib_fund_summary	phl_fund_parks_recreation_programs		IM	32
+bib:2012-06-30:adopted	70	bib_revenue_schedule	phl_fund_parks_recreation_programs	locally_generated_non_tax	IM-2	2
+bib:2012-06-30:adopted	71	bib_fund_summary	phl_fund_residual		IN	32
+bib:2012-06-30:adopted	72	bib_revenue_schedule	phl_fund_residual	locally_generated_non_tax	IN-2	2
+bib:2012-06-30:adopted	73	bib_revenue_schedule	phl_fund_residual	revenue_from_other_funds	IN-4	2
+bib:2013-06-30:adopted	22	bib_fund_summary	all		I	31
+bib:2013-06-30:adopted	23	bib_fund_summary	phl_fund_general		IA	31
+bib:2013-06-30:adopted	24	bib_revenue_schedule	phl_fund_general	taxes	IA-1	19
+bib:2013-06-30:adopted	25	bib_revenue_schedule	phl_fund_general	locally_generated_non_tax	IA-2	30
+bib:2013-06-30:adopted	26	bib_revenue_schedule	phl_fund_general	locally_generated_non_tax	IA-2	26
+bib:2013-06-30:adopted	27	bib_revenue_schedule	phl_fund_general	locally_generated_non_tax	IA-2	30
+bib:2013-06-30:adopted	28	bib_revenue_schedule	phl_fund_general	locally_generated_non_tax	IA-2	25
+bib:2013-06-30:adopted	29	bib_revenue_schedule	phl_fund_general	locally_generated_non_tax	IA-2	22
+bib:2013-06-30:adopted	30	bib_revenue_schedule	phl_fund_general	locally_generated_non_tax	IA-2	13
+bib:2013-06-30:adopted	31	bib_revenue_schedule	phl_fund_general	revenue_from_other_governments	IA-3	22
+bib:2013-06-30:adopted	32	bib_revenue_schedule	phl_fund_general	revenue_from_other_governments	IA-3	27
+bib:2013-06-30:adopted	33	bib_revenue_schedule	phl_fund_general	revenue_from_other_governments	IA-3	21
+bib:2013-06-30:adopted	34	bib_revenue_schedule	phl_fund_general	revenue_from_other_funds	IA-4	10
+bib:2013-06-30:adopted	35	bib_fund_summary	phl_fund_water		IB	31
+bib:2013-06-30:adopted	36	bib_revenue_schedule	phl_fund_water	locally_generated_non_tax	IB-2	16
+bib:2013-06-30:adopted	37	bib_revenue_schedule	phl_fund_water	revenue_from_other_governments	IB-3	4
+bib:2013-06-30:adopted	38	bib_revenue_schedule	phl_fund_water	revenue_from_other_funds	IB-4	5
+bib:2013-06-30:adopted	39	bib_fund_summary	phl_fund_county_liquid_fuels		IC	31
+bib:2013-06-30:adopted	40	bib_revenue_schedule	phl_fund_county_liquid_fuels	revenue_from_other_governments	IC-3	2
+bib:2013-06-30:adopted	41	bib_fund_summary	phl_fund_special_gasoline_tax		ID	31
+bib:2013-06-30:adopted	42	bib_revenue_schedule	phl_fund_special_gasoline_tax	locally_generated_non_tax	ID-2	2
+bib:2013-06-30:adopted	43	bib_revenue_schedule	phl_fund_special_gasoline_tax	revenue_from_other_governments	ID-3	2
+bib:2013-06-30:adopted	44	bib_fund_summary	phl_fund_healthchoices_behavioral_health		IE	31
+bib:2013-06-30:adopted	45	bib_revenue_schedule	phl_fund_healthchoices_behavioral_health	locally_generated_non_tax	IE-2	4
+bib:2013-06-30:adopted	46	bib_revenue_schedule	phl_fund_healthchoices_behavioral_health	revenue_from_other_governments	IE-3	2
+bib:2013-06-30:adopted	47	bib_fund_summary	phl_fund_hotel_tax		IF	31
+bib:2013-06-30:adopted	48	bib_revenue_schedule	phl_fund_hotel_tax	taxes	IF-1	10
+bib:2013-06-30:adopted	49	bib_revenue_schedule	phl_fund_hotel_tax	locally_generated_non_tax	IF-2	2
+bib:2013-06-30:adopted	50	bib_fund_summary	phl_fund_grants_revenue		IG	31
+bib:2013-06-30:adopted	51	bib_revenue_schedule	phl_fund_grants_revenue	locally_generated_non_tax	IG-2	26
+bib:2013-06-30:adopted	52	bib_revenue_schedule	phl_fund_grants_revenue	revenue_from_other_governments	IG-3	27
+bib:2013-06-30:adopted	53	bib_revenue_schedule	phl_fund_grants_revenue	revenue_from_other_governments	IG-3	23
+bib:2013-06-30:adopted	54	bib_revenue_schedule	phl_fund_grants_revenue	revenue_from_other_governments	IG-3	23
+bib:2013-06-30:adopted	55	bib_revenue_schedule	phl_fund_grants_revenue	revenue_from_other_governments	IG-3	15
+bib:2013-06-30:adopted	56	bib_revenue_schedule	phl_fund_grants_revenue	revenue_from_other_funds	IG-4	2
+bib:2013-06-30:adopted	57	bib_fund_summary	phl_fund_aviation		IH	31
+bib:2013-06-30:adopted	58	bib_revenue_schedule	phl_fund_aviation	locally_generated_non_tax	IH-2	15
+bib:2013-06-30:adopted	59	bib_revenue_schedule	phl_fund_aviation	revenue_from_other_governments	IH-3	5
+bib:2013-06-30:adopted	60	bib_revenue_schedule	phl_fund_aviation	revenue_from_other_funds	IH-4	3
+bib:2013-06-30:adopted	61	bib_fund_summary	phl_fund_community_development		II	31
+bib:2013-06-30:adopted	62	bib_revenue_schedule	phl_fund_community_development	locally_generated_non_tax	II-2	5
+bib:2013-06-30:adopted	63	bib_revenue_schedule	phl_fund_community_development	revenue_from_other_governments	II-3	9
+bib:2013-06-30:adopted	64	bib_fund_summary	phl_fund_car_rental_tax		IJ	31
+bib:2013-06-30:adopted	65	bib_revenue_schedule	phl_fund_car_rental_tax	taxes	IJ-1	4
+bib:2013-06-30:adopted	66	bib_revenue_schedule	phl_fund_car_rental_tax	locally_generated_non_tax	IJ-2	2
+bib:2013-06-30:adopted	67	bib_fund_summary	phl_fund_housing_trust		IK	31
+bib:2013-06-30:adopted	68	bib_revenue_schedule	phl_fund_housing_trust	locally_generated_non_tax	IK-2	3
+bib:2013-06-30:adopted	69	bib_fund_summary	phl_fund_acute_care_hospital		IL	31
+bib:2013-06-30:adopted	70	bib_revenue_schedule	phl_fund_acute_care_hospital	taxes	IL-1	4
+bib:2013-06-30:adopted	71	bib_fund_summary	phl_fund_parks_recreation_programs		IM	31
+bib:2013-06-30:adopted	72	bib_revenue_schedule	phl_fund_parks_recreation_programs	locally_generated_non_tax	IM-2	2
+bib:2013-06-30:adopted	73	bib_fund_summary	phl_fund_residual		IN	31
+bib:2013-06-30:adopted	74	bib_revenue_schedule	phl_fund_residual	locally_generated_non_tax	IN-2	2
+bib:2013-06-30:adopted	75	bib_revenue_schedule	phl_fund_residual	revenue_from_other_funds	IN-4	4
+bib:2014-06-30:adopted	19	bib_fund_summary	all		I	31
+bib:2014-06-30:adopted	20	bib_fund_summary	phl_fund_general		IA	31
+bib:2014-06-30:adopted	21	bib_revenue_schedule	phl_fund_general	taxes	IA-1	20
+bib:2014-06-30:adopted	22	bib_revenue_schedule	phl_fund_general	locally_generated_non_tax	IA-2	30
+bib:2014-06-30:adopted	23	bib_revenue_schedule	phl_fund_general	locally_generated_non_tax	IA-2	26
+bib:2014-06-30:adopted	24	bib_revenue_schedule	phl_fund_general	locally_generated_non_tax	IA-2	30
+bib:2014-06-30:adopted	25	bib_revenue_schedule	phl_fund_general	locally_generated_non_tax	IA-2	25
+bib:2014-06-30:adopted	26	bib_revenue_schedule	phl_fund_general	locally_generated_non_tax	IA-2	23
+bib:2014-06-30:adopted	27	bib_revenue_schedule	phl_fund_general	locally_generated_non_tax	IA-2	6
+bib:2014-06-30:adopted	28	bib_revenue_schedule	phl_fund_general	revenue_from_other_governments	IA-3	22
+bib:2014-06-30:adopted	29	bib_revenue_schedule	phl_fund_general	revenue_from_other_governments	IA-3	25
+bib:2014-06-30:adopted	30	bib_revenue_schedule	phl_fund_general	revenue_from_other_governments	IA-3	20
+bib:2014-06-30:adopted	31	bib_revenue_schedule	phl_fund_general	revenue_from_other_funds	IA-4	10
+bib:2014-06-30:adopted	32	bib_fund_summary	phl_fund_water		IB	31
+bib:2014-06-30:adopted	33	bib_revenue_schedule	phl_fund_water	locally_generated_non_tax	IB-2	16
+bib:2014-06-30:adopted	34	bib_revenue_schedule	phl_fund_water	revenue_from_other_governments	IB-3	4
+bib:2014-06-30:adopted	35	bib_revenue_schedule	phl_fund_water	revenue_from_other_funds	IB-4	5
+bib:2014-06-30:adopted	36	bib_fund_summary	phl_fund_county_liquid_fuels		IC	31
+bib:2014-06-30:adopted	37	bib_revenue_schedule	phl_fund_county_liquid_fuels	revenue_from_other_governments	IC-3	2
+bib:2014-06-30:adopted	38	bib_fund_summary	phl_fund_special_gasoline_tax		ID	31
+bib:2014-06-30:adopted	39	bib_revenue_schedule	phl_fund_special_gasoline_tax	locally_generated_non_tax	ID-2	2
+bib:2014-06-30:adopted	40	bib_revenue_schedule	phl_fund_special_gasoline_tax	revenue_from_other_governments	ID-3	2
+bib:2014-06-30:adopted	41	bib_fund_summary	phl_fund_healthchoices_behavioral_health		IE	31
+bib:2014-06-30:adopted	42	bib_revenue_schedule	phl_fund_healthchoices_behavioral_health	locally_generated_non_tax	IE-2	4
+bib:2014-06-30:adopted	43	bib_revenue_schedule	phl_fund_healthchoices_behavioral_health	revenue_from_other_governments	IE-3	2
+bib:2014-06-30:adopted	44	bib_fund_summary	phl_fund_hotel_tax		IF	31
+bib:2014-06-30:adopted	45	bib_revenue_schedule	phl_fund_hotel_tax	taxes	IF-1	10
+bib:2014-06-30:adopted	46	bib_revenue_schedule	phl_fund_hotel_tax	locally_generated_non_tax	IF-2	2
+bib:2014-06-30:adopted	47	bib_fund_summary	phl_fund_grants_revenue		IG	31
+bib:2014-06-30:adopted	48	bib_revenue_schedule	phl_fund_grants_revenue	locally_generated_non_tax	IG-2	26
+bib:2014-06-30:adopted	49	bib_revenue_schedule	phl_fund_grants_revenue	revenue_from_other_governments	IG-3	27
+bib:2014-06-30:adopted	50	bib_revenue_schedule	phl_fund_grants_revenue	revenue_from_other_governments	IG-3	23
+bib:2014-06-30:adopted	51	bib_revenue_schedule	phl_fund_grants_revenue	revenue_from_other_governments	IG-3	24
+bib:2014-06-30:adopted	52	bib_revenue_schedule	phl_fund_grants_revenue	revenue_from_other_governments	IG-3	10
+bib:2014-06-30:adopted	53	bib_revenue_schedule	phl_fund_grants_revenue	revenue_from_other_funds	IG-4	2
+bib:2014-06-30:adopted	54	bib_fund_summary	phl_fund_aviation		IH	31
+bib:2014-06-30:adopted	55	bib_revenue_schedule	phl_fund_aviation	locally_generated_non_tax	IH-2	14
+bib:2014-06-30:adopted	56	bib_revenue_schedule	phl_fund_aviation	revenue_from_other_governments	IH-3	5
+bib:2014-06-30:adopted	57	bib_revenue_schedule	phl_fund_aviation	revenue_from_other_funds	IH-4	3
+bib:2014-06-30:adopted	58	bib_fund_summary	phl_fund_community_development		II	31
+bib:2014-06-30:adopted	59	bib_revenue_schedule	phl_fund_community_development	locally_generated_non_tax	II-2	7
+bib:2014-06-30:adopted	60	bib_revenue_schedule	phl_fund_community_development	revenue_from_other_governments	II-3	9
+bib:2014-06-30:adopted	61	bib_fund_summary	phl_fund_car_rental_tax		IJ	31
+bib:2014-06-30:adopted	62	bib_revenue_schedule	phl_fund_car_rental_tax	taxes	IJ-1	4
+bib:2014-06-30:adopted	63	bib_revenue_schedule	phl_fund_car_rental_tax	locally_generated_non_tax	IJ-2	2
+bib:2014-06-30:adopted	64	bib_fund_summary	phl_fund_housing_trust		IK	31
+bib:2014-06-30:adopted	65	bib_revenue_schedule	phl_fund_housing_trust	locally_generated_non_tax	IK-2	3
+bib:2014-06-30:adopted	66	bib_fund_summary	phl_fund_acute_care_hospital		IL	31
+bib:2014-06-30:adopted	67	bib_revenue_schedule	phl_fund_acute_care_hospital	taxes	IL-1	4
+bib:2014-06-30:adopted	68	bib_fund_summary	phl_fund_residual		IM	31
+bib:2014-06-30:adopted	69	bib_revenue_schedule	phl_fund_residual	locally_generated_non_tax	IM-2	2
+bib:2014-06-30:adopted	70	bib_revenue_schedule	phl_fund_residual	revenue_from_other_funds	IM-4	4
+bib:2015-06-30:adopted	20	bib_fund_summary	all		I	33
+bib:2015-06-30:adopted	21	bib_fund_summary	phl_fund_general		IA	33
+bib:2015-06-30:adopted	22	bib_revenue_schedule	phl_fund_general	taxes	IA-1	19
+bib:2015-06-30:adopted	23	bib_revenue_schedule	phl_fund_general	locally_generated_non_tax	IA-2	30
+bib:2015-06-30:adopted	24	bib_revenue_schedule	phl_fund_general	locally_generated_non_tax	IA-2	28
+bib:2015-06-30:adopted	25	bib_revenue_schedule	phl_fund_general	locally_generated_non_tax	IA-2	30
+bib:2015-06-30:adopted	26	bib_revenue_schedule	phl_fund_general	locally_generated_non_tax	IA-2	25
+bib:2015-06-30:adopted	27	bib_revenue_schedule	phl_fund_general	locally_generated_non_tax	IA-2	21
+bib:2015-06-30:adopted	28	bib_revenue_schedule	phl_fund_general	locally_generated_non_tax	IA-2	6
+bib:2015-06-30:adopted	29	bib_revenue_schedule	phl_fund_general	revenue_from_other_governments	IA-3	24
+bib:2015-06-30:adopted	30	bib_revenue_schedule	phl_fund_general	revenue_from_other_governments	IA-3	26
+bib:2015-06-30:adopted	31	bib_revenue_schedule	phl_fund_general	revenue_from_other_governments	IA-3	15
+bib:2015-06-30:adopted	32	bib_revenue_schedule	phl_fund_general	revenue_from_other_funds	IA-4	10
+bib:2015-06-30:adopted	33	bib_fund_summary	phl_fund_water		IB	33
+bib:2015-06-30:adopted	34	bib_revenue_schedule	phl_fund_water	locally_generated_non_tax	IB-2	16
+bib:2015-06-30:adopted	35	bib_revenue_schedule	phl_fund_water	revenue_from_other_governments	IB-3	4
+bib:2015-06-30:adopted	36	bib_revenue_schedule	phl_fund_water	revenue_from_other_funds	IB-4	5
+bib:2015-06-30:adopted	37	bib_fund_summary	phl_fund_county_liquid_fuels		IC	33
+bib:2015-06-30:adopted	38	bib_revenue_schedule	phl_fund_county_liquid_fuels	revenue_from_other_governments	IC-3	2
+bib:2015-06-30:adopted	39	bib_fund_summary	phl_fund_special_gasoline_tax		ID	33
+bib:2015-06-30:adopted	40	bib_revenue_schedule	phl_fund_special_gasoline_tax	locally_generated_non_tax	ID-2	2
+bib:2015-06-30:adopted	41	bib_revenue_schedule	phl_fund_special_gasoline_tax	revenue_from_other_governments	ID-3	2
+bib:2015-06-30:adopted	42	bib_fund_summary	phl_fund_healthchoices_behavioral_health		IE	33
+bib:2015-06-30:adopted	43	bib_revenue_schedule	phl_fund_healthchoices_behavioral_health	locally_generated_non_tax	IE-2	4
+bib:2015-06-30:adopted	44	bib_revenue_schedule	phl_fund_healthchoices_behavioral_health	revenue_from_other_governments	IE-3	2
+bib:2015-06-30:adopted	45	bib_fund_summary	phl_fund_hotel_tax		IF	33
+bib:2015-06-30:adopted	46	bib_revenue_schedule	phl_fund_hotel_tax	taxes	IF-1	10
+bib:2015-06-30:adopted	47	bib_revenue_schedule	phl_fund_hotel_tax	locally_generated_non_tax	IF-2	2
+bib:2015-06-30:adopted	48	bib_fund_summary	phl_fund_grants_revenue		IG	33
+bib:2015-06-30:adopted	49	bib_revenue_schedule	phl_fund_grants_revenue	locally_generated_non_tax	IG-2	23
+bib:2015-06-30:adopted	50	bib_revenue_schedule	phl_fund_grants_revenue	revenue_from_other_governments	IG-3	27
+bib:2015-06-30:adopted	51	bib_revenue_schedule	phl_fund_grants_revenue	revenue_from_other_governments	IG-3	23
+bib:2015-06-30:adopted	52	bib_revenue_schedule	phl_fund_grants_revenue	revenue_from_other_governments	IG-3	22
+bib:2015-06-30:adopted	53	bib_revenue_schedule	phl_fund_grants_revenue	revenue_from_other_governments	IG-3	9
+bib:2015-06-30:adopted	54	bib_revenue_schedule	phl_fund_grants_revenue	revenue_from_other_funds	IG-3	2
+bib:2015-06-30:adopted	55	bib_fund_summary	phl_fund_aviation		IH	33
+bib:2015-06-30:adopted	56	bib_revenue_schedule	phl_fund_aviation	locally_generated_non_tax	IH-2	14
+bib:2015-06-30:adopted	57	bib_revenue_schedule	phl_fund_aviation	revenue_from_other_governments	IH-3	5
+bib:2015-06-30:adopted	58	bib_revenue_schedule	phl_fund_aviation	revenue_from_other_funds	IH-4	3
+bib:2015-06-30:adopted	59	bib_fund_summary	phl_fund_community_development		II	33
+bib:2015-06-30:adopted	60	bib_revenue_schedule	phl_fund_community_development	locally_generated_non_tax	II-2	4
+bib:2015-06-30:adopted	61	bib_revenue_schedule	phl_fund_community_development	revenue_from_other_governments	II-3	9
+bib:2015-06-30:adopted	62	bib_fund_summary	phl_fund_car_rental_tax		IJ	33
+bib:2015-06-30:adopted	63	bib_revenue_schedule	phl_fund_car_rental_tax	taxes	IJ-1	4
+bib:2015-06-30:adopted	64	bib_revenue_schedule	phl_fund_car_rental_tax	locally_generated_non_tax	IJ-2	2
+bib:2015-06-30:adopted	65	bib_fund_summary	phl_fund_housing_trust		IK	33
+bib:2015-06-30:adopted	66	bib_revenue_schedule	phl_fund_housing_trust	locally_generated_non_tax	IK-2	3
+bib:2015-06-30:adopted	67	bib_fund_summary	phl_fund_acute_care_hospital		IL	33
+bib:2015-06-30:adopted	68	bib_revenue_schedule	phl_fund_acute_care_hospital	taxes	IL-1	4
+bib:2015-06-30:adopted	69	bib_fund_summary	phl_fund_residual		IM	33
+bib:2015-06-30:adopted	70	bib_revenue_schedule	phl_fund_residual	locally_generated_non_tax	IM-2	2
+bib:2015-06-30:adopted	71	bib_revenue_schedule	phl_fund_residual	revenue_from_other_funds	IM-4	4
 bib:2016-06-30:adopted	23	bib_fund_summary	all		I	33
 bib:2016-06-30:adopted	24	bib_fund_summary	phl_fund_general		IA	33
 bib:2016-06-30:adopted	25	bib_revenue_schedule	phl_fund_general	taxes	IA-1	20

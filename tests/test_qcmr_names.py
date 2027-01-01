@@ -2357,7 +2357,7 @@ def turns() -> dict[tuple[str, int], int]:
         (record.doc_sha256, page): int(record.turn_of(page))
         for file in repo().records.files
         for record in file.table_pages
-        for page in range(record.first, record.last + 1)
+        for page in record.numbers
     }
 
 

@@ -90,9 +90,10 @@ def _across_years(table: TableId) -> TableId:
     return TableId(table.name)
 
 
-# The numbers that Tables O-2 and O-3 and the cash tables keep under the floor of 95 need no
-# least confidence, since a check pins each or a reading reads it: decision 46, and for Table
-# O-3 a choice of the build that the owner may overturn (docs/deviations/step-08.md).
+# The numbers that Tables O-2 and O-3, the cash tables and the fund statements keep under the
+# floor of 95 need no least confidence, since a check pins each or a reading reads it: decision
+# 46, and for Table O-3 and the fund statements a choice of the build that the owner may overturn
+# (docs/deviations/step-08.md and step-11.md).
 PINNED_FLOOR = 0.0
 
 
@@ -203,6 +204,7 @@ TABLES: tuple[TableEntry, ...] = (
         bib_fund_summary.checks_for,
         bib_fund_summary.ERAS,
         bib_fund_summary.measures,
+        pinned_floor=PINNED_FLOOR,
     ),
     TableEntry(
         bib_revenue_schedule.TABLE,
@@ -213,6 +215,7 @@ TABLES: tuple[TableEntry, ...] = (
         bib_revenue_schedule.ERAS,
         bib_revenue_schedule.measures,
         bib_revenue_schedule.recap_checks,
+        pinned_floor=PINNED_FLOOR,
     ),
     TableEntry(
         collections_city.TABLE,

@@ -24,7 +24,9 @@ from checkedtables.records import (
     UntestedReading,
     apply_reading,
     correction_keeps_digits,
+    faint_dash,
     floored,
+    left_by_floor,
     pinnable,
     reading_for,
     seen_value,
@@ -339,6 +341,36 @@ def test_only_an_amount_or_an_unreadable_cell_takes_a_reading() -> None:
         apply_reading(text_cell, cell_words, OCR, record("2918", "291.8", cell_words)),
         "reading_refused",
     )
+
+
+def unread_row() -> tuple[Word, ...]:
+    _, cell_words = cash_row("--")
+    return tuple(replace(word, text="", confidence=0.0) for word in cell_words)
+
+
+def test_a_dash_is_read_in_a_cell_that_ocr_read_no_word_in() -> None:
+    unread = unread_row()
+    cell = lex_cell(unread, CASH, OCR)
+    refs = tuple(word.ref for word in unread)
+    assert isinstance(cell, Unreadable)
+    for dash in ("-", "--", "–", "—"):
+        found = apply_reading(cell, unread, OCR, record("", dash, unread))
+        assert found == Dash("", refs, DashMeaning.NO_VALUE, review_id="r1"), dash
+    for other in (":", "I", "", "O", "- -", "---"):
+        refused = apply_reading(cell, unread, OCR, record("", other, unread))
+        assert_finding(refused, "reading_refused")
+
+
+def test_a_dash_is_read_in_no_cell_with_a_word_and_on_no_text_layer() -> None:
+    for text in ("2918", "1o4.o", "--", ":", "I"):
+        _, cell_words = cash_row(text)
+        cell = lex_cell(cell_words, CASH, OCR)
+        refused = apply_reading(cell, cell_words, OCR, record(text, "--", cell_words))
+        assert_finding(refused, "reading_refused")
+    unread = unread_row()
+    cell = lex_cell(unread, CASH, OCR)
+    of_the_layer = replace(record("", "--", unread), source=TEXT_LAYER)
+    assert_finding(apply_reading(cell, unread, TEXT_LAYER, of_the_layer), "reading_refused")
 
 
 def test_a_reading_that_is_not_one_signed_number_is_refused() -> None:
@@ -756,6 +788,36 @@ def test_floored_keeps_a_number_under_the_floor_at_or_over_the_pinned_floor() ->
         cell = lex_cell((sure,), MONEY, OCR)
         assert floored(cell, (sure,), 95.0, pinned_floor=0.0) == cell, word.text
         assert not pinnable(cell, (sure,), 95.0, 0.0), word.text
+
+
+def test_a_dash_under_the_floor_stays_a_dash_only_where_its_column_lists_its_word() -> None:
+    for text in ("--", "-", "$ --", "12", "N/A"):
+        page = page_from_text(f"#ocr\n{text}", SHA, PAGE)
+        low = tuple(replace(word, confidence=40.0) for word in page.words)
+        cell = lex_cell(low, MONEY, OCR)
+        unread = floored(cell, low, 95.0)
+        assert isinstance(unread, Unreadable), text
+        for listed in ((), (":",), ("--", ":")):
+            col = replace(MONEY, ocr_dashes=listed)
+            left = left_by_floor(cell, low, col, CellRecords((), (), 95.0))
+            assert left == (cell if text in listed else unread), (text, listed)
+
+
+def test_a_dash_is_faint_when_only_its_columns_list_makes_it_one() -> None:
+    listing = replace(MONEY, ocr_dashes=("--", ":"))
+    for text, confidence, faint in (
+        ("--", 94.9, True),
+        ("--", 95.0, False),
+        (":", 44.0, True),
+        (":", 99.0, True),
+        ("$ --", 95.0, False),
+        ("0", 44.0, False),
+    ):
+        page = page_from_text(f"#ocr\n{text}", SHA, PAGE)
+        words = tuple(replace(word, confidence=confidence) for word in page.words)
+        assert faint_dash(lex_cell(words, listing, OCR), words, 95.0) is faint, (text, confidence)
+    layer = page_from_text("--", SHA, PAGE).words
+    assert not faint_dash(lex_cell(layer, listing, TEXT_LAYER), layer, 95.0)
 
 
 def test_a_value_that_a_record_gave_or_a_text_layer_prints_is_never_pinnable() -> None:

@@ -214,15 +214,16 @@ def lex_cell(words: Sequence[Word], col: ColumnSpec, source: SourceKind) -> Cell
     column (VAL-Q05). A year, code or text column gives `Text`. One word "N/A", "NA", "n/a",
     "#DIV/0!", "#VALUE!" or "#REF!" gives `NotApplicable` with its text kept (decision 15), and
     one word "-", "--", an en dash or an em dash, alone or after one ``$`` word, gives a `Dash`
-    with the column's meaning, so one word that holds a space, such as "$ -", is neither. A number
-    may end in marks, which the `Amount` keeps apart from its value:
-    the glyphs ``*``, ``†``, ``‡``, ``§``, ``#``, a backtick and superscript digits, and a last
-    word of one digit, alone or with those glyphs after it as in "1*", under 0.7 of the size of
-    the number word just before it whose bottom is above that word's bottom. That word is one
-    mark as it prints. Such a word that is not small and raised reads only alone or after one
-    ``$`` word, so "1*" is 1 with the mark ``*`` and "2.8 1*" is `Unreadable` with
-    "two_tokens". A ``$`` word may stand first in the cell. It is the one ``$`` that the number
-    may print, so "$ $1,234" prints two.
+    with the column's meaning, so one word that holds a space, such as "$ -", is neither. On an
+    OCR page a word that ``col.ocr_dashes`` lists, alone in the cell, gives a `Dash` too, with the
+    text OCR read (decision 71). A number may end in marks, which the `Amount` keeps apart from its
+    value: the glyphs ``*``, ``†``, ``‡``, ``§``, ``#``, a backtick and superscript digits, and a
+    last word of one digit, alone or with those glyphs after it as in "1*", under 0.7 of the size of
+    the number word just before it whose bottom is above that word's bottom. That word is one mark
+    as it prints. Such a word that is not small and raised reads only alone or after one ``$`` word,
+    so "1*" is 1 with the mark ``*`` and "2.8 1*" is `Unreadable` with "two_tokens". A ``$`` word
+    may stand first in the cell. It is the one ``$`` that the number may print, so "$ $1,234" prints
+    two.
 
     A word reads as a number when paired parentheses around it or one leading minus glyph
     (``-``, U+2212, an en dash or an em dash) give its sign, a ``$`` stands at most once before
@@ -274,7 +275,8 @@ def lex_cell(words: Sequence[Word], col: ColumnSpec, source: SourceKind) -> Cell
         return Text(text, refs)
     if len(texts) == 1 and text in _NOT_APPLICABLE:
         return NotApplicable(text, refs)
-    if texts[-1] in _DASHES and texts[:-1] in ((), ("$",)):
+    listed = source is SourceKind.OCR and text in col.ocr_dashes
+    if listed or (texts[-1] in _DASHES and texts[:-1] in ((), ("$",))):
         return Dash(text, refs, col.dash)
     tokens, marks = _tokens_and_marks(words)
     match _read_cell(tokens, col, source):

@@ -30,7 +30,7 @@ from checkedtables.words import Document
 from datadesk.core.context import ParseContext
 from datadesk.core.domain import Stage
 from datadesk.core.measures import Basis, Derived, Meaning, MeasureSpec, Scope, Stated
-from datadesk.core.records import NoteKind
+from datadesk.core.records import EditionNote, NoteKind
 from datadesk.core.registry.model import Ambiguous, MatchedBy, Resolved, Unknown
 from datadesk.core.registry.resolve import resolve_fund
 from datadesk.core.vocab import ALL, How, Kind, Version, Window
@@ -40,18 +40,27 @@ FUND = "fund"
 _ALL_FUNDS = compile(r"Summary All(?: Funds)?")
 _FY = Window.FISCAL_YEAR
 _NUMBERS = compile(r"(?:\(\d\) ?)+")
+# What OCR read in the cells of the five scans that print a dash (decision 71, BIB-Q78).
+# docs/evidence/step-11/scan_dashes.tsv names each cell, with its ink.
+SCAN_DASHES = ("--", ":", ";", "I")
 COLUMN_NUMBERS = r"^\(1\) \(2\) "
 # BIB-Q24: the captions print the year of each column on three lines, and FY2025 page 66 a note's
 # mark after FISCAL 2024.
 _ACTUAL_YEAR = r"FY \d{4}(?= FISCAL)"
 _LAST_YEAR = r"FISCAL \d{4}(?=(?: \*)? FY \d{4})"
 _BUDGET_YEAR = r"(?<=FISCAL \d{4} )FY \d{4}|(?<=FISCAL \d{4} \* )FY \d{4}"
-_CHANGE_YEAR = r"OVER / \(UNDER\) FY \d{4}"
+# BIB-Q80: OCR read "(UN DER)" on page 62 of FY2011, whose N and D print heavy with a gap between
+# them.
+_CHANGE_YEAR = r"OVER / \(UN ?DER\) FY \d{4}"
+_OCR_SPELLINGS = (("(UN DER)", "(UNDER)"),)
 
 # BIB-Q24: a note prints as "(1) The budget for ..." under the last row of its page (FY2026 p78).
 _NOTE = r"^\(\d+\)\s"
 # BIB-Q63: FY2011 page 87 prints its page number as "-64-", the later books as "65".
 _PAGE_NUMBER = r"^(?:\d{1,3}|-\d{1,3}-)$"
+# BIB-Q63: the statements of the five scans print it as "-14-", which OCR also read as "- 51 -",
+# "- 44" and, for its first dash on page 27 of FY2011, a second "-".
+_STATEMENT_NUMBER = r"^-(?: ?\d{1,3}(?: ?-)?)?(?: -)?$"
 
 
 def title_band(title: str) -> Callable[[str], bool]:
@@ -159,7 +168,9 @@ def adopted_or_proposed(scope: Scope) -> Version:
             assert_never(scope.edition.stage)
 
 
-def statement_columns(density: Density, dash: DashMeaning) -> tuple[ColumnSpec, ...]:
+def statement_columns(
+    density: Density, dash: DashMeaning, ocr_dashes: tuple[str, ...] = ()
+) -> tuple[ColumnSpec, ...]:
     """Return the six columns that both tables print, four amounts and the change as two.
 
     Parameters
@@ -168,10 +179,20 @@ def statement_columns(density: Density, dash: DashMeaning) -> tuple[ColumnSpec, 
         SPARSE for the books that leave some cells blank, which they do from FY2016.
     dash : DashMeaning
         What a dash means in every column.
+    ocr_dashes : tuple[str, ...]
+        `SCAN_DASHES` for the books that are scans, and nothing for the others.
     """
 
     def money(column: str, caption: str, group: str) -> ColumnSpec:
-        return ColumnSpec(column, caption, ValueKind.MONEY, dash=dash, group=group, density=density)
+        return ColumnSpec(
+            column,
+            caption,
+            ValueKind.MONEY,
+            dash=dash,
+            group=group,
+            density=density,
+            ocr_dashes=ocr_dashes,
+        )
 
     return (
         money("actual", r"ACTUAL", _ACTUAL_YEAR),
@@ -188,6 +209,7 @@ def statement_columns(density: Density, dash: DashMeaning) -> tuple[ColumnSpec, 
             dash=dash,
             group=_CHANGE_YEAR,
             density=density,
+            ocr_dashes=ocr_dashes,
         ),
     )
 
@@ -240,18 +262,35 @@ def statement_measures(scope: Scope, basis: Basis, back: int = 0) -> tuple[Measu
     )
 
 
-def statement_pages(doc: Document, title: str) -> tuple[PageLines, ...]:
-    """Return the pages whose first line ends in a title, without the rules they draw.
+def statement_pages(
+    doc: Document, ctx: ParseContext, table: str, title: str
+) -> tuple[tuple[PageLines, ...], frozenset[str]]:
+    """Return the pages of a table of the statements, without the rules they draw.
 
-    A rule runs between each two columns, through captions such as FISCAL 2008 that head two of
-    them, so a page with rules gives neither column its year (`bind_columns`).
+    They are the pages that a `TablePages` record lists, as one does for each table of a scan, whose
+    text layer prints no title. A book with no record prints the title at the end of the first line
+    of each page. A rule runs between each two columns, through captions such as FISCAL 2008 that
+    head two of them, so a page with rules gives neither column its year (`bind_columns`).
+
+    Returns
+    -------
+    tuple[tuple[PageLines, ...], frozenset[str]]
+        The pages in order, and the id of the record used, if any.
     """
-    pages = (page_lines(replace(page, rules=())) for page in doc.pages)
-    return tuple(page for page in pages if page.lines and page.lines[0].text.endswith(title))
+    pages = tuple(page_lines(replace(page, rules=())) for page in doc.pages)
+    records = [record for record in ctx.table_pages if record.table == table]
+    if records:
+        listed = {number for record in records for number in record.numbers}
+        used = frozenset(record.id for record in records)
+        return tuple(page for page in pages if page.number in listed), used
+    printed = (page for page in pages if page.lines and page.lines[0].text.endswith(title))
+    return tuple(printed), frozenset()
 
 
 def statement_body(drop: tuple[str, ...], prefix: str) -> BodyRule:
     """Return the body of a statement page: every line under its column numbers.
+
+    The page number at its foot is furniture (BIB-Q63).
 
     Parameters
     ----------
@@ -263,7 +302,7 @@ def statement_body(drop: tuple[str, ...], prefix: str) -> BodyRule:
     return BodyRule(
         start=lambda line: _NUMBERS.fullmatch(line.text) is not None,
         stop=None,
-        drop=(COLUMN_NUMBERS, *drop),
+        drop=(COLUMN_NUMBERS, _STATEMENT_NUMBER, *drop),
         prefix=prefix,
     )
 
@@ -319,9 +358,22 @@ class StatementPage:
         subject = f"{sha[:8]}:{self.table}"
         return Finding(Severity.BLOCK, code, subject, message, self.number, sha)
 
+    def misprints(self) -> tuple[EditionNote, ...]:
+        """Return the HEADER_MISPRINT notes of the page."""
+        return tuple(
+            note
+            for note in self.ctx.notes
+            if note.kind is NoteKind.HEADER_MISPRINT and note.page == self.number
+        )
 
-def statement_fund(page: StatementPage, banner: str, code: str | None) -> str | Finding:
+
+def statement_fund(
+    page: StatementPage, banner: str, code: str | None
+) -> tuple[str | Finding, frozenset[str]]:
     """Return the fund id that a statement's banner names, or `ALL` for the one of every fund.
+
+    A HEADER_MISPRINT note gives the name that a page should print for the one it does, as page 54
+    of the FY2015 book prints "Gratns Revenue".
 
     Parameters
     ----------
@@ -332,26 +384,28 @@ def statement_fund(page: StatementPage, banner: str, code: str | None) -> str | 
 
     Returns
     -------
-    str | Finding
-        The id or `ALL`. A BLOCK ``unknown_fund`` when no fund of the registry has the name in
-        the book's year, a BLOCK ``ambiguous_fund`` with the ids when two or more have it, and a
-        BLOCK ``fund_banner_conflict`` when the number is another fund's. No text page prints any
-        of them, so a page that does is read by a person first.
+    tuple[str | Finding, frozenset[str]]
+        The id or `ALL`, and the id of the note used, if any. A BLOCK ``unknown_fund`` when no
+        fund of the registry has the name in the book's year, a BLOCK ``ambiguous_fund`` with the
+        ids when two or more have it, and a BLOCK ``fund_banner_conflict`` when the number is
+        another fund's.
     """
     if code is None and _ALL_FUNDS.fullmatch(banner):
-        return ALL
-    found = resolve_fund(page.ctx.registry, banner, code, page.ctx.fiscal_year)
+        return ALL, frozenset()
+    note = next((note for note in page.misprints() if note.printed == banner), None)
+    name, used = (banner, frozenset[str]()) if note is None else (note.value, frozenset({note.id}))
+    found = resolve_fund(page.ctx.registry, name, code, page.ctx.fiscal_year)
     match found:
         case Resolved(conflict=str(conflict)):
-            return page.block("fund_banner_conflict", conflict)
+            return page.block("fund_banner_conflict", conflict), used
         case Resolved(entity_id=fund, via=MatchedBy.NAME):
-            return fund
+            return fund, used
         case Ambiguous(candidates=candidates):
-            message = f"{banner!r} beside the number {code!r} names each of {', '.join(candidates)}"
-            return page.block("ambiguous_fund", message)
+            message = f"{name!r} beside the number {code!r} names each of {', '.join(candidates)}"
+            return page.block("ambiguous_fund", message), used
         case Resolved() | Unknown():
-            message = f"no fund has the name {banner!r} beside the number {code!r} in this year"
-            return page.block("unknown_fund", message)
+            message = f"no fund has the name {name!r} beside the number {code!r} in this year"
+            return page.block("unknown_fund", message), used
         case _:
             assert_never(found)
 
@@ -362,7 +416,9 @@ def caption_findings(
     """Hold each caption of a statement page to the year and the name its column is published by.
 
     A HEADER_MISPRINT note gives the words that a page should print for some of a caption's, as
-    page 70 of the FY2023 book prints FY 2021 over both columns of the change from FY 2022.
+    page 70 of the FY2023 book prints FY 2021 over both columns of the change from FY 2022, and
+    page 69 of the FY2015 book no year there. A word that OCR alone misread takes the spelling that
+    the page prints (`_OCR_SPELLINGS`).
 
     Returns
     -------
@@ -379,14 +435,13 @@ def caption_findings(
         "increase": f"OVER / (UNDER) FY {year - 1} AMOUNT",
         "percent": f"OVER / (UNDER) FY {year - 1} %",
     }
-    misprints = [
-        note
-        for note in page.ctx.notes
-        if note.kind is NoteKind.HEADER_MISPRINT and note.page == page.number
-    ]
+    misprints = page.misprints()
     findings: list[Finding] = []
     used: set[str] = set()
-    for column, printed in binding.captions:
+    for column, caption in binding.captions:
+        printed = caption
+        for misread, spelled in _OCR_SPELLINGS:
+            printed = printed.replace(misread, spelled)
         if column not in due or printed == due[column]:
             continue
         read = [n.id for n in misprints if printed.replace(n.printed, n.value) == due[column]]

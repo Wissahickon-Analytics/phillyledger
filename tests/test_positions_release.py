@@ -849,6 +849,7 @@ def test_a_dash_and_a_not_applicable_cell_give_a_row_with_no_value() -> None:
     measures = measures_of(table, scope)
     given = {row.row_key: row for row in rows_of(edition) if row.column == "actual_total"}
     unproven = {"value": None, "proof": Proof.UNCHECKED, "check_ids": ""}
+    read_from_the_page = {"printed": None, "reading": Reading.REVIEWED, "review_id": "r1"}
     cases: tuple[tuple[Callable[[Amount], Cell], dict[str, Any]], ...] = (
         (
             lambda cell: Dash("-", cell.words, DashMeaning.NO_VALUE),
@@ -862,6 +863,14 @@ def test_a_dash_and_a_not_applicable_cell_give_a_row_with_no_value() -> None:
             lambda cell: Dash("-", cell.words, DashMeaning.ZERO, "rule"),
             {"value": Decimal(0), "printed": "-", "mark_meaning": "zero", "review_id": "rule"},
         ),
+        (
+            lambda cell: Dash("", cell.words, DashMeaning.ZERO, review_id="r1"),
+            {"value": Decimal(0), "mark_meaning": "zero", **read_from_the_page},
+        ),
+        (
+            lambda cell: Dash("", cell.words, DashMeaning.NO_VALUE, review_id="r1"),
+            {**unproven, "mark_meaning": "no_value", **read_from_the_page},
+        ),
     )
     for cell_of, shown in cases:
         marked = changed(table, "actual_total", cell_of)
@@ -874,6 +883,27 @@ def test_a_dash_and_a_not_applicable_cell_give_a_row_with_no_value() -> None:
         assert found == {
             key: replace(row, is_canonical=False, **shown) for key, row in given.items()
         }, shown
+
+
+def test_the_row_of_a_dash_prints_the_word_that_ocr_read_for_it() -> None:
+    (edition,) = [each for each in checked() if each.version.edition.id() == LAST]
+    (document,) = edition.parsed
+    table = table_in(document)
+    scope = scope_of(edition, table)
+    marked = changed(table, "actual_total", lambda cell: Dash(":", cell.words, DashMeaning.ZERO))
+    proof = proof_of(edition.report, edition.gate, [marked])
+    rows = to_release_rows(
+        DATASET,
+        scope,
+        marked,
+        cut_in(document),
+        document.doc,
+        measures_of(table, scope),
+        proof,
+        frozenset(),
+    )
+    found = {(row.printed, row.value) for row in rows if row.column == "actual_total"}
+    assert found == {(":", Decimal(0))}
 
 
 def test_the_row_of_a_cell_in_a_cut_word_has_the_box_of_its_part() -> None:

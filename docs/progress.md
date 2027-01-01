@@ -1087,12 +1087,18 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
 - **The fund statements of the 14 text Budget in Brief books are read** (December 31, 2026, S11-B).
   The dataset `bib_fund_statements` holds `bib_fund_summary` and `bib_revenue_schedule`. The 14
   books pass. 15 printed sums of the schedules of FY2018, FY2022, FY2023 and FY2026 do not add up,
-  listed in `docs/evidence/step-11/failing-sums.tsv`, and five acknowledgments cover them. The five
-  scans stop on `not_parsed` until S11-C.
-- **The fund statement modules against their estimates** (December 31, 2026, S11-B). Counted as design
-  section 12 counts: `bib_revenue_schedule.py` 613 lines (estimate 140), `bib_common.py` 191 (60, from
-  40), `bib_fund_summary.py` 207 (100), `core/tables/common.py` 219 (59, from 205),
-  `core/registry/resolve.py` 109 (190, from 72) and `grammar.py` of the kit 242 (from 228).
-  `bib_revenue_schedule.py` runs 473 past its estimate: 209 lines are the rules of its two grammars, 91
-  the sources that keep one key under two labels, 73 the owner changes, and 77 the imports, the
-  banner and the eras.
+  listed in `docs/evidence/step-11/failing-sums.tsv`, and five acknowledgments cover them.
+- **The fund statements of the five scans are read, and all 19 books pass** (December 31, 2026,
+  S11-C). The dataset has 103,062 cells, 27,720 of them in the scans. Batch 9 of the panel held 30:
+  11 have a value, two of them uncertain, and 11 print nothing and have a `BLANK_CELL` note. Seven
+  count as the two hyphens that they print, which is zero in five (decision 72), and the `-97.4%` of
+  FY2015 page 69 has no value. The owner's yes to decision 72 covers `scores.md` as it is now. Nine
+  printed sums of FY2012 to FY2015 do not add up, and five acknowledgments cover them.
+  `open-cells.tsv` and `failing-sums.tsv` under `docs/evidence/step-11/` list the cells and the sums.
+- **The fund statement modules against their estimates** (December 31, 2026, S11-B and S11-C).
+  Counted as design section 12 counts: `bib_revenue_schedule.py` 644 lines (estimate 140, 613 before
+  the scans), `bib_common.py` 222 (60, from 40 and 191), `bib_fund_summary.py` 233 (100, from 207),
+  `core/tables/common.py` 219 (59, from 205), `core/registry/resolve.py` 109 (190, from 72) and
+  `grammar.py` of the kit 242 (from 228). `bib_revenue_schedule.py` runs 504 past its estimate. In
+  S11-B 209 lines were the rules of its two grammars, 90 the sources that keep one key under two
+  labels, and 77 the imports, the banner and the eras.

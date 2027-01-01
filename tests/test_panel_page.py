@@ -21,6 +21,7 @@ from tests.test_panel_reads import (
     reparsed,
     score_cells,
     unread_checked,
+    with_no_statement_of_a_scan,
 )
 from tests.test_panel_release import NO_STORE
 from tests.test_panel_sums import O3, made_up_checks, of_the_batches
@@ -304,7 +305,7 @@ def test_the_page_keeps_the_unread_places_once_a_batch_is_drawn_with_them() -> N
     archived = {version.edition.id() for version in repo().index.versions}
     late = archived - {version.edition.id() for version in left.index.versions}
     assert late == {MARCH, JUNE, WAGE_SCAN}
-    assert replace(left, index=repo().index) == repo()
+    assert replace(left, index=repo().index) == with_no_statement_of_a_scan(repo())
 
 
 @pytest.mark.enable_socket

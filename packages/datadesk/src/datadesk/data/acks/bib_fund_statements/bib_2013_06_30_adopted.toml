@@ -1,0 +1,42 @@
+[[acknowledgment]]
+id = "bib-statements-fy2013-other-taxes-subtotal"
+kind = "source_arithmetic"
+reason = "On page 24, line 20, the subtotal of Other Taxes, prints a budget of 484,468, and lines 14 to 19 add to 484,469. It prints a change of 17,627, which is that budget less its estimate of 466,841, and the changes on lines 14 to 19 add to 17,628. So both sums miss by the 1 that the printed budget is short. The page shows no cause for it (BIB-Q82). Two blind reads by gpt-6.3-astra gave each of the 14 numbers as our words do."
+reviewed_by = "S11-C"
+reviewed_on = 2026-12-31
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "6cfdabd711d07677efe81a97d0f9ffad0e581ea8e20004d9d69ef482e1e70dde"
+  check = "rows_add_up"
+  table = "bib_revenue_schedule|fund=phl_fund_general|category=taxes"
+  row = "group=other taxes|line=subtotal"
+  column = "budget"
+  residual = "-1"
+  page = 24
+  operands = [
+    ["bib_revenue_schedule|fund=phl_fund_general|category=taxes", "group=other taxes|line=subtotal", "budget", "484468"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=taxes", "group=other taxes|label=amusement", "budget", "22064"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=taxes", "group=other taxes|label=other", "budget", "2778"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=taxes", "group=other taxes|label=parking", "budget", "75138"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=taxes", "group=other taxes|label=real property transfer", "budget", "124541"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=taxes", "group=other taxes|label=sales", "budget", "259317"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=taxes", "group=other taxes|label=smokeless tobacco", "budget", "631"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "6cfdabd711d07677efe81a97d0f9ffad0e581ea8e20004d9d69ef482e1e70dde"
+  check = "rows_add_up"
+  table = "bib_revenue_schedule|fund=phl_fund_general|category=taxes"
+  row = "group=other taxes|line=subtotal"
+  column = "increase"
+  residual = "-1"
+  page = 24
+  operands = [
+    ["bib_revenue_schedule|fund=phl_fund_general|category=taxes", "group=other taxes|line=subtotal", "increase", "17627"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=taxes", "group=other taxes|label=amusement", "increase", "433"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=taxes", "group=other taxes|label=other", "increase", "28"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=taxes", "group=other taxes|label=parking", "increase", "1833"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=taxes", "group=other taxes|label=real property transfer", "increase", "6189"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=taxes", "group=other taxes|label=sales", "increase", "9142"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=taxes", "group=other taxes|label=smokeless tobacco", "increase", "3"],
+  ]

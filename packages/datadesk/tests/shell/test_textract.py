@@ -6,11 +6,15 @@ from typing import Any
 import pytest
 from botocore.awsrequest import AWSPreparedRequest, AWSResponse
 from botocore.exceptions import EndpointConnectionError
-from packages.datadesk.tests.shell.fakes import Body
+from packages.datadesk.tests.shell.fakes import Body, DictCache, DictStore
+from packages.datadesk.tests.shell.test_run_ocr import SAVED_FIRST, SCAN, SHA
 
+from datadesk.core.fetch import pdf_key
 from datadesk.core.ocr import OCR_CONFIG
+from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.adapters.textract import TextractOcr, textract_ocr
-from datadesk.shell.ports import EffectError
+from datadesk.shell.ports import Deps, EffectError
+from datadesk.shell.run_ocr import run_ocr
 from datadesk.shell.settings import TextractSettings
 
 SETTINGS = TextractSettings("TEXTRACTKEYPLANTED", "textract-secret-PLANTED", "us-east-1")
@@ -128,3 +132,13 @@ def test_a_config_the_adapter_does_not_make_is_refused_before_any_request() -> N
     with pytest.raises(ValueError, match="dpi=200"):
         ocr.analyze(PNG, OCR_CONFIG.replace("dpi=300", "dpi=200"))
     assert sent == []
+
+
+def test_a_page_whose_response_is_saved_is_refused_before_any_request() -> None:
+    ocr = textract_ocr(SETTINGS)
+    sent = answer(ocr, 200, BODY)
+    store = DictStore({pdf_key(SHA): SCAN})
+    deps = Deps(None, store, PdfPlumberReader(), DictCache(), None, ocr)
+    with pytest.raises(ValueError, match="render=pymupdf"):
+        run_ocr(deps, (SAVED_FIRST,))
+    assert (sent, store.puts) == ([], [])

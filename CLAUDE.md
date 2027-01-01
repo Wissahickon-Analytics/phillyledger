@@ -261,7 +261,10 @@ Step 1 creates these. Keep this list true as tooling changes.
   `--spend` it also needs `DATADESK_TEXTRACT_ACCESS_KEY_ID`, `DATADESK_TEXTRACT_SECRET_ACCESS_KEY`
   and `DATADESK_TEXTRACT_REGION` in `.env`, calls Textract once for each page it prints, which
   costs money and needs the owner's go (hard rule 8), and writes each envelope to the archive
-  bucket, which needs his go too.
+  bucket, which needs his go too. With `--saved <folder>` it calls no service and spends nothing.
+  It writes the envelope of each listed page whose record has `render = "pymupdf"` from the
+  response that the old repo saved in `<folder>`, its `artifacts/textract_cache`, which it only
+  reads.
 - `DATADESK_CONTRACT_TEXTRACT_SPEND=1 uv run --env-file .env pytest
   packages/datadesk/tests/shell/test_ocr_service_contract.py` is the approved run of the Textract
   half of the OCR contract test. When the first page that Table P-1 declares in the QCMR has no
@@ -311,7 +314,11 @@ Step 1 creates these. Keep this list true as tooling changes.
    uncertain, with the other readings listed. A cell that no reader read stays blank, and no value
    that the rule did not settle is published without the mark. One exception stands, by decision
    61: in the cash tables alone, a number read with no decimal mark gets its point before the last
-   digit.
+   digit. A second exception stands, by decision 71: in the fund summary and the revenue
+   schedules of the Budget in Brief for FY2011 to FY2015, which are scans, a cell that OCR read
+   as `--`, `:`, `;` or `I` alone is the dash that the page prints, however sure OCR was. So is a
+   cell of those tables in which OCR read no word, when all six panel reads give it as two hyphens
+   (decision 72). A list names each such cell with its ink, and a test rebuilds it from the pages.
 5. Public functions in `checkedtables` take no `bool` parameters, and its types have no flag
    fields. The shape test enforces this.
 6. Closed lists stay closed. Adding a member to a pinned list (check relations, note kinds, the

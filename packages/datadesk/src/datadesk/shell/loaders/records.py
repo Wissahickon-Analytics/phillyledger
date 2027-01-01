@@ -40,6 +40,7 @@ from datadesk.core.records import (
     GlyphNames,
     NoteKind,
     RecordsFile,
+    Renderer,
     RepoRecords,
     TablePages,
     Turn,
@@ -87,7 +88,9 @@ class _TablePages(BaseModel):
     """One ``[[table_pages]]``, whose turns are integers that `Turn` holds.
 
     ``other_turns`` is a table from each page that lies another way than its run to its turn, such
-    as ``{ 24 = 90 }``. A record whose pages all lie one way omits it.
+    as ``{ 24 = 90 }``. A record whose pages all lie one way omits it. ``pages`` lists the pages of
+    a table on more than one run, and ``render`` is ``"pymupdf"`` for pages whose saved response
+    ``datadesk ocr --saved`` imports. Any other record omits both.
     """
 
     model_config = ConfigDict(strict=True, extra="forbid")
@@ -99,9 +102,11 @@ class _TablePages(BaseModel):
     last: int
     turn: Annotated[Turn, built_by(Turn, int)]
     other_turns: dict[str, Annotated[Turn, built_by(Turn, int)]] = Field(default_factory=dict)
+    pages: list[int] = Field(default_factory=list)
+    render: Annotated[Renderer, built_by(Renderer)] = Renderer.PDFIUM
     reason: str
 
-    def pages(self) -> TablePages:
+    def table_pages(self) -> TablePages:
         """Return the record as the core holds it, which refuses pages that are not a run.
 
         Raises
@@ -118,10 +123,12 @@ class _TablePages(BaseModel):
             self.turn,
             self.reason,
             _by_number(self.other_turns),
+            tuple(self.pages),
+            self.render,
         )
 
 
-_TABLE_PAGES = TypeAdapter(Annotated[TablePages, built_by(_TablePages.pages, _TablePages)])
+_TABLE_PAGES = TypeAdapter(Annotated[TablePages, built_by(_TablePages.table_pages, _TablePages)])
 
 
 class _Note(BaseModel):
@@ -454,16 +461,16 @@ def load_records(
         key of a kind that holds no array; for a record, with the subject
         ``"<path>:<array> <n>"``, its first problem as pydantic reports it, which is
         records_unknown_field, records_missing_field, records_wrong_type or records_bad_value,
-        such as a sha that is not one, a source that is no `SourceKind`, pages that
-        `WordSourcePlan` or `TablePages` refuses, a turn that is not 0, 90, 180 or 270, a note
-        kind that is no `NoteKind`, a note's row that is no `RowKey`, a row, a box or printed
-        words that the note's kind does not take, a LABEL_UNREAD note with no row or no box, a
-        CUTOFF note's value that is no ``YYYY-MM``, an inverted box, a reading that fails
-        clause 1 or clause 6 of design section 16.2, a correction that fails `correction_ok`,
-        an untested reading that fails `untested_ok`, a panel reading whose grade is no
-        `Grade` or whose candidates are not each another number, glyph names whose code is no
-        number or that `GlyphNames` refuses, or a dash rule whose meaning is no `DashMeaning`,
-        whose row is no `RowKey`, or whose list of columns or of rows is empty;
+        such as a sha that is not one, a source that is no `SourceKind`, pages that `WordSourcePlan`
+        or `TablePages` refuses, a turn that is not 0, 90, 180 or 270, a render that is no
+        `Renderer`, a note kind that is no `NoteKind`, a note's row that is no `RowKey`, a row, a
+        box or printed words that the note's kind does not take, a LABEL_UNREAD note with no row or
+        no box, a CUTOFF note's value that is no ``YYYY-MM``, an inverted box, a reading that fails
+        clause 1 or clause 6 of design section 16.2, a correction that fails `correction_ok`, an
+        untested reading that fails `untested_ok`, a panel reading whose grade is no `Grade` or
+        whose candidates are not each another number, glyph names whose code is no number or that
+        `GlyphNames` refuses, or a dash rule whose meaning is no `DashMeaning`, whose row is no
+        `RowKey`, or whose list of columns or of rows is empty;
         records_duplicate_id, with the id as subject, for two records of any kinds;
         records_two_word_sources, with the sha as subject, for two word sources of one file;
         records_two_table_pages, with ``"<sha>:<table>"``, for two `TablePages` of one file
