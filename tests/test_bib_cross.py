@@ -155,7 +155,7 @@ def test_the_catalog_runs_both_checks_across_the_pages_of_the_general_fund() -> 
     }
 
 
-# The numbers that the banners of the listed statements print, and "all" for the one of all funds.
+# BIB-Q14: the banner of a statement prints its fund's number, and that of all funds prints none.
 FUND_IDS = {
     "all": "all",
     "010": GENERAL,
@@ -212,11 +212,11 @@ def test_the_26_failing_cells_are_the_acknowledged_ones() -> None:
 
 
 @pytest.mark.enable_socket
-def test_a_cell_fails_without_its_acknowledgment() -> None:
-    book = every_book()[2019]
-    ((failure, ack),) = [
-        (each, ack) for each, ack in book.gate.covered if each.key.check_id == FEEDS
-    ]
+@pytest.mark.parametrize(("year", "check"), [(2019, FEEDS), (2027, FUNDS)])
+def test_a_cell_fails_without_its_acknowledgment(year: int, check: str) -> None:
+    book = every_book()[year]
+    own = {each: ack for each, ack in book.gate.covered if each.key.check_id == check}
+    (ack,) = set(own.values())
     others = tuple(
         replace(file, acknowledgments=tuple(a for a in file.acknowledgments if a.id != ack))
         for file in repo().acks
@@ -225,7 +225,7 @@ def test_a_cell_fails_without_its_acknowledgment() -> None:
         each for each in checked_of(book.parsed, replace(repo(), acks=others)) if each.parsed
     ]
     assert not again.gate.passed
-    assert again.gate.blocking == (failure,)
+    assert again.gate.blocking == tuple(own)
 
 
 @pytest.mark.enable_socket
