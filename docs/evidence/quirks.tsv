@@ -53,7 +53,7 @@ BIB-Q51	inherent	FY2026 Procurement subtotal leaves a due change blank
 BIB-Q52	inherent	FY2009 General Fund adopted total rounded to thousands
 BIB-Q53	inherent	District Attorney 222,029 omitted from change totals in FY2008, repeated in FY2009
 BIB-Q54	inherent	FY2010 change columns contradict endpoints; Refunds change repeats the estimate
-BIB-Q55	inherent	Revenue schedule totals omit a detail (FY2022) or misprint a subtotal (FY2023)
+BIB-Q55	inherent	A total of a revenue schedule leaves out a printed line (FY2022 page 54, FY2023 page 49)
 BIB-Q56	inherent	Summary and schedule disagree (FY2019, FY2022, FY2023, FY2026)
 BIB-Q57	inherent	All Funds disagrees with its funds (FY2009, FY2025, FY2027)
 BIB-Q58	artifact	Acks bind table index, row index and fingerprints

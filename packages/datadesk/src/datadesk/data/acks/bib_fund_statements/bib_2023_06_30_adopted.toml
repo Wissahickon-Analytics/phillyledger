@@ -1,9 +1,9 @@
 [[acknowledgment]]
 id = "bib-statements-fy2023-grants-subtotal-without-sustainability"
-kind = "source_arithmetic"
-reason = "Line 74 on page 49, Subtotal Revenue from Other Governments, prints a current estimate of 1,976,817 and a change of 1,223,129. The owners on pages 47, 48 and 49 add to 1,976,849 and 1,223,097, so the estimate is 32 under its lines and the change 32 over them. The 32 is the estimate on line 59 of page 48, the subtotal of the Office of Sustainability, whose change is (32), so line 74 leaves out line 59. The total on line 79 prints 1,976,849 and 1,223,097, the sums of lines 75 to 78, so it holds the 32 and differs from line 74 by it (BIB-Q55)."
-reviewed_by = "S11-B"
-reviewed_on = 2026-12-31
+kind = "source_omission"
+reason = "Line 74 on page 49, Subtotal Revenue from Other Governments, prints a current estimate of 1,976,817 and a change of 1,223,129. The owners on pages 47, 48 and 49 add to 1,976,849 and 1,223,097, so the estimate is 32 under its lines and the change 32 over them. The 32 is the estimate on line 59 of page 48, the subtotal of the Office of Sustainability, whose change is (32), so line 74 leaves out line 59 in both columns. Its original budget counts the 90 of that line. The total on line 79 prints 1,976,849 and 1,223,097, the sums of lines 75 to 78, so it holds the 32 and differs from line 74 by it (BIB-Q55)."
+reviewed_by = "S11-D"
+reviewed_on = 2027-01-01
 
   [[acknowledgment.expects]]
   doc_sha256 = "e0a47af53b455c254e1235862c026cb41a2c8f41f9ccbbcb3018d633b3cab755"

@@ -1,9 +1,9 @@
 [[acknowledgment]]
 id = "bib-statements-fy2022-community-development-total-without-housing"
-kind = "source_arithmetic"
+kind = "source_omission"
 reason = "On page 54, the total on line 9 prints 31,365 as the actual of FY 2020. Lines 1 to 5 and the subtotal on line 8 add to 33,587, which is 2,222 more. The 2,222 is line 1, the Community Development Block Grant of the Office of Housing, and the other lines add to the printed total, so the total leaves out line 1. Page 52, the summary of the fund, prints 33,587 on line 3, so it counts line 1 and is 2,222 over the total of page 54 (BIB-Q55, BIB-Q56)."
 reviewed_by = "S11-D"
-reviewed_on = 2026-12-31
+reviewed_on = 2027-01-01
 
   [[acknowledgment.expects]]
   doc_sha256 = "e1d1bfafd040f93f4c2fd025dcbeffba6a0489793cde617bb934ac2966392336"
