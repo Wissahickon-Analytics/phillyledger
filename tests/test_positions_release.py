@@ -280,7 +280,8 @@ def measures_of(table: Table, scope: Scope) -> MeasureSet:
 
 def rows_of(edition: CheckedEdition) -> tuple[ReleaseRow, ...]:
     tables = tuple(table for document in edition.parsed for table in document.tables)
-    proof = proof_of(edition.report, edition.gate, tables)
+    docs = [document.doc for document in edition.parsed]
+    proof = proof_of(edition.report, edition.gate, tables, docs)
     withheld = repo().catalog.dataset(edition.dataset).withheld_in(edition.version.edition)
     return tuple(
         row
@@ -874,7 +875,7 @@ def test_a_dash_and_a_not_applicable_cell_give_a_row_with_no_value() -> None:
     )
     for cell_of, shown in cases:
         marked = changed(table, "actual_total", cell_of)
-        proof = proof_of(edition.report, edition.gate, [marked])
+        proof = proof_of(edition.report, edition.gate, [marked], [document.doc])
         cut = cut_in(document)
         rows = to_release_rows(
             DATASET, scope, marked, cut, document.doc, measures, proof, frozenset()
@@ -891,7 +892,7 @@ def test_the_row_of_a_dash_prints_the_word_that_ocr_read_for_it() -> None:
     table = table_in(document)
     scope = scope_of(edition, table)
     marked = changed(table, "actual_total", lambda cell: Dash(":", cell.words, DashMeaning.ZERO))
-    proof = proof_of(edition.report, edition.gate, [marked])
+    proof = proof_of(edition.report, edition.gate, [marked], [document.doc])
     rows = to_release_rows(
         DATASET,
         scope,
