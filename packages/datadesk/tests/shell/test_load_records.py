@@ -1032,22 +1032,25 @@ doc_sha256 = "{SHA}"
 table = "qcmr_positions"
 instances = ["P-1 phl_fund_general", "P-2 phl_fund_water"]
 absent = {{ "P-2 phl_fund_water" = "No page prints it." }}
+no_total = {{ "P-1 phl_fund_general" = "Its page stops first." }}
 """
 EXPECTED_TABLES = f"{PATH}:expected_tables 1"
 
 
-def test_load_records_reads_the_statements_of_a_table_and_why_one_is_absent() -> None:
+def test_load_records_reads_the_statements_of_a_table_and_what_one_lacks() -> None:
     record = ExpectedTables(
         "qcmr_2007_12_31_statements",
         SHA,
         "qcmr_positions",
         ("P-1 phl_fund_general", "P-2 phl_fund_water"),
         (("P-2 phl_fund_water", "No page prints it."),),
+        (("P-1 phl_fund_general", "Its page stops first."),),
     )
-    absent = LISTED.splitlines()[-1]
+    *_, absent, no_total = LISTED.splitlines()
     for text, expected in (
         (LISTED, record),
         (LISTED.replace(absent, ""), replace(record, absent=())),
+        (LISTED.replace(no_total, ""), replace(record, no_total=())),
     ):
         file = RecordsFile("qcmr_2007_12_31", (), expected_tables=(expected,))
         assert load_records([(PATH, text)], EMPTY, TABLES) == RepoRecords((file,))
@@ -1067,6 +1070,24 @@ def test_load_records_reads_the_statements_of_a_table_and_why_one_is_absent() ->
         ),
         pytest.param(
             '"No page prints it."', '" "', [("records_bad_value", EXPECTED_TABLES)], id="no_reason"
+        ),
+        pytest.param(
+            '{ "P-1',
+            '{ "P-3',
+            [("records_bad_value", EXPECTED_TABLES)],
+            id="no_total_and_not_listed",
+        ),
+        pytest.param(
+            '{ "P-1 phl_fund_general"',
+            '{ "P-2 phl_fund_water"',
+            [("records_bad_value", EXPECTED_TABLES)],
+            id="no_total_and_absent",
+        ),
+        pytest.param(
+            '"Its page stops first."',
+            '" "',
+            [("records_bad_value", EXPECTED_TABLES)],
+            id="no_reason_for_no_total",
         ),
         pytest.param(
             '"qcmr_positions"',

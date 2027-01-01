@@ -275,8 +275,11 @@ def test_a_department_with_no_heading_is_named_by_its_sub_total() -> None:
     assert of.rows[1].key == RowKey.of(**health)
 
 
-def test_a_statement_with_no_grand_total_blocks() -> None:
+def test_a_statement_with_no_grand_total_blocks_unless_its_record_says_so() -> None:
+    # SUPOP-Q83
     assert codes_of(parsed(page(62, 2019))) == ["no_grand_total"]
+    codes = {each.code for each in checked(page(62, 2019)).gate.findings}
+    assert codes == {"statement_missing"}
 
 
 def test_a_department_left_of_the_heading_over_it_is_a_line_of_its_own() -> None:

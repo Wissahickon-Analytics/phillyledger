@@ -118,6 +118,15 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   left to miss one. `no_grand_total` names such a statement.
   `test_a_statement_that_prints_no_grand_total_blocks`. One of the 298 statements prints none, FY2019
   page 62 (SUPOP-Q83). Section 5.2.
+- **A record can say that a statement prints no grand total** (January 1, 2027, S12-D, a choice of
+  the run). FY2019 page 62 stops at "Total Taxes", so its `no_grand_total` is a fact of the page, and
+  no acknowledgment can cover a finding. `ExpectedTables` gains `no_total`, a statement and its
+  reason as in `absent`. The gate drops the finding for a statement that it names. It blocks with
+  `grand_total_printed` when a page prints the total after all, and the constructor refuses a
+  statement that the record does not list, so the record cannot go stale.
+  `test_a_statement_whose_record_says_it_prints_no_grand_total_passes` and
+  `test_a_record_of_no_grand_total_blocks_where_the_page_prints_one`. The finding now names its
+  statement by schedule and fund, as the two findings of the list do. Sections 5.2 and 18.3.
 - **Two lists of one table of one file are refused** (January 1, 2027, S12-D). Two `expected_tables`
   records of one sha and one table made each other's statements unlisted. The loader now gives
   `records_two_expected_tables`. Section 3.2.

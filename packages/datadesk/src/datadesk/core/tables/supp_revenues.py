@@ -46,6 +46,7 @@ from datadesk.core.tables.supp_common import (
     SUB_TOTAL,
     Statement,
     caption_findings,
+    listed_as,
     split_statements,
     statement_body,
     statement_id,
@@ -557,8 +558,11 @@ def _read(statement: Statement) -> Parsed | Failed:
     if built.table is None:
         return Failed(findings)
     if built.table.row(TOTAL) is None:
+        sha = ctx.version.sha256
+        subject = f"{sha[:8]}:{TABLE}:{listed_as(built.table, joined_cut)}"
         message = "no page of the statement prints its grand total"
-        findings += (statement.finding("no_grand_total", message, statement.pages[-1].number),)
+        last = statement.pages[-1].number
+        findings += (Finding(Severity.BLOCK, "no_grand_total", subject, message, last, sha),)
     return Parsed((built.table,), (joined_cut,), findings, built.used | noted)
 
 

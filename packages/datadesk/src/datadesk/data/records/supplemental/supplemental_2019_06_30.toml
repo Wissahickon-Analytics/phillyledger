@@ -17,3 +17,4 @@ instances = [
   "I-O-1 phl_fund_aviation",
   "I-P-1 phl_fund_residual",
 ]
+no_total = { "I-K-1 phl_fund_car_rental_tax" = "Page 62 prints one line, Current, and Total Taxes, which both have the actual 6,219,602.07, and no Total Net Revenues under them." }

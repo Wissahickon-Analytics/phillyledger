@@ -93,10 +93,13 @@ def test_the_percents_with_no_budget_to_divide_by_are_the_ones_listed() -> None:
     ]
 
 
-def listing(*instances: str, absent: str | None = None) -> ExpectedTables:
+def listing(
+    *instances: str, absent: str | None = None, no_total: str | None = None
+) -> ExpectedTables:
     sha = page(77).doc_sha256
     reasons = () if absent is None else ((absent, "No page prints it."),)
-    return ExpectedTables(ID, sha, REVENUES, instances, reasons)
+    untotaled = () if no_total is None else ((no_total, "Its page stops first."),)
+    return ExpectedTables(ID, sha, REVENUES, instances, reasons, untotaled)
 
 
 def gate_of(record: ExpectedTables | None, *pages: Page) -> Gate:
@@ -146,8 +149,12 @@ def missing(statement: str) -> tuple[str, str, None]:
     return "statement_missing", f"b1fa884e:{REVENUES}:{statement}", None
 
 
-def no_total(schedule: str, number: int) -> tuple[str, str, int]:
-    return "no_grand_total", f"b1fa884e:{REVENUES}:{schedule}", number
+def no_total(statement: str, number: int) -> tuple[str, str, int]:
+    return "no_grand_total", f"b1fa884e:{REVENUES}:{statement}", number
+
+
+def total_printed(statement: str, number: int) -> tuple[str, str, int]:
+    return "grand_total_printed", f"b1fa884e:{REVENUES}:{statement}", number
 
 
 @pytest.mark.parametrize(
@@ -199,8 +206,8 @@ def test_a_missing_statement_and_an_unlisted_one_block(
 def test_a_statement_read_twice_is_listed_once() -> None:
     general = "I-D-2 phl_fund_general"
     assert held_to(listing(general), page(16), page(22)) == [
-        no_total("I-D-2", 16),
-        no_total("I-D-2", 22),
+        no_total(general, 16),
+        no_total(general, 22),
         unlisted(general, 22),
     ]
 
@@ -213,14 +220,28 @@ def without_line(of: Page, start: str) -> Page:
 def test_a_statement_that_prints_no_grand_total_blocks() -> None:
     assert held_to(listing(WATER), page(77)) == []
     unended = without_line(page(77), "Total Net Revenues")
-    assert held_to(listing(WATER), unended) == [no_total("I-O-1", 77)]
+    assert held_to(listing(WATER), unended) == [no_total(WATER, 77)]
+
+
+def test_a_statement_whose_record_says_it_prints_no_grand_total_passes() -> None:
+    unended = without_line(page(77), "Total Net Revenues")
+    assert held_to(listing(WATER, no_total=WATER), unended) == []
+    both = listing(WATER, RESIDUAL, no_total=RESIDUAL)
+    assert held_to(both, unended, page(82)) == [
+        total_printed(RESIDUAL, 82),
+        no_total(WATER, 77),
+    ]
+
+
+def test_a_record_of_no_grand_total_blocks_where_the_page_prints_one() -> None:
+    assert held_to(listing(WATER, no_total=WATER), page(77)) == [total_printed(WATER, 77)]
 
 
 def test_a_page_whose_schedule_is_not_read_splits_its_statement_and_blocks() -> None:
     pages = [page(51), word_changed(page(52), "Schedule", "Schedu1e"), page(53)]
     assert held_to(listing(GRANTS), *pages) == [
-        no_total("I-I-1", 51),
-        no_total("I-I-1", 53),
+        no_total(GRANTS, 51),
+        no_total(GRANTS, 53),
         unlisted(GRANTS, 53),
     ]
 

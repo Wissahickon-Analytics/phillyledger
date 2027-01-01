@@ -403,12 +403,15 @@ class ExpectedTables:
     absent : tuple[tuple[str, str], ...]
         Each of `instances` that the contents page lists and no page prints, with the reason that
         the gate lets it go.
+    no_total : tuple[tuple[str, str], ...]
+        Each of `instances` whose pages print no grand total, with the reason that the gate lets it
+        pass without one, as FY2019 page 62 stops at "Total Taxes" (SUPOP-Q83).
 
     Raises
     ------
     ValueError
-        When `instances` names a statement twice, or `absent` names one that it lacks or gives a
-        blank reason.
+        When `instances` names a statement twice, `absent` or `no_total` names one that it lacks or
+        gives a blank reason, or both name one.
     """
 
     id: str
@@ -416,14 +419,17 @@ class ExpectedTables:
     table: str
     instances: tuple[str, ...]
     absent: tuple[tuple[str, str], ...] = ()
+    no_total: tuple[tuple[str, str], ...] = ()
 
     def __post_init__(self) -> None:
-        """Refuse a statement listed twice, and an absent one not listed or not explained."""
+        """Refuse a statement named twice, and an exception not listed or not explained."""
         if len(set(self.instances)) != len(self.instances):
             raise ValueError(f"{self.id} lists a statement twice")
-        for instance, reason in self.absent:
+        for instance, reason in (*self.absent, *self.no_total):
             if instance not in self.instances or not reason.strip():
-                raise ValueError(f"{self.id}: the absent {instance!r} needs a reason and a listing")
+                raise ValueError(f"{self.id}: {instance!r} needs a reason and a listing")
+        if both := dict(self.absent).keys() & dict(self.no_total).keys():
+            raise ValueError(f"{self.id}: {min(both)!r} is absent and so prints no total")
 
 
 @dataclass(frozen=True, slots=True)

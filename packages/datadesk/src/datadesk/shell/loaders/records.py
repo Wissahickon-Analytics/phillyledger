@@ -419,9 +419,10 @@ _DASH_RULE = TypeAdapter(Annotated[DashRuleRecord, built_by(_DashRule.dash_rule,
 
 
 class _ExpectedTables(BaseModel):
-    """One ``[[expected_tables]]``, whose ``absent`` is a table from a statement to its reason.
+    """One ``[[expected_tables]]``.
 
-    A record of a file that prints every statement omits ``absent``.
+    Its ``absent`` and ``no_total`` are each a table from a statement to its reason, and a record
+    omits one that would name no statement.
     """
 
     model_config = ConfigDict(strict=True, extra="forbid")
@@ -431,15 +432,17 @@ class _ExpectedTables(BaseModel):
     table: str
     instances: list[str]
     absent: dict[str, str] = Field(default_factory=dict)
+    no_total: dict[str, str] = Field(default_factory=dict)
 
     def expected_tables(self) -> ExpectedTables:
-        """Return the list as the core holds it, which refuses a repeat and a bad absence."""
+        """Return the list as the core holds it, which refuses a repeat and a bad exception."""
         return ExpectedTables(
             self.id,
             self.doc_sha256,
             self.table,
             tuple(self.instances),
             tuple(self.absent.items()),
+            tuple(self.no_total.items()),
         )
 
 

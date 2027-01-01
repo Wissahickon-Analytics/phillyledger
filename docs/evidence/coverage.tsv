@@ -520,7 +520,7 @@ SUPOP-Q79	DATA:EditionNote	The row adds up as printed, so no check of the plan f
 SUPOP-Q80	checkedtables.lex.lex_cell	The pieces join into one well-formed amount, as those of FY2025 page 11 do (call 6 of the plan, S12-E).
 SUPOP-Q81	datadesk.core.tables.supp_common.statement_lanes	The spans of the numbers make the lanes where their right edges do not give one to each column. The first lane starts right of each label.
 SUPOP-Q82	datadesk.core.tables.supp_common.SUB_TOTAL	The last letter is optional.
-SUPOP-Q83	datadesk.core.tables.supp_revenues.parse	BLOCK no_grand_total. No acknowledgment covers a finding, so the report waits for a call of the run.
+SUPOP-Q83	datadesk.core.tables.supp_revenues.parse	BLOCK no_grand_total, which the gate drops for the statement that no_total of the report's ExpectedTables names.
 SUPOP-Q84	datadesk.core.tables.supp_common.statement_lines	The label drawn last stands, a WARN hidden_label.
 SUPOP-Q85	datadesk.core.tables.supp_revenues.COLUMNS	A money column takes the decimals that each amount prints.
 SUPOP-Q86	datadesk.core.tables.supp_revenues.COLUMNS	The caption's pattern takes both, and the year is checked as in every other.

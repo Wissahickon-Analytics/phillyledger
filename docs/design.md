@@ -3434,8 +3434,9 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex,
     # [[dash_rule]]: a meaning that is no DashMeaning, a row that is no RowKey and a blank id are
     # records_bad_value, and an empty list of columns or of rows is records_wrong_type. S12-C reads
     # [[expected_tables]], whose absent is a TOML table from a statement to its reason, and refuses
-    # as records_bad_value what ExpectedTables refuses. S12-D adds records_two_expected_tables, with
-    # "<sha>:<table>", for two lists of one table of one file. Later kinds add their own refusals
+    # as records_bad_value what ExpectedTables refuses. S12-D reads its no_total, a table like absent,
+    # and adds records_two_expected_tables, with "<sha>:<table>", for two lists of one table of one
+    # file. Later kinds add their own refusals
 
 
 # datadesk/shell/loaders/acks.py: in the shell (section 4), and listed here beside its values
@@ -5687,7 +5688,7 @@ def checks_for(era: str, period: Period) -> CheckSet: ...
 def parse(doc: Document, ctx: ParseContext) -> ParseResult: ...
     # one table for each statement, and Failed when one of them cannot be read. A statement that
     # prints no grand total is BLOCK no_grand_total, since a page whose schedule is not read is in no
-    # statement (S12-D)
+    # statement (S12-D). The gate drops it for one that the file's record names (section 18.3)
 ```
 
 The family helper does the work that is the same for the six operating tables:
@@ -9370,6 +9371,9 @@ class ExpectedTables:                # one [[expected_tables]] (step 12, S12-C)
                                      # the contents page lists and no page prints
                                      # the constructor refuses an instance listed twice, an absent
                                      # one that is not listed, and a blank reason
+    no_total: tuple[tuple[str, str], ...] = ()   # (instance, reason) for each of instances whose
+                                     # pages print no grand total (S12-D, SUPOP-Q83). The
+                                     # constructor refuses the same of it, and one that is absent
 
 
 @dataclass(frozen=True, slots=True)
@@ -9407,7 +9411,9 @@ and later the QSMR. A closed table already blocks on a missing required row. Fro
 finding `statement_missing`, unless the record says why it is absent. A table that no record lists,
 that one says is absent, or that is the same statement as an earlier table gives the BLOCK finding
 `statement_unlisted` on its first page. The subject of both is `"<sha8>:<table>:<statement>"`. So a
-report with no record blocks on each statement it parses. `supplemental_revenues` is the first table
+report with no record blocks on each statement it parses. The `no_grand_total` of a parse has the
+same subject, and the gate drops it for a statement that `no_total` names (S12-D). One that it names
+and whose grand total a page prints is BLOCK `grand_total_printed`. `supplemental_revenues` is the first table
 to give `listed_as`. The Budget in Brief has no such list yet (`docs/followups.md`).
 
 A CI test recomputes every `ArticleFigure` from its pinned release; a correction is rehearsed once
