@@ -504,6 +504,6 @@ to `docs/plans/bib-obligation-history.md`, and in the entries of S11-B to `docs/
   `datadesk panel decide` printed the records, and `open-cells.tsv` follows them.
   `test_the_records_of_the_scanned_books_are_what_decide_prints` holds all 12 to the archive.
   `test_the_panel_records_are_the_rule_s_and_no_other` runs in CI on the word fixtures of a few
-  pages, which add up no book's funds, so it now names the nine and the fields that differ. The
-  other way was a fixture of each fund's page in three books, some 40 more files of about 73 kB.
-  Section 16.6.
+  pages, which add up no book's funds. So it compares the nine reasons without the two sums between
+  the statements, and the one grade is the only other difference. The other way was a fixture of
+  each fund's page in three books, some 40 more files of about 73 kB. Section 16.6.
