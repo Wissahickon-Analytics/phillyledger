@@ -618,3 +618,12 @@ notes = [
   "Five tables print wrong captions over their taxes, and their cells are published under the window and the years of their title and report. The quarter tables of December 2022, 2023 and 2025 print each year one too late. The calendar year to date tables of August and September 2014 print the month.",
   "The report of December 2023 (wage_industry:2023-12-31:none) is a scan, read by OCR. 14 of its growth rates have no value, since OCR read a comma for the point. Each follows from the taxes beside it, which are published.",
 ]
+
+[[dataset]]
+id = "supplemental_operating"
+tables = ["supplemental_revenues"]
+vintage = "all_vintages"
+notes = [
+  "Every check of the release compares cells within one edition. Comparisons across editions run at WARN and decide nothing.",
+  "A dash in a money column is published as zero, since the printed sums add up with it as zero. A dash in the percent column has no value, and a cell that prints nothing has none.",
+]

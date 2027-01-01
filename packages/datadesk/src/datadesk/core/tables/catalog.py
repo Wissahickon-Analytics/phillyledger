@@ -29,6 +29,7 @@ from datadesk.core.tables import (
     qcmr_positions,
     rtt,
     sales,
+    supp_revenues,
     wage_industry,
     wage_residency,
 )
@@ -285,6 +286,15 @@ TABLES: tuple[TableEntry, ...] = (
         wage_industry.checks_for,
         wage_industry.ERAS,
         wage_industry.measures,
+    ),
+    TableEntry(
+        supp_revenues.TABLE,
+        "supplemental_operating",
+        "supplemental",
+        supp_revenues.parse,
+        supp_revenues.checks_for,
+        supp_revenues.ERAS,
+        supp_revenues.measures,
     ),
 )
 

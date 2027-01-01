@@ -100,6 +100,7 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
             "wage_residency_detail",
             *(rtt.table_name(era.name) for era in rtt.ERAS),
             "wage_industry",
+            "supplemental_revenues",
         }
     )
     assert repo.records == load_records(texts(RECORDS_PATH), repo.index, tables)
@@ -109,6 +110,7 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
         "collections": 7,
         "wage": 6,
         "rtt": 42,
+        "supplemental": 1,
     }
     assert (ACKS_FILE, text(ACKS_FILE)) in texts(ACKS_PATH)
     assert repo.acks == load_acks(texts(ACKS_PATH), repo.index)

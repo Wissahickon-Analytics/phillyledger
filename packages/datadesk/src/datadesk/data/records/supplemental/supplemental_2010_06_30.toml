@@ -1,0 +1,9 @@
+[[note]]
+id = "supplemental_2010_06_30_leaked_line"
+kind = "drop_line"
+doc_sha256 = "b1fa884e591cd82cb44c1ca01f8d7f7f25133a0bb863f4fe794c32c0315a50e6"
+table = "supplemental_revenues"
+page = 51
+printed = "type orig final thisyr per 45,618.00 dif"
+value = ""
+reason = "The page does not show this line. A 150 dpi render has nothing between Total Locally Generated Non-Tax Revenue and Revenue from Other Governments:, where the text layer holds seven words of a template: type, orig, final, thisyr, per, 45,618.00 and dif."
