@@ -13,7 +13,9 @@ import pytest
 from packages.datadesk.tests.core.fixtures.collections_captions import CAPTIONS
 from packages.datadesk.tests.core.fixtures.collections_pages import MEDIA, page, row
 from packages.datadesk.tests.core.fixtures.qcmr_feed import FEED
-from packages.datadesk.tests.core.test_titles import month
+from packages.datadesk.tests.core.fixtures.supplemental_feed import CATEGORY as SUPPLEMENTAL
+from packages.datadesk.tests.core.fixtures.supplemental_feed import FEED as SUPPLEMENTAL_FEED
+from packages.datadesk.tests.core.test_titles import month, supplemental
 from packages.datadesk.tests.shell.fakes import (
     DictCache,
     DictStore,
@@ -932,6 +934,54 @@ def test_the_saved_folder_gives_the_60_older_reports_once(tmp_path: Path) -> Non
     assert second.plan.index_add == ()
     assert store.puts == puts
     assert (root / INDEX_FILE).read_bytes() == index_after_first
+
+
+def test_a_saved_folder_gives_the_23_supplemental_reports_once(tmp_path: Path) -> None:
+    links = [
+        {"title": title, "url": url, "timestamp": "", "file": {}}
+        for title, url in SUPPLEMENTAL_FEED
+    ]
+    folder = tmp_path / "supplemental-city"
+    folder.mkdir()
+    feed = dumps([{"title": SUPPLEMENTAL, "slug": "s", "documents": links}])
+    (folder / "feed.json").write_text(feed, encoding="utf-8")
+    years = range(2003, 2026)
+    urls = [
+        url.replace("https://admin.phila.gov/", "https://www.phila.gov/")
+        for _, url in reversed(SUPPLEMENTAL_FEED)
+    ]
+    bodies = [f"%PDF- the report of {year}".encode() for year in years]
+    rows = [f"{LISTING_URL}\tfeed.json"]
+    for year, url, body in zip(years, urls, bodies, strict=True):
+        (folder / f"supplemental-{year}.pdf").write_bytes(body)
+        rows.append(f"{url}\tsupplemental-{year}.pdf")
+    (folder / "responses.tsv").write_text("\n".join(["url\tfile", *rows]), encoding="utf-8")
+    covers = {
+        body: f"Supplemental Report\nFiscal Year Ended June 30, {year}"
+        for year, body in zip(years, bodies, strict=True)
+    }
+    committed = parse_index((REPO / INDEX_FILE).read_text(encoding="utf-8"))
+    others = tuple(v for v in committed.versions if v.edition.series != "supplemental")
+    catalog = (REPO / CATALOG_FILE).read_text(encoding="utf-8")
+    root = checkout(tmp_path / "checkout", render_index(ArchiveIndex(others)), catalog)
+    store = DictStore()
+    deps = Deps(SavedHttp(folder), store, FakePdf(covers), DictCache(), None, None)
+
+    first = fetch_command(deps, root, "supplemental", date(2027, 1, 1))
+    added = first.plan.index_add
+    shas = [sha256(body).hexdigest() for body in bodies]
+    assert [(v.edition, v.printed_period, v.sha256, v.urls, v.via) for v in added] == [
+        (supplemental(year), supplemental(year).period, sha, (url,), Via.PUBLISHER)
+        for year, sha, url in zip(years, shas, urls, strict=True)
+    ]
+    assert store.objects == {
+        f"pdf/{sha[:2]}/{sha}.pdf": body for sha, body in zip(shas, bodies, strict=True)
+    }
+    assert (first.plan.rejections, first.findings) == ((), ())
+
+    puts = list(store.puts)
+    assert fetch_command(deps, root, "supplemental", date(2027, 1, 1)).plan.index_add == ()
+    assert store.puts == puts
 
 
 def test_the_saved_folder_gives_the_19_adopted_books_once(tmp_path: Path) -> None:
