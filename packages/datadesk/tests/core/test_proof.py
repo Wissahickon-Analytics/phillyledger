@@ -2,15 +2,16 @@ from dataclasses import replace
 from decimal import Decimal
 
 import pytest
-from packages.checkedtables.tests.built import BLANK, WORDS, T, key, n, row, table
+from packages.checkedtables.tests.built import BLANK, SHA, WORDS, ZERO, T, key, n, row, table
 from packages.checkedtables.tests.gated import OTHER, SCOPE, ack, expect, failure_of
 
-from checkedtables.cells import Amount, Reading
+from checkedtables.cells import Amount, Dash, Reading
 from checkedtables.checks.acks import match_acknowledgments
 from checkedtables.checks.dsl import EXACT, Keys, RowSum, declare
 from checkedtables.checks.engine import run_checks
-from checkedtables.kinds import SourceKind
+from checkedtables.kinds import DashMeaning, SourceKind
 from checkedtables.table import RowKey, TableId
+from checkedtables.testing import doc_of, page_from_text
 from datadesk.core.release.proof import CellProof, Proof, proof_of
 
 COLUMNS = ("total", "general", "other", "extra")
@@ -116,6 +117,32 @@ def test_the_proof_of_each_grade() -> None:
         "alone": proven(Proof.UNCHECKED),
     }
     assert proofs[at("ocr", "general")] == proven(Proof.ARITHMETIC, ("split",))
+
+
+def test_a_sum_does_not_prove_the_glyph_of_a_dash_that_ocr_read() -> None:
+    record = Dash("", WORDS, DashMeaning.ZERO, review_id="r1")
+    held = table(
+        row("text", n("3"), n("3"), ZERO),
+        row("ocr", n("3"), n("3"), ZERO, page=2),
+        row("record", n("3"), n("3"), record, page=2),
+        row("shared", n("9"), n("4"), ZERO, page=2),
+        row("alone", n("5"), BLANK, ZERO, page=2),
+        columns=COLUMNS,
+    )
+    report = run_checks([held], [declare("t", EXACT).add(SPLIT)])
+    gate = match_acknowledgments(report, (ack("a", expect(failure_of(report, "shared"))),), SCOPE)
+    words = doc_of(page_from_text("-", SHA, 1), page_from_text("#ocr\n-", SHA, 2))
+    proofs = proof_of(report, gate, [held], [words])
+    assert {name: proofs[at(name, "other")] for name in ("text", "ocr", "record")} == {
+        "text": proven(Proof.ARITHMETIC, ("split",)),
+        "ocr": proven(Proof.OCR_ARITHMETIC, ("split",)),
+        "record": proven(Proof.ARITHMETIC, ("split",)),
+    }
+    assert proofs[at("shared", "other")] == proven(Proof.ACKNOWLEDGED, (), ("a",))
+    assert proofs[at("alone", "other")] == proven(Proof.UNCHECKED)
+    assert proofs[at("ocr", "general")] == proven(Proof.ARITHMETIC, ("split",))
+    with pytest.raises(KeyError):
+        proof_of(report, gate, [held])
 
 
 def test_an_open_failure_proves_nothing_and_takes_nothing_from_a_pass() -> None:

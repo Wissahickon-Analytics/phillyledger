@@ -505,7 +505,8 @@ def edition_rows(
     Each table's scope reads the CUTOFF note of its file and table, as its parse did.
     """
     tables = tuple(table for document in edition.parsed for table in document.tables)
-    proof = proof_of(edition.report, edition.gate, tables)
+    docs = [document.doc for document in edition.parsed]
+    proof = proof_of(edition.report, edition.gate, tables, docs)
     withheld = spec.withheld_in(edition.version.edition)
     return tuple(
         row
