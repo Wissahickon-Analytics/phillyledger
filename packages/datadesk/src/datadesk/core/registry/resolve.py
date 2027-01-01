@@ -1,8 +1,4 @@
-"""Find the entity a printed label names, and the spellings of an entity, where a table reads it.
-
-`resolve_fund` and `normalize_printed_code` join with the first table that reads a fund banner
-or a printed code (design section 15).
-"""
+"""Find the entity a printed label or fund banner names, and an entity's spellings."""
 
 from checkedtables.labels import Label
 from checkedtables.text import normalize_label, squash
@@ -72,6 +68,77 @@ def resolve(reg: Registry, kind: EntityKind, label: Label, scope: LookupScope) -
             case candidates:
                 return Ambiguous(label.text, tuple(candidates))
     return Unknown(label.text)
+
+
+def resolve_fund(reg: Registry, banner: str, code: str | None, fiscal_year: int) -> Resolution:
+    """Return the fund that a statement's banner names, by its name and then by its code.
+
+    A code may pass from one fund to another, as 150 passed from Budget Stabilization to
+    Philadelphia County Demolition (BIB-Q45), so names and codes hold only in their fiscal years.
+
+    Parameters
+    ----------
+    banner : str
+        The fund's name as the page prints it, such as "Hotel Room Rental Tax", matched to an
+        official name on its normalized form. No alias counts.
+    code : str or None
+        The fund's number as printed, such as "010" or "01-011", or None where none prints.
+    fiscal_year : int
+        The fiscal year of the edition.
+
+    Returns
+    -------
+    Resolution
+        `Resolved` by NAME when one fund has the name, with a `conflict` when the printed code is
+        not a code of that fund. `Resolved` by CODE when no fund has the name and one has the
+        code. `Ambiguous` when two or more funds have the name, or else the code. `Unknown` when
+        no fund has either.
+    """
+    funds = [entity for entity in reg.entities if entity.kind is EntityKind.FUND]
+    norm = normalize_label(banner)
+    named = sorted(
+        {
+            fund.id
+            for fund in funds
+            for name in fund.names
+            if normalize_label(name.value) == norm
+            and _holds(name.first_fy, name.last_fy, fiscal_year)
+        }
+    )
+    printed = None if code is None else normalize_printed_code(code)
+    coded = sorted(
+        {
+            fund.id
+            for fund in funds
+            for each in fund.codes
+            if each.value == printed and _holds(each.first_fy, each.last_fy, fiscal_year)
+        }
+    )
+    match named, coded:
+        case [fund], _:
+            conflict = None
+            if code is not None and fund not in coded:
+                others = " and ".join(coded) or "no fund"
+                conflict = f"{banner!r} prints the code {code!r}, which is of {others}"
+            return Resolved(fund, MatchedBy.NAME, conflict)
+        case [], [fund]:
+            return Resolved(fund, MatchedBy.CODE)
+        case [], []:
+            return Unknown(banner)
+        case _:
+            return Ambiguous(banner, tuple(named or coded))
+
+
+def normalize_printed_code(code: str) -> str:
+    """Return a printed fund number in the form the registry's `codes` hold.
+
+    The part after a hyphen is the fund's number, and the last zero of its three digits goes, as
+    the City's own two-digit fund numbers have it. So "010" is "01" and "02-150" is "15". The
+    Budget Stabilization Fund prints as "011" and as "01-011" in one book (FY2021 pages 68 and
+    69), and both are "011".
+    """
+    number = code.rpartition("-")[2]
+    return number.removesuffix("0") if len(number) == 3 else number
 
 
 def labels_for(reg: Registry, entity: str, scope: LookupScope) -> tuple[str, ...]:

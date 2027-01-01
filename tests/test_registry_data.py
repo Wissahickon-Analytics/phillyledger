@@ -17,7 +17,8 @@ from datadesk.core.context import ParseContext, Parsed
 from datadesk.core.domain import DocumentVersion
 from datadesk.core.fetch import INDEX_PATH
 from datadesk.core.index import parse_index
-from datadesk.core.registry.model import Registry
+from datadesk.core.registry.model import EntityKind, MatchedBy, Registry, Resolved
+from datadesk.core.registry.resolve import resolve_fund
 from datadesk.core.rowschemas import RegistryLabels, RowSchemaSource, SchemaLabels, schema_for
 from datadesk.core.tables.qcmr_positions import TABLE, parse
 from datadesk.shell.loaders.registry import load_registry
@@ -439,3 +440,58 @@ def test_each_text_edition_s_schema_holds_the_labels_its_grid_pages_print_and_no
         assert printed <= held, run.edition
         whole_year += len(names)
     assert whole_year == len(WHOLE_YEAR_NAMES) == 3
+
+
+# The fund, the banner and the number that a fund statement of the Budget in Brief prints, and a
+# book that prints them (fact 6 of docs/plans/step-11.md).
+FUND_BANNERS = (
+    ("phl_fund_general", "General", "010", 2009),
+    ("phl_fund_budget_stabilization", "Budget Stabilization", "011", 2020),
+    ("phl_fund_budget_stabilization", "Budget Stabilization", "01-011", 2027),
+    ("phl_fund_water", "Water", "020", 2009),
+    ("phl_fund_county_liquid_fuels", "County Liquid Fuels Tax", "040", 2009),
+    ("phl_fund_special_gasoline_tax", "Special Gasoline Tax", "050", 2009),
+    (
+        "phl_fund_healthchoices_behavioral_health",
+        "HealthChoices Behavioral Health Revenue",
+        "060",
+        2009,
+    ),
+    ("phl_fund_hotel_tax", "Hotel Room Rental Tax", "070", 2009),
+    ("phl_fund_grants_revenue", "Grants Revenue", "080", 2009),
+    ("phl_fund_aviation", "Aviation", "090", 2009),
+    ("phl_fund_community_development", "Community Development", "100", 2009),
+    ("phl_fund_car_rental_tax", "Car Rental Tax", "110", 2009),
+    ("phl_fund_housing_trust", "Housing Trust", "120", 2009),
+    ("phl_fund_wage_tax_reduction", "Wage Tax Reduction", "130", 2009),
+    ("phl_fund_acute_care_hospital", "Acute Care Hospital Assessment", "140", 2009),
+    ("phl_fund_demolition", "Philadelphia County Demolition", "150", 2023),
+    ("phl_fund_demolition", "Philadelphia County Demolition", "02-150", 2027),
+    (
+        "phl_fund_parks_recreation_programs",
+        "Parks and Recreation Programs and Facilities",
+        "160",
+        2013,
+    ),
+    ("phl_fund_transportation", "Transportation", "170", 2024),
+    ("phl_fund_residual", "Water Residual", "690", 2009),
+)
+# The funds that own a source of a revenue schedule and have no statement of their own.
+FUNDS_OF_SOURCES = {
+    "phl_fund_bond",
+    "phl_fund_capital_projects",
+    "phl_fund_employee_benefits",
+    "phl_fund_water_rate_stabilization",
+}
+
+
+def test_each_fund_banner_of_the_budget_in_brief_names_one_fund_by_name_and_code() -> None:
+    for fund, banner, code, year in FUND_BANNERS:
+        found = resolve_fund(registry(), banner, code, year)
+        assert found == Resolved(fund, MatchedBy.NAME), (banner, code)
+        by_code = resolve_fund(registry(), "no fund prints this", code, year)
+        assert by_code == Resolved(fund, MatchedBy.CODE), (banner, code)
+    ids = {entity.id for entity in registry().entities if entity.kind is EntityKind.FUND}
+    assert ids == {fund for fund, _, _, _ in FUND_BANNERS} | {"phl_fund_other"} | FUNDS_OF_SOURCES
+    old = Resolved("phl_fund_budget_stabilization", MatchedBy.CODE)
+    assert resolve_fund(registry(), "no fund prints this", "150", 2019) == old

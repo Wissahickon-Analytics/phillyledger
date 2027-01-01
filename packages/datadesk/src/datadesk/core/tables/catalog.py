@@ -16,7 +16,9 @@ from datadesk.core.context import ParseContext, ParseResult
 from datadesk.core.domain import Period
 from datadesk.core.measures import MeasureSet, Scope
 from datadesk.core.tables import (
+    bib_fund_summary,
     bib_history,
+    bib_revenue_schedule,
     birt,
     collections_city,
     collections_school,
@@ -192,6 +194,25 @@ TABLES: tuple[TableEntry, ...] = (
         bib_history.checks_for,
         bib_history.ERAS,
         bib_history.measures,
+    ),
+    TableEntry(
+        bib_fund_summary.TABLE,
+        "bib_fund_statements",
+        "bib",
+        bib_fund_summary.parse,
+        bib_fund_summary.checks_for,
+        bib_fund_summary.ERAS,
+        bib_fund_summary.measures,
+    ),
+    TableEntry(
+        bib_revenue_schedule.TABLE,
+        "bib_fund_statements",
+        "bib",
+        bib_revenue_schedule.parse,
+        bib_revenue_schedule.checks_for,
+        bib_revenue_schedule.ERAS,
+        bib_revenue_schedule.measures,
+        bib_revenue_schedule.recap_checks,
     ),
     TableEntry(
         collections_city.TABLE,

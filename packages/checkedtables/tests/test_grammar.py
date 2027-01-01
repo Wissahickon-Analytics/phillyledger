@@ -636,6 +636,99 @@ def test_a_row_whose_key_needs_a_slot_that_is_not_open_is_unkeyed() -> None:
     ]
 
 
+def test_a_heading_that_comes_back_opens_its_slot_and_makes_no_second_row() -> None:
+    lines = (row("Parks"), row("Trees", "1"), row("Roads"), row("Parks"), row("Mowing", "2"))
+    matched = read_grammar((*lines, row("Sub-Total", "2")), DEPT)
+    assert found(matched) == [(Severity.WARN, "continued_heading", "aaaaaaaa:t:Parks", 1)]
+    assert placed(matched) == [
+        ("Parks", RowKey.of(dept="parks"), None),
+        ("Trees", label("trees"), None),
+        ("Roads", RowKey.of(dept="roads"), None),
+        ("Mowing", label("mowing"), sub("parks")),
+        ("Sub-Total", sub("parks"), None),
+    ]
+
+
+TAXES = RowGrammar(
+    "t",
+    slots=("dept", "source", "hotel", "parking"),
+    rules=(
+        DEPT.rules[0],
+        *(
+            rule
+            for tax in ("hotel", "parking")
+            for rule in (
+                RowRule(f"{tax}_first", ITEM, f"{tax}.+current$", opens=tax, key=("dept", "label")),
+                RowRule(
+                    f"{tax}_subtotal",
+                    SUBTOTAL,
+                    r"sub-total$",
+                    within=tax,
+                    closes=(tax,),
+                    key=("dept",),
+                    fixed=(("line", "subtotal"), ("tax", tax)),
+                ),
+            )
+        ),
+        DEPT.rules[1],
+        RowRule("source", HEADING, r".+:$", values=ABSENT, opens="source"),
+        RowRule("dept", HEADING, r".+", values=ABSENT, opens="dept"),
+        RowRule("sourced", ITEM, r".+", within="source", key=("dept", "source", "label")),
+        RowRule("item", ITEM, r".+", within="dept", key=("dept", "label")),
+        RowRule("alone", ITEM, r".+", key=("label",)),
+    ),
+)
+
+
+def test_a_rule_within_a_slot_matches_only_while_the_slot_is_open() -> None:
+    lines = (
+        row("Parks"),
+        row("Trees", "1"),
+        row("Federal:"),
+        row("Trees", "2"),
+        row("Sub-Total", "3"),
+        row("Trees", "4"),
+        row("Grand Total", "7"),
+    )
+    matched = read_grammar(lines, TAXES)
+    assert matched.findings == ()
+    assert placed(matched) == [
+        ("Parks", RowKey.of(dept="parks"), None),
+        ("Trees", RowKey.of(dept="parks", label="trees"), sub("parks")),
+        ("Federal:", RowKey.of(dept="parks", source="federal"), None),
+        ("Trees", RowKey.of(dept="parks", source="federal", label="trees"), sub("parks")),
+        ("Sub-Total", sub("parks"), GRAND),
+        ("Trees", label("trees"), GRAND),
+        ("Grand Total", GRAND, None),
+    ]
+
+
+def test_an_item_that_opens_a_slot_adds_into_the_row_that_closes_it() -> None:
+    lines = (
+        row("Parks"),
+        row("Hotel Tax - Current", "1"),
+        row("Hotel Tax - Prior", "2"),
+        row("Sub-Total", "3"),
+        row("Parking Tax - Current", "4"),
+        row("Sub-Total", "4"),
+        row("Grand Total", "7"),
+    )
+    matched = read_grammar(lines, TAXES)
+    hotel, parking = (
+        RowKey.of(dept="parks", line="subtotal", tax=tax) for tax in ("hotel", "parking")
+    )
+    assert matched.findings == ()
+    assert placed(matched) == [
+        ("Parks", RowKey.of(dept="parks"), None),
+        ("Hotel Tax - Current", RowKey.of(dept="parks", label="hotel tax current"), hotel),
+        ("Hotel Tax - Prior", RowKey.of(dept="parks", label="hotel tax prior"), hotel),
+        ("Sub-Total", hotel, GRAND),
+        ("Parking Tax - Current", RowKey.of(dept="parks", label="parking tax current"), parking),
+        ("Sub-Total", parking, GRAND),
+        ("Grand Total", GRAND, None),
+    ]
+
+
 def test_a_repeated_key_is_a_duplicate_row_under_unique() -> None:
     lines = (row("Parks"), row("Trees", "1"), row("Trees", "2"), row("Sub-Total", "3"))
     matched = read_grammar(lines, DEPT)
@@ -801,6 +894,10 @@ def test_the_supplemental_revenues_grammar_hangs_each_row_under_its_total() -> N
         pytest.param(
             lambda: RowGrammar("t", ("dept",), (RowRule("r", TOTAL, ".+", closes=("fund",)),)),
             id="a closer of no slot",
+        ),
+        pytest.param(
+            lambda: RowGrammar("t", ("dept",), (RowRule("r", ITEM, ".+", within="fund"),)),
+            id="a rule within no slot",
         ),
         pytest.param(
             lambda: RowGrammar(

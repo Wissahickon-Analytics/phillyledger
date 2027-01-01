@@ -1,3 +1,5 @@
+import pytest
+
 from checkedtables.labels import Label
 from checkedtables.refs import Sha256
 from checkedtables.text import normalize_label, squash
@@ -13,7 +15,7 @@ from datadesk.core.registry.model import (
     Resolved,
     Unknown,
 )
-from datadesk.core.registry.resolve import resolve
+from datadesk.core.registry.resolve import normalize_printed_code, resolve, resolve_fund
 
 BOOK = Sha256("a" * 64)
 OTHER = Sha256("b" * 64)
@@ -97,3 +99,70 @@ def test_resolve_gives_each_result_of_its_rule() -> None:
         "phl_dept_board_of_ethics", MatchedBy.ALIAS
     )
     assert found("Bd. of Ethics") == Unknown("Bd. of Ethics")
+
+
+FUND = EntityKind.FUND
+FUNDS = Registry(
+    entities=(
+        Entity(
+            "phl_fund_general", FUND, (Dated("General", None, None),), (Dated("01", None, None),)
+        ),
+        Entity("phl_fund_water", FUND, (Dated("Water", None, None),), (Dated("02", None, None),)),
+        Entity(
+            "phl_fund_budget_stabilization",
+            FUND,
+            (Dated("Budget Stabilization", None, None),),
+            (Dated("15", None, 2020), Dated("011", 2020, None)),
+        ),
+        Entity(
+            "phl_fund_demolition",
+            FUND,
+            (Dated("Philadelphia County Demolition", None, None),),
+            (Dated("15", 2023, None),),
+        ),
+        Entity(
+            "phl_dept_water", DEPARTMENT, (Dated("Water", None, None),), (Dated("28", None, None),)
+        ),
+    ),
+    relations=(),
+    aliases=(),
+)
+
+
+@pytest.mark.parametrize(
+    ("printed", "code"),
+    [("010", "01"), ("150", "15"), ("02-150", "15"), ("011", "011"), ("01-011", "011")],
+)
+def test_the_printed_spellings_of_a_code_are_one_code(printed: str, code: str) -> None:
+    assert normalize_printed_code(printed) == code
+
+
+def test_a_fund_banner_is_the_fund_of_its_name() -> None:
+    demolition = Resolved("phl_fund_demolition", MatchedBy.NAME)
+    assert resolve_fund(FUNDS, "Water", "020", 2009) == Resolved("phl_fund_water", MatchedBy.NAME)
+    assert resolve_fund(FUNDS, "WATER", None, 2009) == Resolved("phl_fund_water", MatchedBy.NAME)
+    assert resolve_fund(FUNDS, "Philadelphia County Demolition", "02-150", 2024) == demolition
+    assert resolve_fund(FUNDS, "Parks", "160", 2013) == Unknown("Parks")
+    assert resolve_fund(FUNDS, "Parks", None, 2013) == Unknown("Parks")
+
+
+def test_a_banner_whose_code_is_of_another_fund_keeps_its_name_and_says_so() -> None:
+    water = resolve_fund(FUNDS, "Water", "010", 2009)
+    assert water == Resolved(
+        "phl_fund_water",
+        MatchedBy.NAME,
+        "'Water' prints the code '010', which is of phl_fund_general",
+    )
+    none = resolve_fund(FUNDS, "Water", "160", 2009)
+    assert none == Resolved(
+        "phl_fund_water", MatchedBy.NAME, "'Water' prints the code '160', which is of no fund"
+    )
+
+
+def test_a_code_names_its_fund_only_in_its_years() -> None:
+    old = Resolved("phl_fund_budget_stabilization", MatchedBy.CODE)
+    new = Resolved("phl_fund_demolition", MatchedBy.CODE)
+    assert resolve_fund(FUNDS, "Bud. Stab.", "150", 2020) == old
+    assert resolve_fund(FUNDS, "Bud. Stab.", "01-011", 2021) == old
+    assert resolve_fund(FUNDS, "Demolition", "150", 2023) == new
+    assert resolve_fund(FUNDS, "Demolition", "150", 2021) == Unknown("Demolition")

@@ -511,6 +511,15 @@ editions = ["bib:2027-06-30:adopted"]
 reason = "The FY2027 book prints the FY2025 actual of Sanitation on page 88, a year that the FY2025 book budgets under Streets (2) on page 84."
 
 [[dataset]]
+id = "bib_fund_statements"
+tables = ["bib_fund_summary", "bib_revenue_schedule"]
+vintage = "all_vintages"
+notes = [
+  "Every check of the release compares cells within one edition. Comparisons across editions run at WARN and decide nothing.",
+  "No check reads a percent, so every percent is published as unchecked. Over a negative estimate most lines print the change over the estimate and some the change over its size: page 21 of the FY2018 book prints -60.9% for 50,856 over (83,460), and page 17 of the FY2022 book 96.2% for 292,426 over (304,127).",
+]
+
+[[dataset]]
 id = "collections_city"
 tables = ["collections_city"]
 vintage = "all_vintages"

@@ -7,3 +7,53 @@ page = 81
 printed = "Payments to Other Funds"
 value = "budget"
 reason = "Under Streets-Transportation the line prints 0, 340,000, 340,000 and (340,000) in the first four columns and no number under Adopted Budget. The BH-D build saw the blank on a 200 dpi crop of the page on December 13, 2026 (docs/plans/bib-obligation-history.md, fact 8)."
+
+[[note]]
+id = "bib_2016_06_30_adopted_repeated_district_attorney"
+kind = "drop_line"
+doc_sha256 = "fc1431394e0863aa81810012b08eb713cd89eaaa015411a237e8a30a7e262c1e"
+table = "bib_revenue_schedule"
+page = 55
+printed = "District Attorney"
+value = ""
+reason = "This line and the four under it, numbered 71 to 74, are the last block of page 54 printed again with the same numbers and amounts. Line 79, the subtotal of the schedule's 863,020 for FY2014, adds the block up once."
+
+[[note]]
+id = "bib_2016_06_30_adopted_repeated_line_71"
+kind = "drop_line"
+doc_sha256 = "fc1431394e0863aa81810012b08eb713cd89eaaa015411a237e8a30a7e262c1e"
+table = "bib_revenue_schedule"
+page = 55
+printed = "71 Federal -- 3,374 2,013 1,569 (444) -22.1%"
+value = ""
+reason = "Line 71 of page 54 printed again, in the block that repeats at the head of this page."
+
+[[note]]
+id = "bib_2016_06_30_adopted_repeated_line_72"
+kind = "drop_line"
+doc_sha256 = "fc1431394e0863aa81810012b08eb713cd89eaaa015411a237e8a30a7e262c1e"
+table = "bib_revenue_schedule"
+page = 55
+printed = "72 State -- 4,270 4,918 5,141 223 4.5%"
+value = ""
+reason = "Line 72 of page 54 printed again, in the block that repeats at the head of this page."
+
+[[note]]
+id = "bib_2016_06_30_adopted_repeated_line_73"
+kind = "drop_line"
+doc_sha256 = "fc1431394e0863aa81810012b08eb713cd89eaaa015411a237e8a30a7e262c1e"
+table = "bib_revenue_schedule"
+page = 55
+printed = "73 Other Governments -- 0 0 0 0 n/a"
+value = ""
+reason = "Line 73 of page 54 printed again, in the block that repeats at the head of this page."
+
+[[note]]
+id = "bib_2016_06_30_adopted_repeated_line_74"
+kind = "drop_line"
+doc_sha256 = "fc1431394e0863aa81810012b08eb713cd89eaaa015411a237e8a30a7e262c1e"
+table = "bib_revenue_schedule"
+page = 55
+printed = "74 Subtotal 7,951 7,644 6,931 6,710 (221) -3.2%"
+value = ""
+reason = "Line 74 of page 54 printed again, in the block that repeats at the head of this page."

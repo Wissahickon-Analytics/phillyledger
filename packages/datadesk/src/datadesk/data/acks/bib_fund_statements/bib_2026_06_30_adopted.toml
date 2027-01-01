@@ -1,0 +1,48 @@
+[[acknowledgment]]
+id = "bib-statements-fy2026-procurement-change"
+kind = "source_arithmetic"
+reason = "On page 21, Other under Procurement prints a dash as its change, where its budget of 15 less its estimate of 10 is 5. The Subtotal of Procurement prints a dash too, where 315 less 310 is 5. On page 23, the total on line 121 prints (50,290), where its budget of 410,440 less its estimate of 460,725 is (50,285), so it leaves out the same 5. The percents beside the two dashes, 50.0% and 1.6%, are those of a change of 5. The page does not say why it prints a dash (BIB-Q76)."
+reviewed_by = "S11-B"
+reviewed_on = 2026-12-31
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "cd108e297a5fb149feb62679e07bc2ce016df6b2455fadb05a7945e484a713bf"
+  check = "increase"
+  table = "bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax"
+  row = "agency=phl_dept_procurement|label=other"
+  column = "increase"
+  residual = "-5"
+  page = 21
+  operands = [
+    ["bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax", "agency=phl_dept_procurement|label=other", "increase", "0"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax", "agency=phl_dept_procurement|label=other", "budget", "15"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax", "agency=phl_dept_procurement|label=other", "current_estimate", "10"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "cd108e297a5fb149feb62679e07bc2ce016df6b2455fadb05a7945e484a713bf"
+  check = "increase"
+  table = "bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax"
+  row = "agency=phl_dept_procurement|line=subtotal"
+  column = "increase"
+  residual = "-5"
+  page = 21
+  operands = [
+    ["bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax", "agency=phl_dept_procurement|line=subtotal", "increase", "0"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax", "agency=phl_dept_procurement|line=subtotal", "budget", "315"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax", "agency=phl_dept_procurement|line=subtotal", "current_estimate", "310"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "cd108e297a5fb149feb62679e07bc2ce016df6b2455fadb05a7945e484a713bf"
+  check = "increase"
+  table = "bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax"
+  row = "line=total"
+  column = "increase"
+  residual = "-5"
+  page = 23
+  operands = [
+    ["bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax", "line=total", "increase", "-50290"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax", "line=total", "budget", "410440"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax", "line=total", "current_estimate", "460725"],
+  ]

@@ -66,6 +66,16 @@ BIB-Q64	inherent	Textract reads the title's dash of FY2011 page 90 as "."
 BIB-Q65	inherent	FY2012's "Total, General Fund" prints an estimate 1 under its row differences and its departments
 BIB-Q66	inherent	Textract joins a mark before a number of FY2014 page 73 into ".1,816,142"
 BIB-Q67	inherent	Parks and Recreation takes in three departments from FY2011
+BIB-Q68	inherent	Seven text pages print another fund's or category's schedule number
+BIB-Q69	inherent	FY2016 page 55 prints the last block of page 54 again
+BIB-Q70	inherent	A subtotal of the federal sources prints no label (FY2010, FY2016)
+BIB-Q71	inherent	The FY2018 Grants schedule prints its total twice, the second under a Summary
+BIB-Q72	inherent	Two captions of the change are misprinted (FY2018 page 21, FY2023 page 70)
+BIB-Q73	inherent	The FY2021 book and four pages of FY2022 have no bold word
+BIB-Q74	inherent	Two owners' lines of FY2027 print a word in a value column
+BIB-Q75	inherent	FY2009 prints no schedule IF-1
+BIB-Q76	inherent	Ten changes that do not add up on the page (FY2018 pages 25 and 31, FY2026 pages 21 and 23)
+BIB-Q77	inherent	Revenue sources change their label or owner between books
 BSALES-Q01	inherent	BIRT editions are cumulative snapshots. They overlap and later ones revise earlier tax years
 BSALES-Q02	inherent	BIRT coverage is in the listing title. The filename may carry a later workbook date that must not widen it
 BSALES-Q03	inherent	BIRT edition order is known only from the media URL upload stamp

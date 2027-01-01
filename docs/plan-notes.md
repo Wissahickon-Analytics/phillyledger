@@ -670,3 +670,18 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   whether a page that shows entities over time, their fiscal years and the gaps would help. It was
   his question and not a decision. The manifest's editions and its withheld entries are its
   natural source.
+- **What S11-B leaves for the rest of step 11** (December 31, 2026, S11-B).
+  - S11-C gives `SCAN_GRAMMAR` the scans' spellings. Its sources of FY2011 to FY2013 that change
+    their labels, as dog licenses, gaming fees and the TANF grant do, need a line in `_RELABELED` or
+    `_ONE_LINE` where the money carries across. The eleven wordings that change between
+    FY2012 and FY2013 are there, from the old release's amounts, and S11-C checks each against its
+    page. The aliases of `data/registry/aliases/bib_revenue_schedule.toml` hold in the years of the
+    text books that print them, so a scan's year is added there. An owner whose money carries across
+    to another, as Fairmount Park's and Recreation's do to Parks & Recreation in FY2011, needs a row
+    in `_OWNER_CHANGES`. Two older lines that would take one key stop the parse with `duplicate_key`.
+  - S11-D joins `recap_checks`, now the dataset's `cross_checks`, with those of `bib_cross`.
+  - `STATEMENTS_HELD` in `tests/test_qcmr_release_plan.py` names the five scans, and S11-C takes them
+    out.
+  - No rule yet holds a book to the statements it is due to print. FY2009 has no schedule IF-1
+    (BIB-Q75), and only a test reads `pages.tsv`, which lists each statement. The `ExpectedTables`
+    records of design section 18.3 would be the rule.

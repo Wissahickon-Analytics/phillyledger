@@ -1,0 +1,270 @@
+# The lines of the Budget in Brief's Summary of Operating Budget, in print order. A line has one key
+# through every book, whatever its number and wording there. The line sets are those of fact 5 of
+# docs/plans/step-11.md. The kit reads a formula such as "(4+5)" as a mark of the label.
+table = "bib_fund_summary"
+drop = [
+  "^OPERATIONS OF FISCAL YEAR$",
+  "^OPERATIONS IN RESPECT TO PRIOR$",
+  "^FISCAL YEARS$",
+  "^Adjustments to Prior Fiscal Years Operations:$",
+  # The notes at the foot of FY2024 page 19 and of FY2025 and FY2026 page 66.
+  "^\\(1\\) Starting in FY24 the Parking Tax",
+  "^\\*The Transportation Fund was established in FY24\\.$",
+]
+
+[[row]]
+key = "section=revenues"
+kind = "heading"
+labels = ["REVENUES"]
+
+[[row]]
+key = "line=taxes"
+labels = ["Taxes"]
+within = "section=revenues"
+
+[[row]]
+key = "line=locally_generated_non_tax"
+labels = ["Locally Generated Non-Tax"]
+within = "section=revenues"
+
+[[row]]
+key = "line=revenue_from_other_governments"
+labels = ["Revenue from Other Governments"]
+within = "section=revenues"
+
+# "Subtotal (1+2+3)" to FY2016 and "Subtotal" in FY2017, which prints the same label under the
+# obligations. No book from FY2018 prints the line.
+[[row]]
+key = "line=subtotal_before_other_funds"
+kind = "subtotal"
+labels = ["Subtotal"]
+within = "section=revenues"
+until = "2017-06-30"
+
+[[row]]
+key = "line=revenue_from_other_funds"
+labels = ["Revenue from Other Funds of the City"]
+within = "section=revenues"
+
+[[row]]
+key = "line=total_revenue"
+kind = "subtotal"
+labels = ["Total - Revenue"]
+within = "section=revenues"
+
+[[row]]
+key = "line=other_sources"
+labels = ["Other Sources"]
+within = "section=revenues"
+
+[[row]]
+key = "line=total_revenue_and_other_sources"
+kind = "subtotal"
+labels = ["Total Revenue and Other Sources"]
+within = "section=revenues"
+
+[[row]]
+key = "section=obligations"
+kind = "heading"
+labels = ["OBLIGATIONS / APPROPRIATIONS"]
+
+[[row]]
+key = "line=personal_services"
+labels = ["Personal Services"]
+within = "section=obligations"
+
+# FY2027 prints the line as two, the next two rows: its original budgets of 613,391 and 121,032
+# for the General Fund (page 17) add to the 734,423 that FY2026 budgets here (page 17).
+[[row]]
+key = "line=personal_services_pensions"
+labels = ["Personal Services - Pensions"]
+within = "section=obligations"
+until = "2026-06-30"
+
+[[row]]
+key = "line=personal_services_pension_obligations"
+labels = ["Personal Services - Pension Obligations"]
+within = "section=obligations"
+since = "2026-07-01"
+
+[[row]]
+key = "line=personal_services_pension_obligation_bonds"
+labels = ["Personal Services - Pension Obligation Bonds"]
+within = "section=obligations"
+since = "2026-07-01"
+
+[[row]]
+key = "line=personal_services_pensions_sales_tax"
+labels = ["Personal Services - Pensions (Sales Tax)"]
+within = "section=obligations"
+since = "2014-07-01"
+
+[[row]]
+key = "line=personal_services_pensions_pgw_sale"
+labels = ["Personal Services - Pensions (PGW Sale)"]
+within = "section=obligations"
+since = "2014-07-01"
+until = "2016-06-30"
+
+[[row]]
+key = "line=personal_services_other_employee_benefits"
+labels = ["Personal Services - Other Employee Benefits"]
+within = "section=obligations"
+
+[[row]]
+key = "line=subtotal_employee_compensation"
+kind = "subtotal"
+labels = ["Subtotal - Employee Compensation", "Subtotal - Employee Compensation (9 thru 13)"]
+within = "section=obligations"
+
+[[row]]
+key = "line=purchase_of_services"
+labels = ["Purchase of Services"]
+within = "section=obligations"
+
+[[row]]
+key = "line=materials_supplies_equipment"
+labels = ["Materials, Supplies and Equipment"]
+within = "section=obligations"
+
+[[row]]
+key = "line=contributions_indemnities_taxes"
+labels = ["Contributions, Indemnities and Taxes"]
+within = "section=obligations"
+
+[[row]]
+key = "line=debt_service"
+labels = ["Debt Service"]
+within = "section=obligations"
+
+[[row]]
+key = "line=capital_budget_financing"
+labels = ["Capital Budget Financing"]
+within = "section=obligations"
+until = "2016-06-30"
+
+# The books from FY2023 set the labor reserve apart from the other advances. In FY2024 the
+# statements of the General Fund and of all funds alone do (BIB-Q41).
+[[row]]
+key = "line=advances_labor_reserve"
+labels = ["Advances & Misc. Pmts. Incl. Labor Reserve"]
+within = "section=obligations"
+presence = "optional"
+since = "2022-07-01"
+
+# The one advances line of each book to FY2022 and of most FY2024 statements, and from FY2023 the
+# line that holds every advance but the labor reserve, whatever reserve or provision its label
+# names that year. The 1,000,001 that FY2022 budgets for the Grants Revenue fund (page 43) is the
+# original budget of FY2023 on this line (page 45).
+[[row]]
+key = "line=advances_misc_payments"
+labels = [
+  "Advances and Miscellaneous Payments",
+  "Advances & Misc. Pmts.",
+  "Advances & Misc. Pmts. / Labor Obligations",
+  "Advances & Misc. Pmts. / Labor / Fed Grants",
+  "Adv. & Misc. Pmts. / Labor / Rec. & Reopen Res.",
+  "Advances & Misc. Pmts. / Labor / Pandemic Res.",
+  "Adv. & Misc. Pmts. Incl. Rec. & Reopen Reserve",
+  "Advances and Other Miscellaneous Payments",
+  "Advances & Misc. Pmts. - Federal Reserve",
+  "Adv. & Misc. Pmts. - Federal Reserve / Other Provisions",
+  "Adv. & Misc. Pmts. - Provisions for Other Grants",
+  "Adv. & Misc. Pmts. - Provisions for Unanticipated Grants",
+]
+within = "section=obligations"
+
+# The second advances line of FY2018 alone. FY2019 prints the two as one.
+[[row]]
+key = "line=advances_federal_grants"
+labels = ["Advances & Misc. Pmts. / Federal Grants"]
+within = "section=obligations"
+since = "2017-07-01"
+until = "2018-06-30"
+
+[[row]]
+key = "line=subtotal_before_payments_to_other_funds"
+kind = "subtotal"
+labels = ["Subtotal", "Subtotal (12 thru 17)", "Subtotal (14 thru 20)"]
+within = "section=obligations"
+until = "2017-06-30"
+
+[[row]]
+key = "line=payments_to_other_funds"
+labels = ["Payments to Other Funds"]
+within = "section=obligations"
+
+[[row]]
+key = "line=payments_to_budget_stabilization_fund"
+labels = ["Payments to Budget Stabilization Fund"]
+within = "section=obligations"
+since = "2019-07-01"
+until = "2022-06-30"
+
+[[row]]
+key = "line=total_obligations"
+kind = "subtotal"
+labels = ["Total Obligations / Appropriations", "Total Obligations / Appropriation"]
+within = "section=obligations"
+
+[[row]]
+key = "line=operating_surplus"
+kind = "subtotal"
+labels = [
+  "Operating Surplus (Deficit) for Fiscal Year",
+  "Operating Surplus (Deficit) for Fiscal Year (8-21)",
+  "Operating Surplus (Deficit) for Fiscal Year (8-23)",
+]
+
+[[row]]
+key = "line=fund_balance_prior_june_30"
+labels = ["Fund Balance Available for Appropriation June 30 of Prior Fiscal Year"]
+
+[[row]]
+key = "line=commitments_cancelled"
+labels = ["Commitments Cancelled - Net"]
+
+[[row]]
+key = "line=revenue_adjustments"
+labels = ["Revenue Adjustments - Net"]
+
+[[row]]
+key = "line=prior_period_adjustments"
+labels = ["Prior Period Adjustments - Net"]
+
+[[row]]
+key = "line=other_adjustments"
+labels = ["Other Adjustments - Net"]
+
+[[row]]
+key = "line=funding_for_future_obligations"
+labels = ["Funding for Future Obligations"]
+until = "2012-06-30"
+
+[[row]]
+key = "line=subtotal_net_adjustments"
+kind = "subtotal"
+labels = [
+  "Subtotal Net Adjustments",
+  "Subtotal Net Adjustments (24 thru 28)",
+  "Subtotal Net Adjustments (24 thru 27)",
+  "Subtotal Net Adjustments (26 thru 29)",
+]
+
+[[row]]
+key = "line=adjusted_fund_balance_prior_june_30"
+kind = "subtotal"
+labels = [
+  "Adjusted Fund Balance June 30 or Prior Fiscal Year",
+  "Adjusted Fund Balance June 30 of Prior Fiscal Year",
+]
+
+[[row]]
+key = "line=residual_equity_transfer"
+labels = ["Residual Equity Transfer"]
+until = "2016-06-30"
+
+[[row]]
+key = "line=fund_balance_june_30"
+kind = "total"
+labels = ["Fund Balance Available for Appropriation June 30"]

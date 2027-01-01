@@ -103,6 +103,18 @@ names = [{ value = "Fire" }]
 id = "phl_dept_first_judicial_district"
 names = [{ value = "First Judicial District" }]
 
+# The two courts that the Budget in Brief's revenue schedules name beside the district. No page
+# says that the clerk is the Clerk of Quarter Sessions of the books to FY2010, so they are two.
+[[department]]
+id = "phl_dept_first_judicial_district_clerk_of_courts"
+names = [{ value = "First Judicial District - Clerk of Courts" }]
+parents = [{ value = "phl_dept_first_judicial_district" }]
+
+[[department]]
+id = "phl_dept_first_judicial_district_traffic_court"
+names = [{ value = "First Judicial District - Traffic Court" }]
+parents = [{ value = "phl_dept_first_judicial_district" }]
+
 [[department]]
 id = "phl_dept_fleet_management"
 names = [
@@ -353,11 +365,13 @@ id = "phl_dept_sheriff"
 names = [{ value = "Sheriff" }]
 
 # One department, named Streets - Transportation in FY2014 to FY2017 (decision 33). Streets
-# labels the group Streets with Sanitation in FY2018 to FY2025 (QPOS-Q12).
+# labels the group Streets with Sanitation in FY2018 to FY2025 (QPOS-Q12), and in the Budget in
+# Brief's revenue schedules from FY2009, whose Streets owns the collection fees and the salvage that
+# Sanitation owns in FY2026 (FY2009 page 22, FY2026 page 19).
 [[department]]
 id = "phl_dept_streets"
 names = [
-  { value = "Streets", last_fy = 2013 },
+  { value = "Streets", last_fy = 2013, tables = ["bib_history", "qcmr_obligations", "qcmr_personal_services", "qcmr_positions"] },
   { value = "Streets - Transportation", first_fy = 2014, last_fy = 2017 },
   { value = "Streets", first_fy = 2026 },
 ]
@@ -613,3 +627,8 @@ names = [
   { value = "Finance-Federal Reserve", first_fy = 2026 },
 ]
 parents = [{ value = "phl_dept_finance" }]
+
+# A state authority, which owns two sources of page 26 of the FY2027 book as a department does.
+[[department]]
+id = "phl_pennsylvania_intergovernmental_cooperation_authority"
+names = [{ value = "Pennsylvania Intergovernmental Cooperation Authority" }]

@@ -187,10 +187,11 @@ class LookupScope:
 
 
 class MatchedBy(StrEnum):
-    """Which spelling of the registry a label matched: an official name or a table's alias."""
+    """What of an entity a label matched: an official name, a table's alias or a printed code."""
 
     NAME = "name"
     ALIAS = "alias"
+    CODE = "code"
 
 
 @dataclass(frozen=True, slots=True)
@@ -200,12 +201,15 @@ class Resolved:
     Attributes
     ----------
     via : MatchedBy
-        The kind of spelling it matched. A label that is a name and an alias of the entity
-        matched its name.
+        What it matched. A label that is a name and an alias of the entity matched its name.
+    conflict : str or None
+        For a fund banner, what is wrong when the name is one fund's and the code beside it is
+        not a code of that fund, whose name then decides (`resolve_fund`). None otherwise.
     """
 
     entity_id: str
     via: MatchedBy
+    conflict: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

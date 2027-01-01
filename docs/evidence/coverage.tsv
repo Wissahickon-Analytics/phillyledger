@@ -7,47 +7,47 @@ BIB-Q07	datadesk.core.domain.Holding	Not indexed until the owner decides on exce
 BIB-Q08	datadesk.core.domain.Holding	Same as BIB-Q07 for the six proposed books.
 BIB-Q10	checkedtables.pages.find_runs	Page predicates compare casefolded text.
 BIB-Q11	checkedtables.pages.find_runs	Only pages whose top band carries one of the three titles are read; others are never parsed.
-BIB-Q12	datadesk.core.tables.bib_fund_summary.parse	Parser reads the unit banner and fails if it disagrees with the era's MeasureSpec scale.
-BIB-Q13	datadesk.core.tables.bib_fund_summary.parse	Banner text is read from all header lines joined, so a split unit line still matches.
-BIB-Q14	datadesk.core.registry.resolve_fund	Fund banner cells go to resolve_fund; All Funds is a table instance scope, not a fund.
-BIB-Q15	datadesk.core.tables.bib_fund_summary.parse	All Funds caption regex accepts "Summary All" and "Summary All Funds".
-BIB-Q16	datadesk.core.tables.bib_fund_summary.parse	Table id is evidence only; identity comes from the fund name, so a "-" id still parses.
-BIB-Q17	datadesk.core.tables.bib_revenue_schedule.parse	Schedule banner regex tolerates "FUND NO" with or without the period.
-BIB-Q18	datadesk.core.tables.bib_revenue_schedule.parse	Category and schedule id become the table instance key parts.
-BIB-Q19	datadesk.core.tables.bib_revenue_schedule.parse	Pages are grouped by (fund, schedule id) in page order; history is one find_run.
+BIB-Q12	datadesk.core.tables.bib_common.statement_signature	The unit "(Amounts in Thousands)" is part of each era's signature, so a page without it matches no era, and both statements' amounts have scale 1000 (S11-B).
+BIB-Q13	datadesk.core.tables.bib_common.statement_signature	The signature is matched against the header's lines joined, so a unit on a line of its own still matches.
+BIB-Q14	datadesk.core.tables.bib_common.statement_fund	The banner's name and number go to resolve_fund. The statement of every fund prints no number and is the instance fund=all, not a fund (S11-B).
+BIB-Q15	datadesk.core.tables.bib_common.statement_fund	"Summary All" and "Summary All Funds" both name the statement of every fund (S11-B).
+BIB-Q16	datadesk.core.tables.bib_fund_summary.parse	The letters beside the fund are never read, since IL to IO each name two to five funds. The scan's "-" waits for S11-C (S11-B).
+BIB-Q17	datadesk.core.tables.bib_revenue_schedule.parse	Every text book prints the period of "FUND NO.", and the banner's pattern wants it. The FY2012 scan's spelling waits for S11-C (S11-B).
+BIB-Q18	datadesk.core.tables.bib_revenue_schedule.parse	The fund and the category are the table instance. The schedule's number is not read (BIB-Q68, S11-B).
+BIB-Q19	datadesk.core.tables.bib_revenue_schedule.parse	The pages of one fund and category are one table while they follow one another, and a second run is BLOCK several_runs. A second summary of one fund is too (S11-B).
 BIB-Q20	datadesk.core.tables.bib_history.parse	The grand total's rule closes every slot, so it takes no department. In the 14 text books no block crosses a page (BH-C).
-BIB-Q21	datadesk.core.tables.bib_revenue_schedule.grammar_for	Text-layer books: owner banners are value-less Style.BOLD lines, refiners Style.NOT_BOLD. FY2011 to FY2015 scans: SCAN_SUB_BANNERS refine, any other value-less line owns. A bold rule on a scan page gives style_unavailable and blocks.
-BIB-Q22	checkedtables.grammar.read_grammar	Agency banner opens the agency slot; its Subtotal closes it and becomes the parent of its lines.
-BIB-Q23	checkedtables.pages.slice_body	Repeated banners are header lines above the body start and are dropped.
+BIB-Q21	datadesk.core.tables.bib_revenue_schedule.grammar_for	A page with a bold word: owner banners are value-less Style.BOLD lines, refiners Style.NOT_BOLD. Any other page, of the FY2021 book, of FY2022 or of a scan: SCAN_SUB_BANNERS refine, any other value-less line owns. A bold rule on a page with no style gives style_unavailable and blocks (S11-B).
+BIB-Q22	checkedtables.grammar.read_grammar	An owner's banner opens the agency slot; its Subtotal closes it and becomes the parent of its lines. link_sections puts the registry's id in the keys (S11-B).
+BIB-Q23	checkedtables.pages.slice_body	The body of each statement page starts under its line of column numbers, so the banners above it are never rows (S11-B).
 BIB-Q24	datadesk.core.tables.bib_common.body_rule	The body stops at the first "(N) " note line, and a note or a page number that the body holds is furniture.
-BIB-Q25	checkedtables.rows.join_rows	BiB parser joins a label-only line with the next line when the joined label starts the wrapped "Fiscal Year" form.
-BIB-Q26	DATA:Era	LINE NO. is declared as a CODE column in the era, so it never reaches the label.
-BIB-Q29	DATA:Era	Schedule-reference column is a TEXT column bound by caption, never a value.
-BIB-Q30	checkedtables.columns.bind_columns	Percent is an optional ColumnSpec bound by caption; absence shifts nothing.
-BIB-Q31	DATA:MeasureSpec	MeasureSpec scale is 1 for history and 1000 for summaries and schedules.
+BIB-Q25	checkedtables.rows.match_rows	A summary's line with no value joins the next where the schema has the joined label. A schedule's joins it where schedule_lines knows the upper line (S11-B).
+BIB-Q26	datadesk.core.tables.bib_common.statement_body	The number in the margin is the row's prefix, Label.line_no, so it is no column and never reaches a key (S11-B).
+BIB-Q29	DATA:Era	The schedule reference is a sparse TEXT column of the summary, bound by caption and not published (S11-B).
+BIB-Q30	checkedtables.columns.bind_columns	Every text page prints a percent column, bound by caption. Its blanks are read from FY2016 on, and no check reads it (S11-B).
+BIB-Q31	DATA:MeasureSpec	The scale is 1 for the history and 1000 for summaries and schedules, in statement_measures (S11-B).
 BIB-Q32	datadesk.core.tables.bib_history.ERAS	Three history eras (5, 6, 7 columns) chosen by the caption line by checkedtables.columns.choose_era; the date range is a cross-check.
 BIB-Q33	datadesk.core.tables.bib_history.checks_for	The change columns share one caption and bind left to right. measures dates each change by the column on its right, and checks_for declares it as that column less the column on its left in the caption order of all seven columns, so an era that binds two changes in each other's place fails its row differences (H9).
 BIB-Q34	checkedtables.columns.choose_era	History eras carry real caption signatures; an empty header fails era choice.
 BIB-Q36	DATA:WordSourcePlan	FY2011 to FY2015 declare OCR pages; no score picks a source.
 BIB-Q37	DATA:RowSchema	OCR "Obligations I Appropriations" is an edition-bound label in the summary schema.
 BIB-Q38	checkedtables.text.parse_label	Line formulas such as "(19+20)" are split off into Label.marks and kept out of the key.
-BIB-Q39	DATA:RowSchema	Both spellings map to one row key in the fund summary schema.
-BIB-Q40	DATA:RowSchema	Both spellings map to one category key, so the cross check compares like with like.
-BIB-Q41	datadesk.core.tables.bib_cross.cross_checks	ALL_FUNDS_SPLITS, a tuple of pairs, declares which All Funds sibling rows sum to one fund line. The obligation history's three spellings, the third under Streets - Sanitation in the FY2012 to FY2014 scans, are dated names of one class in data/registry/classes.toml (BH-C, BH-E).
-BIB-Q42	checkedtables.grammar.read_grammar	Each Subtotal key includes its open section slot, so repeats get distinct keys.
+BIB-Q39	DATA:RowSchema	Both spellings are labels of one key in data/rows/bib_fund_summary.toml (S11-B).
+BIB-Q40	DATA:RowSchema	The summary line's key is the name of the schedule's category, so the cross check compares like with like (S11-B).
+BIB-Q41	datadesk.core.tables.bib_cross.cross_checks	ALL_FUNDS_SPLITS, a tuple of pairs, declares which All Funds sibling rows sum to one fund line. The obligation history's three spellings, the third under Streets - Sanitation in the FY2012 to FY2014 scans, are dated names of one class in data/registry/classes.toml (BH-C, BH-E). The fund summary's twelve labels take three keys in data/rows/bib_fund_summary.toml (S11-B).
+BIB-Q42	checkedtables.grammar.read_grammar	Each Subtotal's key names the slot that it closes, an owner, a group or one tax, so repeats get distinct keys (S11-B).
 BIB-Q43	datadesk.core.tables.bib_cross.cross_checks	A schedule's grand total, found by its AllSlots key, feeds its fund summary line; two schedules for one line are a finding.
-BIB-Q44	datadesk.core.registry.resolve_fund	normalize_printed_code strips the trailing zero and keeps composite codes.
-BIB-Q45	DATA:Registry	Fund codes carry DatedCode ranges; resolve_fund uses the fiscal year.
+BIB-Q44	datadesk.core.registry.resolve_fund	normalize_printed_code strips the trailing zero, and 011 and 01-011 of the FY2021 book are one code (S11-B).
+BIB-Q45	DATA:Registry	Fund codes carry years in data/registry/funds.toml, and resolve_fund reads the one of the book's year (S11-B).
 BIB-Q46	DATA:Registry	Misspelled fund names are aliases bound to the editions that print them.
 BIB-Q47	checkedtables.text.parse_label	Trailing "(N)" marks are split into Label.marks before matching; the obligation history resolves a heading without its mark (BH-C).
 BIB-Q48	DATA:Registry	Sub-department lines are registry entities with a parent. The obligation history's blocks are in data/registry/departments.toml (BH-C).
 BIB-Q49	DATA:Registry	Relation MERGED_INTO, effective FY2011.
-BIB-Q50	checkedtables.lex.lex_cell	"--" lexes to Dash with the column's declared meaning (no value).
-BIB-Q51	checkedtables.checks.engine.run_checks	A blank total with valued parts is Outcome.MISSING_TOTAL; acknowledged as source_typo.
+BIB-Q50	checkedtables.lex.lex_cell	"--" and "-" lex to Dash with the era's meaning: zero in every summary, and in the schedules no value to FY2018 and zero from FY2019 (S11-B).
+BIB-Q51	checkedtables.checks.engine.run_checks	The page prints a dash, which a schedule of FY2026 reads as zero, so Procurement's change fails its row difference by 5 (BIB-Q76, S11-B).
 BIB-Q52	DATA:Acknowledgment	The FY2009 grand total prints every digit, so the page shows no rounding to thousands. Its five failures on page 80, three sums 4 under the departments and both changes, are one source_arithmetic acknowledgment in data/acks/bib_obligation_history/bib_2009_06_30_adopted.toml.
 BIB-Q53	DATA:Acknowledgment	FY2009 page 75: District Attorney's Total change prints 1,890,834 and leaves out the (222,029) of Payments to Other Funds. Its sum and its row difference are one source_omission acknowledgment. The FY2008 book, which the old file also names, is out of scope (decision 37).
 BIB-Q54	DATA:Acknowledgment	FY2010 page 80: Refunds' second change repeats the estimate 244,500 on its class line and its Total, one source_typo acknowledgment. Page 81: the grand total misses three sums of the departments and both changes, one source_arithmetic acknowledgment.
-BIB-Q55	DATA:Acknowledgment	FY2022 omission and FY2023 misprint pinned.
+BIB-Q55	DATA:Acknowledgment	FY2022 page 54: the total leaves out line 1, one source_arithmetic acknowledgment. FY2023 page 49: line 74 leaves out the 32 of line 59 and line 79 holds it, one source_arithmetic acknowledgment of four sums (S11-B).
 BIB-Q56	datadesk.core.tables.bib_cross.cross_checks	schedule_feeds_summary equations; the 6 misprint records become acknowledgments on them.
 BIB-Q57	datadesk.core.tables.bib_cross.cross_checks	funds_sum_to_all_funds equations; FY2009, FY2025, FY2027 acknowledged.
 BIB-Q62	checkedtables.pages.find_runs	Pages are found by band; every run is reported, so a second obligation run is a finding.
@@ -56,6 +56,16 @@ BIB-Q64	datadesk.core.tables.bib_history.parse	Only a word with a letter or a di
 BIB-Q65	DATA:Acknowledgment	One source_arithmetic acknowledgment expects the three failures of FY2012 page 82, both row differences and the departments' sum under Estimated Obligations (BH-E).
 BIB-Q66	DATA:CorrectedReading	The owner's correction drops the point that Textract read before the first digit and gives 1,816,142 (decision 41, BH-E).
 BIB-Q67	datadesk.core.release.rows.to_release_rows	Two DatasetSpec.withheld records leave out Parks and Recreation's FY2009 and FY2010 cells in the FY2011 and FY2012 books, with the change columns that read them (BH-E).
+BIB-Q68	datadesk.core.tables.bib_revenue_schedule.parse	The fund and the category that the banner names are the instance, and the number beside them is not read (S11-B).
+BIB-Q69	DATA:EditionNote	Five DROP_LINE notes of the FY2016 book drop the second copy, which the subtotal of 863,020 adds up without (S11-B).
+BIB-Q70	checkedtables.grammar.read_grammar	The rule `refined_subtotal` takes a valued line with no label under a refining name, keyed by the owner, the name and `line=subtotal` (S11-B).
+BIB-Q71	checkedtables.grammar.read_grammar	The slot `summary` keys the second total `line=summary_total`, a memo, and `recap_adds_up` holds both (S11-B).
+BIB-Q72	DATA:EditionNote	A HEADER_MISPRINT note of each page gives the caption due, and any other caption than the one due is BLOCK `heading_mismatch` (S11-B).
+BIB-Q73	datadesk.core.tables.bib_revenue_schedule.grammar_for	`grammar_for` gives such a page the scan grammar, and docs/evidence/labeled/bib_revenue_schedule.tsv holds its rows (S11-B).
+BIB-Q74	datadesk.core.tables.bib_revenue_schedule.schedule_lines	In the FY2027 book alone (`WORDS_BESIDE_OWNERS`), the words that run into the first column join the label, and the lone "n/a" leaves the row with a WARN `stray_word` (S11-B).
+BIB-Q75	datadesk.core.tables.bib_revenue_schedule.parse	A schedule that no page prints is no table, and pages.tsv lists every page of the book (S11-B).
+BIB-Q76	DATA:Acknowledgment	Three source_arithmetic acknowledgments in data/acks/bib_fund_statements/: the three fees and their subtotal on FY2018 page 25, the recap on page 31, and Procurement's change on FY2026 page 21 with the total on page 23 (S11-B).
+BIB-Q77	datadesk.core.tables.bib_revenue_schedule.parse	`_ONE_LINE` gives two labels one key where the money carries across, and `_OWNER_CHANGES` two owners by schedule, and docs/evidence/step-11/new-lines.tsv lists every other line that starts or stops (S11-B).
 BSALES-Q01	datadesk.core.vintage.select_canonical	Policy NEWEST_COVERING: every edition kept, canonical flag on the newest upload that prints the tax year.
 BSALES-Q02	datadesk.core.listings.titles.tax_year_title	The edition is the newest year of the title. The filename is never read.
 BSALES-Q03	datadesk.core.listings.parse_listing	Upload stamp from /media/YYYYMMDD/ becomes DocumentVersion.listed_at.

@@ -1,0 +1,95 @@
+name	entity	books	edition	page	basis	note	read_by
+Auditing	phl_dept_auditing_city_controllers_office	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2009-06-30:adopted	25	alias		agent opus 2026-12-31
+Commerce - Division of Aviation	phl_dept_aviation	2010,2016,2017,2018,2019,2020,2021,2022,2023,2025,2026,2027	bib:2010-06-30:adopted	54	alias		agent opus 2026-12-31
+Aviation	phl_dept_aviation	2024	bib:2024-06-30:adopted	52	name	The other schedules of the book print Department of Aviation.	agent opus 2026-12-31
+Department of Aviation	phl_dept_aviation	2024,2025,2026,2027	bib:2024-06-30:adopted	53	alias		agent opus 2026-12-31
+Board of Ethics	phl_dept_board_of_ethics	2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2016-06-30:adopted	29	name		agent opus 2026-12-31
+Board of Revision of Taxes	phl_dept_board_of_revision_of_taxes	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023	bib:2009-06-30:adopted	26	name		agent opus 2026-12-31
+Camp William Penn	phl_dept_camp_william_penn	2009,2010	bib:2009-06-30:adopted	23	name		agent opus 2026-12-31
+Camp Wiliam Penn	phl_dept_camp_william_penn	2009	bib:2009-06-30:adopted	50	alias	Page 23 of the same book prints Camp William Penn.	agent opus 2026-12-31
+City Commissioners	phl_dept_city_commissioners_election_board	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2009-06-30:adopted	26	alias		agent opus 2026-12-31
+City Council	phl_dept_city_council	2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2019-06-30:adopted	50	name		agent opus 2026-12-31
+City Planning Commission	phl_dept_city_planning_commission	2009,2010,2016,2017,2018,2019	bib:2009-06-30:adopted	25	name		agent opus 2026-12-31
+City Planning	phl_dept_city_planning_commission	2009,2010,2016,2017,2018,2019,2020,2021	bib:2009-06-30:adopted	48	alias		agent opus 2026-12-31
+City Treasurer	phl_dept_city_treasurer	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2009-06-30:adopted	25	name		agent opus 2026-12-31
+Clerk of Quarter Sessions	phl_dept_clerk_of_quarter_sessions	2009,2010	bib:2009-06-30:adopted	26	name	The books from FY2016 print First Judicial District - Clerk of Courts. No book prints both, and they stay two departments.	agent opus 2026-12-31
+Commerce	phl_dept_commerce	2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2010-06-30:adopted	25	name		agent opus 2026-12-31
+District Attorney	phl_dept_district_attorney	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2009-06-30:adopted	26	name		agent opus 2026-12-31
+Fairmount Park	phl_dept_fairmount_park	2009,2010	bib:2009-06-30:adopted	23	name		agent opus 2026-12-31
+Director of Finance	phl_dept_finance	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2009-06-30:adopted	24	alias		agent opus 2026-12-31
+Finance	phl_dept_finance	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2009-06-30:adopted	48	name		agent opus 2026-12-31
+Fire	phl_dept_fire	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2009-06-30:adopted	22	name		agent opus 2026-12-31
+First Judicial District	phl_dept_first_judicial_district	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2009-06-30:adopted	26	name		agent opus 2026-12-31
+First Judicial District - Clerk of Courts	phl_dept_first_judicial_district_clerk_of_courts	2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2016-06-30:adopted	30	new	A part of the First Judicial District, which has its own lines beside it.	agent opus 2026-12-31
+First Judicial District - Traffic Court	phl_dept_first_judicial_district_traffic_court	2009,2010,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2009-06-30:adopted	26	new	A part of the First Judicial District, which has its own lines beside it. The books of FY2016 to FY2018 print its fines under the District.	agent opus 2026-12-31
+Fleet Management	phl_dept_fleet_management	2009,2010,2016,2017,2018,2019,2020,2021,2022	bib:2009-06-30:adopted	24	name		agent opus 2026-12-31
+Fleet Services	phl_dept_fleet_management	2023,2024,2025,2026,2027	bib:2023-06-30:adopted	22	name		agent opus 2026-12-31
+Free Library	phl_dept_free_library	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2009-06-30:adopted	25	name		agent opus 2026-12-31
+Historical Commission	phl_dept_historical_commission	2016,2017,2018	bib:2016-06-30:adopted	53	name		agent opus 2026-12-31
+Human Relations	phl_dept_human_relations_commission	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2009-06-30:adopted	30	alias		agent opus 2026-12-31
+Human Services	phl_dept_human_services	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2009-06-30:adopted	23	name		agent opus 2026-12-31
+Zoning Board of Adjustment	phl_dept_l_and_i_zoning_board_of_adjustment	2009,2010,2016,2017,2018,2019	bib:2009-06-30:adopted	24	name		agent opus 2026-12-31
+Law	phl_dept_law	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2009-06-30:adopted	25	name		agent opus 2026-12-31
+Licenses and Inspections	phl_dept_licenses_and_inspections	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2009-06-30:adopted	24	alias		agent opus 2026-12-31
+Licenses & Inspections	phl_dept_licenses_and_inspections	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2009-06-30:adopted	33	name		agent opus 2026-12-31
+Managing Director	phl_dept_managing_directors_office	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2009-06-30:adopted	22	alias		agent opus 2026-12-31
+Mayor	phl_dept_mayors_office	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2009-06-30:adopted	22	name		agent opus 2026-12-31
+Mayor's Office of Community Services	phl_dept_mayors_office_of_community_empowerment_and_oppo	2009,2010	bib:2009-06-30:adopted	27	alias		agent opus 2026-12-31
+Mayor's Office of Community Empowerment	phl_dept_mayors_office_of_community_empowerment_and_oppo	2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2016-06-30:adopted	51	alias		agent opus 2026-12-31
+Mayor's Office of Transportation	phl_dept_mayors_office_of_transportation_and_utilities	2016,2017,2018	bib:2016-06-30:adopted	54	name	The department's name in Table P-1 has Utilities too.	agent opus 2026-12-31
+Mural Arts	phl_dept_mural_arts_program	2016	bib:2016-06-30:adopted	54	alias		agent opus 2026-12-31
+Office of Arts & Culture	phl_dept_office_of_arts_and_culture	2016,2018,2019	bib:2016-06-30:adopted	54	alias		agent opus 2026-12-31
+Office of Arts and Culture	phl_dept_office_of_arts_and_culture	2026,2027	bib:2026-06-30:adopted	47	name		agent opus 2026-12-31
+Behavioral Health / Mental Health	phl_dept_office_of_behavioral_health_and_intellectual_dis	2009,2010	bib:2009-06-30:adopted	43	alias		agent opus 2026-12-31
+Behavioral Health / Mental Health Services	phl_dept_office_of_behavioral_health_and_intellectual_dis	2009,2010	bib:2009-06-30:adopted	48	alias		agent opus 2026-12-31
+Behavioral Health / Intellectual Disability	phl_dept_office_of_behavioral_health_and_intellectual_dis	2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2016-06-30:adopted	46	alias		agent opus 2026-12-31
+Office of Children and Families	phl_dept_office_of_children_and_families	2021	bib:2021-06-30:adopted	52	name	The FY2020 book prints the same grants under the Office of Education.	agent opus 2026-12-31
+Office of Education	phl_dept_office_of_education	2019,2020,2026,2027	bib:2019-06-30:adopted	53	name		agent opus 2026-12-31
+Office of Supportive Housing	phl_dept_office_of_homeless_services	2009,2010,2016,2017,2018,2019	bib:2009-06-30:adopted	23	name		agent opus 2026-12-31
+Office of Homeless Services	phl_dept_office_of_homeless_services	2020,2021,2022,2023,2024,2025,2026,2027	bib:2020-06-30:adopted	24	name		agent opus 2026-12-31
+Homeless Services	phl_dept_office_of_homeless_services	2027	bib:2027-06-30:adopted	47	alias		agent opus 2026-12-31
+Office of Housing	phl_dept_office_of_housing_and_community_development	2009,2010,2016,2017,2018,2019,2020,2021,2022	bib:2009-06-30:adopted	22	alias	The office that runs the Community Development Block Grant, whose schedule names it first.	agent opus 2026-12-31
+Personnel	phl_dept_office_of_human_resources	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2009-06-30:adopted	25	name		agent opus 2026-12-31
+Office of Technology	phl_dept_office_of_innovation_and_technology	2009	bib:2009-06-30:adopted	22	alias		agent opus 2026-12-31
+Division of Technology	phl_dept_office_of_innovation_and_technology	2010	bib:2010-06-30:adopted	22	name		agent opus 2026-12-31
+Office of Innovation & Technology	phl_dept_office_of_innovation_and_technology	2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2016-06-30:adopted	26	alias		agent opus 2026-12-31
+Office of Property Assessment	phl_dept_office_of_property_assessment	2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2016-06-30:adopted	30	name		agent opus 2026-12-31
+Office of Public Safety	phl_dept_office_of_public_safety	2026,2027	bib:2026-06-30:adopted	45	name		agent opus 2026-12-31
+Office of Sustainability	phl_dept_office_of_sustainability	2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2016-06-30:adopted	54	name		agent opus 2026-12-31
+Sustainability	phl_dept_office_of_sustainability	2022	bib:2022-06-30:adopted	30	alias		agent opus 2026-12-31
+Office of the Chief Administrative Officer	phl_dept_office_of_the_chief_administrative_officer	2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2018-06-30:adopted	27	name		agent opus 2026-12-31
+Office of the Chief Executive Officer	phl_dept_office_of_the_chief_administrative_officer	2019	bib:2019-06-30:adopted	50	alias	The 102 it budgets for FY2019 is the original budget of the Office of the Chief Administrative Officer on page 48 of the FY2020 book, and no other table names a Chief Executive Officer.	agent opus 2026-12-31
+Chief Administrator	phl_dept_office_of_the_chief_administrative_officer	2027	bib:2027-06-30:adopted	47	alias		agent opus 2026-12-31
+Inspector General	phl_dept_office_of_the_inspector_general	2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2016-06-30:adopted	29	alias		agent opus 2026-12-31
+Parks & Recreation	phl_dept_parks_and_recreation	2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2016-06-30:adopted	27	alias		agent opus 2026-12-31
+Parks and Recreation	phl_dept_parks_and_recreation	2016,2017,2018	bib:2016-06-30:adopted	51	name		agent opus 2026-12-31
+Planning and Development	phl_dept_planning_and_development	2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2018-06-30:adopted	27	alias		agent opus 2026-12-31
+Planning & Development	phl_dept_planning_and_development	2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2018-06-30:adopted	48	name		agent opus 2026-12-31
+Police	phl_dept_police	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2009-06-30:adopted	22	name		agent opus 2026-12-31
+Prisons	phl_dept_prisons	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2009-06-30:adopted	23	name		agent opus 2026-12-31
+Procurement	phl_dept_procurement	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2009-06-30:adopted	25	name		agent opus 2026-12-31
+Public Health	phl_dept_public_health	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2009-06-30:adopted	22	name		agent opus 2026-12-31
+Public Property	phl_dept_public_property	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2009-06-30:adopted	23	name		agent opus 2026-12-31
+Records	phl_dept_records	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2009-06-30:adopted	24	name		agent opus 2026-12-31
+Recreation	phl_dept_recreation	2009,2010	bib:2009-06-30:adopted	23	name		agent opus 2026-12-31
+Register of Wills	phl_dept_register_of_wills	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2009-06-30:adopted	26	name		agent opus 2026-12-31
+Revenue	phl_dept_revenue	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2009-06-30:adopted	25	name		agent opus 2026-12-31
+Sheriff	phl_dept_sheriff	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2009-06-30:adopted	26	name		agent opus 2026-12-31
+Streets	phl_dept_streets	2026,2027	bib:2026-06-30:adopted	24	name	From FY2026 the books print Sanitation beside it.	agent opus 2026-12-31
+Sanitation	phl_dept_streets_sanitation	2026,2027	bib:2026-06-30:adopted	19	name		agent opus 2026-12-31
+Water	phl_dept_water	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2009-06-30:adopted	33	name		agent opus 2026-12-31
+Aviation Fund	phl_fund_aviation	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2009-06-30:adopted	31	alias		agent opus 2026-12-31
+Bond Fund	phl_fund_bond	2017	bib:2017-06-30:adopted	60	new		agent opus 2026-12-31
+Capital Projects Fund	phl_fund_capital_projects	2009,2010	bib:2009-06-30:adopted	56	new		agent opus 2026-12-31
+Employee Benefits Fund	phl_fund_employee_benefits	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2009-06-30:adopted	35	new		agent opus 2026-12-31
+General Fund	phl_fund_general	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2009-06-30:adopted	35	alias		agent opus 2026-12-31
+Grants Revenue Fund	phl_fund_grants_revenue	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2009-06-30:adopted	31	alias		agent opus 2026-12-31
+Other Funds	phl_fund_other	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2009-06-30:adopted	31	alias	The rest of the funds beside those that the schedule names.	agent opus 2026-12-31
+Transportation Fund	phl_fund_transportation	2027	bib:2027-06-30:adopted	35	alias		agent opus 2026-12-31
+Wage Tax Reduction Fund	phl_fund_wage_tax_reduction	2009,2010	bib:2009-06-30:adopted	31	alias		agent opus 2026-12-31
+Water Fund	phl_fund_water	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2009-06-30:adopted	31	alias		agent opus 2026-12-31
+Water	phl_fund_water	2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2010-06-30:adopted	72	name	An owner in a schedule of revenue from other funds, where the name is a fund's.	agent opus 2026-12-31
+Water Rate Stabilization Fund	phl_fund_water_rate_stabilization	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027	bib:2009-06-30:adopted	35	new		agent opus 2026-12-31
+Commerce / City Representative	phl_group_city_representative_commerce	2009,2010	bib:2009-06-30:adopted	25	alias	One line for two departments. The FY2010 book prints it for the General Fund and Commerce for the other funds.	agent opus 2026-12-31
+Streets	phl_group_streets_sanitation	2009,2010,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025	bib:2009-06-30:adopted	22	alias	One line for Streets and Sanitation, which the books from FY2026 print apart.	agent opus 2026-12-31
+Pennsylvania Intergovernmental Cooperation Authority	phl_pennsylvania_intergovernmental_cooperation_authority	2027	bib:2027-06-30:adopted	26	new	A state authority and no department of the City. The books before print its account with no owner.	agent opus 2026-12-31

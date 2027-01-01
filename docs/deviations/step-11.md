@@ -3,7 +3,7 @@
 What step 11 changed in `docs/design.md`, and why. The design holds each rule as it now stands,
 so read this file only to learn why the design says what it says. Each entry: what changed,
 why, the run that shows it, and the design section updated. Fact, shape and answer numbers refer
-to `docs/plans/bib-obligation-history.md`.
+to `docs/plans/bib-obligation-history.md`, and in the entries of S11-B to `docs/plans/step-11.md`.
 
 - **The row grammar is built ahead of step 8** (December 12, 2026, BH-A). Design section 18.4
   built `grammar.py` at step 8, for O-2. The Budget in Brief obligation history is an open table
@@ -154,3 +154,110 @@ to `docs/plans/bib-obligation-history.md`.
   = 1,850,054) and Commerce's Total estimate of 2,676,277, and `datadesk check` passes FY2014's
   gate. As a choice of the build, the manifest's note on corrected rows also names a point
   before the first digit, for Table P-1 too. Section 16.4.
+- **A fund is found by its banner** (December 31, 2026, S11-B). `resolve_fund` and
+  `normalize_printed_code` are built as section 2.2 gives them. The name decides, a code of
+  another fund is a `conflict`, and `MatchedBy` gains `CODE`. FY2021 prints one fund's number as
+  `011` and as `01-011`, so the part before a hyphen is not read. `funds.toml` holds the
+  18 funds that print a statement, and four that only own sources under Revenue from Other Funds.
+  `tests/test_registry_data.py` pins both groups. Sections 2.2, 3.2 and 7.2.
+- **The fund summary has two eras, and its balances are levels** (December 31, 2026, S11-B). The
+  plan had one era, `ruled`, with sparse columns from FY2016. Whether a column is sparse is a
+  field of an era, so the books from FY2016 have an era of their own, told apart by the fiscal
+  year over the budget column. A statement prints three fund balances. As a choice of the build
+  each is a level: the closing one at the June 30 that ends its column's year, and the opening one
+  and the same balance adjusted at the June 30 before, as their labels say. Every other line is a
+  flow of the year. `test_bib_fund_summary.py` holds both. Section 6.1.
+- **A grammar rule may hold only within a slot, and an item may open one** (December 31, 2026,
+  S11-B). "Other" under "Federal:" and "Other" under the owner alone are two lines, and
+  `RowRule` could not say it. `within` names the slot that must be open, as `RowDef.within` names a
+  block. The taxes of the General Fund print an item that starts its own group, so an ITEM that
+  opens a slot is the first row of it. A heading that repeats the key of an earlier heading is
+  WARN `continued_heading` and makes no row, since an owner's banner prints again at the top of a
+  page. The other ways weighed were a pass over the rows after the walk, and one grammar for each
+  schedule. `test_grammar.py` has a test of each rule, and the released tables' tests pass
+  unchanged. Sections 2.1 and 3.1.1.
+- **`grammar_for` reads a page** (December 31, 2026, S11-B). The design chose a grammar for a whole
+  book by its word source. FY2021 prints no bold word, and in FY2022 four of the schedule pages print
+  none (BIB-Q73), so the page decides. A schedule with one such page is read whole by
+  `SCAN_GRAMMAR`, so that no heading changes its level inside a table.
+  `test_both_grammars_give_the_same_rows_where_the_page_has_bold` compares the two on all 505
+  pages with bold. The list of refining banners has three members. "Licenses & Permits:", which the
+  design had on it, prints above lines of its own owner in 12 books and refines none, so the
+  grammar drops it. Sections 3.2 and 6.1.
+- **The schedules have three eras** (December 31, 2026, S11-B). A dash means no value to FY2018
+  and zero from FY2019 (call 2), and the columns are sparse from FY2016. Section 6.1.
+- **The recap of the Grants schedule is a cross check** (December 31, 2026, S11-B). The page adds
+  up its sources by government over every owner. Those lines hold the owners' money a second time, so
+  no `ChildrenSum` can read them, and `recap_checks` declares one check from the lines that a
+  schedule prints. The dataset's `cross_checks` is that function until S11-D joins it with
+  `bib_cross`. Sections 3.2 and 8.
+- **`link_sections` takes any lookup** (December 31, 2026, S11-B). `link_departments` read a
+  heading as a department, and under Revenue from Other Funds a heading names a fund. The old
+  function calls the new one, and its callers do not change. Section 5.4.
+- **A source has one key when its money carries across** (December 31, 2026, S11-B, BIB-Q77). A
+  source is keyed by its printed label, which the City rewords. `_RELABELED` and `_ONE_LINE` give
+  two wordings one key where the budget of the last book with one is the original budget of the
+  first book with the other. Two have no budget to carry, the S.S.I. payments and the FEMA
+  reimbursements. The rewordings of FY2011 to FY2013 rest on the amounts of the old release until
+  S11-C reads those scans. Labels that no amount joins stay apart. 5,023 original budgets equal the
+  budget of the book before. 22 that differ are rows of `docs/evidence/step-11/restated.tsv`, and
+  198 rows of `new-lines.tsv` are the schedules' lines that start or stop. As a choice of the
+  build "Sales" of the General Fund keeps its key in FY2018, where the page prints it beside "Sales
+  (Pension)" and "Sales (Debt Service)". The three add to the one line of FY2017, so the number
+  under the key is a part of the tax from then on. Section 7.1.
+- **A source keeps its key when its owner changes** (December 31, 2026, S11-B, the fix round,
+  BIB-Q77). The key held the id of the owner that each book prints, so 44 lines with money stood
+  under two keys in the budgets of FY2009, FY2020 and FY2025, and a reader who added them counted
+  each twice. `_OWNER_CHANGES` lists the owner changes by schedule, with the last book of the older
+  owner. As a choice of the build all of its lines in such a schedule take the newer id. Three other
+  ways were weighed. A pair in `_ONE_LINE` for each line with money would part an owner's other lines
+  from its Subtotal. The newer id for every line of Streets in the General Fund's own revenue
+  would put its permits and fees under Sanitation, though they moved to the Transportation Fund in
+  FY2024. The Subtotal goes with the collection lines, so in the books before that move the number
+  under Sanitation's key holds the permits and fees too. A change with no last book would join the Office of Education's grants of FY2026 to the
+  Office of Children and Families of FY2021. The aid of other governments to the General Fund for
+  Streets has no budget in FY2025, so its estimates of 14 and 27, the actuals of the next book (page
+  24 of both), join the two owners there. The Community Development Fund's own revenue budgets
+  nothing for Commerce in FY2009 or FY2010, so its two owners stay two. "Prior Year Reimbursements"
+  of the Transportation Fund, 25, is "Other" in FY2026, and they have one key too.
+  `test_no_source_has_two_keys_for_one_budget_year` reads the 14 books, and
+  `test_a_source_whose_owner_is_renamed_is_one_row_of_its_budget_year` runs in CI. Section 7.1.
+- **Two line repairs of the schedules join the table of repairs** (December 31, 2026, S11-B, the fix
+  round, BIB-Q74). The repair of a word beside an owner's name ran in every book, and the FY2027 book
+  alone needs it, so `WORDS_BESIDE_OWNERS` holds it to that book. The join of a wrapped label runs in
+  every book, since each of the 14 prints seven or eight of them, and its row says so. Section 6.1.
+- **New entities own sources** (December 31, 2026, S11-B). The Clerk of Courts and the Traffic Court
+  are courts of the First Judicial District, and the Pennsylvania Intergovernmental Cooperation
+  Authority is a department by kind though it is a state authority, since the registry has no kind for
+  one. `test_bib_history_rows.py` lists it as an entity of no obligation history. Four names are read by
+  a choice of the build. "Office of the Chief Executive Officer" on FY2019 page 50 is the Chief
+  Administrative Officer, whose budget of 102 on FY2020 page 48 carries across. "Office of Housing" is
+  the Office of Housing and Community Development. The Clerk of Courts, from FY2016, and the Clerk of
+  Quarter Sessions, to FY2010, stay two. Commerce and the City Representative own one block to
+  FY2010, as their group. Section 7.2.
+- **Five printed lines of FY2016 page 55 are dropped** (December 31, 2026, S11-B, BIB-Q69). The page
+  prints the last block of page 54 again. Five DROP_LINE notes name the second copy, and the
+  subtotal of the schedule adds up with one. Section 6.2.
+- **15 sums of the schedules fail as printed, and five acknowledgments cover them** (December 31,
+  2026, S11-B, BIB-Q55 and BIB-Q76). `docs/evidence/step-11/failing-sums.tsv` lists the sums, in
+  FY2018, FY2022, FY2023 and FY2026. They read 89 cells on eight pages. Two blind reads by
+  `gpt-6.3-astra` gave each cell as our words do, so each page prints a wrong sum. An acknowledgment
+  covers one cause and not one sum. As a choice of the run all five are `source_arithmetic`, though
+  `source_omission` also fits the two totals that leave out a line. The four files in
+  `data/acks/bib_fund_statements/` were written from the failures of the checks, and
+  `test_the_failing_sums_are_the_ones_that_their_pages_print` holds what they cover to the list.
+  Section 8.4.
+- **A text column needs a description that publishes nothing** (December 31, 2026, S11-B). The
+  schedule reference of the fund summary is the first TEXT column of a table. `measure_for` needs a
+  description of each column, and a release row holds no text. So the catalog rule of
+  `test_table_catalog.py` asks for a `MeasureSpec` of a text column too, and refuses one that is
+  published. `test_a_published_text_column_fails_the_catalog_rules` plants one. Section 11.2.
+- **Existing tests that changed** (December 31, 2026, S11-B). Pinned lists and counts gain members:
+  the tables in `test_table_catalog.py` and `test_gather.py`, the acknowledgment files in
+  `test_gather.py`, the datasets in `test_personal_services_checks.py`, `test_obligations_checks.py`
+  and `test_september_2026.py`, the funds in `test_registry_data.py`, a department in
+  `test_bib_history_rows.py`, the fields of `RowRule` in `test_library_shape.py`, the word fixtures
+  in `test_word_fixtures.py` and the editions in `test_qcmr_release_plan.py`, which plans the 14 text
+  books and holds the five scans by name. The catalog rule above is stricter, and its helper
+  `met_rows` counts each row override once, since the summary has 18 of three rows. No other
+  assertion changes.

@@ -62,6 +62,7 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
     assert repo.index == parse_index(text(INDEX_PATH))
     assert repo.registry == load_registry(texts(REGISTRY_PATH))
     assert repo.rows == (
+        load_row_schema("bib_fund_summary", text(f"{ROWS_PATH}/bib_fund_summary.toml")),
         load_row_schema("birt_sector", text(f"{ROWS_PATH}/birt_sector.toml")),
         load_row_schema("collections_city", text(f"{ROWS_PATH}/collections_city.toml")),
         load_row_schema("collections_school", text(f"{ROWS_PATH}/collections_school.toml")),
@@ -89,6 +90,8 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
             "qcmr_personal_services",
             *(f"qcmr_cash_{grid}" for grid in CASH_TABLES),
             "bib_history",
+            "bib_fund_summary",
+            "bib_revenue_schedule",
             "collections_city",
             "collections_school",
             "birt_sector",
@@ -102,7 +105,7 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
     assert repo.records == load_records(texts(RECORDS_PATH), repo.index, tables)
     assert Counter(file.stem.split("_", 1)[0] for file in repo.records.files) == {
         "qcmr": 34,
-        "bib": 8,
+        "bib": 10,
         "collections": 7,
         "wage": 6,
         "rtt": 42,
@@ -110,6 +113,10 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
     assert (ACKS_FILE, text(ACKS_FILE)) in texts(ACKS_PATH)
     assert repo.acks == load_acks(texts(ACKS_PATH), repo.index)
     assert [(file.dataset, file.stem) for file in repo.acks] == [
+        ("bib_fund_statements", "bib_2018_06_30_adopted"),
+        ("bib_fund_statements", "bib_2022_06_30_adopted"),
+        ("bib_fund_statements", "bib_2023_06_30_adopted"),
+        ("bib_fund_statements", "bib_2026_06_30_adopted"),
         ("bib_obligation_history", "bib_2009_06_30_adopted"),
         ("bib_obligation_history", "bib_2010_06_30_adopted"),
         ("bib_obligation_history", "bib_2012_06_30_adopted"),

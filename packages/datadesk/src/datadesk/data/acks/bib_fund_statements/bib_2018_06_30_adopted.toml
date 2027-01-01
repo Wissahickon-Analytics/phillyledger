@@ -1,0 +1,120 @@
+[[acknowledgment]]
+id = "bib-statements-fy2018-finance-changes-of-three-fees"
+kind = "source_arithmetic"
+reason = "On page 25, lines 79, 80 and 81 of the Director of Finance print a budget of 0 and current estimates of 5,375, 2,965 and 1,910, and a change of 0 where the budget less the estimate is each estimate with a minus sign. The subtotal on line 86 prints (11,168), which is its budget of 7,595 less its estimate of 18,763. Its eight lines add to (918), so the subtotal is 10,250 under them, the three missing changes together. The page does not say why it prints 0 for the three (BIB-Q76)."
+reviewed_by = "S11-B"
+reviewed_on = 2026-12-31
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "311a8781797d8d9273524a8af833fb4de94d3ca6ce258545c8119ae9e93dc1f7"
+  check = "increase"
+  table = "bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax"
+  row = "agency=phl_dept_finance|label=burglar alarm license fees"
+  column = "increase"
+  residual = "2965"
+  page = 25
+  operands = [
+    ["bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax", "agency=phl_dept_finance|label=burglar alarm license fees", "increase", "0"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax", "agency=phl_dept_finance|label=burglar alarm license fees", "budget", "0"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax", "agency=phl_dept_finance|label=burglar alarm license fees", "current_estimate", "2965"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "311a8781797d8d9273524a8af833fb4de94d3ca6ce258545c8119ae9e93dc1f7"
+  check = "increase"
+  table = "bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax"
+  row = "agency=phl_dept_finance|label=false burglar alarm fines"
+  column = "increase"
+  residual = "1910"
+  page = 25
+  operands = [
+    ["bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax", "agency=phl_dept_finance|label=false burglar alarm fines", "increase", "0"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax", "agency=phl_dept_finance|label=false burglar alarm fines", "budget", "0"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax", "agency=phl_dept_finance|label=false burglar alarm fines", "current_estimate", "1910"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "311a8781797d8d9273524a8af833fb4de94d3ca6ce258545c8119ae9e93dc1f7"
+  check = "increase"
+  table = "bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax"
+  row = "agency=phl_dept_finance|label=solid waste code violation fees sweep"
+  column = "increase"
+  residual = "5375"
+  page = 25
+  operands = [
+    ["bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax", "agency=phl_dept_finance|label=solid waste code violation fees sweep", "increase", "0"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax", "agency=phl_dept_finance|label=solid waste code violation fees sweep", "budget", "0"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax", "agency=phl_dept_finance|label=solid waste code violation fees sweep", "current_estimate", "5375"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "311a8781797d8d9273524a8af833fb4de94d3ca6ce258545c8119ae9e93dc1f7"
+  check = "rows_add_up"
+  table = "bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax"
+  row = "agency=phl_dept_finance|line=subtotal"
+  column = "increase"
+  residual = "-10250"
+  page = 25
+  operands = [
+    ["bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax", "agency=phl_dept_finance|line=subtotal", "increase", "-11168"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax", "agency=phl_dept_finance|label=burglar alarm license fees", "increase", "0"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax", "agency=phl_dept_finance|label=false burglar alarm fines", "increase", "0"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax", "agency=phl_dept_finance|label=health benefit charges", "increase", "0"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax", "agency=phl_dept_finance|label=other", "increase", "0"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax", "agency=phl_dept_finance|label=prior year refunds", "increase", "0"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax", "agency=phl_dept_finance|label=reimbursement prescription progam", "increase", "-1500"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax", "agency=phl_dept_finance|label=reimbursement prior year expenditures", "increase", "582"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=locally_generated_non_tax", "agency=phl_dept_finance|label=solid waste code violation fees sweep", "increase", "0"],
+  ]
+
+[[acknowledgment]]
+id = "bib-statements-fy2018-other-governments-changes-of-the-totals"
+kind = "source_arithmetic"
+reason = "On page 31, under Totals, line 57, State, prints a change of 3,521 where its budget of 221,391 less its estimate of 219,426 is 1,965, which is 1,556 less. Line 58, Other Governments, prints 921 where 57,344 less 56,658 is 686, which is 235 less. The total on line 61 prints 26,574, which is its budget less its estimate, and the five changes above it add to 28,365, which is 1,791 more, the two differences together. The percents of lines 57 and 58, 0.9% and 1.2%, are those of 1,965 and 686. The page shows no cause for the two printed changes (BIB-Q76)."
+reviewed_by = "S11-B"
+reviewed_on = 2026-12-31
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "311a8781797d8d9273524a8af833fb4de94d3ca6ce258545c8119ae9e93dc1f7"
+  check = "increase"
+  table = "bib_revenue_schedule|fund=phl_fund_general|category=revenue_from_other_governments"
+  row = "label=other governments|line=recap"
+  column = "increase"
+  residual = "235"
+  page = 31
+  operands = [
+    ["bib_revenue_schedule|fund=phl_fund_general|category=revenue_from_other_governments", "label=other governments|line=recap", "increase", "921"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=revenue_from_other_governments", "label=other governments|line=recap", "budget", "57344"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=revenue_from_other_governments", "label=other governments|line=recap", "current_estimate", "56658"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "311a8781797d8d9273524a8af833fb4de94d3ca6ce258545c8119ae9e93dc1f7"
+  check = "increase"
+  table = "bib_revenue_schedule|fund=phl_fund_general|category=revenue_from_other_governments"
+  row = "label=state|line=recap"
+  column = "increase"
+  residual = "1556"
+  page = 31
+  operands = [
+    ["bib_revenue_schedule|fund=phl_fund_general|category=revenue_from_other_governments", "label=state|line=recap", "increase", "3521"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=revenue_from_other_governments", "label=state|line=recap", "budget", "221391"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=revenue_from_other_governments", "label=state|line=recap", "current_estimate", "219426"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "311a8781797d8d9273524a8af833fb4de94d3ca6ce258545c8119ae9e93dc1f7"
+  check = "recap_adds_up"
+  table = "bib_revenue_schedule|fund=phl_fund_general|category=revenue_from_other_governments"
+  row = "line=total"
+  column = "increase"
+  residual = "-1791"
+  page = 31
+  operands = [
+    ["bib_revenue_schedule|fund=phl_fund_general|category=revenue_from_other_governments", "line=total", "increase", "26574"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=revenue_from_other_governments", "label=federal|line=recap", "increase", "-2571"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=revenue_from_other_governments", "label=other authorized adjustments", "increase", "2000"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=revenue_from_other_governments", "label=other governments|line=recap", "increase", "921"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=revenue_from_other_governments", "label=pica city account|line=recap", "increase", "24494"],
+    ["bib_revenue_schedule|fund=phl_fund_general|category=revenue_from_other_governments", "label=state|line=recap", "increase", "3521"],
+  ]

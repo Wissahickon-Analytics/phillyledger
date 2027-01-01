@@ -29,12 +29,17 @@ from checkedtables.rows import stray_findings
 from checkedtables.table import Finding, RowKind, Severity, TableId
 from checkedtables.words import Document
 from datadesk.core.context import Failed, ParseContext, Parsed, ParseResult
-from datadesk.core.domain import Period, Stage
+from datadesk.core.domain import Period
 from datadesk.core.measures import Basis, Derived, MeasureSet, MeasureSpec, Scope, Stated
 from datadesk.core.records import blank_cells, declared_run, illegible_pages
 from datadesk.core.registry.model import EntityKind, LookupScope
 from datadesk.core.registry.resolve import labels_for
-from datadesk.core.tables.bib_common import body_rule, join_wrapped_headings, title_band
+from datadesk.core.tables.bib_common import (
+    adopted_or_proposed,
+    body_rule,
+    join_wrapped_headings,
+    title_band,
+)
 from datadesk.core.tables.common import link_departments
 from datadesk.core.vocab import How, Kind, Version, Window
 
@@ -98,20 +103,11 @@ def measures(era: Era, scope: Scope) -> MeasureSet:
     ValueError
         When the edition has no stage, which no book of the series is.
     """
-    match scope.edition.stage:
-        case Stage.ADOPTED:
-            budget = Version.ADOPTED
-        case Stage.PROPOSED:
-            budget = Version.PROPOSED
-        case Stage.NONE:
-            raise ValueError(f"the book {scope.edition.id()} has no stage")
-        case _:
-            assert_never(scope.edition.stage)
     stated = {
         "prior_actual": Stated(Kind.ACTUAL, _FY, year=-2),
         "prior_adopted": Stated(Kind.BUDGET, _FY, year=-1, version=Version.ADOPTED),
         "estimate": Stated(Kind.PROJECTION, _FY, year=-1),
-        "budget": Stated(Kind.BUDGET, _FY, version=budget),
+        "budget": Stated(Kind.BUDGET, _FY, version=adopted_or_proposed(scope)),
     }
     names = [column.name for column in era.columns]
 

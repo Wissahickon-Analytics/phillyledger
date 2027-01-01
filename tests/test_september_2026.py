@@ -108,6 +108,7 @@ def test_notes_say_how_september_2026_was_read() -> None:
     others = [each for each in repo().catalog.datasets if each.id not in DATASETS]
     assert [each.id for each in others] == [
         "bib_obligation_history",
+        "bib_fund_statements",
         "collections_city",
         "collections_school",
         "birt_sector",
