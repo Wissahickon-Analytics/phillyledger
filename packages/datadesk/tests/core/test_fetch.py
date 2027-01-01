@@ -883,6 +883,14 @@ def test_supplemental_period_reads_the_cover() -> None:
         assert finding_code(refused, next_report) == "period_mismatch"
 
 
+def test_supplemental_period_reads_the_cover_in_any_capitals() -> None:
+    report = supplemental(2015)
+    page1 = SUPPLEMENTAL_COVERS[2015]
+    for cover in (page1.upper(), page1.lower()):
+        assert cover != page1
+        assert confirm_period("supplemental", cover, report, ()) == report.period
+
+
 @pytest.mark.parametrize(
     ("page1", "code"),
     [
