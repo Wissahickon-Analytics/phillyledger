@@ -1,4 +1,4 @@
-"""The supplemental report of FY2010, parsed from its word fixtures or from the archive."""
+"""The supplemental reports, parsed from the archive, and FY2010 from its word fixtures too."""
 
 import os
 from collections.abc import Sequence
@@ -33,9 +33,9 @@ def page(number: int) -> Page:
     return fixture_page(f"{FY2010.stem()}_p{number}")
 
 
-def snapshot() -> RepoSnapshot:
-    """Return the checkout with an index of FY2010 alone."""
-    held = tuple(each for each in repo().index.versions if each.edition == FY2010)
+def snapshot(of: EditionKey = FY2010) -> RepoSnapshot:
+    """Return the checkout with an index of one report alone."""
+    held = tuple(each for each in repo().index.versions if each.edition == of)
     return replace(repo(), index=ArchiveIndex(held))
 
 
@@ -60,14 +60,15 @@ def table(*numbers: int) -> Table:
 
 
 @cache
-def report() -> CheckedEdition:
-    """Return the archived report of FY2010, parsed and checked."""
+def report(of: EditionKey = FY2010) -> CheckedEdition:
+    """Return an archived report, parsed and checked."""
     try:
         store = s3_store(load_settings(os.environ))
     except MissingSettings as error:
         pytest.skip(f"the report is in the archive bucket: {error}")
     deps = Deps(None, store, PdfPlumberReader(), DirCache(REPO / ".cache/words"), None, None)
-    return fy2010(run_parse(deps, snapshot()))
+    (edition,) = check_all(run_parse(deps, snapshot(of)), snapshot(of))
+    return edition
 
 
 def statements(edition: CheckedEdition) -> dict[str, Table]:

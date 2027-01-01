@@ -138,7 +138,7 @@ def differences(table: str, of: EditionKey) -> tuple[int, list[Difference]]:
     """
     rows, years = old_rows(table, of)
     new: dict[tuple[int, str, str], dict[str, ReleaseRow]] = defaultdict(dict)
-    for row in edition_rows(report(), repo().catalog.dataset(DATASET), ()):
+    for row in edition_rows(report(of), repo().catalog.dataset(DATASET), ()):
         if row.table == table:
             new[row.page, row.table_instance, row.row_key][row.column] = row
     tops = {key: float(line["increase"].box.split(",")[1]) for key, line in new.items()}

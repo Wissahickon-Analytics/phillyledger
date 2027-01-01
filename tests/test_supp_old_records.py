@@ -7,9 +7,9 @@ from datadesk.core.checks.run import CheckedEdition
 from datadesk.core.tables.catalog import TABLES
 
 LINES = evidence("step-12/old_records.tsv")
-# The acknowledge_totals records of the old repo's supplemental layout file, counted from 1, whose
-# report is FY2010.
-RECORDS_OF_FY2010 = ["14", "15", "16", "17", "18", "19"]
+# The acknowledge_totals records of the old repo's supplemental layout file, counted from 1, by the
+# report that prints each.
+RECORDS = {FY2010: ["14", "15", "16", "17", "18", "19"]}
 
 
 def settled(line: dict[str, str], edition: CheckedEdition) -> tuple[str, str]:
@@ -38,15 +38,17 @@ def settled(line: dict[str, str], edition: CheckedEdition) -> tuple[str, str]:
 
 @pytest.mark.enable_socket
 def test_each_old_difference_is_settled() -> None:
-    edition = report()
-    assert {line["edition"] for line in LINES} == {FY2010.id()}
-    assert [settled(line, edition) for line in LINES] == [
-        (line["outcome"], line["acknowledgment"]) for line in LINES
+    for of in RECORDS:
+        lines = [line for line in LINES if line["edition"] == of.id()]
+        assert [settled(line, report(of)) for line in lines] == [
+            (line["outcome"], line["acknowledgment"]) for line in lines
+        ]
+
+
+def test_the_file_has_a_line_for_each_old_record() -> None:
+    assert [(line["edition"], line["record"]) for line in LINES] == [
+        (of.id(), record) for of, records in RECORDS.items() for record in records
     ]
-
-
-def test_the_file_has_a_line_for_each_difference_of_fy2010() -> None:
-    assert [line["record"] for line in LINES] == RECORDS_OF_FY2010
 
 
 @pytest.mark.parametrize(
