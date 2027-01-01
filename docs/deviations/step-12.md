@@ -104,3 +104,12 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   findings alone, so its text does not print the warning.
   `test_the_percents_with_no_budget_to_divide_by_are_the_ones_listed` names each table that takes it,
   page 73 alone today. Sections 3, 5.2 and 8.2.
+- **U+2010 is a dash, and a minus where it touches a number** (January 1, 2027, S12-D). Decision 15
+  adopted the dash, and the kit refused it until now: FY2013 to FY2019 and FY2021 print it in place
+  of "-". A U+2010 that stands 0.5 of a point or less before a number, in the cell of a column that
+  reads a number, is its minus. That is call 5 of the plan, a choice of the run. Eleven value cells
+  print one (SUPOP-Q77), and no id, label or caption changes. `test_released_fixtures_read_as_before`
+  pins the lines and the lanes of every word fixture of the thirteen released datasets, and the 989
+  pins are equal before and after. Written with U+2010 as "-" in every word, 38 of them change.
+  `tests/test_supp_hyphen.py` reads the two percents of FY2021 pages 15 and 18. Design sections 3.1,
+  16 (decision 15) and 16.3.

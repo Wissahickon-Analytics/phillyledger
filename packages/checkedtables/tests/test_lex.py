@@ -269,6 +269,13 @@ def decimal_digits(text: str) -> str:
     return "".join(character for character in text if character in digits)
 
 
+def after_a_hyphen(text: str, gap: float) -> tuple[Word, ...]:
+    number = placed(1, text, 12.0, 12.0)
+    hyphen = replace(number, ref=WordRef(SHA, 1, 0), text="\u2010")
+    x1 = number.box.x0 - gap
+    return replace(hyphen, box=replace(number.box, x0=x1 - 4.0, x1=x1)), number
+
+
 def prints_a_sign(text: str) -> bool:
     places = [index for index, character in enumerate(text) if character in digits]
     lead, tail = text[: places[0]], text[places[-1] + 1 :]
@@ -400,6 +407,40 @@ def test_a_lexed_value_is_a_value_word(
     cell = lex_cell(line.words[1:], PERCENT, page.source.kind)
     if isinstance(cell, Amount | Dash | NotApplicable):
         assert has_values(line), (cell_text, spacing)
+
+
+def test_a_hyphen_alone_is_a_dash_in_every_number_column() -> None:
+    # SUPOP-Q32: FY2013 to FY2019 and FY2021 print U+2010 for a dash.
+    for column in (MONEY, CENTS, COUNT_COLUMN, PERCENT):
+        for text in ("\u2010", "$ \u2010"):
+            assert described(lexed(text, column)) == "Dash", (column.name, text)
+    assert lexed("\u2010", LABEL) == Text("\u2010", (WordRef(SHA, 1, 0),))
+
+
+def test_a_hyphen_that_touches_a_number_is_its_minus() -> None:
+    # SUPOP-Q77: the percents of FY2021 pages 15 and 18, and a prior actual of FY2018 page 22.
+    for text, column, value in (
+        ("2.75", PERCENT, "-2.75"),
+        ("435.43%", PERCENT, "-435.43"),
+        ("49.88", CENTS, "-49.88"),
+        ("26,600.00", CENTS, "-26600.00"),
+    ):
+        two = after_a_hyphen(text, 0.0)
+        refs = tuple(word.ref for word in two)
+        assert lex_cell(two, column, SourceKind.TEXT_LAYER) == Amount(
+            Decimal(value), f"\u2010 {text}", refs, SourceKind.TEXT_LAYER
+        )
+
+
+def test_a_hyphen_is_no_minus_apart_from_a_number_or_before_a_sign() -> None:
+    for two in (
+        after_a_hyphen("2.75", 3.0),
+        after_a_hyphen("(2.75)", 0.0),
+        after_a_hyphen("-2.75", 0.0),
+        after_a_hyphen("$2.75", 0.0),
+    ):
+        cell = lex_cell(two, PERCENT, SourceKind.TEXT_LAYER)
+        assert isinstance(cell, Unreadable), two
 
 
 def test_transliteration_refuses_a_digit_swap() -> None:

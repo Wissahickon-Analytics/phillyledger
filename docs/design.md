@@ -2349,13 +2349,11 @@ def group_lines(page: Page) -> tuple[Line, ...]: ...
     # shared under a tenth, the next 0.13.
 def page_lines(page: Page) -> PageLines: ...             # group_lines, and the page's rules
 def has_values(line: Line) -> bool: ...                  # a value word, as lanes_from_values defines it
-    # Decision 15 (section 16) adds value words at the step decision 18 names: na in lower
-    # case, U+2010 alone or as a minus sign.
     # The last word that is not a mark word decides. A mark word holds only *, †, ‡, §, #,
     # a backtick and superscript digits. A value word is N/A, NA, n/a (step 10, S10-D), a
-    # spreadsheet error (#DIV/0!, #VALUE! or #REF!, step 9, S9-C), a dash placeholder (-, --, an
-    # en dash, an em dash), or a digit with nothing else but , . $ % ( ), minus glyphs and
-    # trailing marks. "Class 100 Total" has no values; "2.8" then a backtick word has.
+    # spreadsheet error (#DIV/0!, #VALUE! or #REF!, step 9, S9-C), a dash placeholder (-, --,
+    # U+2010 (step 12, S12-D), an en dash, an em dash), or a digit with nothing else but
+    # , . $ % ( ), minus glyphs and trailing marks. "Class 100 Total" has no values; "2.8" then a backtick word has.
 def lines_text(lines: Sequence[Line]) -> str: ...
     # each line's text, joined with a newline
 
@@ -2383,8 +2381,6 @@ def choose_era(eras: Sequence[Era], header_text: str, on: date) -> Era | Finding
     # the eras' names: era_not_found for no candidate, several_eras for two or more, and
     # era_out_of_range for a date outside.
 def lanes_from_values(body: Sequence[Line]) -> tuple[Lane, ...]: ...
-    # Decision 15 (section 16) adds value words at the step decision 18 names, as at
-    # has_values. As built:
     # cluster right edges of the cells of value words. A value word is a numeric word with no
     # non-numeric word to its right on its line but mark words, so "Class 100 Total" never
     # seeds a lane. A "$" with a value word right of it ends no such row either (step 10,
@@ -2393,7 +2389,9 @@ def lanes_from_values(body: Sequence[Line]) -> tuple[Lane, ...]: ...
     # value word opens a new run when the open run holds one, unless it is a raised digit
     # after the word before it, which lex_cell reads as a mark. A "$" always opens a new run,
     # and the value word after it joins that run however far it stands. So two amounts that stand
-    # close are two cells, and "$ 2.8 1" with a raised mark is one (VAL-Q28). A mark
+    # close are two cells, and "$ 2.8 1" with a raised mark is one (VAL-Q28). A U+2010 that
+    # touches the number right of it opens that number's run, is no value word of its own, and is
+    # cut into the number's cell (step 12, S12-D, SUPOP-Q77). A mark
     # beside a label is in the label's run and seeds no lane (QPOS-Q11). The "(1)" after
     # "Human Services" in Table P-1 stands at most 2.06 points off, and a label ends at least
     # 38.94 points before its first number, against a median height of 7.44 on all 40 grid
@@ -2531,8 +2529,8 @@ def lex_cell(words: Sequence[Word], col: ColumnSpec, source: SourceKind) -> Cell
     # not decode, -> Unreadable font_code in every column (VAL-Q05); YEAR, CODE and TEXT
     # columns -> Text; one word "N/A", "NA", "n/a", "#DIV/0!", "#VALUE!" or "#REF!" ->
     # NotApplicable, its text kept (decision 15; step 9, S9-C; step 10, S10-D); one word "-", "--", en or em
-    # dash, alone or after one "$" word ("$ -", RTT-Q39) -> Dash(col.dash), so one word that
-    # holds a space, such as "$ -", is neither. On an OCR page one word of col.ocr_dashes, alone
+    # dash, or U+2010 (step 12, S12-D), alone or after one "$" word ("$ -", RTT-Q39) ->
+    # Dash(col.dash), so one word that holds a space, such as "$ -", is neither. On an OCR page one word of col.ocr_dashes, alone
     # in the cell, is a Dash too, with the text OCR read (step 11, S11-C, decision 71).
     # Marks then leave the end of the cell into Amount.marks: *, †, ‡, §, #, a backtick,
     # Unicode superscript digits, and a last word of one digit, alone or with those glyphs after
@@ -2542,7 +2540,10 @@ def lex_cell(words: Sequence[Word], col: ColumnSpec, source: SourceKind) -> Cell
     # "2.8 1*" is Unreadable two_tokens. A "$" word that opens the cell leaves its tokens for
     # the join and comes back in front of the number they give, so "$ $1,234" prints two "$".
     # One token reads through one private reader, which apply_reading also calls. Paired
-    # parentheses or one leading minus glyph (-, U+2212, en dash, em dash) is negative, a "$"
+    # parentheses or one leading minus glyph (-, U+2212, en dash, em dash) is negative, and so is
+    # a number that the word U+2010 before it touches, at a gap under 0.5 of a point (step 12,
+    # S12-D, SUPOP-Q77: 0.05 at most in its eleven cells of the 23 supplemental reports, where a
+    # dash stands 19.74 at least before the number of the next cell). A "$"
     # stands at most once before the digits on either side of that sign, and the digits are
     # [0-9]{1,3}(,[0-9]{3})* or [0-9]+, then an optional .[0-9]+, ASCII only, with a leading
     # zero only as the whole integer part. The Decimal is built from the text, so no decimal
@@ -8315,7 +8316,7 @@ and what he was shown. His answer asks for a write-up of both rules. Sections 16
 | 12 | Which 55 inputs does the probe clause of step 2 mean? | The 55 of VAL section 3.2.1. The original inputs are in no file. The owner decided on November 23, 2026, with the words "[u]se your list, but make row 4 unreadable." |
 | 13 | What may a reviewed reading change? | Tighten the rule, and fix its exact form before step 5, after a run on the old repository's reviewed readings. Every word of the cell must look like a number, or the cell takes only a null reading. A reading may add a decimal point or a sign that extraction lost, and may not move or drop one the cell prints. The pinned confusable list stays as it is. Section 16.2 holds the exact form the run proposes, and section 16.3 sets it beside this row. `transliteration_ok` keeps its signature. Built at step 5, with `load_records`. |
 | 14 | A raised footnote mark that falls outside its row | `group_lines` lets a small word join a line when its bottom edge falls inside that line's vertical span, with the 0.7 ratio of the lexer's raised-digit rule. Built at step 5 and proven on a word fixture of the page that holds "Human Services (1)", where the raised `(1)` opens a line of its own today. That is page 2 of the held FY2026 Q4 positions excerpt. The old repository's splitter audit puts positions on pages 32 to 34 of the publisher's 92-page report, which makes it page 33 of the publisher's file. Section 16.3 holds two details the run proposes. |
-| 15 | Which printed forms are a value with no number? | `N/A` and `NA` in any case are not applicable (`n/a` on page 19 of the FY2009 Budget in Brief). A cell that holds only U+2010 is a dash (page 17 of the FY2021 supplemental report). `#DIV/0!` is a value word and lexes as `NotApplicable` with its text kept (page 1 of the July 2020 School report). VAL section 3.2.1 pins `N/A` in upper case at row 28 and holds no row with `n/a`, U+2010 or `#DIV/0!`, so no acceptance row changes. Built at step 5. The recommendation said U+2010 is not a minus sign until a page prints it as one. A page does, and section 16.3 holds the change the run proposes. |
+| 15 | Which printed forms are a value with no number? | `N/A` and `NA` in any case are not applicable (`n/a` on page 19 of the FY2009 Budget in Brief). A cell that holds only U+2010 is a dash (page 17 of the FY2021 supplemental report). `#DIV/0!` is a value word and lexes as `NotApplicable` with its text kept (page 1 of the July 2020 School report). VAL section 3.2.1 pins `N/A` in upper case at row 28 and holds no row with `n/a`, U+2010 or `#DIV/0!`, so no acceptance row changes. Built at step 5. The recommendation said U+2010 is not a minus sign until a page prints it as one. A page does, and step 12 reads it so (S12-D): a U+2010 that touches a number, in the cell of a column that reads a number, is its minus. Eleven value cells of the supplemental reports print one (SUPOP-Q77). That is a call of the run, which the owner may overturn (section 16.3). |
 | 16 | When may a leading digit join a grouped number? | Only when the two words have the same size and the gap between them is under a limit. Step 5 sizes the limit on word fixtures. It must keep every row of VAL section 3.2.1 as documented, and it must leave `6` and `30,223` as two cells, which page 1 of the held FY2006 obligation-history excerpt prints 51.55 points apart. |
 | 17 | Is a bare digit at the end of a label a footnote mark? | Off by default. It is a mark only when it is small and raised, or when the table's row schema says its pages use digit footnotes ("Sheriff 2", ENT-Q07). Otherwise it stays in the label, so the project label that ends in "PHASE 2" on page 107 of the FY2023 supplemental report keeps its 2. The recommendation asked for this to be settled before step 12. Section 16.3 proposes building it at step 5, with the row schemas. |
 | 18 | Which of decisions 13 to 17 does step 5 build? | "Only 14 now (Recommended)". Its text: "Step 5 builds decision 14 and proves it on the 16 editions that print a raised mark. Decisions 13, 15, 16 and 17 each move to the first step whose pages print the case, and are sized there on word fixtures of real pages. Step 5 cannot hold those fixtures, because the reports that print the cases are not archived yet. I reword the four rows of section 16 and the pointers in section 3.1. Step 5 is six pull requests." He was shown that all 11,620 value words of Table P-1 in the 20 archived reports read as numbers and that no page prints the cases of the other four decisions. Two numbers he was shown were wrong: 12 editions print a raised mark, not 16, and the value words are 11,740 (`docs/plans/step-05.md`, facts 7 and 11). All of them read as numbers. Shown the corrected counts the same day, he answered "Answers stand". |
@@ -8411,8 +8412,7 @@ his to answer.
 private reader of `lex_cell`, and clauses 1 to 5 hold. `seen` is the cell's text less its mark
 words, which `apply_reading` removes today for an `Amount`. Its words are the pieces between
 single spaces. A digit glyph is an ASCII digit or a pinned confusable glyph, which reads as its
-digit. The minus glyphs are the four of section 3.1 and U+2010, as section 16.3 proposes for
-decision 15.
+digit. The minus glyphs are the four of section 3.1 and U+2010 (decision 15).
 
 1. Digits. The digits of `reading`, in order, equal the digit glyphs of `seen`. This is the rule
    of section 3.1, unchanged, with its refusal of a font code and of a decimal digit that is
@@ -8597,7 +8597,7 @@ confirmed that.
 |---|---|---|---|
 | 13 | Every word of the cell must look like a number. A reading may add a point or a sign that extraction lost, and may not move or drop one the cell prints. The confusable list stays. The recommendation also said that confusables would not be limited to OCR pages. | The five clauses and three tests of section 16.2. They add a limit of two number words with the point at their break, a comma or a colon between digits as a point unless the comma groups thousands, a `j` for a closing parenthesis, a first digit glyph that is an ASCII digit, a gap test on two words, and a confirmation of an `Amount`. One of them goes against the recommendation: clause 6 reads a confusable as a digit only on an OCR page, because `15030B` on a publisher's text layer would otherwise read as 150308. | Yes, on November 23, 2026: "I approve the detailed ruled". |
 | 14 | A small word joins a line when its bottom falls inside that line's vertical span, at the lexer's 0.7 ratio, proven on the FY2026 Q4 positions page as a word fixture. | The span holds the edge when the line's top is above it and the line's bottom is at or below it. Small is measured against that line's median word height. Where two lines hold the word, it joins the one whose bottom edge is nearer to its own, and on a tie it stays a line of its own. | Yes, on November 27, 2026: "Confirm as proposed (Recommended)" (decision 19). |
-| 15 | `N/A` and `NA` in any case. U+2010 as a dash placeholder only, and not a minus sign until a page shows it as one. `#DIV/0!` as a value word that lexes as `NotApplicable`. | U+2010 is also a minus glyph. The FY2021 supplemental report prints it before 2.75 on page 15 and before 435.43% on page 18. The owner was told this in chat and has not answered it. | Not yet. |
+| 15 | `N/A` and `NA` in any case. U+2010 as a dash placeholder only, and not a minus sign until a page shows it as one. `#DIV/0!` as a value word that lexes as `NotApplicable`. | U+2010 is also a minus glyph. The FY2021 supplemental report prints it before 2.75 on page 15 and before 435.43% on page 18, and nine more cells of FY2016 to FY2019 print it (SUPOP-Q77). The owner was told of the first two in chat and has not answered. Built at step 12 under the standing go, as call 5 of its plan. | Not yet. |
 | 16 | Keep the join, only at equal size and a small gap, with the limit sized on real fixtures at step 5. | Nothing. One question is open and is the owner's: whether the same test covers the lexer's second join shape (the list at the end of section 16.2). | The question is open. |
 | 17 | Off by default. A mark when small and raised, or where the row schema says the pages use digit footnotes. To be decided before step 12. | It was proposed for step 5, with the row schemas. Decision 18 moves it to the first step whose pages print the case. | Not yet. |
 

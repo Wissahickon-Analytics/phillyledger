@@ -16,6 +16,8 @@ _RAISED_SIZE = 0.7
 _GRAZE = 0.1
 _DIGITS = "0123456789"
 _DOLLAR = "$"
+_HYPHEN = "\u2010"
+_TOUCH = 0.5
 _MARKS = "*\u2020\u2021\xa7#`\u2070\xb9\xb2\xb3\u2074-\u2079"
 _VALUE_GLYPHS = r"\d,.$%()\-\u2212\u2013\u2014"
 _MARK_WORD = compile(f"[{_MARKS}]+")
@@ -23,7 +25,7 @@ _FOOTNOTE = compile(f"[0-9][{_MARKS}]*")
 _SPREADSHEET_ERRORS = ("#DIV/0!", "#VALUE!", "#REF!")
 _NOT_APPLICABLE = ("N/A", "NA", "n/a", *_SPREADSHEET_ERRORS)
 _VALUE_WORD = compile(
-    rf"{'|'.join(_NOT_APPLICABLE)}|-|--|\u2013|\u2014|"
+    rf"{'|'.join(_NOT_APPLICABLE)}|-|--|{_HYPHEN}|\u2013|\u2014|"
     rf"[{_VALUE_GLYPHS}]*\d[{_VALUE_GLYPHS}]*[{_MARKS}]*"
 )
 _GROUPED = compile(r"(?P<open>\()?(?:0|[1-9][0-9]{0,2}(?:,[0-9]{3})*)(?:\.[0-9]+)?%?(?(open)\))")
@@ -279,8 +281,8 @@ def has_values(line: Line) -> bool:
     The last word that is not a mark word decides. A mark word holds only ``*``, ``†``, ``‡``,
     ``§``, ``#``, a backtick and superscript digits. A value word is ``N/A``, ``NA``, ``n/a``, a
     spreadsheet error (``#DIV/0!``, ``#VALUE!`` or ``#REF!``, MCITY-Q59), a dash placeholder
-    (``-``, ``--``, an en dash or an em dash), or a digit with nothing else but ``,``, ``.``,
-    ``$``, ``%``, parentheses, minus glyphs and trailing marks.
+    (``-``, ``--``, U+2010, an en dash or an em dash), or a digit with nothing else but ``,``,
+    ``.``, ``$``, ``%``, parentheses, minus glyphs and trailing marks.
 
     Parameters
     ----------
@@ -298,18 +300,32 @@ def has_values(line: Line) -> bool:
 def _value_words(words: Sequence[Word]) -> tuple[Word, ...]:
     """Return the value words that end a line, left to right, without its mark and ``$`` words.
 
-    A value word joins only while each word right of it is a value word, a mark word or a ``$``
-    that opens an amount, as between the count and the amount of a sales tax row (F015). A ``$``
-    with no value word right of it opens none, and ends the walk.
+    A value word joins only while each word right of it is a value word, a mark word, the minus of
+    the number right of it, or a ``$`` that opens an amount, as between the count and the amount of
+    a sales tax row (F015). A ``$`` with no value word right of it opens none, and ends the walk.
     """
     found: list[Word] = []
     for word in reversed(words):
-        if _MARK_WORD.fullmatch(word.text) or (found and word.text == _DOLLAR):
+        opens = bool(found) and (word.text == _DOLLAR or _is_minus_of(word, found[-1]))
+        if _MARK_WORD.fullmatch(word.text) or opens:
             continue
         if not _VALUE_WORD.fullmatch(word.text):
             break
         found.append(word)
     return tuple(reversed(found))
+
+
+def _is_minus_of(word: Word, number: Word) -> bool:
+    """Return whether a word is the U+2010 that prints the minus of the number it touches.
+
+    Alone it is a dash. A text layer gives it as a word of its own before the digits, with no gap
+    (SUPOP-Q77).
+    """
+    return (
+        word.text == _HYPHEN
+        and number.text.startswith(tuple(_DIGITS))
+        and number.box.x0 - word.box.x1 < _TOUCH
+    )
 
 
 def _is_raised_digit(words: Sequence[Word]) -> bool:

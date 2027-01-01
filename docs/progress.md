@@ -1128,3 +1128,7 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   design section 12 counts: `supp_revenues.py` 342 lines (estimate 125), of which 112 are the
   grammar's rules and its closed lists, and `supp_common.py` 149 (180). `checks/coverage.py` of the
   kit is 135 (90, from 112), and the kit size report prints 3,789 lines against its budget of 3,800.
+- **The kit passes its budget by nine lines** (January 1, 2027, S12-D). U+2010 as a dash and as a
+  minus brings the kit size report to 3,809 lines, from 3,789, against its budget of 3,800. No test
+  holds the budget. `lines.py` is 154 lines now (estimate 120), `columns.py` 446 (330) and `lex.py`
+  297 (265).
