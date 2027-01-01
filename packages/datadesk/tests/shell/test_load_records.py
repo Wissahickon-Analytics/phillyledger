@@ -1083,6 +1083,12 @@ def test_load_records_refuses_a_list_of_statements_it_cannot_use(
     assert codes(load_records([(PATH, LISTED.replace(before, after))], EMPTY, TABLES)) == expected
 
 
+def test_load_records_refuses_a_second_list_of_one_table_of_one_file() -> None:
+    second = LISTED.replace('_statements"', '_more_statements"')
+    refused = [("records_two_expected_tables", f"{SHA}:qcmr_positions")]
+    assert codes(load_records([(PATH, LISTED + second)], EMPTY, TABLES)) == refused
+
+
 def test_a_list_of_statements_under_another_edition_is_misfiled() -> None:
     index = ArchiveIndex((version(SHA, SEPTEMBER),))
     refused = [("records_wrong_edition", "qcmr_2007_12_31_statements")]

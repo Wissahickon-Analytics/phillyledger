@@ -3433,7 +3433,8 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex,
     # [[dash_rule]]: a meaning that is no DashMeaning, a row that is no RowKey and a blank id are
     # records_bad_value, and an empty list of columns or of rows is records_wrong_type. S12-C reads
     # [[expected_tables]], whose absent is a TOML table from a statement to its reason, and refuses
-    # as records_bad_value what ExpectedTables refuses. Later kinds add their own refusals
+    # as records_bad_value what ExpectedTables refuses. S12-D adds records_two_expected_tables, with
+    # "<sha>:<table>", for two lists of one table of one file. Later kinds add their own refusals
 
 
 # datadesk/shell/loaders/acks.py: in the shell (section 4), and listed here beside its values

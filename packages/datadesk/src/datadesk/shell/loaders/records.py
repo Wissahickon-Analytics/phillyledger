@@ -508,7 +508,9 @@ def load_records(
         records_duplicate_id, with the id as subject, for two records of any kinds;
         records_two_word_sources, with the sha as subject, for two word sources of one file;
         records_two_table_pages, with ``"<sha>:<table>"``, for two `TablePages` of one file
-        and table, which `declared_run` cannot choose between (F074); records_two_cutoffs,
+        and table, which `declared_run` cannot choose between (F074); records_two_expected_tables,
+        with ``"<sha>:<table>"``, for two lists of the statements of one file and table, which
+        could contradict each other; records_two_cutoffs,
         with ``"<sha>:<table>"``, for two CUTOFF notes of one file and table, which
         `scope_for` cannot choose between (F076); records_two_glyph_names, with
         ``"<sha>:<font>"``, for two records of the names of one font of one file; and
@@ -594,11 +596,12 @@ def load_records(
 def _repeated(files: Sequence[RecordsFile]) -> list[Finding]:
     """Return a finding for each shared id, and each record that another of its kind repeats.
 
-    A word source repeats one of its file, a table pages record or a CUTOFF note one of its file
-    and table, and a glyph names record one of its file and font.
+    A word source repeats one of its file, a table pages record, a CUTOFF note or a list of
+    statements one of its file and table, and a glyph names record one of its file and font.
     """
     plans = [plan for file in files for plan in file.word_sources]
     pages = [record for file in files for record in file.table_pages]
+    listed = [record for file in files for record in file.expected_tables]
     cutoffs = [n for file in files for n in file.notes if n.kind is NoteKind.CUTOFF]
     fonts = Counter((n.doc_sha256, n.font) for file in files for n in file.glyph_names)
     ids = Counter(id for file in files for id, _ in _named(file))
@@ -627,6 +630,18 @@ def _repeated(files: Sequence[RecordsFile]) -> list[Finding]:
             )
             for (sha, table), count in Counter(
                 (record.doc_sha256, record.table) for record in pages
+            ).items()
+            if count > 1
+        ),
+        *(
+            Finding(
+                Severity.BLOCK,
+                "records_two_expected_tables",
+                f"{sha}:{table}",
+                f"{count} records list the statements of {table} in the file {sha}",
+            )
+            for (sha, table), count in Counter(
+                (record.doc_sha256, record.table) for record in listed
             ).items()
             if count > 1
         ),
