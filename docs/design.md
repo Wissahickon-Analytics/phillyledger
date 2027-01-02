@@ -1152,9 +1152,10 @@ class Ratio:
     rows: RowSel = AllRows()
     severity: Severity = Severity.BLOCK
     zero_bases: tuple[ColumnRef, ...] = ()   # the columns that check_all_missing reads beside
-                                             # the denominator: it warns where all are zero, or
-                                             # where the numerator is zero and all have a value
-                                             # (step 12, decisions 73 and 74)
+                                             # the denominator: where every row prints a dash for
+                                             # the result, it warns if all are zero, or if the
+                                             # numerator is zero and all have a value (step 12,
+                                             # decisions 73 and 74)
 
 
 @dataclass(frozen=True, slots=True)
@@ -5845,8 +5846,9 @@ What the module shows:
   fail on them.
 - **Ten printed increases of FY2010 miss a sum**, eight of the General Fund and two of Water. Twelve
   checks fail on them, and four acknowledgments cover the twelve, one for each cause. In the other
-  22 reports 162 checks fail, and 65 acknowledgments cover them (S12-D). FY2012 needs none, and its
-  page 76 warns, since nothing was collected there and every percent is a dash (SUPOP-Q94).
+  22 reports 336 checks fail. 162 of them block, and 65 acknowledgments cover those (S12-D). The
+  other 174 are printed percents, and they warn. FY2012 needs no acknowledgment, and its page 76
+  warns, since nothing was collected there and every percent is a dash (SUPOP-Q94).
 - **A name that the registry lacks blocks.** A department is a part of its rows' keys here, and a
   key made of a spelling would start a new series at the next one.
 - A Sub-Total printed as a dash under valued sources needs a `[[dash_rule]]` of no value, and is
@@ -6894,9 +6896,9 @@ that passed in every edition. The owner promotes one by changing its severity in
    of those columns have a value. FY2012 page 76 prints budgets of 136,000.00 and a dash for every
    actual and every percent (decision 74). A table whose rows need both cases blocks. A heading that
    prints nothing in the check's columns is passed over. A blank budget blocks, also in a row that
-   gives no result. No check names `zero_bases` by default, and `percent_collected` of
-   `supplemental_revenues` alone names any, the original and the final budget. The rule reads the
-   cells and computes nothing. A TOTAL or SUBTOTAL row with an Amount and no child other than
+   gives no result. No check names `zero_bases` by default, and `percent_collected` alone names any,
+   the original and the final budget. The three revenue tables of the supplemental report have it.
+   The rule reads the cells and computes nothing. A TOTAL or SUBTOTAL row with an Amount and no child other than
    itself gives BLOCK `total_without_parts` (change 2). The exception is a row that a declared
    `ColumnSum` in scope names as its total, or that a `CellsEqual` names among its left cells. This
    closes the silent loss of MSCH-Q14.
@@ -8023,7 +8025,9 @@ It starts from design C's file. Every renamed mechanism and every quirk whose ha
 was updated. Of the 437 inherent rows, 85 changed, 50 of them to a new mechanism, and three
 mechanism names changed module. `docs/evidence/coverage.tsv` started with the same counts, 437
 inherent rows and 87 unsure rows, and step 3 added one inherent quirk, QPOS-Q38. Mechanisms over
-the 438 inherent quirks of `docs/evidence/coverage.tsv`, with the number each carries:
+the 438 inherent quirks of `docs/evidence/coverage.tsv`, with the number each carries. The table
+leaves out the quirks that later steps added, so that file can give a mechanism more:
+`supp_common.statement_lines` has one here and seven there.
 
 | Mechanism | Quirks | By dossier |
 |---|---:|---|

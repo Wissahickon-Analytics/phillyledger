@@ -1135,8 +1135,9 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
 - **The revenue statements of all 23 reports are read and pass their gate** (January 1, 2027,
   S12-D). The other 22 reports give 284 statements, 10,677 rows with values and 63,601 printed
   cells. Seven of them pass their gate with no acknowledgment: FY2003, FY2004, FY2005, FY2007,
-  FY2008, FY2012 and FY2014. The other 15 have 162 failing checks, each on a printed total or
-  increase that does not add up or is not printed, and 65 acknowledgments cover them: FY2006 3,
+  FY2008, FY2012 and FY2014. The other 15 have 162 failing checks that block, each on a printed
+  total or increase that does not add up or is not printed, and 65 acknowledgments cover them. The
+  22 reports have 174 more that only warn, each on a printed percent. The acknowledgments: FY2006 3,
   FY2009 16, FY2011 9, FY2013 3, FY2015 3, FY2016 11, FY2017 9, FY2018 17, FY2019 13, FY2020 16,
   FY2021 33, FY2022 7, FY2023 4, FY2024 11 and FY2025 7. Page 76 of FY2012 prints a dash for every
   actual and every percent beside its budgets (SUPOP-Q94). That is a warning, by the owner's
