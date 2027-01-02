@@ -203,3 +203,9 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   FY2007, FY2008 and FY2014 need none. FY2012 waits for the owner's call about page 76 (SUPOP-Q94),
   and its case of `test_each_table_passes_alone_in_every_report` fails until then. No design section
   changes.
+- **One old difference has another amount** (January 1, 2027, S12-D). The 15 records of the old repo
+  for net revenue in FY2015 and FY2020 to FY2024 hold 19 differences, and an acknowledgment covers
+  each of the 19. Record 8 says 6,885,366.96 for the prior actuals of FY2024 page 53, where ours is
+  6,895,171.96. The sum of that record left out the 9,805.00 of the Mayor's Office on page 51.
+  `old_records.tsv` gains the column `note` for it. `test_each_old_difference_is_settled`. No design
+  section changes.
