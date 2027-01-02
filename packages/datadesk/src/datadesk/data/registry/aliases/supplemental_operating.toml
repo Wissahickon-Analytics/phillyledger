@@ -2,7 +2,106 @@
 # fund, the revenue by major source, and the appropriations of each fund and of its agencies by
 # major class.
 
-# Exhibit I-B of FY2011 to FY2014 cuts the name.
+[[alias]]
+entity = "phl_class_advances_miscellaneous_payments"
+label = "Advances & Other Misc Pm"
+tables = ["supplemental_fund_by_class"]
+
+[[alias]]
+entity = "phl_class_advances_miscellaneous_payments"
+label = "Advances & Other Misc Pmts"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_advances_miscellaneous_payments"
+label = "Advances and Other"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_advances_miscellaneous_payments"
+label = "Advances and Other Miscellaneous Payments"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_advances_miscellaneous_payments"
+label = "Advances, Subsidies, Miscellan"
+tables = ["supplemental_fund_by_class"]
+
+[[alias]]
+entity = "phl_class_advances_miscellaneous_payments"
+label = "Advances,Subsidies,Miscellaneous"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_advances_miscellaneous_payments"
+label = "Advs & Other Misc Pmts"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_contributions_indemnities_taxes"
+label = "Contrib,Indemnities & Refund"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_contributions_indemnities_taxes"
+label = "Contrib,Indemnities & Refunds"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_contributions_indemnities_taxes"
+label = "Contributions"
+tables = ["supplemental_fund_by_class"]
+
+[[alias]]
+entity = "phl_class_contributions_indemnities_taxes"
+label = "Contributions, Indemnities"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_contributions_indemnities_taxes"
+label = "Contributions, Indemnities & Taxes"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_debt_service_interest"
+label = "Interest"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_debt_service_principal"
+label = "Principal"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_materials_supplies"
+label = "300"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_materials_supplies"
+label = "Materials"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_payments_to_other_funds"
+label = "Payments to Other Fund"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_pension_contributions"
+label = "Pensions Contributions"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_personal_services"
+label = "100"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_short_term_interest"
+label = "ShortTermInterest"
+tables = ["supplemental_fund_by_class"]
+
 [[alias]]
 entity = "phl_fund_acute_care_hospital"
 label = "Acute Care Hospital Assessme"
@@ -58,4 +157,9 @@ tables = ["supplemental_summary_revenues"]
 [[alias]]
 entity = "phl_fund_parks_recreation_programs"
 label = "Parks & Recreation Program Facilities"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_fund_water"
+label = "Water Operating"
 tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]

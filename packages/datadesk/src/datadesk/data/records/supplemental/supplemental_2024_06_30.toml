@@ -37,3 +37,25 @@ id = "supplemental_2024_06_30_summary_activity"
 doc_sha256 = "500479016b4f379280aec00531794bedaea434eccd5b8c6b02a93dd70de1a07f"
 table = "supplemental_summary_activity"
 instances = ["I-B"]
+
+[[expected_tables]]
+id = "supplemental_2024_06_30_fund_by_class"
+doc_sha256 = "500479016b4f379280aec00531794bedaea434eccd5b8c6b02a93dd70de1a07f"
+table = "supplemental_fund_by_class"
+instances = [
+  "I-D-3 phl_fund_general",
+  "I-E-2 phl_fund_county_liquid_fuels",
+  "I-F-2 phl_fund_special_gasoline_tax",
+  "I-G-2 phl_fund_healthchoices_behavioral_health",
+  "I-H-2 phl_fund_hotel_tax",
+  "I-I-2 phl_fund_grants_revenue",
+  "I-J-2 phl_fund_community_development",
+  "I-K-2 phl_fund_car_rental_tax",
+  "I-L-2 phl_fund_housing_trust",
+  "I-M-2 phl_fund_acute_care_hospital",
+  "I-N-2 phl_fund_demolition",
+  "I-O-2 phl_fund_transportation",
+  "I-P-2 phl_fund_water",
+  "I-Q-2 phl_fund_aviation",
+  "I-R-2 phl_fund_residual",
+]
