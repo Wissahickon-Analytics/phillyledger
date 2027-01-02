@@ -171,9 +171,9 @@ from fixed header positions. No page or table classifier is needed, and no LLM s
 | Funds sum to group totals and "Total Operating Funds" | summary activity | 1 ack (FY20 Grants original excluded) |
 | Source rows sum to department Sub-Total, Sub-Totals to category total, categories to Total Net Revenues | revenues | 4 acks on additive columns (FY20 p23; FY20, FY23, FY24 p53 prior actual) |
 | Increase (Decrease) = Actual minus Prior Year Actual, per row | revenues | 20 of 21 revenue acks involve this column |
-| Percent Collected = Actual / Final Budget Estimate | revenues | not checked by the old code; not verified |
+| Percent Collected = Actual / Final Budget Estimate | revenues | not checked by the old code. 175 printed percents of the 23 reports are not it (SUPOP-Q100) |
 | Summary fund row equals that fund's statement total | summary vs detail | never checked; no cross-table rule names this family (`reconciliation.yml`, `resolved_assertions.yml`) |
-| Edition N prior actual equals edition N-1 actual | revenues | never checked. Holds in 3 cases readable from acks: FY21 to FY22 Other Governments 1,207,741,264.06; Grants LGNT FY20 to FY21 47,651,915.36 and FY21 to FY22 64,213,937.30 |
+| Edition N prior actual equals edition N-1 actual | revenues | never checked by the old code. `docs/evidence/step-12/restated.tsv` has each that differs in the 23 reports. It holds in 3 cases readable from acks: FY21 to FY22 Other Governments 1,207,741,264.06; Grants LGNT FY20 to FY21 47,651,915.36 and FY21 to FY22 64,213,937.30 |
 
 The Increase column is the weakest. Grants Revenue I-I-1 breaks it in FY20, FY21, FY22, FY23
 and FY24, on Sub-Totals, local non-tax totals and the Other Governments grand total.
@@ -359,9 +359,10 @@ original appropriation printed as 74,000,000 against 69,000,000 in the FY2021 bo
 | SUPOP-Q94 | FY2012 page 76, the Parks & Recreation Program Facilities Fund, prints one source, a budget of 136,000.00, and a dash for its actual and every percent. 0 over 136,000.00 is 0, so its dashes are not the dashes of a budget of zero (decision 73). | none | inherent |
 | SUPOP-Q95 | FY2020 page 23 prints two lines with no label under "Total Revenue from Other Funds". They repeat its two budgets and its actual. | none | inherent |
 | SUPOP-Q96 | Stray dashes stand in the revenue statements. One follows an amount of "Recreation" on FY2011 page 50 and FY2012 page 51, and of both totals of page 45 in FY2015 to FY2017. Page 50 of FY2017 to FY2019 prints a line of six with no label over the Sub-Total of Public Property, and FY2009 page 17 one over "Total Tax Revenue". | none | inherent |
-| SUPOP-Q97 | FY2021 page 78, the Aviation fund, prints the increases of the year before. Each of its 22 is the increase that FY2020 page 80 prints on the same line, and 20 of them differ from the actual less the prior. | none | inherent |
+| SUPOP-Q97 | FY2021 page 78, the Aviation fund, prints the increases and the percents of the year before. Each of its 22 increases and 22 percents is the one that FY2020 page 80 prints on the same line. 20 of the increases differ from the actual less the prior, and 19 of the percents from the actual over the final budget. | none | inherent |
 | SUPOP-Q98 | The prior column of the Grants Revenue fund in FY2024, pages 51 to 53, is headed "Fiscal 2023 Actual" and holds two years. Of its 94 amounts other than zero, 57 are those of the prior column of FY2023, which is headed 2022, and 56 of the 57 are revenue from other governments. 31 are the actuals of FY2023, and six are neither, its three totals among them. | none | inherent |
 | SUPOP-Q99 | A money or percent cell of a row with values can be blank: 471 cells of the 23 reports, most of them the increases of pages 20, 21, 49 and 50 from FY2016 on. | none | inherent |
+| SUPOP-Q100 | A printed percent can be other than its actual over its final budget: 175 of the 23 reports. 110 print 0.00 beside both, from FY2017 on. Nine totals print the sum of the percents over them (page 17 of FY2011 to FY2013, the Grants Revenue fund in FY2011 to FY2014, FY2018 page 62 and FY2020 page 67). The Special Gasoline Tax fund prints an amount, on FY2021 page 37 and page 39 of FY2023 and FY2024. 454 more print 0.00 with no final budget. | none | inherent |
 
 Not in this ledger: `exclude_reporting_period_from_subtotals` (capital summary only,
 yml:8-9; `tables/reconciliation_periods.py`). The capital dossier owns it.

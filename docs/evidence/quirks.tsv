@@ -668,9 +668,10 @@ SUPOP-Q93	inherent	Page 20 of FY2018 to FY2022 prints "Mayor's Office:" over the
 SUPOP-Q94	inherent	FY2012 page 76 prints a budget of 136,000.00 and a dash for every percent
 SUPOP-Q95	inherent	FY2020 page 23 prints the budgets and the actual of its total of other funds again, with no label
 SUPOP-Q96	inherent	A dash can follow an amount, or stand on a line with no label (FY2009 page 17, FY2011 page 50, FY2012 page 51, page 45 of FY2015 to FY2017, page 50 of FY2017 to FY2019)
-SUPOP-Q97	inherent	FY2021 page 78 prints the increases of FY2020
+SUPOP-Q97	inherent	FY2021 page 78 prints the increases and the percents of FY2020
 SUPOP-Q98	inherent	The prior column of FY2024's Grants Revenue fund, headed fiscal 2023, holds 57 amounts of fiscal 2022
 SUPOP-Q99	inherent	471 cells of rows with values are blank in the revenue statements
+SUPOP-Q100	inherent	175 printed percents of the revenue statements are not the actual over the final budget, 110 of them 0.00
 VAL-Q01	artifact	Word source per edition chosen by arithmetic rank, stored outside git
 VAL-Q02	inherent	QCMR cash FY07 Q4: Textract digits wrong and tie better; text layer right
 VAL-Q03	inherent	School 2016-04, 2016-11: overprinted text layer loses amounts, reads 77,500,000

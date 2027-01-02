@@ -195,8 +195,8 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   `test_every_cell_matches_the_old_release`. No design section changes.
 - **65 acknowledgments cover the 162 failures of 15 reports** (January 1, 2027, S12-D, a choice of
   the run). Each covers one cause, and its reason names the page, the sum and the difference. Two
-  blind reads gave every number that the failures read as our words do. Of the 65, 31 are a cell
-  that is blank, repeated or misplaced, 18 are a total that leaves out a line, and 16 are a sum that
+  blind reads gave every number that the failures read as our words do. Of the 65, 32 are a cell
+  that is blank, repeated or misplaced, 18 are a total that leaves out a line, and 15 are a sum that
   does not add. Causes that come back have a `root`: from FY2018 on, the total of other governments
   of the Grants Revenue fund leaves out Planning & Development, and the grand total counts it. An
   amount that no page explains is named so, as the 23,000.00 of FY2009 page 24. FY2003 to FY2005,
@@ -209,3 +209,12 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   6,895,171.96. The sum of that record left out the 9,805.00 of the Mayor's Office on page 51.
   `old_records.tsv` gains the column `note` for it. `test_each_old_difference_is_settled`. No design
   section changes.
+- **`percents.tsv` names each percent that is not its ratio** (January 1, 2027, S12-D). The percents
+  are checked at WARN (call 12 of the plan), so a gate passes over them. 175 printed percents are not
+  the actual over the final budget, and the file has a line for each. 110 print 0.00 beside an actual
+  and a budget. 34 are a ratio that ends in 5 after the last printed digit, which the page rounds away
+  from zero and the check counts as a miss, since a residual must stay under half a step. 19 are the
+  percents of fiscal 2020 on FY2021 page 78. Nine totals print the sum of the percents over them, and
+  three cells print an amount. The 454 that print 0.00 with no final budget are one line for each
+  report, with their count and a hash. None is a reading of ours, and each is published as printed
+  (SUPOP-Q100). `test_each_percent_that_is_not_its_ratio_is_listed`. No design section changes.
