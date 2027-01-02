@@ -1183,5 +1183,5 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
 - **The release of the operating tables is planned and not published** (January 2, 2027, S12-E). The
   dry run on top of `2027.01.01` adds 178,995 rows of 22 reports and changes nothing else. FY2012 is
   left out while it is blocked. `docs/evidence/step-12/release-operating.md` has the counts.
-  `release/encode.py` holds 313 lines now (estimate 130, from 293), for the value field of seven
+  `release/encode.py` holds 305 lines now (estimate 130, from 293), for the value field of seven
   places that this dataset declares (SUPOP-Q120).

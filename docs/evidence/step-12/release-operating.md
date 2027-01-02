@@ -1,9 +1,8 @@
 # What the release of the operating tables adds
 
 The dry run of `datadesk release 2027.01.02` on top of release `2027.01.01`, on January 2, 2027, at
-`ab70ca0f`. The diff's sha is
-`8e16e91c556fbc72dc4afd888d937e483231cf8a5a511560085ca80753af79d1`. Nothing was published. The
-commit after that head rewords two notes of the dataset and changes no row.
+`f535912f`. The diff's sha is
+`8e16e91c556fbc72dc4afd888d937e483231cf8a5a511560085ca80753af79d1`. Nothing was published.
 
 It adds one dataset, `supplemental_operating`: 178,995 rows of 22 reports and six tables. 926 of the
 rows have no value and no printed text, since the page prints the cell blank. The dataset's Parquet
