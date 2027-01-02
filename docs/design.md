@@ -5834,7 +5834,8 @@ What the module shows:
   "Mayor's Office:" over the sources of "Managing Director Sub-Total", and the sum and the reports of
   FY2017 and FY2023 give them to the Managing Director (SUPOP-Q93), WARN `misprinted_heading`. The
   heading gives way only when the Sub-Total's name is a department of the registry and shares no word
-  with it.
+  with it. A Sub-Total with no line over it since the last total or banner blocks,
+  `sub_total_without_sources`.
 - **A statement with no grand total blocks.** FY2019 page 62 prints none (SUPOP-Q83).
 - **A total with no label is told by the row after it** (SUPOP-Q55). Over another department it is
   its department's, and over another category or the grand total it is its category's.

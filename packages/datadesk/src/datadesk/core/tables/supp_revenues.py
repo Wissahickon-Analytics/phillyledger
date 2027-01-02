@@ -248,7 +248,8 @@ def _headed(
     tuple[tuple[RawRow, ...], tuple[Finding, ...]]
         The lines, each such heading made of the words of its Sub-Total, and a WARN for each:
         ``unprinted_heading`` for one put over the first source, and ``misprinted_heading`` for one
-        put in place of another department's.
+        put in place of another department's. A Sub-Total with no line over it since the last total
+        or banner is a BLOCK ``sub_total_without_sources``, for the reader lost its sources.
     """
     lines: list[RawRow] = []
     findings: list[Finding] = []
@@ -258,7 +259,10 @@ def _headed(
         text = _text(raw)
         total = SUB_TOTAL.fullmatch(text) is not None
         name = tuple(takewhile(lambda word: word.text[:3] != "Sub", raw.label_words))
-        if total and name:
+        if total and first == len(lines):
+            message = f"{text!r} has no source over it"
+            findings.append(statement.finding("sub_total_without_sources", message, raw.page))
+        elif total and name:
             over = lines[first if heading is None else heading]
             named = RawRow(over.page, (), name, over.cells, (), raw.bold, over.x0)
             if heading is None:

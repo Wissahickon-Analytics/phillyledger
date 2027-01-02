@@ -9,9 +9,10 @@ from tests.test_bib_fund_summary import text, word_changed
 from tests.test_supp_names import released
 from tests.test_supp_revenues import GRAND, category_total, child_keys, codes_of
 
+from checkedtables.lines import page_lines
 from checkedtables.table import Row, RowKey, RowKind, Severity, Table
 from checkedtables.words import Document, Page
-from datadesk.core.context import Parsed, ParsedDocument
+from datadesk.core.context import Failed, Parsed, ParsedDocument
 from datadesk.core.parse_plan import ParseJob, parse_context, run_parse_job
 from datadesk.core.records import RepoRecords
 
@@ -273,6 +274,19 @@ def test_a_department_with_no_heading_is_named_by_its_sub_total() -> None:
     total = row(of, **health, line="subtotal")
     assert len(of.children(total.key)) == 14
     assert of.rows[1].key == RowKey.of(**health)
+
+
+def test_a_sub_total_with_no_source_over_it_blocks() -> None:
+    printed = page(21, 2018)
+    sources = {word.ref for line in page_lines(printed).lines[9:25] for word in line.words}
+    kept = tuple(word for word in printed.words if word.ref not in sources)
+    document = parsed(replace(printed, words=kept))
+    assert isinstance(document.result, Parsed | Failed)
+    assert [
+        (each.severity, each.message)
+        for each in document.result.findings
+        if each.code == "sub_total_without_sources"
+    ] == [(Severity.BLOCK, "'Public Health Sub \u2010 Total' has no source over it")]
 
 
 def test_a_statement_with_no_grand_total_blocks_unless_its_record_says_so() -> None:
