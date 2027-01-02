@@ -58,7 +58,7 @@ CATEGORY = rf"(?:{'|'.join(printed for printed, _ in CATEGORIES)})"
 # SUPOP-Q52: the upper line of a label that wraps stands at least 3.8 points right of the heading
 # over it in FY2010, and a heading with no colon stands within 0.01 of the heading above.
 _INDENT = 1.0
-# A dash ends 5 to 8 points left of the amounts of its column, and two columns stand 40 apart.
+# SUPOP-Q81: a dash ends 5 to 8 points left of its column's amounts, and two columns stand 40 apart.
 _SLIVER = 10.0
 
 

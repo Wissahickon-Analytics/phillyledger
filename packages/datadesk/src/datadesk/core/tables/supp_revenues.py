@@ -91,7 +91,6 @@ _HEADING, _ITEM, _SUBTOTAL, _TOTAL = (
 )
 _ABSENT, _PRESENT = Values.ABSENT, Values.PRESENT
 _BANNER = rf"{CATEGORY}:?$"
-# What is no source: a total, whether it names what it adds up or not.
 _NO_TOTAL = rf"(?!Total\b|{SUB_TOTAL.pattern.removeprefix('(?i)')})"
 # SUPOP-Q87: the sources that stand under a category and no department. The transfers are the Water
 # Residual fund's, as on FY2021 page 83. FY2011 page 52 prints "Federal" and its 31,509.74 after a

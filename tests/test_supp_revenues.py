@@ -175,8 +175,7 @@ LABELED = (
 )
 
 
-# FY2004 page 38 prints another statement under this one, FY2017 page 17 prints five labels one line
-# over their values, and FY2021 page 18 prints U+2010 for a minus and for a dash.
+# SUPOP-Q03: FY2004 page 38. SUPOP-Q18: FY2017 page 17. SUPOP-Q77: FY2021 page 18.
 @pytest.mark.parametrize(
     ("year", "numbers"),
     [(2010, (16,)), (2010, (22, 23)), (2010, (77,)), (2004, (38,)), (2017, (17,)), (2021, (18,))],
