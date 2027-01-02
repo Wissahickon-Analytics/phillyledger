@@ -294,6 +294,7 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
         ("supplemental_operating", "supplemental_2009_06_30"),
         ("supplemental_operating", "supplemental_2010_06_30"),
         ("supplemental_operating", "supplemental_2011_06_30"),
+        ("supplemental_operating", "supplemental_2012_06_30"),
         ("supplemental_operating", "supplemental_2013_06_30"),
         ("supplemental_operating", "supplemental_2015_06_30"),
         ("supplemental_operating", "supplemental_2016_06_30"),
