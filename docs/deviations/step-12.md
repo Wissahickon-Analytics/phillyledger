@@ -281,19 +281,28 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   - FY2021 page 56 prints a class with no name. Its key is `line=unlabeled`, though page 52 gives
     the class 800 that amount more than the agencies' named classes add to.
   - The one agency of the HealthChoices and Water Residual funds is named in the reports that print
-    no name, and the Director of Finance is named over his office in the Grants Revenue fund.
+    no name, and the Director of Finance is named over his office in the Grants Revenue fund and in
+    the Wage Tax Reduction fund.
   - "Total General Fund" of FY2020 page 11 has the key of the General Fund, and the two lines under it
     have `fund_group=general_fund`.
   - The appropriations of FY2018 page 43 are published as printed, 76,469,380.68, with no note, since
     no check fails on them (SUPOP-Q79).
   - Health of FY2003 and FY2009 is the Department of Public Health, Streets is the group that the net
     revenue uses, and each older name of an office is the office of today. `names.tsv` lists every one.
-- **56 checks of the five tables fail, and none is acknowledged yet** (January 1, 2027, S12-E). Each is
-  a sum or a difference that the page does not give, in 11 of the 23 reports: FY2009 8, FY2010 1,
-  FY2011 9, FY2012 3, FY2016 6, FY2017 6, FY2018 2, FY2020 6, FY2021 2, FY2022 3 and FY2023 10.
-  `test_each_table_passes_alone_in_every_report` fails for the 11 until part 2 of S12-E acknowledges
-  them. One stop takes no acknowledgment. `check_all_missing` blocks the Parks & Recreation fund of
-  FY2012 on pages 77 and 78, where nothing was spent (SUPOP-Q94). No design section changes.
+- **18 acknowledgments cover the 56 failures of the five tables** (January 2, 2027, S12-E, choices of
+  the run). Each failure is a sum or a difference that the page does not give, in 11 of the 23
+  reports: FY2009 8, FY2010 1, FY2011 9, FY2012 3, FY2016 6, FY2017 6, FY2018 2, FY2020 6, FY2021 2,
+  FY2022 3 and FY2023 10. Each acknowledgment covers one cause and its reason names the page and the
+  difference. Nine are a cell that is blank, repeated or of another line, six are a total that leaves
+  out a line, and three are a sum that does not add. Two blind reads gave each of the 583 cells that
+  the failures read as our words do. Three causes come back in a second report and have a `root`. The
+  amounts beside "Board of Building Standards" on page 28 of FY2010 and FY2011 are those of class 500
+  of the First Judicial District, and the checks count them as its own class. SUPOP-Q119 is
+  new, for the causes that no quirk had. Section 5.2.
+- **FY2012 stays blocked** (January 2, 2027, S12-E). `check_all_missing` stops `percent_obligated` of
+  the Parks & Recreation programs fund on pages 77 and 78, where nothing was spent and every percent
+  is a dash (SUPOP-Q94). The check names no `zero_bases`, and no acknowledgment takes the finding. The
+  owner has the question. `test_each_table_passes_alone_in_every_report` fails for that report alone.
 - **Cell counts of the plan change** (January 1, 2027, S12-E). The throwaway parse of fact 3 joined
   no split number, and 32 of its 55 counts for these tables hold. The largest changes are the
   agencies of FY2021, 4,211 and not 4,122, and of FY2025, 4,265 and not 4,205. The agencies of
@@ -325,3 +334,47 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   agency alone for that year was weighed: what stands under the name is the class 900 that the
   provision holds in the other reports, but the page does not say so.
   `test_the_finance_office_of_the_grants_fund_is_a_unit_where_it_stands_alone`. Section 5.2.
+- **`old_release.tsv` covers the other five tables** (January 2, 2027, S12-E). Release `2026.08.02`
+  holds them for the same ten reports, 50,840 cells in all. No amount of the two releases differs.
+  Each difference is a dash, a unit, a fund, or a cell or a row that one of the two lacks. Five causes
+  hold all but 226 of the 14,851 cells: a dash that we publish as zero, a percent with no unit, a
+  blank that we publish as null, and the first amount or the row of a total with no label, which the
+  old release leaves out. The comparison of S12-D read a blank that we publish as a cell that is not
+  there. `test_a_published_blank_is_not_a_cell_that_is_not_there` holds the two apart now.
+  `test_every_cell_matches_the_old_release`. No design section changes.
+- **`key_changes.tsv` says where a class or an agency starts or ends** (January 2, 2027, S12-E). The
+  three activity tables print no prior year, so one report is compared with the next by its keys. The
+  file has 332 lines for the 22 pairs of reports. 267 are keys that one report prints and its
+  neighbor does not. 65 are a key that moves, merges or splits, and each names the key that the
+  other report has. `test_the_keys_that_change_are_the_ones_listed`, and
+  `test_no_key_repeats_but_the_ones_listed` lists each row with an occurrence number. No design
+  section changes.
+- **`restated.tsv` covers the other two tables with a prior year** (January 2, 2027, S12-E). The
+  revenues by source gain six lines and the summary of net revenues 31. Each amount that changes is
+  named by the statement of the fund that changed, or by what the summary of the year before leaves
+  out. `test_last_years_column_is_the_report_before`. No design section changes.
+- **Twelve more differences of the old repo are settled** (January 2, 2027, S12-E). Seven of its
+  records of the operating tables are not of the net revenue. Five of the twelve differences are
+  acknowledged, and five are of the statements of encumbrances, which are not published. Record 3 has
+  the last two, on FY2021 page 76. The FAMIS column adds up in our run. The other took the original
+  appropriation plus the adjustments for the final one, and 17 of the 56 rows do not add up so (fact
+  13 of the plan). `old_records.tsv` has 37 lines for the 28 records of these tables.
+  `test_an_old_difference_is_settled_as_the_run_shows_it`. No design section changes.
+- **The dataset has eight notes** (January 2, 2027, S12-E, a choice of the run). They say what a dash, a
+  blank and a prior actual mean, what the reports print that is not published, and which printed
+  numbers do not agree. Their counts are those of the evidence files, and `test_supp_notes.py` holds
+  the two together. The FAMIS and adjustments columns of FY2021 are left out, since no page says what
+  they hold (SUPOP-Q15). No design section changes.
+- **Each total that a page prints is held to a row** (January 2, 2027, S12-E). The test of S12-D took
+  a statement's categories from the rows that the parser kept, so a category total that the parser
+  lost could pass. `test_each_total_that_a_page_prints_is_a_row_but_where_listed` reads the lines of
+  the pages instead. 5,686 of them read as a total. The list has the 33 that are no total of a table, by
+  cause. No design section changes.
+- **Six misspelled names hold in the reports that print them alone** (January 2, 2027, S12-E). Four
+  are of the net revenue, one is "Communtiy Development" over the agencies of FY2019 to FY2025
+  (SUPOP-Q34), and one is "Office of Emergency Support and Services" of FY2006 page 46. A seventh
+  report that prints one will block. `test_a_misspelled_name_holds_in_the_reports_that_print_it_alone`.
+  No design section changes.
+- **A Sub-Total with no source over it blocks** (January 2, 2027, S12-E). `_headed` raised an
+  `IndexError` for it. It now gives `sub_total_without_sources`. No page of the 23 reports has one.
+  `test_a_sub_total_with_no_source_over_it_blocks`. Section 5.2.

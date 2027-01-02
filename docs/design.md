@@ -5895,6 +5895,10 @@ def activity_checks(table: str, era: str) -> CheckSet: ...
   of the second block is a 700 class, its rows take `class_group=700 debt service` and neither block
   has a number. That is "Director of Finance" of the Aviation fund in FY2015 to FY2017.
 - **A class that prints no label has the key `line=unlabeled`** (FY2021 page 56, SUPOP-Q105).
+- **56 checks of the five tables block**, in 11 reports, and 18 acknowledgments cover them, one for each
+  cause in a report (SUPOP-Q27 to Q29, Q109, Q113 and Q119). FY2012 stays blocked. Every percent of
+  its pages 77 and 78 is a dash where nothing was spent, and `percent_obligated` names no `zero_bases`
+  (SUPOP-Q94).
 - **Three lines that print no amounts of their own are left out, with a WARN**: a dash beside a
   heading, a dash beside an amount, and a line of dashes with no label (SUPOP-Q107). A dash after an
   amount is the next column's where that column prints nothing else.

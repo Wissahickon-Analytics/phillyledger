@@ -34,7 +34,7 @@ the report to the archive bucket, its private release and its merge once it pass
 | 6 | Step 9, monthly City and School collections | `docs/plans/step-09.md` | landed, release `2026.12.31`, pull requests 145, 146, 147 and 148 |
 | 7 | Step 10, the five tax families | `docs/plans/step-10.md` | landed, release `2026.12.31.2`, pull requests 150, 151, 152 and 153 |
 | 8 | Step 11 | `docs/plans/step-11.md` | landed, release `2027.01.01`, pull requests 155, 156 and 157 |
-| 9 | Step 12 | `docs/plans/step-12.md` | in its build |
+| 9 | Step 12, in two pieces: 9a, the six operating tables, and 9b, the three capital tables | `docs/plans/step-12.md` | 9a is built and waits for its review and its release. 9b starts from `main` after it |
 
 Pull request 121, the untested readings of decision 51, is not in the queue. It was built before
 the standing go, and it landed on December 22, 2026 with release `2026.12.24`, each on his word.
