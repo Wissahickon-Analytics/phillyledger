@@ -513,7 +513,7 @@ def test_every_caption_names_its_period() -> None:
         def dated(caption: str, year: int = year) -> str:
             return caption.replace(str(year), "{0}").replace(str(year - 1), "{1}")
 
-        for cell in released(edition):
+        for cell in (each for each in released(edition) if each.table == REVENUES):
             assert cell.value_year == year - (cell.column == "prior_actual"), cell
             assert (cell.period_end, cell.edition_id) == (
                 of.period.end.replace(year=cell.value_year),
@@ -522,7 +522,7 @@ def test_every_caption_names_its_period() -> None:
             if (caption := dated(cell.caption_printed)) != usual[cell.column]:
                 fund = cell.table_instance.removeprefix("fund=phl_fund_")
                 others[cell.column, caption].add((fund, year))
-        for document in edition.parsed:
+        for document in (each for each in edition.parsed if each.table == REVENUES):
             assert isinstance(document.result, Parsed)
             for statement, cut in zip(document.tables, document.result.cuts, strict=True):
                 published = {each.name: dated(each.caption) for each in statement.columns}

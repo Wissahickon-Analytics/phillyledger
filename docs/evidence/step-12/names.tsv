@@ -1,93 +1,187 @@
 name	entity	over	reports	first
-Atwater Kent Museum	phl_dept_atwater_kent_museum	rows	2003-2007	2003 p41
+900 Advances	phl_class_advances_miscellaneous_payments	rows	2009	2009 p26
+900 Advances & Other Misc Pm	phl_class_advances_miscellaneous_payments	rows	2014-2015	2014 p88
+900 Advances & Other Misc Pmts	phl_class_advances_miscellaneous_payments	rows	2007-2010 2014-2019	2007 p28
+900 Advances & other Misc. Pmts	phl_class_advances_miscellaneous_payments	rows	2014-2025	2014 p80
+900 Advances and Other	phl_class_advances_miscellaneous_payments	rows	2010 2013 2016-2017	2010 p59
+900 Advances and Other Miscellaneous Payments	phl_class_advances_miscellaneous_payments	rows	2003-2025	2003 p22
+900 Advances, Subsidies, Miscellan	phl_class_advances_miscellaneous_payments	rows	2014-2015 2017-2018	2014 p79
+900 Advances, Subsidies, Miscellaneous	phl_class_advances_miscellaneous_payments	rows	2016 2019	2016 p77
+900 Advances,Subsidies,Miscellaneous	phl_class_advances_miscellaneous_payments	rows	2019-2021	2019 p53
+900 Advs & Other Misc Pmts	phl_class_advances_miscellaneous_payments	rows	2012-2025	2012 p27
+900 Advs & Other Misc. Pmts	phl_class_advances_miscellaneous_payments	rows	2012-2025	2012 p26
+500 CONTRIBUTIONS,INDEMNITIES,REFDS,TAXES	phl_class_contributions_indemnities_taxes	rows	2018-2025	2018 p54
+500 Contrib,Indemnities & Refund	phl_class_contributions_indemnities_taxes	rows	2007 2010-2014	2007 p23
+500 Contrib,Indemnities & Refunds	phl_class_contributions_indemnities_taxes	rows	2007-2025	2007 p22
+500 Contrib., Indemnities & Refunds	phl_class_contributions_indemnities_taxes	rows	2007-2010 2012 2024-2025	2007 p41
+500 Contributions	phl_class_contributions_indemnities_taxes	rows	2012-2025	2012 p55
+500 Contributions Indemnities & Taxes	phl_class_contributions_indemnities_taxes	rows	2003-2006	2003 p27
+500 Contributions, Indemnities & Taxes	phl_class_contributions_indemnities_taxes	rows	2003-2025	2003 p22
+500 Contributions,Indemnities, REFDS,Taxes	phl_class_contributions_indemnities_taxes	rows	2024-2025	2024 p58
+700 Debt Service	phl_class_debt_service	rows	2005-2025	2005 p21
+700 Debt Service - Interest	phl_class_debt_service_interest	rows	2003-2025	2003 p28
+Interest	phl_class_debt_service_interest	rows	2003-2004	2003 p22
+700 Debt Service - Principal	phl_class_debt_service_principal	rows	2003-2025	2003 p28
+Principal	phl_class_debt_service_principal	rows	2003-2004	2003 p22
+400 Equipment	phl_class_equipment	rows	2003-2025	2003 p22
+300	phl_class_materials_supplies	rows	2020	2020 p44
+300 Materials	phl_class_materials_supplies	rows	2021-2025	2021 p42
+300 Materials & Supplies	phl_class_materials_supplies	rows	2003-2025	2003 p22
+300 Materials and Supplies	phl_class_materials_supplies	rows	2003-2025	2003 p33
+100 Other Employee Benefits	phl_class_other_employee_benefits	rows	2003-2025	2003 p27
+Other Employee Benefi	phl_class_other_employee_benefits	rows	2017-2019	2017 p72
+Other Employee Benefits	phl_class_other_employee_benefits	rows	2003-2025	2003 p22
+800 Payment to Other Funds	phl_class_payments_to_other_funds	rows	2003 2009	2003 p45
+800 Payments to Other Fund	phl_class_payments_to_other_funds	rows	2012-2013	2012 p36
+800 Payments to Other Funds	phl_class_payments_to_other_funds	rows	2003-2025	2003 p22
+800 Payments to other Fund	phl_class_payments_to_other_funds	rows	2017-2019	2017 p72
+800 Payments to other Funds	phl_class_payments_to_other_funds	rows	2011-2025	2011 p73
+100 Pension Contribution	phl_class_pension_contributions	rows	2003-2025	2003 p58
+100 Pension Contributions	phl_class_pension_contributions	rows	2003-2025	2003 p27
+Pension Contribution	phl_class_pension_contributions	rows	2003	2003 p45
+Pension Contributions	phl_class_pension_contributions	rows	2003-2025	2003 p22
+Pensions Contributions	phl_class_pension_contributions	rows	2014-2025	2014 p40
+100	phl_class_personal_services	rows	2020	2020 p44
+100 Personal Services	phl_class_personal_services	rows	2003-2025	2003 p23
+Personal Services	phl_class_personal_services	rows	2003-2025	2003 p22
+200 Purchase of Services	phl_class_purchase_of_services	rows	2003-2025	2003 p22
+700 Debt Service - Short Term	phl_class_short_term_interest	rows	2003-2006	2003 p28
+700 Short Term - Interest	phl_class_short_term_interest	rows	2003-2005	2003 p59
+700 Short-Term Interest	phl_class_short_term_interest	rows	2003-2025	2003 p64
+Short Term Interest	phl_class_short_term_interest	rows	2003-2004	2003 p57
+ShortTerm Interest	phl_class_short_term_interest	rows	2003-2004	2003 p22
+ShortTermInterest	phl_class_short_term_interest	rows	2003-2004	2003 p62
+Art Museum	phl_dept_art_museum	rows	2003-2025	2003 p27
+Atwater Kent Museum	phl_dept_atwater_kent_museum	rows	2003-2020	2003 p25
 Auditing	phl_dept_auditing_city_controllers_office	rows	2003-2025	2003 p17
 City Controller	phl_dept_auditing_city_controllers_office	rows	2010-2025	2010 p54
 City Controller's	phl_dept_auditing_city_controllers_office	rows	2009	2009 p53
+Aviation	phl_dept_aviation	rows	2020-2025	2020 p83
 Board of Ethics	phl_dept_board_of_ethics	rows	2008-2025	2008 p17
 Board of Revision of Taxes	phl_dept_board_of_revision_of_taxes	rows	2003-2025	2003 p17
 Camp William Penn	phl_dept_camp_william_penn	rows	2003-2010	2003 p15
+Capital Program Office	phl_dept_capital_program_office	rows	2003-2009	2003 p24
 City Commissioners	phl_dept_city_commissioners_election_board	rows	2003-2025	2003 p18
 City Commisssioners	phl_dept_city_commissioners_election_board	rows	2007-2008 2010-2012	2007 p20
 City Council	phl_dept_city_council	rows	2006-2025	2006 p12
+Council	phl_dept_city_council	rows	2003-2025	2003 p23
+Office of City Council	phl_dept_city_council	rows	2019-2025	2019 p53
 City Planning	phl_dept_city_planning_commission	rows	2007-2020	2007 p48
 City Planning Commission	phl_dept_city_planning_commission	rows	2003-2025	2003 p17
 City Representative	phl_dept_city_representative	rows	2003-2025	2003 p17
 City Treasurer	phl_dept_city_treasurer	rows	2003-2025	2003 p17
 Civic Center	phl_dept_civic_center	rows	2003-2006	2003 p17
+Civil Service Commission	phl_dept_civil_service_commission	rows	2003-2025	2003 p30
+Clerk of Quarter Session	phl_dept_clerk_of_quarter_sessions	rows	2004-2006	2004 p47
 Clerk of Quarter Sessions	phl_dept_clerk_of_quarter_sessions	rows	2003-2012	2003 p18
-Commerce	phl_dept_commerce	rows	2003-2007 2011-2025	2003 p20
+Commerce	phl_dept_commerce	rows	2003-2007 2010-2025	2003 p20
 District Attorney	phl_dept_district_attorney	rows	2003-2025	2003 p18
 Fairmount Park	phl_dept_fairmount_park	rows	2008-2011 2016-2021	2008 p49
 Fairmount Park Commission	phl_dept_fairmount_park	rows	2003-2010 2012-2013 2017-2019	2003 p15
+Director of Finance	phl_dept_finance	rows	2003-2025	2003 p27
 Finance	phl_dept_finance	rows	2017-2025	2017 p59
+Office of Director Of Finance	phl_dept_finance	rows	2009	2009 p75
+Office of Director of Finance	phl_dept_finance	rows	2012	2012 p58
 Office of the Director of Finance	phl_dept_finance	rows	2003-2025	2003 p16
 Office of the Director of Finance (Finance)	phl_dept_finance	rows	2015-2025	2015 p18
 Fire	phl_dept_fire	rows	2003-2025	2003 p14
 First Judicial District	phl_dept_first_judicial_district	rows	2003-2025	2003 p18
 First Judicial District (FJD)	phl_dept_first_judicial_district	rows	2015-2025	2015 p20
-First Judicial District of PA	phl_dept_first_judicial_district	rows	2003-2007	2003 p41
+First Judicial District of PA	phl_dept_first_judicial_district	rows	2003-2025	2003 p31
 First Judicial District - Traffic Court	phl_dept_first_judicial_district_traffic_court	rows	2003-2008	2003 p18
 Fleet Management	phl_dept_fleet_management	rows	2003-2025	2003 p15
+Office of Fleet Management	phl_dept_fleet_management	rows	2003-2025	2003 p26
 Free Library	phl_dept_free_library	rows	2008-2025	2008 p49
 Free Library of Philadelphia	phl_dept_free_library	rows	2003-2025	2003 p17
-Philadelphia Free Library	phl_dept_free_library	rows	2018-2025	2018 p22
+Philadelphia Free Library	phl_dept_free_library	rows	2003-2025	2003 p29
 Historical Commission	phl_dept_historical_commission	rows	2004-2006 2013-2015	2004 p42
+Philadelphia Historical Commission	phl_dept_historical_commission	rows	2003-2017	2003 p27
 Commission on Human Relations	phl_dept_human_relations_commission	rows	2003-2025	2003 p21
 Human Services	phl_dept_human_services	rows	2003-2025	2003 p15
+Board of Building Standards	phl_dept_l_and_i_board_of_building_standards	rows	2003-2025	2003 p27
+Board of Licenses and Inspections Review	phl_dept_l_and_i_board_of_l_and_i_review	rows	2003-2025	2003 p26
+Zoning Board of Adjustment	phl_dept_l_and_i_zoning_board_of_adjustment	rows	2003-2017	2003 p27
 Zoning Board of Adjustments	phl_dept_l_and_i_zoning_board_of_adjustment	rows	2003-2020	2003 p16
 Mayor's Office - Labor Relations	phl_dept_labor_mayors_office_of	rows	2003	2003 p41
+Mayor's Office of Labor Relations	phl_dept_labor_mayors_office_of	rows	2003-2025	2003 p23
 Law	phl_dept_law	rows	2003-2025	2003 p17
 License and Inspections	phl_dept_licenses_and_inspections	rows	2019-2025	2019 p58
 Licenses & Inspections	phl_dept_licenses_and_inspections	rows	2006-2025	2006 p19
 Licenses and Inspections	phl_dept_licenses_and_inspections	rows	2003-2025	2003 p16
 Licenses and Inspections (L&I)	phl_dept_licenses_and_inspections	rows	2015-2025	2015 p18
+Managing Director Legal Services	phl_dept_managing_director_legal_services	rows	2013	2013 p27
 Managing Director	phl_dept_managing_directors_office	rows	2003-2025	2003 p13
 Managing Director's Office	phl_dept_managing_directors_office	rows	2004-2005 2023-2025	2004 p63
 Mayor	phl_dept_mayors_office	rows	2003-2025	2003 p13
-Mayor's Office	phl_dept_mayors_office	rows	2003-2007 2015-2016	2003 p41
-Mayor - Office of Community Services	phl_dept_mayors_office_of_community_empowerment_and_oppo	rows	2003-2005	2003 p41
+Mayor's Office	phl_dept_mayors_office	rows	2003-2025	2003 p23
+Mayor - Office of Community Services	phl_dept_mayors_office_of_community_empowerment_and_oppo	rows	2003-2014 2016-2017 2020 2022-2025	2003 p41
 Mayor - Office of Community Svcs	phl_dept_mayors_office_of_community_empowerment_and_oppo	rows	2006-2007	2006 p42
-Mayor's Office of Community Services	phl_dept_mayors_office_of_community_empowerment_and_oppo	rows	2007-2025	2007 p18
+Mayor ‐ Office of Community Services	phl_dept_mayors_office_of_community_empowerment_and_oppo	rows	2015 2018-2019 2021	2015 p54
+Mayor's Office of Community Services	phl_dept_mayors_office_of_community_empowerment_and_oppo	rows	2003-2025	2003 p24
+Mayor's Office-Community Services	phl_dept_mayors_office_of_community_empowerment_and_oppo	rows	2008-2010	2008 p24
 Mayor's Office of Transporatation	phl_dept_mayors_office_of_transportation_and_utilities	rows	2010-2019	2010 p53
-Mayor's Office of Mural Arts	phl_dept_mural_arts_program	rows	2013-2015	2013 p53
+Mayor's Office of Transportation	phl_dept_mayors_office_of_transportation_and_utilities	rows	2009-2016	2009 p31
+Office of Transportation	phl_dept_mayors_office_of_transportation_and_utilities	rows	2009	2009 p59
+Mayor's Office of Mural Arts	phl_dept_mural_arts_program	rows	2010 2012-2015	2010 p59
 Mayor's Office- Mural Arts	phl_dept_mural_arts_program	rows	2010-2012	2010 p53
-Office of Arts & Culture	phl_dept_office_of_arts_and_culture	rows	2011-2015 2017-2019 2023-2025	2011 p53
+Mural Arts Program	phl_dept_mural_arts_program	rows	2005-2025	2005 p28
+Mayor's Office of Art & Culture	phl_dept_office_of_arts_and_culture	rows	2011-2013 2017	2011 p58
+Office of Arts & Culture	phl_dept_office_of_arts_and_culture	rows	2011-2020 2023-2025	2011 p31
 Behavioral Health/Mental Health Services	phl_dept_office_of_behavioral_health_and_intellectual_dis	rows	2008-2025	2008 p49
-Office of Behavioral Health	phl_dept_office_of_behavioral_health_and_intellectual_dis	rows	2006-2025	2006 p38
+Office of BH/MR Services	phl_dept_office_of_behavioral_health_and_intellectual_dis	rows	2008-2025	2008 p25
+Office of Behavioral Health	phl_dept_office_of_behavioral_health_and_intellectual_dis	rows	2005-2025	2005 p24
 Office of Behavioral Health/Mental Retardation Services	phl_dept_office_of_behavioral_health_and_intellectual_dis	rows	2006-2007	2006 p42
 Mayor ‐ Office of Community Schools/Pre ‐ K	phl_dept_office_of_community_schools_and_pre_k	rows	2018-2019 2021	2018 p51
+Mayor's Office of Community Schools & Pre ‐ K	phl_dept_office_of_community_schools_and_pre_k	rows	2017-2019 2021	2017 p30
+Mayor's Office of Community Schools & Pre-K	phl_dept_office_of_community_schools_and_pre_k	rows	2020 2022-2025	2020 p30
 Mayor-Office of Community Schools & Pre-K	phl_dept_office_of_community_schools_and_pre_k	rows	2025	2025 p51
 Mayor-Office of Community Schools/Pre-K	phl_dept_office_of_community_schools_and_pre_k	rows	2020 2022	2020 p53
+Mayors Office of Comm Schools & Preschool	phl_dept_office_of_community_schools_and_pre_k	rows	2019-2020 2025	2019 p56
 Office of Emergency Services	phl_dept_office_of_homeless_services	rows	2006-2007 2010-2014	2006 p14
-Office of Emergency Shelter and Services	phl_dept_office_of_homeless_services	rows	2003-2007	2003 p41
+Office of Emergency Shelter and Services	phl_dept_office_of_homeless_services	rows	2003-2007	2003 p26
+Office of Emergency Support and Services	phl_dept_office_of_homeless_services	rows	2006	2006 p46
 Office of Homeless Services	phl_dept_office_of_homeless_services	rows	2017-2025	2017 p17
-Office of Supportive Housing	phl_dept_office_of_homeless_services	rows	2008-2025	2008 p15
+Office of Services to Homeless and Adults	phl_dept_office_of_homeless_services	rows	2003-2005	2003 p45
+Office of Supportive Housing	phl_dept_office_of_homeless_services	rows	2007-2025	2007 p44
 Office of Supportive Housing (OSH)	phl_dept_office_of_homeless_services	rows	2015-2016	2015 p17
 Office of the Homeless	phl_dept_office_of_homeless_services	rows	2003-2005	2003 p15
 Community Development	phl_dept_office_of_housing_and_community_development	rows	2013-2014	2013 p16
-Mayor - Office of Housing	phl_dept_office_of_housing_and_community_development	rows	2003-2007	2003 p41
+Mayor - Office of Housing	phl_dept_office_of_housing_and_community_development	rows	2003-2014 2016-2017	2003 p41
 Mayor - Office of Housing and Community Development	phl_dept_office_of_housing_and_community_development	rows	2003-2007	2003 p49
+Mayor ‐ Office of Housing	phl_dept_office_of_housing_and_community_development	rows	2015	2015 p54
 Office of Community Development	phl_dept_office_of_housing_and_community_development	rows	2003-2009 2011-2012	2003 p13
-Office of Housing	phl_dept_office_of_housing_and_community_development	rows	2008-2025	2008 p49
+Office of Housing	phl_dept_office_of_housing_and_community_development	rows	2003-2025	2003 p23
 Personnel	phl_dept_office_of_human_resources	rows	2003-2025	2003 p17
+Personnel Director	phl_dept_office_of_human_resources	rows	2003-2025	2003 p30
 Department of Technology	phl_dept_office_of_innovation_and_technology	rows	2010-2025	2010 p51
+MDO ‐ Office of Technology	phl_dept_office_of_innovation_and_technology	rows	2015-2019 2021	2015 p25
+MDO-Office of Technology	phl_dept_office_of_innovation_and_technology	rows	2009-2014 2020 2022-2025	2009 p26
 Mayor's Office - Information Services	phl_dept_office_of_innovation_and_technology	rows	2004-2007	2004 p42
-Mayor's Office of Information Services	phl_dept_office_of_innovation_and_technology	rows	2003-2007 2010-2017	2003 p13
+Mayor's Office of Information Services	phl_dept_office_of_innovation_and_technology	rows	2003-2025	2003 p13
 Mayor's Office of Information Systems	phl_dept_office_of_innovation_and_technology	rows	2008-2009	2008 p49
 Mayor's Office of information Services	phl_dept_office_of_innovation_and_technology	rows	2008-2014	2008 p13
+Office of Information Technology	phl_dept_office_of_innovation_and_technology	rows	2015 2018-2025	2015 p54
 Office of Information Technology (OIT)	phl_dept_office_of_innovation_and_technology	rows	2015-2025	2015 p16
 Technology (DOT)	phl_dept_office_of_innovation_and_technology	rows	2012-2014	2012 p21
+Office of Planning & Development	phl_dept_office_of_planning_and_development	rows	2017	2017 p30
 Office of Property Assessment	phl_dept_office_of_property_assessment	rows	2011-2012	2011 p23
+Office of Property Assessments	phl_dept_office_of_property_assessment	rows	2011-2025	2011 p31
+Mayor -Office of Sustainability	phl_dept_office_of_sustainability	rows	2020 2022-2025	2020 p57
 Mayor ‐ Office of Sustainability	phl_dept_office_of_sustainability	rows	2016-2019 2021	2016 p49
-Mayor's Office of Sustainability	phl_dept_office_of_sustainability	rows	2016-2025	2016 p50
+Mayor's Office of Sustainability	phl_dept_office_of_sustainability	rows	2016-2025	2016 p29
+Mayor- Office of Sustainability	phl_dept_office_of_sustainability	rows	2016-2017	2016 p56
 Mayor-Office of Sustainability	phl_dept_office_of_sustainability	rows	2020 2022-2025	2020 p51
-Office of Sustainability	phl_dept_office_of_sustainability	rows	2020-2025	2020 p19
+Office of Sustainability	phl_dept_office_of_sustainability	rows	2016-2025	2016 p79
 Chief Administrative Office	phl_dept_office_of_the_chief_administrative_officer	rows	2018-2025	2018 p19
+Mayor -Office of the Chief Administrative Officer	phl_dept_office_of_the_chief_administrative_officer	rows	2023	2023 p58
 Mayor ‐ Office of Chief Adminstrative Officer	phl_dept_office_of_the_chief_administrative_officer	rows	2018-2019 2021	2018 p49
+Mayor ‐ Office of the Chief Administrative Officer	phl_dept_office_of_the_chief_administrative_officer	rows	2018-2019	2018 p56
+Mayor's Office of Chief Administrative Officer	phl_dept_office_of_the_chief_administrative_officer	rows	2017-2025	2017 p30
 Mayor-Office of Chief Adminstrative Officer	phl_dept_office_of_the_chief_administrative_officer	rows	2020 2025	2020 p51
 Inspector General	phl_dept_office_of_the_inspector_general	rows	2013-2025	2013 p19
 Mayor ‐ Office of Inspector General	phl_dept_office_of_the_inspector_general	rows	2015 2017-2019	2015 p51
-Mayor- Office of Inspector General	phl_dept_office_of_the_inspector_general	rows	2013-2014	2013 p54
+Mayor- Office of Inspector General	phl_dept_office_of_the_inspector_general	rows	2013-2014 2016	2013 p54
+Office of the Inspector General	phl_dept_office_of_the_inspector_general	rows	2010-2025	2010 p31
 Other Departments	phl_dept_other_departments	rows	2003-2025	2003 p18
 Parks & Recreation	phl_dept_parks_and_recreation	rows	2012-2016 2018-2019	2012 p22
 Recreation & Fairmount Park	phl_dept_parks_and_recreation	rows	2011-2025	2011 p17
@@ -98,52 +192,89 @@ Police	phl_dept_police	rows	2003-2025	2003 p14
 Philadelphia Prisons	phl_dept_prisons	rows	2003-2025	2003 p15
 Prisons	phl_dept_prisons	rows	2003-2021	2003 p41
 Procurement	phl_dept_procurement	rows	2003-2025	2003 p17
+Health	phl_dept_public_health	rows	2003-2004 2009-2025	2003 p38
 Public Health	phl_dept_public_health	rows	2003-2025	2003 p14
 Public Property	phl_dept_public_property	rows	2003-2025	2003 p15
 Records	phl_dept_records	rows	2003-2025	2003 p16
 Recreation	phl_dept_recreation	rows	2003-2025	2003 p14
 Register of Wills	phl_dept_register_of_wills	rows	2003-2025	2003 p18
-Department of Revenue	phl_dept_revenue	rows	2003-2007 2011-2025	2003 p55
+Department of Revenue	phl_dept_revenue	rows	2003-2025	2003 p28
 Revenue	phl_dept_revenue	rows	2003-2025	2003 p16
 Sheriff	phl_dept_sheriff	rows	2003-2025	2003 p18
-Sinking Fund Commission	phl_dept_sinking_fund_commission	rows	2003-2004	2003 p55
+Sinking Fund Commission	phl_dept_sinking_fund_commission	rows	2003-2025	2003 p28
+Tax Reform Commission	phl_dept_tax_reform_commission	rows	2003-2004	2003 p23
 Water	phl_dept_water	rows	2003-2025	2003 p55
+Water & Sewer Rate Board	phl_dept_water_sewer_and_stormwater_rate_board	rows	2017-2025	2017 p79
+Youth Commission	phl_dept_youth_commission	rows	2009-2016	2009 p31
+Zoning Code Commission	phl_dept_zoning_code_commission	rows	2008-2012	2008 p30
+Acute Care Hospital Assessme	phl_fund_acute_care_hospital	rows	2011-2014	2011 p12
+Acute Care Hospital Assessment	phl_fund_acute_care_hospital	rows	2009-2025	2009 p11
 Acute Care Hospital Assessment Fund	phl_fund_acute_care_hospital	statement	2009-2025	2009 p76
 AVIATION FUND	phl_fund_aviation	statement	2003	2003 p61
-Aviation Fund	phl_fund_aviation	rows	2003-2025	2003 p21
+Aviation	phl_fund_aviation	rows	2008-2025	2008 p7
+Aviation Fund	phl_fund_aviation	rows	2003-2025	2003 p7
 Aviation Fund	phl_fund_aviation	statement	2004-2025	2004 p63
+Budget Stabilization Reserve	phl_fund_budget_stabilization	rows	2020	2020 p11
+General Fund-Budget Stabilization Reserve Fund	phl_fund_budget_stabilization	statement	2020 2023-2025	2020 p33
 Capital Projects Funds	phl_fund_capital_projects	rows	2020-2025	2020 p23
 CAR RENTAL TAX FUND	phl_fund_car_rental_tax	statement	2003	2003 p53
+Car Rental Tax	phl_fund_car_rental_tax	rows	2008-2025	2008 p7
+Car Rental Tax Fund	phl_fund_car_rental_tax	rows	2003-2007	2003 p7
 Car Rental Tax Fund	phl_fund_car_rental_tax	statement	2004-2025	2004 p54
 COMMUNITY DEVELOPMENT FUND	phl_fund_community_development	statement	2003	2003 p49
+Community Development	phl_fund_community_development	rows	2008-2025	2008 p7
+Community Development Fund	phl_fund_community_development	rows	2003-2007	2003 p7
 Community Development Fund	phl_fund_community_development	statement	2004-2025	2004 p50
+Communtiy Development Fund	phl_fund_community_development	statement	2019-2025	2019 p60
 COUNTY LIQUID FUELS TAX FUND	phl_fund_county_liquid_fuels	statement	2003	2003 p33
+County Liquid Fuels Tax	phl_fund_county_liquid_fuels	rows	2008-2025	2008 p7
+County Liquid Fuels Tax Fund	phl_fund_county_liquid_fuels	rows	2003-2007	2003 p7
 County Liquid Fuels Tax Fund	phl_fund_county_liquid_fuels	statement	2004-2025	2004 p34
+Demolition	phl_fund_demolition	rows	2023-2025	2023 p11
 Demolition Fund	phl_fund_demolition	statement	2023-2025	2023 p75
 Employee Benefits Fund	phl_fund_employee_benefits	rows	2004-2025	2004 p58
-GENERAL FUND	phl_fund_general	statement	2003	2003 p13
-General Fund	phl_fund_general	rows	2003-2025	2003 p56
-General Fund	phl_fund_general	statement	2004-2025	2004 p13
+GENERAL FUND	phl_fund_general	statement	2003	2003 p11
+General	phl_fund_general	rows	2008-2025	2008 p7
+General Fund	phl_fund_general	rows	2003-2025	2003 p7
+General Fund	phl_fund_general	statement	2004-2025	2004 p11
+Total General Fund	phl_fund_general	rows	2020	2020 p11
 GRANTS REVENUE FUND	phl_fund_grants_revenue	statement	2003	2003 p41
-Grants Revenue Fund	phl_fund_grants_revenue	rows	2003-2025	2003 p21
+Grants Revenue	phl_fund_grants_revenue	rows	2008-2025	2008 p7
+Grants Revenue Fund	phl_fund_grants_revenue	rows	2003-2025	2003 p7
 Grants Revenue Fund	phl_fund_grants_revenue	statement	2004-2025	2004 p42
 HEALTHCHOICES BEHAVIORAL HEALTH FUND	phl_fund_healthchoices_behavioral_health	statement	2003	2003 p37
+HealthChoices Behavioral Hea	phl_fund_healthchoices_behavioral_health	rows	2011-2014	2011 p12
+HealthChoices Behavioral Health	phl_fund_healthchoices_behavioral_health	rows	2008-2025	2008 p7
+HealthChoices Behavioral Health Fund	phl_fund_healthchoices_behavioral_health	rows	2003-2007	2003 p7
 HealthChoices Behavioral Health Fund	phl_fund_healthchoices_behavioral_health	statement	2004-2025	2004 p38
 HOTEL ROOM RENTAL TAX FUND	phl_fund_hotel_tax	statement	2003	2003 p39
+Hotel Room Rental Tax	phl_fund_hotel_tax	rows	2008-2025	2008 p7
+Hotel Room Rental Tax Fund	phl_fund_hotel_tax	rows	2003-2007	2003 p7
 Hotel Room Rental Tax Fund	phl_fund_hotel_tax	statement	2004-2025	2004 p40
+Housing Trust	phl_fund_housing_trust	rows	2008-2025	2008 p7
+Housing Trust Fund	phl_fund_housing_trust	rows	2006-2007	2006 p6
 Housing Trust Fund	phl_fund_housing_trust	statement	2006-2025	2006 p55
 Other Funds	phl_fund_other	rows	2003-2025	2003 p21
+Parks & Recreation Pgm Facil	phl_fund_parks_recreation_programs	rows	2012	2012 p12
+Parks & Recreation Pgm Facilities	phl_fund_parks_recreation_programs	rows	2012	2012 p11
 Parks & Recreation Program Facilities Fund	phl_fund_parks_recreation_programs	statement	2012	2012 p76
 WATER RESIDUAL FUND	phl_fund_residual	statement	2003	2003 p60
+Water Residual	phl_fund_residual	rows	2008-2025	2008 p7
+Water Residual Fund	phl_fund_residual	rows	2003-2007	2003 p7
 Water Residual Fund	phl_fund_residual	statement	2004-2025	2004 p62
 SPECIAL GASOLINE TAX FUND	phl_fund_special_gasoline_tax	statement	2003	2003 p35
+Special Gasoline Tax	phl_fund_special_gasoline_tax	rows	2008-2025	2008 p7
+Special Gasoline Tax Fund	phl_fund_special_gasoline_tax	rows	2003-2007	2003 p7
 Special Gasoline Tax Fund	phl_fund_special_gasoline_tax	statement	2004-2025	2004 p36
+Transportation	phl_fund_transportation	rows	2024-2025	2024 p11
 Transportation Fund	phl_fund_transportation	statement	2024-2025	2024 p78
+Wage Tax Reduction	phl_fund_wage_tax_reduction	rows	2009-2010	2009 p11
 Wage Tax Reduction Fund	phl_fund_wage_tax_reduction	rows	2009-2010	2009 p24
 Wage Tax Reduction Fund	phl_fund_wage_tax_reduction	statement	2009-2010	2009 p73
 WATER FUND	phl_fund_water	statement	2003	2003 p55
-Water Fund	phl_fund_water	rows	2003-2025	2003 p21
-Water Fund	phl_fund_water	statement	2004-2007 2011-2025	2004 p57
+Water	phl_fund_water	rows	2008-2025	2008 p7
+Water Fund	phl_fund_water	rows	2003-2025	2003 p7
+Water Fund	phl_fund_water	statement	2004-2008 2010-2025	2004 p57
 Water Operating Fund	phl_fund_water	statement	2008-2010	2008 p71
 Water Rate Stabilization Fund	phl_fund_water_rate_stabilization	rows	2003-2025	2003 p56
 City Representative/Commerce	phl_group_city_representative_commerce	rows	2008-2021	2008 p49
