@@ -28,3 +28,21 @@ instances = [
   "I-P-1 phl_fund_residual",
   "I-Q-1 phl_fund_aviation",
 ]
+
+[[expected_tables]]
+id = "supplemental_2012_06_30_revenues_by_source"
+doc_sha256 = "70b062589b092bf7f0f4f3eea1c210f4db3c6a0c1c0e8656be7ce6efb8f3fb8a"
+table = "supplemental_revenues_by_source"
+instances = ["I-D-1 phl_fund_general"]
+
+[[expected_tables]]
+id = "supplemental_2012_06_30_summary_revenues"
+doc_sha256 = "70b062589b092bf7f0f4f3eea1c210f4db3c6a0c1c0e8656be7ce6efb8f3fb8a"
+table = "supplemental_summary_revenues"
+instances = ["I-A"]
+
+[[expected_tables]]
+id = "supplemental_2012_06_30_summary_activity"
+doc_sha256 = "70b062589b092bf7f0f4f3eea1c210f4db3c6a0c1c0e8656be7ce6efb8f3fb8a"
+table = "supplemental_summary_activity"
+instances = ["I-B"]

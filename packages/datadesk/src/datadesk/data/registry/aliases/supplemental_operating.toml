@@ -1,0 +1,61 @@
+# Spellings that hold in the Supplemental Report's other five operating tables: the two summaries by
+# fund, the revenue by major source, and the appropriations of each fund and of its agencies by
+# major class.
+
+# Exhibit I-B of FY2011 to FY2014 cuts the name.
+[[alias]]
+entity = "phl_fund_acute_care_hospital"
+label = "Acute Care Hospital Assessme"
+tables = ["supplemental_summary_activity"]
+
+[[alias]]
+entity = "phl_fund_budget_stabilization"
+label = "Budget Stabilization Reserve"
+tables = ["supplemental_summary_revenues"]
+
+[[alias]]
+entity = "phl_fund_budget_stabilization"
+label = "General Fund-Budget Stabilization Reserve"
+tables = ["supplemental_revenues_by_source"]
+
+[[alias]]
+entity = "phl_fund_demolition"
+label = "Demolition"
+tables = [
+  "supplemental_summary_revenues",
+  "supplemental_summary_activity",
+  "supplemental_fund_by_class",
+  "supplemental_agency_by_class",
+]
+
+# Exhibit I-B of FY2011 to FY2014 cuts the name.
+[[alias]]
+entity = "phl_fund_healthchoices_behavioral_health"
+label = "HealthChoices Behavioral Hea"
+tables = ["supplemental_summary_activity"]
+
+[[alias]]
+entity = "phl_fund_healthchoices_behavioral_health"
+label = "HealthChoices Behavioral Health"
+tables = [
+  "supplemental_summary_revenues",
+  "supplemental_summary_activity",
+  "supplemental_fund_by_class",
+  "supplemental_agency_by_class",
+]
+
+# Exhibit I-B of FY2012 cuts the name.
+[[alias]]
+entity = "phl_fund_parks_recreation_programs"
+label = "Parks & Recreation Pgm Facil"
+tables = ["supplemental_summary_activity"]
+
+[[alias]]
+entity = "phl_fund_parks_recreation_programs"
+label = "Parks & Recreation Pgm Facilities"
+tables = ["supplemental_summary_revenues"]
+
+[[alias]]
+entity = "phl_fund_parks_recreation_programs"
+label = "Parks & Recreation Program Facilities"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
