@@ -79,8 +79,8 @@ def test_two_cells_alone_need_more_digits_than_the_other_datasets_hold() -> None
         if isinstance(cell, Amount) and decimals(cell.printed) > 2
     }
     assert needed == {
-        (2023, 39, "percent_collected"): "118.9588109",
-        (2024, 39, "percent_collected"): "161.2443492",
+        (2023, 39, "percent"): "118.9588109",
+        (2024, 39, "percent"): "161.2443492",
     }
 
 
