@@ -116,6 +116,16 @@ GRAMMAR = RowGrammar(
         _opens("tax_group", _TAX_GROUPS, within="category"),
         _opens("source_group", _GOVERNMENTS, within="category"),
         _item("category", pattern=r"Other Governmental Units$"),
+        # SUPOP-Q116: page 15 of FY2019 and of FY2021 cuts the last word to "Proper".
+        RowRule(
+            "rentals",
+            _ITEM,
+            r"Rentals from Leased City ?[-\u2010] ?Owned Proper(?:ties)?$",
+            _PRESENT,
+            within="category",
+            key=("category",),
+            fixed=(("label", "rentals from leased city owned properties"),),
+        ),
         _item("category", "source_group"),
         _item("category", "tax_group", "tax"),
         _item("category", "tax_group"),

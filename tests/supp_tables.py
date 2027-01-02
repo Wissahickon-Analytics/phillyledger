@@ -17,7 +17,7 @@ from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.context import ParsedDocument, RepoSnapshot
 from datadesk.core.domain import ArchiveIndex, EditionKey, Period
 from datadesk.core.parse_plan import ParseJob, parse_context, run_parse_job
-from datadesk.core.tables import supp_revenues
+from datadesk.core.tables import supp_activity, supp_by_source, supp_revenues, supp_summaries
 from datadesk.shell.adapters.cache_dir import DirCache
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.adapters.s3 import s3_store
@@ -26,6 +26,12 @@ from datadesk.shell.run_parse import run_parse
 from datadesk.shell.settings import MissingSettings, load_settings
 
 REVENUES = supp_revenues.TABLE
+SOURCES = supp_by_source.TABLE
+REVENUE_SUMMARY = supp_summaries.REVENUES
+ACTIVITY_SUMMARY = supp_summaries.ACTIVITY
+FUND_CLASSES = supp_activity.FUND_CLASSES
+AGENCY_CLASSES = supp_activity.AGENCY_CLASSES
+TABLES = (REVENUES, SOURCES, REVENUE_SUMMARY, ACTIVITY_SUMMARY, FUND_CLASSES, AGENCY_CLASSES)
 
 
 def fiscal(year: int) -> EditionKey:
@@ -53,9 +59,9 @@ def snapshot_of(pages: Sequence[Page]) -> RepoSnapshot:
     return snapshot(of.edition)
 
 
-def parsed(*pages: Page) -> ParsedDocument:
+def parsed(*pages: Page, of: str = REVENUES) -> ParsedDocument:
     document = Document(pages[0].doc_sha256, pages)
-    job = ParseJob(document.sha256, REVENUES, ())
+    job = ParseJob(document.sha256, of, ())
     return run_parse_job(job, document, parse_context(job, snapshot_of(pages)))
 
 
@@ -64,12 +70,12 @@ def fy2010(documents: Sequence[ParsedDocument], of: RepoSnapshot | None = None) 
     return edition
 
 
-def checked(*pages: Page) -> CheckedEdition:
-    return fy2010([parsed(*pages)], snapshot_of(pages))
+def checked(*pages: Page, of: str = REVENUES) -> CheckedEdition:
+    return fy2010([parsed(*pages, of=of)], snapshot_of(pages))
 
 
-def table(*numbers: int, year: int = 2010) -> Table:
-    (only,) = parsed(*(page(number, year) for number in numbers)).tables
+def table(*numbers: int, year: int = 2010, of: str = REVENUES) -> Table:
+    (only,) = parsed(*(page(number, year) for number in numbers), of=of).tables
     return only
 
 
@@ -85,11 +91,11 @@ def report(of: EditionKey = FY2010) -> CheckedEdition:
     return edition
 
 
-def statements(edition: CheckedEdition) -> dict[str, Table]:
-    """Return the revenue statement of each fund of a report, by the fund's id."""
+def statements(edition: CheckedEdition, of: str = REVENUES) -> dict[str, Table]:
+    """Return the statement of each fund of a report in one table, by the fund's id."""
     return {
         str(each.id.part("fund")): each
         for document in edition.parsed
         for each in document.tables
-        if each.id.name == REVENUES
+        if each.id.name == of
     }

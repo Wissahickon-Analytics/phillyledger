@@ -6,7 +6,7 @@ Each page of a statement prints its schedule and its fund, and the schedule name
 
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
-from itertools import pairwise, takewhile
+from itertools import pairwise
 from re import compile
 from typing import assert_never
 
@@ -119,7 +119,12 @@ def _parts(page: PageLines) -> tuple[PageLines, ...]:
 
 
 def _before_fund(words: Sequence[Word]) -> tuple[Word, ...]:
-    return tuple(takewhile(lambda word: word.text.lower() != "fund", words))
+    """Return the words of a banner before its last "Fund", which its schedule may follow.
+
+    "General Fund - Budget Stabilization Reserve Fund" on FY2024 page 33 prints the word twice.
+    """
+    last = max(at for at, word in enumerate(words) if word.text.lower() == "fund")
+    return tuple(words[:last])
 
 
 def split_statements(
