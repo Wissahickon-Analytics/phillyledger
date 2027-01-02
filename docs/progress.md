@@ -1180,3 +1180,8 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   the closed lists and the two grammars are 140 lines, and the rest mends what the pages print: a
   class on two lines, stray dashes, an agency with no name and a total with the name of a class. The
   kit size report prints 3,821 lines, from 3,809, against its budget of 3,800.
+- **The release of the operating tables is planned and not published** (January 2, 2027, S12-E). The
+  dry run on top of `2027.01.01` adds 178,995 rows of 22 reports and changes nothing else. FY2012 is
+  left out while it is blocked. `docs/evidence/step-12/release-operating.md` has the counts.
+  `release/encode.py` holds 313 lines now (estimate 130, from 293), for the value field of seven
+  places that this dataset declares (SUPOP-Q120).

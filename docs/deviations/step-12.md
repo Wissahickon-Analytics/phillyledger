@@ -389,3 +389,8 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   Fuels Fund, because a withheld record names no fund and both funds print that row.
   `test_a_value_field_of_seven_places_holds_a_seventh_digit_and_refuses_an_eighth` and
   `test_two_cells_alone_need_more_digits_than_the_other_datasets_hold`. Sections 3.2 and 10.
+- **The private release leaves FY2012 out while its gate is red** (January 2, 2027, S12-E). The dry run
+  on top of release `2027.01.01` adds 178,995 rows of the other 22 reports, changes no row, and lists
+  FY2012 as blocked (decision 7). `docs/evidence/step-12/release-operating.md` has the counts, and
+  `test_every_edition_of_every_dataset_releases` holds the plan to them. Nothing is published. No
+  design section changes.
