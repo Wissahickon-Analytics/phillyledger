@@ -459,18 +459,18 @@ SUPCAP-Q49	DATA:Acknowledgment	Each is a printed total or balance that its row d
 SUPCAP-Q50	datadesk.core.tables.common.dedupe_overprint	A word printed twice in one place is one word.
 SUPOP-Q01	datadesk.core.tables.supp_common.split_statements	The schedule names the table, and no title is read (SUPOP-Q47).
 SUPOP-Q02	datadesk.core.tables.supp_common.split_statements	No title is read, so no variant matters.
-SUPOP-Q03	datadesk.core.tables.supp_common.split_statements	Every statement title, its own included, starts a zone, so stacked statements stay apart.
+SUPOP-Q03	datadesk.core.tables.supp_common.split_statements	Each statement title after a page's first starts a zone at the line over it, so stacked statements stay apart.
 SUPOP-Q04	datadesk.core.tables.supp_common.statement_body	The body ends at the grand total, and a note under it is furniture.
 SUPOP-Q05	datadesk.core.tables.supp_common.split_statements	A page whose schedule is not one of the table's is in no statement.
-SUPOP-Q06	datadesk.core.tables.supp_common.split_statements	Fund banner read under the city line; summary pages get fund scope "operating".
-SUPOP-Q07	datadesk.core.tables.supp_activity.parse	Single-agency fund seeds the agency slot.
+SUPOP-Q06	datadesk.core.tables.supp_common.statement_id	The banner names the fund. The two summaries have no fund in their instance.
+SUPOP-Q07	datadesk.core.tables.supp_activity.parse_agencies	The one agency of the fund is taken from the reports that print its name.
 SUPOP-Q08	datadesk.core.tables.supp_common.split_statements	Both header shapes and "Exhibit" accepted.
 SUPOP-Q09	datadesk.core.tables.supp_common.split_statements	The schedule names the table and is in no key.
 SUPOP-Q10	checkedtables.grammar.read_grammar	Colon banner and "Subtotal X:" rules.
 SUPOP-Q11	checkedtables.columns.bind_columns	Header words are assigned to lanes, so "Percent of" stays in the header block.
 SUPOP-Q12	checkedtables.lex.lex_cell	percent_sign optional on percent columns; bound by caption, never guessed.
-SUPOP-Q15	checkedtables.columns.bind_columns	FAMIS and adjustments are optional columns bound by caption.
-SUPOP-Q16	checkedtables.grammar.read_grammar	Class 100 detail lines matched by their own rule as COMPONENT rows.
+SUPOP-Q15	datadesk.core.tables.supp_columns.activity_eras	Pages 75 and 76 of FY2021 have an era of nine columns. The two are read, checked against the expenditures, and not published.
+SUPOP-Q16	datadesk.core.tables.supp_activity.parse_agencies	"100 Personal Services:" is a heading that prints no amount, and each class under it is an item that the totals add.
 SUPOP-Q17	checkedtables.grammar.read_grammar	An agency banner line with values is an ITEM keyed by the agency.
 SUPOP-Q18	datadesk.core.tables.supp_common.statement_lines	Each label from the one with no value on goes one line down, to its own values, a WARN lowered_label.
 SUPOP-Q19	datadesk.core.tables.supp_common.statement_lines	Such a label lies under the one that the page shows, and is left out (SUPOP-Q84).
@@ -482,7 +482,6 @@ SUPOP-Q26	DATA:Acknowledgment	Pinned in both editions.
 SUPOP-Q27	DATA:Acknowledgment	Pinned.
 SUPOP-Q28	DATA:Acknowledgment	Pinned as MISSING_TOTAL.
 SUPOP-Q29	DATA:Acknowledgment	Pinned.
-SUPOP-Q30	checkedtables.checks.acks.match_acknowledgments	Residuals block until reviewed.
 SUPOP-Q31	DATA:Acknowledgment	Pinned.
 SUPOP-Q32	checkedtables.text.normalize_label	U+2010 and spaced hyphens normalised.
 SUPOP-Q33	checkedtables.grammar.read_grammar	Grand total rule accepts both forms.
@@ -509,14 +508,14 @@ SUPOP-Q57	datadesk.core.tables.supp_revenues.COLUMNS	The captions of the budgets
 SUPOP-Q58	DATA:EditionNote	A DROP_LINE note for the page of each of the seven reports.
 SUPOP-Q70	datadesk.core.tables.supp_common.split_statements	A statement is found by its own page, never by the contents page. `tests/supp_reports.py` reports the folio (S12-B).
 SUPOP-Q71	datadesk.core.tables.supp_common.split_statements	The schedule is read from the statement's own page, and the banner names the fund. `tests/supp_reports.py` reports each letter that differs (S12-B).
-SUPOP-Q72	datadesk.core.tables.supp_activity.parse	The page is bound by the columns of page 81. `tests/supp_reports.py` files such a page only under its statement's own title and reports it (S12-B).
+SUPOP-Q72	datadesk.core.tables.supp_activity.parse_agencies	The page is bound by the columns of page 81. `tests/supp_reports.py` files such a page only under its statement's own title and reports it (S12-B).
 SUPOP-Q73	DATA:EditionNote	The statement's own period line gives the years, and a note names the page (clause P6 of the plan).
 SUPOP-Q74	datadesk.core.tables.supp_revenues.parse	The two budget columns are read in the order of every other page.
 SUPOP-Q75	DATA:Era	An era of six columns, with expenditures not printed and never worked out.
-SUPOP-Q76	datadesk.core.tables.supp_activity.parse	Each amount is bound by its right edge, and a dash beside an amount of the same column is no value.
+SUPOP-Q76	datadesk.core.tables.supp_activity.parse_agencies	The dash beside an amount is left out, a WARN stray_word.
 SUPOP-Q77	checkedtables.lex.lex_cell	Call 5 of the plan reads the glyph as a minus where it touches a number in a value cell (S12-D).
 SUPOP-Q78	DATA:EditionNote	The report's own year is published, and a note names the page (clause P6 of the plan).
-SUPOP-Q79	DATA:EditionNote	The row adds up as printed, so no check of the plan fails on it. A note names page 42 and Exhibit I-B, which print the other number.
+SUPOP-Q79	datadesk.core.tables.supp_activity.parse_agencies	Published as printed. The row adds up, so no check fails on it, and a note that no reader uses would block.
 SUPOP-Q80	checkedtables.lex.lex_cell	The pieces join into one well-formed amount, as those of FY2025 page 11 do (call 6 of the plan, S12-E).
 SUPOP-Q81	datadesk.core.tables.supp_common.statement_lanes	The spans of the numbers make the lanes where their right edges do not give one to each column. The first lane starts right of each label.
 SUPOP-Q82	datadesk.core.tables.supp_common.SUB_TOTAL	The last letter is optional.
@@ -538,6 +537,23 @@ SUPOP-Q97	DATA:Acknowledgment	`supplemental-fy2021-aviation-increases-of-fiscal-
 SUPOP-Q98	DATA:EditionNote	The column is published under the year that its caption prints. The lines `year_before` of `step-12/restated.tsv` count and hash its 57, and the six have a line each.
 SUPOP-Q99	datadesk.core.tables.supp_revenues.COLUMNS	Each column is SPARSE, and a blank cell is published as null. A difference with a blank total fails.
 SUPOP-Q100	datadesk.core.tables.supp_revenues.checks_for	percent_collected is a WARN, and each percent is published as printed. `step-12/percents.tsv` has a line for each.
+SUPOP-Q101	checkedtables.lex.lex_cell	The mark is a footnote mark of the cell and no part of its amount.
+SUPOP-Q102	datadesk.core.tables.supp_common.without_folio	The digits are left out of the row, so the published label starts with its first word.
+SUPOP-Q103	datadesk.core.tables.supp_activity.parse_agencies	The second line of captions is left out of the body.
+SUPOP-Q104	DATA:Registry	The number is a name of the class in that year.
+SUPOP-Q105	datadesk.core.tables.supp_activity.parse_agencies	The row is keyed line=unlabeled, and no name is given to it.
+SUPOP-Q106	checkedtables.lex.lex_cell	Either is NotApplicable, a cell of no value that keeps its text.
+SUPOP-Q107	datadesk.core.tables.supp_activity.parse_agencies	The dash or the line is left out, a WARN stray_word.
+SUPOP-Q108	datadesk.core.tables.supp_activity.parse_agencies	A total closes the office that stands open, and then its agency.
+SUPOP-Q109	datadesk.core.tables.supp_activity.parse_agencies	The amounts are an item of the agency, and a subtotal that leaves them out fails its sum.
+SUPOP-Q110	datadesk.core.tables.supp_activity.parse_agencies	The office is keyed by the Director of Finance, a WARN.
+SUPOP-Q111	datadesk.core.tables.supp_activity.parse_agencies	A class named twice under one agency, as its last line, is the agency's total. Its printed label is published.
+SUPOP-Q112	datadesk.core.tables.supp_activity.parse_agencies	A heading is told by its words, from a closed list of offices, and no indent is read.
+SUPOP-Q113	DATA:Acknowledgment	A blank cell is published as null and a dash as zero, and each total that leaves the amount out fails.
+SUPOP-Q114	checkedtables.assemble.Occurrences	Its two blocks are numbered in print order.
+SUPOP-Q115	datadesk.core.tables.supp_activity.parse_funds	The two lines are one row, a WARN joined_label.
+SUPOP-Q116	datadesk.core.tables.supp_by_source.GRAMMAR	One rule keys both labels, and the printed one is published.
+SUPOP-Q117	NOT_HANDLED	Each statement is published as it prints, and no check of step 12 compares two statements.
 VAL-Q02	DATA:WordSourcePlan	Declared source per page; no arithmetic choice of a source.
 VAL-Q03	DATA:WordSourcePlan	OCR source or reviewed unreadable cells for the two overprinted editions.
 VAL-Q05	datadesk.core.tables.qcmr_cash.split_grids	Caption regex tolerates the cid glyph.

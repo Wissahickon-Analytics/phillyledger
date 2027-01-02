@@ -227,3 +227,70 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   three cells print an amount. The 454 that print 0.00 with no final budget are one line for each
   report, with their count and a hash. None is a reading of ours, and each is published as printed
   (SUPOP-Q100). `test_each_percent_that_is_not_its_ratio_is_listed`. No design section changes.
+- **The columns and the checks of six tables have a module of their own** (January 1, 2027, S12-E).
+  The design's 12.4 gave each module its columns. The three revenue tables print the same six and the
+  three activity tables the same nine, so `supp_columns.py` holds both sets with their measures and
+  checks. `supp_common.py` gains the steps from a statement to its table, in `StatementLayout`,
+  `ReadStatement` and `StatementTable`, which the net revenue uses too. Each of its 298 tables has the
+  cells it had. Sections 5.2, 12.4 and 12.5.
+- **An activity statement has four eras and not one** (January 1, 2027, S12-E). The design had `seven`
+  with two optional columns. Two more forms print fewer columns: the summary to FY2007 has five, and
+  the Grants Revenue agencies of FY2018 have six (SUPOP-Q75). A check set names its columns for an
+  era, so `CheckSet` gains `eras`, and a check of a column that the era does not print is not declared
+  for it. `test_a_statement_is_read_as_it_is_labeled`. Sections 2.3, 5.2 and 6.1.
+- **The kit reads `ERR` as it reads `#DIV/0!`** (January 1, 2027, S12-E). Six percents print it, all
+  of agency statements of FY2003 to FY2009 (SUPOP-Q106). Each is `NotApplicable` with its text, as
+  decision 15 has it. Section 3.1.
+- **A class key holds no `class_group`** (January 1, 2027, S12-E). The plan keyed "Pension
+  Contributions" by "100 Personal Services:" over it. Every report also prints the class as "100
+  Pension Contributions" with no heading, in another statement or under another agency, so the group
+  in the key would give one class two keys. The heading itself keeps `class_group`. Section 7.1.
+- **Three more agencies are numbered** (January 1, 2027, S12-E). The plan knew "Zoning Code
+  Commission" of FY2010 page 32. "Health" stands twice on FY2009 page 78, and "Director of Finance"
+  twice in the Aviation fund of FY2015 to FY2017 (SUPOP-Q114). A row that prints once under either
+  takes no number. An acknowledgment may not target a key with a number, and FY2016 page 84 has a
+  failing subtotal with one. `test_the_agencies_that_a_statement_prints_twice_are_the_ones_listed`.
+  Section 5.2.
+- **The banner's last "Fund" ends its name** (January 1, 2027, S12-E). `split_statements` took the
+  words before the first, which read "General Fund - Budget Stabilization Reserve Fund" of FY2024 page
+  33 as the General Fund. No banner of the net revenue prints the word twice, and none of its
+  statements changes. Section 5.2.
+- **A row with no label has a line** (January 1, 2027, S12-E). `lane_box` found the line of a blank
+  cell by the words of the row's label, and a total of these tables can print none. It is now the line
+  of the row's other cells. Rows with a label take the line that they took.
+  `test_a_blank_cell_of_a_total_with_no_label_is_released_with_the_box_of_its_line`. No design section
+  changes.
+- **Some captions hold a neighbor's word, or lack one of theirs** (January 1, 2027, S12-E). The kit
+  gives a word of a caption to the lane that holds most of it, as in S12-D. The Water fund of FY2021
+  publishes "Adjs Expenditures (1)", the Hotel Tax of FY2018 "Unencumbered Balance Appropriations",
+  and the Aviation fund by class from FY2021 a percent with no "of" or no "to". The first lane is no
+  wider than the next one, since "Appropriation Class" would otherwise stand in its caption.
+  `test_every_caption_names_its_period` pins every form. No design section changes.
+- **The calls of the build about the five tables** (January 1, 2027, S12-E, choices of the run). Each
+  is a choice that a later release can replace.
+  - Amounts beside an agency's heading are an item of the agency, whether its subtotal adds them
+    (City Treasurer, page 85 of FY2024 and FY2025) or not (Board of Building Standards, page 28 of
+    FY2010 and FY2011).
+  - FY2021 page 56 prints a class with no name. Its key is `line=unlabeled`, though page 52 gives
+    the class 800 that amount more than the agencies' named classes add to.
+  - The one agency of the HealthChoices and Water Residual funds is named in the reports that print
+    no name, and the Director of Finance is named over his office in the Grants Revenue fund.
+  - "Total General Fund" of FY2020 page 11 has the key of the General Fund, and the two lines under it
+    have `fund_group=general_fund`.
+  - The appropriations of FY2018 page 43 are published as printed, 76,469,380.68, with no note, since
+    no check fails on them (SUPOP-Q79).
+  - Health of FY2003 and FY2009 is the Department of Public Health, Streets is the group that the net
+    revenue uses, and each older name of an office is the office of today. `names.tsv` lists every one.
+- **56 checks of the five tables fail, and none is acknowledged yet** (January 1, 2027, S12-E). Each is
+  a sum or a difference that the page does not give, in 11 of the 23 reports: FY2009 8, FY2010 1,
+  FY2011 9, FY2012 3, FY2016 6, FY2017 6, FY2018 2, FY2020 6, FY2021 2, FY2022 3 and FY2023 10.
+  `test_each_table_passes_alone_in_every_report` fails for the 11 until part 2 of S12-E acknowledges
+  them. Two stops take no acknowledgment. `check_all_missing` blocks the Parks & Recreation fund of
+  FY2012 on pages 77 and 78, as it does page 76 (SUPOP-Q94), and the failing subtotal of FY2016 page
+  84 has a numbered key. No design section changes.
+- **Cell counts of the plan change** (January 1, 2027, S12-E). The throwaway parse of fact 3 joined
+  no split number, and 32 of its 55 counts for these tables hold. The largest changes are the
+  agencies of FY2021, 4,211 and not 4,122, and of FY2025, 4,265 and not 4,205. The agencies of
+  FY2010 print 4,369 and not 4,382, where stray dashes are left out (SUPOP-Q107). Two statements of
+  one report can print a fund's total otherwise, in 107 of 5,106 places (SUPOP-Q117). Each is
+  published as printed. No design section changes.

@@ -17,7 +17,7 @@ Every session reads this file first, so it stays short.
 | 9 | Monthly City and School collections | check passed; release `2026.12.31` adds both tables | `step-09/a-plan`, `step-09/b-archive`, `step-09/c-cut`, `step-09/d-city`, `step-09/e-school` | December 30, 2026, pull requests 145, 146, 147 and 148 |
 | 10 | Five tax families | check passed; release `2026.12.31.2` adds five datasets | `step-10/a-plan`, `step-10/b-archive`, `step-10/c-years`, `step-10/d-rtt`, `step-10/e-wage` | December 31, 2026, pull requests 150, 151, 152 and 153 |
 | 11 | Budget in Brief | check passed; release `2027.01.01` adds `bib_fund_statements`, the fund summaries and the revenue schedules, 103,062 rows, and changes none (`docs/evidence/step-11/release-diff.md`). The obligation history is in release `2026.12.14` (`docs/plans/bib-obligation-history.md`) | `step-11/a-plan`, `step-11/b-text`, `step-11/c-scans`, `step-11/d-cross` | January 1, 2027, pull requests 155, 156 and 157 |
-| 12 | Supplemental reports, one statement at a time | in build; the plan is written, and S12-B has the source, its rules, the City's 23 files in the archive and the list of their statements. S12-C reads the 14 revenue statements of FY2010, and their gate passes. S12-D reads the 284 of the other 22 reports, and all 23 pass | `step-12/a-plan`, `step-12/b-archive`, `step-12/c-revenues-fy2010`, `step-12/d-revenues` | |
+| 12 | Supplemental reports, one statement at a time | in build; the plan is written, and S12-B has the source, its rules, the City's 23 files in the archive and the list of their statements. S12-C reads the 14 revenue statements of FY2010, and their gate passes. S12-D reads the 284 of the other 22 reports, and all 23 pass. S12-E reads the 667 statements of the other five operating tables. 12 reports pass with all six tables, and 11 wait for acknowledgments | `step-12/a-plan`, `step-12/b-archive`, `step-12/c-revenues-fy2010`, `step-12/d-revenues` | |
 | 13 | `watch`, the reader, first full release | not started | | |
 | 14 | QSMR, the held-out test of the kit | not started | | |
 
@@ -1149,3 +1149,26 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   fiscal 2023 (SUPOP-Q98), and is published under its caption.
 - **The revenue modules after S12-D** (January 1, 2027). `supp_revenues.py` is 441 lines (estimate 125,
   from 342) and `supp_common.py` 287 (180, from 149).
+- **The other five operating tables are read, and 12 reports pass their gate** (January 1, 2027,
+  S12-E, part 1). The 23 reports give 667 statements, 17,414 rows with values and 120,081 printed
+  cells:
+
+  | Table | Statements | Rows with values | Printed cells |
+  |---|---|---|---|
+  | revenues by source | 27 | 791 | 4,746 |
+  | summary of net revenues | 23 | 369 | 2,214 |
+  | summary of activity | 23 | 367 | 2,425 |
+  | fund by class | 297 | 1,965 | 13,674 |
+  | agency by class | 297 | 13,922 | 97,022 |
+
+  56 checks fail in 11 reports, FY2009 to FY2012, FY2016 to FY2018 and FY2020 to FY2023, each on a
+  printed amount that does not add up. None is acknowledged, so
+  `test_each_table_passes_alone_in_every_report` fails for the 11. Pages 77 and 78 of FY2012 also
+  have the finding of page 76, which no acknowledgment covers, and a failing subtotal of FY2016 page
+  84 has a numbered key, which no acknowledgment may target.
+- **The operating modules after S12-E** (January 1, 2027). `supp_activity.py` is 453 lines (estimate
+  120), `supp_summaries.py` 146 (110), `supp_by_source.py` 134 (90), `supp_common.py` 496 (180, from
+  287), `supp_columns.py` 197 (200) and `supp_revenues.py` 320 (125, from 445). In `supp_activity.py`
+  the closed lists and the two grammars are 140 lines, and the rest mends what the pages print: a
+  class on two lines, stray dashes, an agency with no name and a total with the name of a class. The
+  kit size report prints 3,821 lines, from 3,809, against its budget of 3,800.

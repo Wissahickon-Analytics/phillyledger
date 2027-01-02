@@ -5715,8 +5715,8 @@ def split_statements(doc: Document, ctx: ParseContext, table: str, schedules: st
     # the first schedule that a page prints names its table, whatever its title says (SUPOP-Q47),
     # so a page of another schedule is in no statement. Pages that follow one another and print one
     # schedule and one fund are one Statement. DROP_LINE notes are applied here, and their ids come
-    # back. No page holds two revenue statements. S12-E splits the statements that share a page
-    # (SUPOP-Q03). WARN repeated_page for a page that prints the page before it again, which is read
+    # back. Statements that share a page of FY2003 to FY2007 are split at their titles (SUPOP-Q03).
+    # WARN repeated_page for a page that prints the page before it again, which is read
     # once (SUPOP-Q49)
 def statement_id(statement: Statement) -> TableId | Finding: ...
     # the fund, through the registry; BLOCK unknown_fund
@@ -5725,7 +5725,38 @@ def statement_body(statement: Statement, last_caption: str, last_row: str, drop:
     # the lines from a page's first captions to the statement's grand total (SUPOP-Q91)
 def statement_lanes(body: Sequence[Line], columns: int) -> tuple[Lane, ...]: ...
     # lanes_from_values, or lanes_from_extents where only that gives a lane to each column, since a
-    # dash can end left of its amounts (SUPOP-Q81). The first lane starts right of each label
+    # dash can end left of its amounts (SUPOP-Q81). Where neither does, each lane too narrow for an
+    # amount is joined to the lane on its left. The first lane starts right of each label
+def year_findings(statement: Statement, page: CutPage
+                  ) -> tuple[tuple[Finding, ...], frozenset[str]]: ...
+    # BLOCK heading_mismatch for a line over an activity statement whose year is not the report's,
+    # and for a page that prints none. A HEADER_MISPRINT note excuses one (SUPOP-Q78)
+@dataclass(frozen=True, slots=True)
+class StatementLayout:             # S12-E: how the pages of one table's statements are cut
+    eras: tuple[Era, ...]
+    years: Callable[[Statement, CutPage], tuple[tuple[Finding, ...], frozenset[str]]]
+    lanes: Callable[[Sequence[Line], int], tuple[Lane, ...]] = statement_lanes
+    uncaptioned: Uncaptioned = Uncaptioned.STOP
+def cut_statement(statement: Statement, layout: StatementLayout, body: BodyRule
+                  ) -> CutStatement | Finding: ...
+@dataclass(frozen=True, slots=True)
+class ReadStatement:               # what a table module read from the cut
+    rows: Sequence[KeyedRow]
+    raws: Sequence[RawRow]
+    findings: Sequence[Finding]
+    total: RowKey
+def statement_table(statement: Statement, table: TableId, cut: CutStatement, read: ReadStatement
+                    ) -> Parsed | Failed: ...
+@dataclass(frozen=True, slots=True)
+class StatementTable:              # a table whose every instance is one statement of a report
+    name: str
+    schedules: str
+    read: Callable[[Statement], Parsed | Failed]
+def read_statements(doc: Document, ctx: ParseContext, table: StatementTable) -> ParseResult: ...
+def named_rows(rows: Sequence[KeyedRow], statement: Statement, kind: EntityKind,
+               read: Callable[[KeyedRow], Label]) -> tuple[tuple[KeyedRow, ...],
+                                                           tuple[Finding, ...]]: ...
+    # the entity that each row's label names in place of its `label`; BLOCK unknown_<kind>
 def caption_findings(statement: Statement, page: int, binding: Binding, years_back: Mapping[str, int]
                      ) -> tuple[tuple[Finding, ...], frozenset[str]]: ...
     # BLOCK heading_mismatch for a caption whose year is not the column's. A HEADER_MISPRINT note
@@ -5823,6 +5854,44 @@ What the module shows:
 - `percent_collected` starts at WARN. It becomes BLOCK only after a `suggest` run shows it holds
   over the corpus (change 16). No row of FY2010 fails it, and 174 of the other 22 reports
   do. `docs/evidence/step-12/percents.tsv` has a line for each (SUPOP-Q100).
+
+**The five other operating tables** (S12-E) are 667 statements that the same helpers read.
+`supp_columns.py` holds the columns, the measures and the checks that a revenue table shares with
+the other two, and an activity table with the other two.
+
+```python
+# datadesk/core/tables/supp_columns.py (signatures)
+def revenue_columns(budgets: tuple[str, str], collected: str, pieces: Pieces = Pieces.REFUSE
+                    ) -> tuple[ColumnSpec, ...]: ...
+def revenue_checks(table: str) -> CheckSet: ...
+def activity_eras(pieces: Pieces = Pieces.REFUSE) -> tuple[Era, ...]: ...    # five, six, seven, nine
+def activity_checks(table: str, era: str) -> CheckSet: ...
+    # sections_add_up in each money column that the era prints;
+    # obligations_are_encumbrances_and_expenditures; unencumbered_is_final_less_obligations;
+    # percent_obligated at WARN. `nine` adds expenditures_are_famis_and_adjustments
+```
+
+- **A summary joins the pieces of a split number** (`Pieces.JOIN`, SUPOP-Q80). FY2025 page 11 splits
+  six and FY2020 page 12 one. No other table of the family joins any.
+- **"Total General Fund" has the key of "General"**, `fund=phl_fund_general`, which is the fund's line
+  in every other report. FY2020 page 11 alone prints "General" and "Budget Stabilization Reserve" under
+  it, and their keys add `fund_group=general_fund`.
+- **An agency's key holds its unit.** `unit` is one of 20 parts of the Director of Finance and of the
+  Mayor's Office, told by its words, since the indents differ from report to report (SUPOP-Q112).
+  A class under "100 Personal Services:" or "700 Debt Service:" is a class of its own, so no key of
+  one holds `class_group`.
+- **A total with no label closes what stands open**: the office first, then its agency. Most print
+  none, and some "x" or "Department Total" (SUPOP-Q108). Where one total stands under an agency with
+  one office it is the agency's, and where a fund of one agency prints one total it is the fund's.
+- **A name that no page prints is taken from the pages beside it, with a WARN.** The Grants Revenue
+  fund prints no heading over "Office of Director of Finance:" (SUPOP-Q110), and the HealthChoices and
+  Water Residual funds print their one agency in some reports only (SUPOP-Q07).
+- **An agency that one statement prints twice is numbered** with `Occurrences("agency")` (SUPOP-Q114).
+  It is "Zoning Code Commission" of FY2010 page 32, "Health" of FY2009 page 78, and "Director of
+  Finance" of the Aviation fund in FY2015 to FY2017.
+- **A class that prints no label has the key `line=unlabeled`** (FY2021 page 56, SUPOP-Q105).
+- **Three lines that print no amounts of their own are left out, with a WARN**: a dash beside a
+  heading, a dash beside an amount, and a line of dashes with no label (SUPOP-Q107).
 
 ### 5.3 Monthly City collections
 
@@ -6357,7 +6426,8 @@ Column eras per table, as they will be declared:
 | BiB fund summary | `ruled` (FY2009 and FY2010), `ruled_scan` (FY2011 to FY2015, whose columns list the dashes of a scan, section 8.3) and `ruled_with_blanks` (from FY2016, whose columns are `SPARSE`), told apart by the fiscal year over the budget column. `ruled_scan_with_no_change_year` reads page 69 of FY2015, which prints no year over its change, and two HEADER_MISPRINT notes date it (BIB-Q79). The schedule reference is a TEXT column that is not published, and LINE NO. is the row's prefix. A dash is zero | none: each text page prints six columns | BIB-Q26, Q29, Q30, Q50 |
 | BiB revenue schedules | `ruled`, `ruled_scan`, `ruled_with_blanks` (FY2016 to FY2018) and `ruled_with_blanks_and_zeros` (from FY2019), told apart in the same way. A dash is no value to FY2018 and zero from FY2019 | none | BIB-Q26, Q30, Q50 |
 | Supplemental revenues | `net_revenue`, and `net_revenue_unnamed_budgets` for a page that prints no "Original" | none | SUPOP-Q53 |
-| Supplemental activity | `seven`, with FAMIS and "Fd BAL/AP Adjs" optional | FAMIS, adjustments | SUPOP-Q15 (unsure) |
+| Supplemental revenues by source and summary of net revenues | `by_source`, `summary_revenues` | none | SUPOP-Q09, Q80 |
+| Supplemental activity, four eras for the three tables | `five` (the summary to FY2007, which excludes "Unencumbered"), `six` (excludes "Expenditures", the Grants Revenue agencies of FY2018), `seven` (excludes "FAMIS") and `nine` ("FAMIS", FY2021 pages 75 and 76) | none | SUPOP-Q15 (unsure), Q75 |
 | Supplemental capital activity | `nine` and `ten` (leading numeric column) | none | SUPCAP-Q14 |
 | QSMR CF-3 | `one_up`, `two_up` | none | QSMR-Q10 |
 
@@ -6561,7 +6631,9 @@ spellings (change 11).
 | BiB obligation history | grammar | `dept` (the registry id of the running section's department), `class` (a class id), `line` for `total` and `total_general_fund` | department, class |
 | BiB fund summary | closed, by period | fund in the table instance; `line` | fund |
 | BiB revenue schedule | grammar, text or scan | fund and category in the instance; `agency`, `refine`, `label` for a source, `group`, `tax`, `label` for a tax of the General Fund, `line` for a subtotal, a total and the recap | fund, department |
-| Supplemental activity tables | grammar | fund in the instance; `agency`, `class` or `label` | fund, department, class |
+| Supplemental activity by class | grammar | fund in the instance; `agency`, with `occurrence` where a statement prints it twice, `unit`, `class_group` for a heading over classes, `class`; `line` for a subtotal, a total and the one class with no label | fund, department, class |
+| Supplemental summaries | grammar | `fund_group`, `fund`; `line` for a group's total and the grand total | fund |
+| Supplemental revenues by source | grammar | as the supplemental revenues | fund |
 | Supplemental revenues | grammar | fund in the instance; `category`, then `tax_group` and `tax`, or `department`, `source_group` and `source`, then `label`; `line` for a subtotal and a total | fund, department |
 | Supplemental capital | grammar | `agency`, `category`, `project` (label as printed); summary: `budget_year` | department |
 | QSMR CF-3 | list grammar | `label`, `occurrence` when a label repeats; `line` for Subtotal, Other Payments, Total | none |
@@ -7678,7 +7750,8 @@ landed, `core/records.py` holds 518, `core/checks/run.py` 711 and `shell/loaders
 | `core/tables/bib_fund_summary.py` | operating fund summary | 100 |
 | `core/tables/bib_revenue_schedule.py` | revenue schedules, `grammar_for`, `SCAN_SUB_BANNERS`, `schedule_lines`, `recap_checks` | 140 |
 | `core/tables/bib_cross.py` | cross-table checks (section 5.4) | 60 |
-| `core/tables/supp_common.py` | `Statement`, `split_statements`, `statement_id`, `statement_body`, `statement_lanes`, `caption_findings`, `statement_lines`, `listed_as` | 180 |
+| `core/tables/supp_common.py` | `Statement`, `split_statements`, `statement_id`, `statement_body`, `statement_lanes`, `caption_findings`, `year_findings`, `cut_statement`, `statement_table`, `read_statements`, `named_rows`, `statement_lines`, `listed_as` | 180 |
+| `core/tables/supp_columns.py` | the columns, eras, measures and checks that the operating tables share | 200 |
 | `core/tables/supp_activity.py` | agency by class, fund by class | 120 |
 | `core/tables/supp_revenues.py` | Statement of Net Revenues (section 5.2) | 125 |
 | `core/tables/supp_by_source.py` | revenues by major source | 90 |
@@ -7739,6 +7812,7 @@ with decision 61 and 3,917 with decision 62. `core/glyphs.py` and `shell/run_gly
 when they landed, with 151 and 69 lines, and added to the totals. The same pull request took
 `shell/adapters/pdf_pdfplumber.py` from 136 lines to 240, past the 210 estimated.
 `supp_common.py` keeps its 180, since its estimate never gave `link_departments` a share of its own.
+`core/tables/supp_columns.py` was added to the totals when S12-E built it.
 
 ### 12.4 Totals
 
@@ -7746,10 +7820,10 @@ when they landed, with 151 and 69 lines, and added to the totals. The same pull 
 |---|---:|---:|
 | `checkedtables` | 24 | 3,785 |
 | `phillyledger` | 8 | 840 |
-| `datadesk` (core 10,933, shell 3,655) | 96 | 14,588 |
-| **Grand total** | **128** | **19,213** |
+| `datadesk` (core 11,133, shell 3,655) | 97 | 14,788 |
+| **Grand total** | **129** | **19,413** |
 | QSMR, added in build step 14 | 13 | 1,290 |
-| Grand total with the QSMR | 141 | 20,503 |
+| Grand total with the QSMR | 142 | 20,703 |
 
 QSMR modules, for the last build step:
 
@@ -7872,7 +7946,7 @@ name = "family helpers do not import table modules"
 type = "forbidden"
 source_modules = ["datadesk.core.tables.common", "datadesk.core.tables.qcmr_common",
                   "datadesk.core.tables.collections_common", "datadesk.core.tables.bib_common",
-                  "datadesk.core.tables.supp_common"]
+                  "datadesk.core.tables.supp_common", "datadesk.core.tables.supp_columns"]
 forbidden_modules = ["datadesk.core.tables.catalog", "datadesk.core.tables.qcmr_cash",
                      "datadesk.core.tables.qcmr_obligations",
                      "datadesk.core.tables.qcmr_personal_services",
@@ -8026,7 +8100,7 @@ the 438 inherent quirks of `docs/evidence/coverage.tsv`, with the number each ca
 | `datadesk.core.tables.qcmr_personal_services._notes` | 1 | QOBL 1 |
 | `datadesk.core.tables.qcmr_personal_services.measures` | 1 | QOBL 1 |
 | `datadesk.core.tables.qcmr_positions.parse` | 1 | QPOS 1 |
-| `datadesk.core.tables.supp_activity.parse` | 1 | SUPOP 1 |
+| `datadesk.core.tables.supp_activity.parse_agencies` | 1 | SUPOP 1 |
 | `datadesk.core.tables.supp_common.statement_lines` | 1 | SUPOP 1 |
 | `datadesk.core.tables.wage_industry.parse` | 1 | WAGE 1 |
 
@@ -9277,7 +9351,7 @@ here with the section that answers it.
 | A level shown only by indent (R3 case F3) | `RowRule` reads no x position. A family helper can rewrite rows first. If two families need it, an indent field on `RowRule` is a reviewed kit change. |
 | Two rows with the same exact label in one block of one edition (R3 case F6) | `match_rows` reports `ambiguous_row` and blocks; telling them apart needs print position, which the design refuses outside list tables. |
 | Supplemental wrapped-label joins warn instead of blocking | Decision 9. |
-| Occurrence keys in list tables are positional among equal names | Accepted for CF-3 only, with acknowledgments refused on them and key changes gated by `--accept-diff`. |
+| Occurrence keys in list tables are positional among equal names | Accepted for CF-3, and for an agency that one supplemental statement prints twice (SUPOP-Q114), with acknowledgments refused on them and key changes gated by `--accept-diff`. |
 | A 2023 CF-3 name that starts with a 4 to 8 digit token loses it to `line_no` | The printed label keeps every word; the key is affected. Narrow the prefix by era if the corpus shows such names. |
 | SUPOP-Q46 comparison with budget books | Budget detail stays in gov-budget-data (section 13). |
 | QSMR era boundaries, VOID position, OF-3 margin numbers | From two editions read through a summarising fetch; placeholders until the corpus is held. |

@@ -597,8 +597,8 @@ SUPOP-Q11	inherent	Column header spans lines; "Percent of" prints alone and weld
 SUPOP-Q12	inherent	Utilization or collection percent printed bare on some tables, suffixed on others.
 SUPOP-Q13	artifact	Short single-agency tables: whitespace detection fuses the percent into Unencumbered Balance ("110,626,142.01 92.31").
 SUPOP-Q14	artifact	Roles assigned right to left; a missing percent column shifts every role ("the Police lesson").
-SUPOP-Q15	unsure	FAMIS and "Fd BAL/AP Adjs" columns make 9 numeric columns; FAMIS has no mapped meaning.
-SUPOP-Q16	inherent	Indented class 100 detail lines under the class row are not additive.
+SUPOP-Q15	inherent	FAMIS and "Fd BAL/AP Adjs" make nine columns on pages 75 and 76 of FY2021, the agencies of the Water fund, and on no other page. No page says what either holds.
+SUPOP-Q16	inherent	The classes under "100 Personal Services:" print no number, as "Pension Contributions". The heading over them prints no amount, and the totals add each class.
 SUPOP-Q17	inherent	A small agency prints one amount row with no classes.
 SUPOP-Q18	inherent	Revenue labels can stand one line over their values (FY2006 and FY2007 page 19, FY2017 page 17).
 SUPOP-Q19	inherent	The text layer of FY2023 drops the spaces of labels that lie under others ("PublicHealthSub-Total", page 17).
@@ -612,7 +612,7 @@ SUPOP-Q26	inherent	FY23 and FY24 Grants print 6,895,171.96 prior actual on two d
 SUPOP-Q27	inherent	FY20 Total Special Revenue Funds omits Grants Revenue's original appropriation only.
 SUPOP-Q28	inherent	FY22 and FY23 MOCS subtotal prints a dash for encumbrances its sole row has.
 SUPOP-Q29	inherent	FY23 Grants Revenue subtotal mixes bases across columns.
-SUPOP-Q30	unsure	FY21 Water "Totals": FAMIS residual 365,040,550.73 and a 9,158.34 Final below Original with blank adjustment.
+SUPOP-Q30	artifact	The old repo held two residuals on the Totals of FY2021 page 76. Its FAMIS, 668,406,498.82, is the sum of the twelve agencies, and its final appropriation is 9,158.34 under the original one, as the agencies' are.
 SUPOP-Q31	inherent	FY20 Other Funds total exceeds its rows by exactly 2,000,000 in two columns.
 SUPOP-Q32	inherent	FY21 prints hyphens as U+2010 with spaces in labels.
 SUPOP-Q33	inherent	Grand total label differs: "Total Net Revenue" and "Total Net Revenues".
@@ -672,6 +672,23 @@ SUPOP-Q97	inherent	FY2021 page 78 prints the increases and the percents of FY202
 SUPOP-Q98	inherent	The prior column of FY2024's Grants Revenue fund, headed fiscal 2023, holds 57 amounts of fiscal 2022
 SUPOP-Q99	inherent	471 cells of rows with values are blank in the revenue statements
 SUPOP-Q100	inherent	175 printed percents of the revenue statements are not the actual over the final budget, 110 of them 0.00
+SUPOP-Q101	inherent	Marks such as *** and # stand beside amounts of five activity and summary pages
+SUPOP-Q102	inherent	Folio digits stand left of a row's label on three activity and summary pages
+SUPOP-Q103	inherent	Ten pages of the Grants agencies print three captions twice
+SUPOP-Q104	inherent	FY2020 pages 44 and 45 name a class by its number alone
+SUPOP-Q105	inherent	FY2021 page 56 prints a class with no label
+SUPOP-Q106	inherent	Nineteen percents of the agency statements print ERR or #DIV/0!
+SUPOP-Q107	inherent	Stray dashes and unlabeled lines of dashes stand in the activity statements of nine reports
+SUPOP-Q108	inherent	Most totals of the agency statements print no label
+SUPOP-Q109	inherent	Amounts stand beside the heading of two agencies in four reports
+SUPOP-Q110	inherent	The Grants Revenue fund prints no agency over the Office of Director of Finance
+SUPOP-Q111	inherent	FY2015 page 79 gives the total of an agency the name of class 100
+SUPOP-Q112	inherent	The indents of agencies, offices and classes differ from page to page
+SUPOP-Q113	inherent	Five class lines print a budget and no obligations or no balance, and the totals over them disagree by the amount
+SUPOP-Q114	inherent	An agency statement prints one agency twice in five reports
+SUPOP-Q115	inherent	Classes 500 and 900 print on two lines, with amounts on either
+SUPOP-Q116	inherent	Page 15 of FY2019 and FY2021 cuts the label of the rentals
+SUPOP-Q117	inherent	A fund's total differs between two statements of one report in 107 of 5,106 places
 VAL-Q01	artifact	Word source per edition chosen by arithmetic rank, stored outside git
 VAL-Q02	inherent	QCMR cash FY07 Q4: Textract digits wrong and tie better; text layer right
 VAL-Q03	inherent	School 2016-04, 2016-11: overprinted text layer loses amounts, reads 77,500,000
