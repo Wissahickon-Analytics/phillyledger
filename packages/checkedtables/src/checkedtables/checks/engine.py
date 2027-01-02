@@ -21,7 +21,6 @@ from decimal import (
     localcontext,
 )
 from enum import StrEnum
-from itertools import combinations
 from typing import assert_never
 
 from checkedtables.cells import Amount, Blank, Dash, NotApplicable, Reading, Text, Unreadable
@@ -341,7 +340,8 @@ def _refuse_shared_keys(checks: Sequence[CheckSet]) -> None:
     twice = sorted(
         {
             one.table
-            for one, other in combinations(checks, 2)
+            for at, one in enumerate(checks)
+            for other in checks[at + 1 :]
             if one.table == other.table
             and (not one.eras or not other.eras or {*one.eras} & {*other.eras})
         }
