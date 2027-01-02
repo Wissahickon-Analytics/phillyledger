@@ -680,7 +680,7 @@ SUPOP-Q105	inherent	FY2021 page 56 prints a class with no label
 SUPOP-Q106	inherent	Nineteen percents of the agency statements print ERR or #DIV/0!
 SUPOP-Q107	inherent	Stray dashes and unlabeled lines of dashes stand in the activity statements of nine reports
 SUPOP-Q108	inherent	Most totals of the agency statements print no label
-SUPOP-Q109	inherent	Amounts stand beside the heading of two agencies in four reports
+SUPOP-Q109	inherent	Amounts stand beside the heading of two agencies in four reports, and a percent beside a third in three
 SUPOP-Q110	inherent	The Grants Revenue fund prints no agency over the Office of Director of Finance
 SUPOP-Q111	inherent	FY2015 page 79 gives the total of an agency the name of class 100
 SUPOP-Q112	inherent	The indents of agencies, offices and classes differ from page to page
@@ -689,6 +689,7 @@ SUPOP-Q114	inherent	An agency statement prints one agency twice in five reports
 SUPOP-Q115	inherent	Classes 500 and 900 print on two lines, with amounts on either
 SUPOP-Q116	inherent	Page 15 of FY2019 and FY2021 cuts the label of the rentals
 SUPOP-Q117	inherent	A fund's total differs between two statements of one report in 107 of 5,106 places
+SUPOP-Q118	inherent	142 printed percents of the five other operating tables are not their share of the final budget, 92 of them 0.00
 VAL-Q01	artifact	Word source per edition chosen by arithmetic rank, stored outside git
 VAL-Q02	inherent	QCMR cash FY07 Q4: Textract digits wrong and tie better; text layer right
 VAL-Q03	inherent	School 2016-04, 2016-11: overprinted text layer loses amounts, reads 77,500,000

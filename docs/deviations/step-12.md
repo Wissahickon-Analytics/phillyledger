@@ -294,3 +294,12 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   FY2010 print 4,369 and not 4,382, where stray dashes are left out (SUPOP-Q107). Two statements of
   one report can print a fund's total otherwise, in 107 of 5,106 places (SUPOP-Q117). Each is
   published as printed. No design section changes.
+- **`other_percents.tsv` names each percent of the five tables that is not its ratio** (January 1,
+  2027, S12-E). 142 of 16,356 are not, and the file has a line for each with what the page prints in
+  its place: 92 print 0.00, 20 are rounded away from zero at a half, 16 are the sum of the percents
+  over them, seven are the share of the original budget, four are the percent of the report before
+  and three are the share that is left (SUPOP-Q118). Three more lines are a percent beside a heading
+  with no amount (SUPOP-Q109). Each is published as printed.
+  `test_each_percent_that_is_not_its_ratio_is_listed` of S12-D read every table of a report, so it
+  now passes over the five. `test_each_percent_that_its_row_does_not_give_is_listed`. No design
+  section changes.

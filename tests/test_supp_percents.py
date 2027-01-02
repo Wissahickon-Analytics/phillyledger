@@ -96,6 +96,8 @@ def misses(edition: CheckedEdition, last: CheckedEdition | None) -> list[Miss]:
     for result in edition.report.results:
         if result.key.check_id != "percent_collected" or result.outcome is Outcome.PASS:
             continue
+        if str(result.key.table) not in tables:
+            continue
         fund, of = tables[str(result.key.table)]
         assert result.key.row is not None
         row = of.row(result.key.row)

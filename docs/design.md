@@ -5868,7 +5868,7 @@ def activity_eras(pieces: Pieces = Pieces.REFUSE) -> tuple[Era, ...]: ...    # f
 def activity_checks(table: str, era: str) -> CheckSet: ...
     # sections_add_up in each money column that the era prints;
     # obligations_are_encumbrances_and_expenditures; unencumbered_is_final_less_obligations;
-    # percent_obligated at WARN. `nine` adds expenditures_are_famis_and_adjustments
+    # percent_obligated at WARN (SUPOP-Q118). `nine` adds expenditures_are_famis_and_adjustments
 ```
 
 - **A summary joins the pieces of a split number** (`Pieces.JOIN`, SUPOP-Q80). FY2025 page 11 splits

@@ -554,6 +554,7 @@ SUPOP-Q114	checkedtables.assemble.Occurrences	Its two blocks are numbered in pri
 SUPOP-Q115	datadesk.core.tables.supp_activity.parse_funds	The two lines are one row, a WARN joined_label.
 SUPOP-Q116	datadesk.core.tables.supp_by_source.GRAMMAR	One rule keys both labels, and the printed one is published.
 SUPOP-Q117	NOT_HANDLED	Each statement is published as it prints, and no check of step 12 compares two statements.
+SUPOP-Q118	datadesk.core.tables.supp_columns.activity_checks	The percent checks are a WARN, and each percent is published as printed. `step-12/other_percents.tsv` has a line for each.
 VAL-Q02	DATA:WordSourcePlan	Declared source per page; no arithmetic choice of a source.
 VAL-Q03	DATA:WordSourcePlan	OCR source or reviewed unreadable cells for the two overprinted editions.
 VAL-Q05	datadesk.core.tables.qcmr_cash.split_grids	Caption regex tolerates the cid glyph.

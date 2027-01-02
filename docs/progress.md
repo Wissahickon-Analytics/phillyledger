@@ -1166,6 +1166,8 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   `test_each_table_passes_alone_in_every_report` fails for the 11. Pages 77 and 78 of FY2012 also
   have the finding of page 76, which no acknowledgment covers, and a failing subtotal of FY2016 page
   84 has a numbered key, which no acknowledgment may target.
+  142 printed percents of 16,356 are not their ratio, 92 of them 0.00. The check warns, and
+  `other_percents.tsv` lists them.
 - **The operating modules after S12-E** (January 1, 2027). `supp_activity.py` is 453 lines (estimate
   120), `supp_summaries.py` 146 (110), `supp_by_source.py` 134 (90), `supp_common.py` 496 (180, from
   287), `supp_columns.py` 197 (200) and `supp_revenues.py` 320 (125, from 445). In `supp_activity.py`
