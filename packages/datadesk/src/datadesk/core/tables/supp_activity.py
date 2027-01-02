@@ -52,6 +52,7 @@ from datadesk.core.tables.supp_common import (
     statement_lanes,
     statement_table,
     with_ids,
+    without_folio,
     year_findings,
 )
 
@@ -231,9 +232,9 @@ def _whole_classes(
     """Join the two lines of "500 Contributions, Indemnities & Taxes" and of "900 Advances".
 
     SUPOP-Q115: either line may print the amounts, and the other may print dashes. The lower one has
-    the amounts on FY2012 page 91 and the upper one on FY2021 page 75, whose lower one prints
-    "0.00". A class whose two lines both print an amount stays two lines, and the second has no
-    rule.
+    the amounts on FY2012 page 91 and the upper one on FY2021 page 75. A column that the line of the
+    amounts leaves blank takes the other's words, as the percent of page 75 takes its "0.00". A
+    class whose two lines both print an amount stays two lines, and the second has no rule.
 
     Returns
     -------
@@ -257,13 +258,12 @@ def _whole_classes(
         message = f"{_label(above).text!r} wraps onto {_label(raw).text!r}"
         findings.append(statement.finding("joined_label", message, raw.page, Severity.WARN))
         if above.has_values() and raw.has_values():
-            gives_way = raw if _amounts(above) else above
-            message = f"marks stand beside {_label(gives_way).text!r}, half of a class"
+            kept, other = (above, raw) if _amounts(above) else (raw, above)
+            message = f"marks stand beside {_label(other).text!r}, half of a class"
             findings.append(statement.finding("stray_word", message, raw.page, Severity.WARN))
-            if gives_way is raw:
-                raw = _without_values(raw)
-            else:
-                above = _without_values(above)
+            marks = dict(other.cells)
+            cells = tuple((column, words or marks[column]) for column, words in kept.cells)
+            above, raw = _without_values(above), replace(raw, cells=cells)
         lines[-1] = join_rows(above, raw)
     return lines, tuple(findings)
 
@@ -519,7 +519,8 @@ def _lanes(body: Sequence[Line], columns: int) -> tuple[Lane, ...]:
     The labels of no value are left out, since "Employees' Disability Benefits and Workers'
     Compensation Payments:" stands over the first column of FY2005 page 50. So are the number of a
     class, which is the whole label of two classes of FY2020 page 44 (SUPOP-Q104), and "#DIV/0!",
-    which starts left of the percents on page 77.
+    which starts left of the percents on page 77. The first lane is as wide as the step to the next
+    at most, since "Appropriation Class" over short labels would otherwise be part of it.
     """
     lines = []
     for line in body:
@@ -527,7 +528,12 @@ def _lanes(body: Sequence[Line], columns: int) -> tuple[Lane, ...]:
             words = line.words[1:] if compile(_CODE).match(line.words[0].text) else line.words
             kept = tuple(word for word in words if word.text != "#DIV/0!")
             lines.append(replace(line, words=kept))
-    return statement_lanes(lines, columns)
+    lanes = statement_lanes(lines, columns)
+    if len(lanes) < 2:
+        return lanes
+    first, second, *others = lanes
+    step = second.x1 - first.x1
+    return (replace(first, x0=max(first.x0, first.x1 - step)), second, *others)
 
 
 def _whole_label(raw: RawRow) -> RawRow:
@@ -555,7 +561,6 @@ def _body(statement: Statement) -> BodyRule:
         for line in page.lines
         if line.text.endswith("(Amounts in USD)")
     }
-    # SUPOP-Q102: the folio's digits stand in the left margin, one on a row of FY2012 page 55.
     body = replace(
         body,
         start=lambda line: (
@@ -567,8 +572,8 @@ def _body(statement: Statement) -> BodyRule:
     if any(line.text.startswith("Totals") for line in lines):
         return body
     table = takewhile(lambda line: not line.text.startswith("NOTE"), lines)
-    *_, last = (line for line in table if compile(r"[-\d,.() ]+\.\d\d\b").match(line.text))
-    return replace(body, stop=lambda line: line == last)
+    ends = [line for line in table if compile(r"[-\d,.() ]+\.\d\d\b").match(line.text)]
+    return replace(body, stop=lambda line: line in ends[-1:])
 
 
 def _read(statement: Statement) -> Parsed | Failed:
@@ -581,7 +586,8 @@ def _read(statement: Statement) -> Parsed | Failed:
     cut = cut_statement(statement, layout, _body(statement))
     if isinstance(cut, Finding):
         return Failed((cut,))
-    raws, classes = _whole_classes([*map(_whole_label, cut.pages.raws)], statement)
+    lines = [_whole_label(without_folio(raw)) for raw in cut.pages.raws]
+    raws, classes = _whole_classes(lines, statement)
     raws, joined = join_labels(raws, statement, r"x|Employees' Disability Benefits and")
     raws, marks = _without_marks(raws, statement)
     findings = [*classes, *joined, *marks]
