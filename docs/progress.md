@@ -17,7 +17,7 @@ Every session reads this file first, so it stays short.
 | 9 | Monthly City and School collections | check passed; release `2026.12.31` adds both tables | `step-09/a-plan`, `step-09/b-archive`, `step-09/c-cut`, `step-09/d-city`, `step-09/e-school` | December 30, 2026, pull requests 145, 146, 147 and 148 |
 | 10 | Five tax families | check passed; release `2026.12.31.2` adds five datasets | `step-10/a-plan`, `step-10/b-archive`, `step-10/c-years`, `step-10/d-rtt`, `step-10/e-wage` | December 31, 2026, pull requests 150, 151, 152 and 153 |
 | 11 | Budget in Brief | check passed; release `2027.01.01` adds `bib_fund_statements`, the fund summaries and the revenue schedules, 103,062 rows, and changes none (`docs/evidence/step-11/release-diff.md`). The obligation history is in release `2026.12.14` (`docs/plans/bib-obligation-history.md`) | `step-11/a-plan`, `step-11/b-text`, `step-11/c-scans`, `step-11/d-cross` | January 1, 2027, pull requests 155, 156 and 157 |
-| 12 | Supplemental reports, one statement at a time | in build; the plan is written, and S12-B has the source, its rules, the City's 23 files in the archive and the list of their statements. S12-C reads the 14 revenue statements of FY2010, and their gate passes. S12-D reads the 284 of the other 22 reports, and all 23 pass | `step-12/a-plan`, `step-12/b-archive`, `step-12/c-revenues-fy2010`, `step-12/d-revenues` | |
+| 12 | Supplemental reports, one statement at a time | in build; the plan is written, and S12-B has the source, its rules, the City's 23 files in the archive and the list of their statements. S12-C reads the 14 revenue statements of FY2010, and their gate passes. S12-D reads the 284 of the other 22 reports, and all 23 pass. S12-E reads the 667 statements of the other five operating tables. 22 reports pass with all six tables, and FY2012 is blocked on two pages | `step-12/a-plan`, `step-12/b-archive`, `step-12/c-revenues-fy2010`, `step-12/d-revenues` | |
 | 13 | `watch`, the reader, first full release | not started | | |
 | 14 | QSMR, the held-out test of the kit | not started | | |
 
@@ -1135,8 +1135,9 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
 - **The revenue statements of all 23 reports are read and pass their gate** (January 1, 2027,
   S12-D). The other 22 reports give 284 statements, 10,677 rows with values and 63,601 printed
   cells. Seven of them pass their gate with no acknowledgment: FY2003, FY2004, FY2005, FY2007,
-  FY2008, FY2012 and FY2014. The other 15 have 162 failing checks, each on a printed total or
-  increase that does not add up or is not printed, and 65 acknowledgments cover them: FY2006 3,
+  FY2008, FY2012 and FY2014. The other 15 have 162 failing checks that block, each on a printed
+  total or increase that does not add up or is not printed, and 65 acknowledgments cover them. The
+  22 reports have 174 more that only warn, each on a printed percent. The acknowledgments: FY2006 3,
   FY2009 16, FY2011 9, FY2013 3, FY2015 3, FY2016 11, FY2017 9, FY2018 17, FY2019 13, FY2020 16,
   FY2021 33, FY2022 7, FY2023 4, FY2024 11 and FY2025 7. Page 76 of FY2012 prints a dash for every
   actual and every percent beside its budgets (SUPOP-Q94). That is a warning, by the owner's
@@ -1149,3 +1150,38 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   fiscal 2023 (SUPOP-Q98), and is published under its caption.
 - **The revenue modules after S12-D** (January 1, 2027). `supp_revenues.py` is 441 lines (estimate 125,
   from 342) and `supp_common.py` 287 (180, from 149).
+- **The other five operating tables are read, and 22 reports pass their gate** (January 2, 2027,
+  S12-E). The 23 reports give 667 statements, 17,414 rows with values and 120,083 printed cells:
+
+  | Table | Statements | Rows with values | Printed cells |
+  |---|---|---|---|
+  | revenues by source | 27 | 791 | 4,746 |
+  | summary of net revenues | 23 | 369 | 2,214 |
+  | summary of activity | 23 | 367 | 2,425 |
+  | fund by class | 297 | 1,965 | 13,674 |
+  | agency by class | 297 | 13,922 | 97,024 |
+
+  56 checks block in 11 reports, FY2009 to FY2012, FY2016 to FY2018 and FY2020 to FY2023, each on a
+  printed amount that does not add up, and 18 acknowledgments cover them. 142 printed percents of
+  16,356 are not their ratio, 92 of them 0.00. The check warns, and `other_percents.tsv` lists them.
+- **FY2012 is blocked on pages 77 and 78** (January 2, 2027, S12-E). Nothing was spent in the Parks &
+  Recreation programs fund, so every percent of its two activity statements is a dash, and
+  `check_all_missing` stops the report. Decision 74 covers the percents of the revenue tables alone,
+  and the question is with the owner. `test_each_table_passes_alone_in_every_report` fails for that
+  report until he answers.
+- **The operating tables are compared four ways** (January 2, 2027, S12-E). All in
+  `docs/evidence/step-12/`: `old_release.tsv` against release `2026.08.02`, which has no other amount
+  in any cell, `restated.tsv` for the two tables with a prior year, `key_changes.tsv` for the three
+  without one, and `fund_totals.tsv` for the 107 amounts that two statements of one report print
+  differently (SUPOP-Q117). `old_records.tsv` settles the 28 records of the old repo for these tables.
+- **The operating modules after S12-E** (January 2, 2027). `supp_activity.py` is 479 lines (estimate
+  120), `supp_summaries.py` 146 (110), `supp_by_source.py` 134 (90), `supp_common.py` 530 (180, from
+  287), `supp_columns.py` 197 (200) and `supp_revenues.py` 323 (125, from 445). In `supp_activity.py`
+  the closed lists and the two grammars are 140 lines, and the rest mends what the pages print: a
+  class on two lines, stray dashes, an agency with no name and a total with the name of a class. The
+  kit size report prints 3,821 lines, from 3,809, against its budget of 3,800.
+- **The release of the operating tables is planned and not published** (January 2, 2027, S12-E). The
+  dry run on top of `2027.01.01` adds 178,995 rows of 22 reports and changes nothing else. FY2012 is
+  left out while it is blocked. `docs/evidence/step-12/release-operating.md` has the counts.
+  `release/encode.py` holds 305 lines now (estimate 130, from 293), for the value field of seven
+  places that this dataset declares (SUPOP-Q120).

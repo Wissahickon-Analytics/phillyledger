@@ -627,9 +627,10 @@ def _dataset_files(
         When a rows file does not read back as `rows` in key order, as a file cut short does.
     """
     ran = [each for each in released if each.dataset == spec.id]
-    parquet, csv = encode_parquet(rows), encode_csv(rows)
+    places = spec.value_places
+    parquet, csv = encode_parquet(rows, places), encode_csv(rows, places)
     ordered = tuple(sorted(rows, key=key_of))
-    read = decode_csv(csv)
+    read = decode_csv(csv, places)
     for name, decoded in (("parquet", decode_parquet(parquet)), ("csv", read)):
         if decoded != ordered:
             raise ValueError(f"the {name} file of {spec.id} does not read back as its rows")

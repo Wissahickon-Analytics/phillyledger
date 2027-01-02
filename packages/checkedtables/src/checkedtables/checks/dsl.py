@@ -499,6 +499,9 @@ class CheckSet:
         The checks, in the order they were added.
     default_tolerance : Tolerance
         The tolerance that `add` gives a check that names none.
+    eras : tuple[str, ...]
+        The layouts of the table that the row and total checks run on. Empty, the default, is
+        every layout. A file can print one table in two, one with a column that the other lacks.
 
     Raises
     ------
@@ -510,6 +513,7 @@ class CheckSet:
     table: str
     checks: tuple[Check, ...]
     default_tolerance: Tolerance
+    eras: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         """Refuse two checks of one id, but for `CellsEqual` checks of two first left cells."""
@@ -545,6 +549,9 @@ def _with_tolerance(check: Check, default: Tolerance) -> Check:
             assert_never(check)
 
 
-def declare(table: str, tolerance: Tolerance) -> CheckSet:
-    """Return an empty set of checks for `table`, whose checks default to `tolerance`."""
-    return CheckSet(table, (), tolerance)
+def declare(table: str, tolerance: Tolerance, eras: tuple[str, ...] = ()) -> CheckSet:
+    """Return an empty set of checks for `table`, whose checks default to `tolerance`.
+
+    `eras` names the layouts that it runs on, as `CheckSet` holds them.
+    """
+    return CheckSet(table, (), tolerance, eras)

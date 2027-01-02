@@ -221,8 +221,8 @@ def lex_cell(words: Sequence[Word], col: ColumnSpec, source: SourceKind) -> Cell
     The rules apply in order. No words give `Blank`. A word that holds ``(cid:``, a font code
     that extraction could not decode, makes the cell `Unreadable` with "font_code" in every
     column (VAL-Q05). A year, code or text column gives `Text`. One word "N/A", "NA", "n/a",
-    "#DIV/0!", "#VALUE!" or "#REF!" gives `NotApplicable` with its text kept (decision 15), and
-    one word "-", "--", U+2010, an en dash or an em dash, alone or after one ``$`` word, gives a
+    "#DIV/0!", "#VALUE!", "#REF!" or "ERR" gives `NotApplicable` with its text kept (decision 15).
+    One word "-", "--", U+2010, an en dash or an em dash, alone or after one ``$`` word, gives a
     `Dash` with the column's meaning, so one word that holds a space, such as "$ -", is neither. On
     an OCR page a word that ``col.ocr_dashes`` lists, alone in the cell, gives a `Dash` too, with
     the text OCR read (decision 71). A number may end in marks, which the `Amount` keeps apart from

@@ -16,6 +16,7 @@ from datadesk.core.vintage import VintagePolicy
 WAYBACK = "https://web.archive.org/web/"
 YEAR_MARK = "{fiscal_year}"
 HELD = "sha256:"
+VALUE_PLACES = 6
 _CAPTURE = compile(rf"{escape(WAYBACK)}\d{{14}}id_/https?://\S+")
 _STAMP = compile(r"\d{14}")
 
@@ -278,6 +279,15 @@ class DatasetSpec:
         Lines for the manifest.
     withheld : tuple[Withheld, ...]
         The cells it parses and checks and never writes.
+    value_places : int
+        The digits after the point that the `value` field of its files holds, of 38 in all. A
+        value that needs more stops the release, and none is rounded. It is six unless a page
+        of the dataset prints more (SUPOP-Q120).
+
+    Raises
+    ------
+    ValueError
+        When `value_places` is under six or leaves no digit before the point.
     """
 
     id: str
@@ -285,6 +295,12 @@ class DatasetSpec:
     vintage: VintagePolicy
     notes: tuple[str, ...]
     withheld: tuple[Withheld, ...]
+    value_places: int = VALUE_PLACES
+
+    def __post_init__(self) -> None:
+        """Refuse a value field of fewer than six places, or with no digit before the point."""
+        if not VALUE_PLACES <= self.value_places < 38:
+            raise ValueError(f"a value field holds 6 to 37 places, not {self.value_places}")
 
     def withheld_in(self, edition: EditionKey) -> frozenset[tuple[RowKey, str]]:
         """Return the row key and column of each cell that a record withholds in one edition."""

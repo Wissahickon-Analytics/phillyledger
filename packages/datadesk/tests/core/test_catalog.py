@@ -99,6 +99,14 @@ def test_a_dataset_withholds_the_cells_of_its_records_in_the_editions_they_name(
     assert POSITIONS.withheld_in(DECEMBER) == frozenset()
 
 
+def test_a_dataset_holds_six_places_or_more_and_leaves_a_digit_before_the_point() -> None:
+    assert POSITIONS.value_places == 6
+    assert replace(POSITIONS, value_places=37).value_places == 37
+    for places in (5, 38):
+        with pytest.raises(ValueError, match="places"):
+            replace(POSITIONS, value_places=places)
+
+
 def test_dataset_refuses_an_id_the_catalog_lacks() -> None:
     with pytest.raises(KeyError, match="qcmr_cash"):
         SourceCatalog((QCMR,), (POSITIONS,)).dataset("qcmr_cash")

@@ -336,3 +336,113 @@ reviewed_on = 2027-01-01
     ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_funds|line=total", "increase", "0"],
     ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|line=total", "increase", "76242980.35"],
   ]
+
+[[acknowledgment]]
+id = "supplemental-fy2020-summary-revenues-total-leaves-out-general"
+kind = "source_omission"
+reason = "On page 11, Total Operating Funds is the sum of Total Special Revenue Funds and Total Enterprise Funds and leaves out Total General Fund. It is under the sum of the three by 4,952,135,000.00 in the original budget, 4,894,710,000.00 in the final budget, 4,867,869,075.21 in the actual, 4,820,276,540.33 in the prior actual and 47,592,534.88 in the increase. Two blind reads by gpt-6.3-astra gave each of the 20 numbers that its checks read as our words do."
+reviewed_by = "S12-E"
+reviewed_on = 2027-01-02
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "c76260bc0b4a87ed77859720c694b779ebfa180703c9c270bfcb3c7275578170"
+  check = "sections_add_up"
+  table = "supplemental_summary_revenues"
+  row = "line=total_operating_funds"
+  column = "actual"
+  residual = "-4867869075.21"
+  page = 11
+  operands = [
+    ["supplemental_summary_revenues", "line=total_operating_funds", "actual", "3707153706.36"],
+    ["supplemental_summary_revenues", "fund=phl_fund_general", "actual", "4867869075.21"],
+    ["supplemental_summary_revenues", "fund_group=enterprise_funds|line=total", "actual", "1234674982.63"],
+    ["supplemental_summary_revenues", "fund_group=special_revenue_funds|line=total", "actual", "2472478723.73"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "c76260bc0b4a87ed77859720c694b779ebfa180703c9c270bfcb3c7275578170"
+  check = "sections_add_up"
+  table = "supplemental_summary_revenues"
+  row = "line=total_operating_funds"
+  column = "final"
+  residual = "-4894710000.00"
+  page = 11
+  operands = [
+    ["supplemental_summary_revenues", "line=total_operating_funds", "final", "4444602643.00"],
+    ["supplemental_summary_revenues", "fund=phl_fund_general", "final", "4894710000.00"],
+    ["supplemental_summary_revenues", "fund_group=enterprise_funds|line=total", "final", "1360927000.00"],
+    ["supplemental_summary_revenues", "fund_group=special_revenue_funds|line=total", "final", "3083675643.00"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "c76260bc0b4a87ed77859720c694b779ebfa180703c9c270bfcb3c7275578170"
+  check = "sections_add_up"
+  table = "supplemental_summary_revenues"
+  row = "line=total_operating_funds"
+  column = "increase"
+  residual = "-47592534.88"
+  page = 11
+  operands = [
+    ["supplemental_summary_revenues", "line=total_operating_funds", "increase", "107066548.96"],
+    ["supplemental_summary_revenues", "fund=phl_fund_general", "increase", "47592534.88"],
+    ["supplemental_summary_revenues", "fund_group=enterprise_funds|line=total", "increase", "-11767709.15"],
+    ["supplemental_summary_revenues", "fund_group=special_revenue_funds|line=total", "increase", "118834258.11"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "c76260bc0b4a87ed77859720c694b779ebfa180703c9c270bfcb3c7275578170"
+  check = "sections_add_up"
+  table = "supplemental_summary_revenues"
+  row = "line=total_operating_funds"
+  column = "original"
+  residual = "-4952135000.00"
+  page = 11
+  operands = [
+    ["supplemental_summary_revenues", "line=total_operating_funds", "original", "4980845815.00"],
+    ["supplemental_summary_revenues", "fund=phl_fund_general", "original", "4952135000.00"],
+    ["supplemental_summary_revenues", "fund_group=enterprise_funds|line=total", "original", "1365834000.00"],
+    ["supplemental_summary_revenues", "fund_group=special_revenue_funds|line=total", "original", "3615011815.00"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "c76260bc0b4a87ed77859720c694b779ebfa180703c9c270bfcb3c7275578170"
+  check = "sections_add_up"
+  table = "supplemental_summary_revenues"
+  row = "line=total_operating_funds"
+  column = "prior_actual"
+  residual = "-4820276540.33"
+  page = 11
+  operands = [
+    ["supplemental_summary_revenues", "line=total_operating_funds", "prior_actual", "3600087157.40"],
+    ["supplemental_summary_revenues", "fund=phl_fund_general", "prior_actual", "4820276540.33"],
+    ["supplemental_summary_revenues", "fund_group=enterprise_funds|line=total", "prior_actual", "1246442691.78"],
+    ["supplemental_summary_revenues", "fund_group=special_revenue_funds|line=total", "prior_actual", "2353644465.62"],
+  ]
+
+[[acknowledgment]]
+id = "supplemental-fy2020-summary-activity-total-leaves-out-grants"
+kind = "source_omission"
+reason = "On page 12, Grants Revenue prints an original appropriation of 1,737,957,000.00, with a space after its first digit. Total Special Revenue Funds prints 1,921,874,000.00, which is the sum of the eight other funds and 1,737,957,000.00 under the sum of the nine. Total Operating Funds adds that total, so it leaves the amount out too. Two blind reads by gpt-6.3-astra gave each of the 10 numbers that its check reads as our words do."
+reviewed_by = "S12-E"
+reviewed_on = 2027-01-02
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "c76260bc0b4a87ed77859720c694b779ebfa180703c9c270bfcb3c7275578170"
+  check = "sections_add_up"
+  table = "supplemental_summary_activity"
+  row = "fund_group=special_revenue_funds|line=total"
+  column = "original"
+  residual = "-1737957000.00"
+  page = 12
+  operands = [
+    ["supplemental_summary_activity", "fund_group=special_revenue_funds|line=total", "original", "1921874000.00"],
+    ["supplemental_summary_activity", "fund=phl_fund_acute_care_hospital|fund_group=special_revenue_funds", "original", "319541000.00"],
+    ["supplemental_summary_activity", "fund=phl_fund_car_rental_tax|fund_group=special_revenue_funds", "original", "7000000.00"],
+    ["supplemental_summary_activity", "fund=phl_fund_community_development|fund_group=special_revenue_funds", "original", "105142000.00"],
+    ["supplemental_summary_activity", "fund=phl_fund_county_liquid_fuels|fund_group=special_revenue_funds", "original", "7273000.00"],
+    ["supplemental_summary_activity", "fund=phl_fund_grants_revenue|fund_group=special_revenue_funds", "original", "1737957000.00"],
+    ["supplemental_summary_activity", "fund=phl_fund_healthchoices_behavioral_health|fund_group=special_revenue_funds", "original", "1300000000.00"],
+    ["supplemental_summary_activity", "fund=phl_fund_hotel_tax|fund_group=special_revenue_funds", "original", "77562000.00"],
+    ["supplemental_summary_activity", "fund=phl_fund_housing_trust|fund_group=special_revenue_funds", "original", "68416000.00"],
+    ["supplemental_summary_activity", "fund=phl_fund_special_gasoline_tax|fund_group=special_revenue_funds", "original", "36940000.00"],
+  ]

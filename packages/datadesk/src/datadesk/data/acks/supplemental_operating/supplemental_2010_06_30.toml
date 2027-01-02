@@ -201,3 +201,26 @@ reviewed_on = 2027-01-01
     ["supplemental_revenues|fund=phl_fund_water", "line=total_net_revenue", "actual", "546743438.11"],
     ["supplemental_revenues|fund=phl_fund_water", "line=total_net_revenue", "prior_actual", "543475705.01"],
   ]
+
+[[acknowledgment]]
+id = "supplemental-fy2010-general-building-standards-heading"
+kind = "source_typo"
+root = "supplemental-general-building-standards-heading"
+reason = "On page 28, the heading Board of Building Standards prints a final appropriation of 118,000.00 between two dashes. The total line under it prints 71,601.00, the sum of the 71,542.00 and the 59.00 of the two class lines, and leaves the 118,000.00 out. Page 33 prints 118,000.00 as the final appropriation of 500 Contrib,Indemnities & Refund of the First Judicial District. Two blind reads by gpt-6.3-astra gave each of the 4 numbers that its check reads as our words do."
+reviewed_by = "S12-E"
+reviewed_on = 2027-01-02
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "b1fa884e591cd82cb44c1ca01f8d7f7f25133a0bb863f4fe794c32c0315a50e6"
+  check = "sections_add_up"
+  table = "supplemental_agency_by_class|fund=phl_fund_general"
+  row = "agency=phl_dept_l_and_i_board_of_building_standards|line=subtotal"
+  column = "final"
+  residual = "-118000.00"
+  page = 28
+  operands = [
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_l_and_i_board_of_building_standards|line=subtotal", "final", "71601.00"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_l_and_i_board_of_building_standards", "final", "118000.00"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_l_and_i_board_of_building_standards|class=phl_class_materials_supplies", "final", "59.00"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_l_and_i_board_of_building_standards|class=phl_class_personal_services", "final", "71542.00"],
+  ]

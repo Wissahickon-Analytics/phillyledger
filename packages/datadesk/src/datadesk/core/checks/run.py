@@ -101,11 +101,11 @@ def checks_for_document(
 ) -> tuple[CheckSet, ...]:
     """Declare the checks of each table of one file, from the table's era and the edition's period.
 
-    The sets are those of `entry.checks_for`, one for each era that the tables print. A set runs
-    on every instance of its table, so two instances of one era take one set, and so do two eras
-    that declare the same checks, as the FY2015 book's two eras of a summary do. `run_checks`
-    refuses two sets of one table (65-3). The checks between the tables of a family come from
-    `cross_checks_for`, once for each edition.
+    The sets are those of `entry.checks_for`, one for each era that the tables print. A set that
+    names no era runs on every instance of its table, so two instances of one era take one set, and
+    so do two eras that declare the same checks, as the FY2015 book's two eras of a summary do.
+    `run_checks` refuses two sets of one layout of a table (65-3). The checks between the tables of
+    a family come from `cross_checks_for`, once for each edition.
     """
     eras = dict.fromkeys(table.era for table in tables)
     return tuple(dict.fromkeys(entry.checks_for(era, period) for era in eras))

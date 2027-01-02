@@ -1,0 +1,558 @@
+# Spellings that hold in the Supplemental Report's other five operating tables: the two summaries by
+# fund, the revenue by major source, and the appropriations of each fund and of its agencies by
+# major class.
+
+[[alias]]
+entity = "phl_class_advances_miscellaneous_payments"
+label = "Advances"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_advances_miscellaneous_payments"
+label = "Advances & Other Misc Pm"
+tables = ["supplemental_fund_by_class"]
+
+[[alias]]
+entity = "phl_class_advances_miscellaneous_payments"
+label = "Advances & Other Misc Pmts"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_advances_miscellaneous_payments"
+label = "Advances and Other"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_advances_miscellaneous_payments"
+label = "Advances and Other Miscellaneous Payments"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_advances_miscellaneous_payments"
+label = "Advances, Subsidies, Miscellan"
+tables = ["supplemental_fund_by_class"]
+
+[[alias]]
+entity = "phl_class_advances_miscellaneous_payments"
+label = "Advances,Subsidies,Miscellaneous"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_advances_miscellaneous_payments"
+label = "Advs & Other Misc Pmts"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_contributions_indemnities_taxes"
+label = "Contrib,Indemnities & Refund"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_contributions_indemnities_taxes"
+label = "Contrib,Indemnities & Refunds"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_contributions_indemnities_taxes"
+label = "Contributions"
+tables = ["supplemental_fund_by_class"]
+
+[[alias]]
+entity = "phl_class_contributions_indemnities_taxes"
+label = "Contributions Indemnities & Taxes"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_contributions_indemnities_taxes"
+label = "Contributions, Indemnities"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_contributions_indemnities_taxes"
+label = "Contributions, Indemnities & Taxes"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_contributions_indemnities_taxes"
+label = "CONTRIBUTIONS,INDEMNITIES,REFDS,TAXES"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_debt_service_interest"
+label = "Interest"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_debt_service_principal"
+label = "Principal"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_materials_supplies"
+label = "300"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_materials_supplies"
+label = "Materials"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_other_employee_benefits"
+label = "Other Employee Benefi"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_payments_to_other_funds"
+label = "Payment to Other Funds"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_payments_to_other_funds"
+label = "Payments to Other Fund"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_pension_contributions"
+label = "Pension Contribution"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_pension_contributions"
+label = "Pensions Contributions"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_personal_services"
+label = "100"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_short_term_interest"
+label = "Debt Service-Short Term"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_short_term_interest"
+label = "Short Term-Interest"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_class_short_term_interest"
+label = "ShortTermInterest"
+tables = ["supplemental_fund_by_class"]
+
+[[alias]]
+entity = "phl_dept_auditing_city_controllers_office"
+label = "Auditing"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_auditing_city_controllers_office"
+label = "City Controller"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_board_of_revision_of_taxes"
+label = "Board of Revision of Taxes"
+tables = ["supplemental_agency_by_class"]
+last_fy = 2010
+
+[[alias]]
+entity = "phl_dept_capital_program_office"
+label = "Capital Program Office"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_city_commissioners_election_board"
+label = "City Commissioners"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_city_council"
+label = "Council"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_city_council"
+label = "Office of City Council"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_clerk_of_quarter_sessions"
+label = "Clerk of Quarter Session"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_commerce"
+label = "Commerce"
+tables = ["supplemental_agency_by_class"]
+last_fy = 2023
+
+[[alias]]
+entity = "phl_dept_fairmount_park"
+label = "Fairmount Park Commission"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_finance"
+label = "Director of Finance"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_first_judicial_district"
+label = "First Judicial District of PA"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_fleet_management"
+label = "Fleet Management"
+tables = ["supplemental_agency_by_class"]
+first_fy = 2022
+
+[[alias]]
+entity = "phl_dept_fleet_management"
+label = "Office of Fleet Management"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_free_library"
+label = "Philadelphia Free Library"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_historical_commission"
+label = "Philadelphia Historical Commission"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_human_relations_commission"
+label = "Commission on Human Relations"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_l_and_i_board_of_building_standards"
+label = "Board of Building Standards"
+tables = ["supplemental_agency_by_class"]
+first_fy = 2014
+
+[[alias]]
+entity = "phl_dept_l_and_i_board_of_l_and_i_review"
+label = "Board of Licenses and Inspections Review"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_l_and_i_zoning_board_of_adjustment"
+label = "Zoning Board of Adjustment"
+tables = ["supplemental_agency_by_class"]
+first_fy = 2014
+
+[[alias]]
+entity = "phl_dept_labor_mayors_office_of"
+label = "Mayor's Office of Labor Relations"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_licenses_and_inspections"
+label = "License and Inspections"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_managing_director_legal_services"
+label = "Managing Director Legal Services"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_managing_directors_office"
+label = "Managing Director"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_mayors_office"
+label = "Mayor's Office"
+tables = ["supplemental_agency_by_class"]
+last_fy = 2013
+
+[[alias]]
+entity = "phl_dept_mayors_office_of_community_empowerment_and_oppo"
+label = "Mayor's Office of Community Services"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_mayors_office_of_community_empowerment_and_oppo"
+label = "Mayor's Office-Community Services"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_mayors_office_of_community_empowerment_and_oppo"
+label = "Mayor-Office of Community Services"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_mayors_office_of_transportation_and_utilities"
+label = "Mayor's Office of Transportation"
+tables = ["supplemental_agency_by_class"]
+first_fy = 2014
+
+[[alias]]
+entity = "phl_dept_mayors_office_of_transportation_and_utilities"
+label = "Office of Transportation"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_mural_arts_program"
+label = "Mayor's Office of Mural Arts"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_office_of_arts_and_culture"
+label = "Mayor's Office of Art & Culture"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_office_of_arts_and_culture"
+label = "Office of Arts & Culture"
+tables = ["supplemental_agency_by_class"]
+last_fy = 2013
+
+[[alias]]
+entity = "phl_dept_office_of_behavioral_health_and_intellectual_dis"
+label = "Office of Behavioral Health"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_office_of_behavioral_health_and_intellectual_dis"
+label = "Office of BH/MR Services"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_office_of_community_schools_and_pre_k"
+label = "Mayor's Office of Community Schools & Pre-K"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_office_of_community_schools_and_pre_k"
+label = "Mayors Office of Comm Schools & Preschool"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_office_of_homeless_services"
+label = "Office of Emergency Shelter and Services"
+tables = ["supplemental_agency_by_class"]
+
+# A misprint of FY2006 page 46. Its other pages, and the other reports to FY2007, print Shelter.
+[[alias]]
+entity = "phl_dept_office_of_homeless_services"
+label = "Office of Emergency Support and Services"
+tables = ["supplemental_agency_by_class"]
+editions = ["b1ef7f22b7ec7ba9265f679198b1cab545f4a0dad5ec54c8977805c0c3d7d073"]
+
+[[alias]]
+entity = "phl_dept_office_of_homeless_services"
+label = "Office of Services to Homeless and Adults"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_office_of_homeless_services"
+label = "Office of Supportive Housing"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_office_of_housing_and_community_development"
+label = "Mayor-Office of Housing"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_office_of_housing_and_community_development"
+label = "Office of Housing"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_office_of_human_resources"
+label = "Personnel"
+tables = ["supplemental_agency_by_class"]
+first_fy = 2010
+
+[[alias]]
+entity = "phl_dept_office_of_human_resources"
+label = "Personnel Director"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_office_of_innovation_and_technology"
+label = "Department of Technology"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_office_of_innovation_and_technology"
+label = "Mayor's Office of Information Services"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_office_of_innovation_and_technology"
+label = "MDO-Office of Technology"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_office_of_innovation_and_technology"
+label = "Office of Information Technology"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_office_of_property_assessment"
+label = "Office of Property Assessments"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_office_of_sustainability"
+label = "Mayor's Office of Sustainability"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_office_of_sustainability"
+label = "Mayor-Office of Sustainability"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_office_of_the_chief_administrative_officer"
+label = "Mayor's Office of Chief Administrative Officer"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_office_of_the_chief_administrative_officer"
+label = "Mayor-Office of the Chief Administrative Officer"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_office_of_the_inspector_general"
+label = "Mayor-Office of Inspector General"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_office_of_the_inspector_general"
+label = "Office of the Inspector General"
+tables = ["supplemental_agency_by_class"]
+last_fy = 2013
+
+[[alias]]
+entity = "phl_dept_parks_and_recreation"
+label = "Recreation & Fairmount Park"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_planning_and_development"
+label = "Dept of Planning & Development"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_prisons"
+label = "Philadelphia Prisons"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_public_health"
+label = "Health"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_revenue"
+label = "Department of Revenue"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_sinking_fund_commission"
+label = "Sinking Fund Commission"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_dept_water_sewer_and_stormwater_rate_board"
+label = "Water & Sewer Rate Board"
+tables = ["supplemental_agency_by_class"]
+
+# Exhibit I-B of FY2011 to FY2014 cuts the name.
+[[alias]]
+entity = "phl_fund_acute_care_hospital"
+label = "Acute Care Hospital Assessme"
+tables = ["supplemental_summary_activity"]
+
+[[alias]]
+entity = "phl_fund_budget_stabilization"
+label = "Budget Stabilization Reserve"
+tables = ["supplemental_summary_revenues"]
+
+[[alias]]
+entity = "phl_fund_budget_stabilization"
+label = "General Fund-Budget Stabilization Reserve"
+tables = ["supplemental_revenues_by_source"]
+
+# SUPOP-Q34: a misprint of the banner over the agencies of the fund.
+[[alias]]
+entity = "phl_fund_community_development"
+label = "Communtiy Development"
+tables = ["supplemental_agency_by_class"]
+editions = [
+    "9b38e0362b7ef1d26c1231c19c4114422fc9aee1573fef7047674dfa27ff10ed", # FY2019
+    "c76260bc0b4a87ed77859720c694b779ebfa180703c9c270bfcb3c7275578170", # FY2020
+    "edbf962eaf78069cc114f96b11f467ee7bbf82b30bcdde5f10d428295d70da37", # FY2021
+    "00ebb3acdd78128ba3969e67927cb63c38d897213059aceb5a21fec29aa54f63", # FY2022
+    "ae4800ec4c320de12865d4a13fb14cc299feca360643b259bed4e7b84b489ffb", # FY2023
+    "500479016b4f379280aec00531794bedaea434eccd5b8c6b02a93dd70de1a07f", # FY2024
+    "239eba8065c4fc2cb2902ce259d8e04705b94a2a74772a8e610151244c76538d", # FY2025
+]
+
+[[alias]]
+entity = "phl_fund_demolition"
+label = "Demolition"
+tables = [
+  "supplemental_summary_revenues",
+  "supplemental_summary_activity",
+  "supplemental_fund_by_class",
+  "supplemental_agency_by_class",
+]
+
+# Exhibit I-B of FY2011 to FY2014 cuts the name.
+[[alias]]
+entity = "phl_fund_healthchoices_behavioral_health"
+label = "HealthChoices Behavioral Hea"
+tables = ["supplemental_summary_activity"]
+
+[[alias]]
+entity = "phl_fund_healthchoices_behavioral_health"
+label = "HealthChoices Behavioral Health"
+tables = [
+  "supplemental_summary_revenues",
+  "supplemental_summary_activity",
+  "supplemental_fund_by_class",
+  "supplemental_agency_by_class",
+]
+
+# Exhibit I-B of FY2012 cuts the name.
+[[alias]]
+entity = "phl_fund_parks_recreation_programs"
+label = "Parks & Recreation Pgm Facil"
+tables = ["supplemental_summary_activity"]
+
+[[alias]]
+entity = "phl_fund_parks_recreation_programs"
+label = "Parks & Recreation Pgm Facilities"
+tables = ["supplemental_summary_revenues"]
+
+[[alias]]
+entity = "phl_fund_parks_recreation_programs"
+label = "Parks & Recreation Program Facilities"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_fund_water"
+label = "Water Operating"
+tables = ["supplemental_fund_by_class", "supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_group_city_representative_commerce"
+label = "Commerce/City Representative"
+tables = ["supplemental_agency_by_class"]
+
+[[alias]]
+entity = "phl_group_streets_sanitation"
+label = "Streets"
+tables = ["supplemental_agency_by_class"]

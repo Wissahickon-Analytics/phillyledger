@@ -1152,9 +1152,10 @@ class Ratio:
     rows: RowSel = AllRows()
     severity: Severity = Severity.BLOCK
     zero_bases: tuple[ColumnRef, ...] = ()   # the columns that check_all_missing reads beside
-                                             # the denominator: it warns where all are zero, or
-                                             # where the numerator is zero and all have a value
-                                             # (step 12, decisions 73 and 74)
+                                             # the denominator: where every row prints a dash for
+                                             # the result, it warns if all are zero, or if the
+                                             # numerator is zero and all have a value (step 12,
+                                             # decisions 73 and 74)
 
 
 @dataclass(frozen=True, slots=True)
@@ -1179,6 +1180,7 @@ class CheckSet:
     table: str
     checks: tuple[Check, ...]
     default_tolerance: Tolerance
+    eras: tuple[str, ...] = ()    # the layouts it runs on; empty is every one (step 12, S12-E)
 
     def __post_init__(self) -> None:
         relations = [c.id for c in self.checks if not isinstance(c, CellsEqual)]
@@ -1193,7 +1195,7 @@ class CheckSet:
     def add(self, check: Check) -> "CheckSet": ...    # chained; fills tolerance=None from the default
 
 
-def declare(table: str, tolerance: Tolerance) -> CheckSet: ...
+def declare(table: str, tolerance: Tolerance, eras: tuple[str, ...] = ()) -> CheckSet: ...
 ```
 
 A check that names both a column and a row set, or neither, cannot be built. Each relation is
@@ -2352,8 +2354,8 @@ def page_lines(page: Page) -> PageLines: ...             # group_lines, and the 
 def has_values(line: Line) -> bool: ...                  # a value word, as lanes_from_values defines it
     # The last word that is not a mark word decides. A mark word holds only *, †, ‡, §, #,
     # a backtick and superscript digits. A value word is N/A, NA, n/a (step 10, S10-D), a
-    # spreadsheet error (#DIV/0!, #VALUE! or #REF!, step 9, S9-C), a dash placeholder (-, --,
-    # U+2010 (step 12, S12-D), an en dash, an em dash), or a digit with nothing else but
+    # spreadsheet error (#DIV/0!, #VALUE! or #REF!, step 9, S9-C, or ERR, step 12, S12-E), a dash
+    # placeholder (-, --, U+2010 (step 12, S12-D), an en dash, an em dash), or a digit with nothing else but
     # , . $ % ( ), minus glyphs and trailing marks. "Class 100 Total" has no values; "2.8" then a backtick word has.
 def lines_text(lines: Sequence[Line]) -> str: ...
     # each line's text, joined with a newline
@@ -2528,8 +2530,8 @@ def lex_cell(words: Sequence[Word], col: ColumnSpec, source: SourceKind) -> Cell
     # As built:
     # In order: no words -> Blank; a word that holds "(cid:", a font code that extraction could
     # not decode, -> Unreadable font_code in every column (VAL-Q05); YEAR, CODE and TEXT
-    # columns -> Text; one word "N/A", "NA", "n/a", "#DIV/0!", "#VALUE!" or "#REF!" ->
-    # NotApplicable, its text kept (decision 15; step 9, S9-C; step 10, S10-D); one word "-", "--", en or em
+    # columns -> Text; one word "N/A", "NA", "n/a", "#DIV/0!", "#VALUE!", "#REF!" or "ERR" ->
+    # NotApplicable, its text kept (decision 15; step 9, S9-C; step 10, S10-D; step 12, S12-E); one word "-", "--", en or em
     # dash, or U+2010 (step 12, S12-D), alone or after one "$" word ("$ -", RTT-Q39) ->
     # Dash(col.dash), so one word that holds a space, such as "$ -", is neither. On an OCR page one word of col.ocr_dashes, alone
     # in the cell, is a Dash too, with the text OCR read (step 11, S11-C, decision 71).
@@ -2783,7 +2785,7 @@ def assemble(table_id: TableId, cut: CutPages, rows: Sequence[KeyedRow],
 def run_checks(tables: Sequence[Table], checks: Sequence[CheckSet]) -> CheckReport: ...
     # runs each check on the tables in its scope (section 8.2 item 7), a None tolerance filled
     # from its set's default, and adds the findings of check_coverage. ValueError for two sets
-    # of one table (65-3), and for two checks of the sets whose results would share a key
+    # of one layout of a table (65-3; step 12, S12-E), and for two checks of the sets whose results would share a key
     # (step 8, S8-A, 64-7)
 def evaluate(check: Check, tables: Sequence[Table]) -> tuple[Result, ...]: ...
     # expands a check into instances, reads operands, computes the residual exactly in Decimal,
@@ -3027,6 +3029,8 @@ class DatasetSpec:
     vintage: VintagePolicy
     notes: tuple[str, ...]           # lines for the manifest
     withheld: tuple[Withheld, ...]
+    value_places: int = 6            # the digits after the point of the value field of its
+                                     # files (SUPOP-Q120); under 6 or over 37 raises ValueError
     def withheld_in(self, edition: EditionKey) -> frozenset[tuple[RowKey, str]]: ...
         # each (row, column) of each record that names the edition, for to_release_rows
 @dataclass(frozen=True, slots=True)
@@ -3044,8 +3048,8 @@ def load_catalog(text: str) -> SourceCatalog | Refused: ...
     # catalog_missing_field, catalog_wrong_type (a date and time is not a date),
     # catalog_unknown_shape, catalog_bad_value (TOML that tomllib cannot read for another
     # reason, a vintage that is no member, a row key that RowKey.parse refuses, a withheld
-    # record that names nothing), catalog_duplicate_id. A source gives a finding for each of
-    # its problems, and a dataset one for its first
+    # record that names nothing, a value_places that DatasetSpec refuses), catalog_duplicate_id.
+    # A source gives a finding for each of its problems, and a dataset one for its first
 
 
 # datadesk/core/listings/*.py   (one module per publisher page shape)
@@ -4174,21 +4178,23 @@ def verify_cell_provenance(table: Table, doc: Document, cut_formats: Sequence[Co
     # records give it (decision 46), and the column's spec of the era (step 11, S11-C). Step 9
     # (S9-C): a dash takes the meaning of the one rule of its table that covers it, before the
     # floor, as assemble gives it. A Dash that a reading gave takes its column's meaning (S11-C)
-def encode_parquet(rows: Iterable[ReleaseRow]) -> bytes: ...
+def encode_parquet(rows: Iterable[ReleaseRow], places: int = 6) -> bytes: ...
 def decode_parquet(data: bytes) -> tuple[ReleaseRow, ...]: ...
-def encode_csv(rows: Iterable[ReleaseRow]) -> bytes: ...
-def decode_csv(data: bytes) -> tuple[ReleaseRow, ...]: ...
+def encode_csv(rows: Iterable[ReleaseRow], places: int = 6) -> bytes: ...
+def decode_csv(data: bytes, places: int = 6) -> tuple[ReleaseRow, ...]: ...
     # in release/encode.py. Both files hold one line for each row, sorted by the key of
     # diff_rows, and the encoders raise ValueError for two rows of one key, so the bytes depend
     # only on the set of rows (section 10). Parquet: one field for each field of ReleaseRow, in
-    # order and under its name; text, a Sha256 and a member of a list as string, value and scale
-    # as decimal128(38, 6), dates as date32, value_year and page as int32, is_canonical as bool,
-    # and only the optional fields nullable. CSV: the field names, then one line for each row;
-    # an empty field is None in an optional field and "" in another. Both encoders round no
-    # value and raise ValueError for a decimal that is not finite or needs more than 6 digits
-    # after the point or 32 before it, a whole number outside int32, and text UTF-8 cannot
-    # write. decode_csv reads a field only in the one form encode_csv writes, and
-    # decode_parquet refuses a file of another schema, each with ValueError
+    # order and under its name; text, a Sha256 and a member of a list as string, value as
+    # decimal128(38, places), scale as decimal128(38, 6), dates as date32, value_year and page
+    # as int32, is_canonical as bool, and only the optional fields nullable. CSV: the field
+    # names, then one line for each row; an empty field is None in an optional field and "" in
+    # another. Both encoders round no value and raise ValueError for a decimal that is not
+    # finite or needs more digits after the point than its field holds or more than the rest of
+    # its 38 before it, a whole number outside int32, and text UTF-8 cannot write. decode_csv
+    # reads a field only in the one form encode_csv writes, and
+    # decode_parquet refuses a file of another schema, each with ValueError. `places` is the
+    # dataset's value_places, and decode_parquet reads it from the file (step 12, S12-E)
 def encode_checks(rows: Sequence[Sequence[str]]) -> bytes: ...
     # the rows of report_rows, the field names first, as Parquet with every field a string that
     # is not nullable, in the order given. ValueError for no first row, a name given twice or a
@@ -5714,8 +5720,8 @@ def split_statements(doc: Document, ctx: ParseContext, table: str, schedules: st
     # the first schedule that a page prints names its table, whatever its title says (SUPOP-Q47),
     # so a page of another schedule is in no statement. Pages that follow one another and print one
     # schedule and one fund are one Statement. DROP_LINE notes are applied here, and their ids come
-    # back. No page holds two revenue statements. S12-E splits the statements that share a page
-    # (SUPOP-Q03). WARN repeated_page for a page that prints the page before it again, which is read
+    # back. Statements that share a page of FY2003 to FY2007 are split at their titles (SUPOP-Q03).
+    # WARN repeated_page for a page that prints the page before it again, which is read
     # once (SUPOP-Q49)
 def statement_id(statement: Statement) -> TableId | Finding: ...
     # the fund, through the registry; BLOCK unknown_fund
@@ -5724,7 +5730,42 @@ def statement_body(statement: Statement, last_caption: str, last_row: str, drop:
     # the lines from a page's first captions to the statement's grand total (SUPOP-Q91)
 def statement_lanes(body: Sequence[Line], columns: int) -> tuple[Lane, ...]: ...
     # lanes_from_values, or lanes_from_extents where only that gives a lane to each column, since a
-    # dash can end left of its amounts (SUPOP-Q81). The first lane starts right of each label
+    # dash can end left of its amounts (SUPOP-Q81). Where neither does, each lane too narrow for an
+    # amount is joined to the lane on its left. The first lane starts right of each label
+def year_findings(statement: Statement, page: CutPage
+                  ) -> tuple[tuple[Finding, ...], frozenset[str]]: ...
+    # BLOCK heading_mismatch for a line over an activity statement whose year is not the report's,
+    # and for a page that prints none. A HEADER_MISPRINT note excuses one (SUPOP-Q78)
+@dataclass(frozen=True, slots=True)
+class StatementLayout:             # S12-E: how the pages of one table's statements are cut
+    eras: tuple[Era, ...]
+    years: Callable[[Statement, CutPage], tuple[tuple[Finding, ...], frozenset[str]]]
+    lanes: Callable[[Sequence[Line], int], tuple[Lane, ...]] = statement_lanes
+    uncaptioned: Uncaptioned = Uncaptioned.STOP
+def cut_statement(statement: Statement, layout: StatementLayout, body: BodyRule
+                  ) -> CutStatement | Finding: ...
+    # Each caption is every word that its column prints under "(Amounts in USD)", and no word of
+    # another's (SUPOP-Q57). Words less than half their height apart go together to the lane that
+    # holds most of them, where bind_columns gives each word alone to one. BLOCK heading_mismatch
+    # for a page that does not print that line
+@dataclass(frozen=True, slots=True)
+class ReadStatement:               # what a table module read from the cut
+    rows: Sequence[KeyedRow]
+    raws: Sequence[RawRow]
+    findings: Sequence[Finding]
+    total: RowKey
+def statement_table(statement: Statement, table: TableId, cut: CutStatement, read: ReadStatement
+                    ) -> Parsed | Failed: ...
+@dataclass(frozen=True, slots=True)
+class StatementTable:              # a table whose every instance is one statement of a report
+    name: str
+    schedules: str
+    read: Callable[[Statement], Parsed | Failed]
+def read_statements(doc: Document, ctx: ParseContext, table: StatementTable) -> ParseResult: ...
+def named_rows(rows: Sequence[KeyedRow], statement: Statement, kind: EntityKind,
+               read: Callable[[KeyedRow], Label]) -> tuple[tuple[KeyedRow, ...],
+                                                           tuple[Finding, ...]]: ...
+    # the entity that each row's label names in place of its `label`; BLOCK unknown_<kind>
 def caption_findings(statement: Statement, page: int, binding: Binding, years_back: Mapping[str, int]
                      ) -> tuple[tuple[Finding, ...], frozenset[str]]: ...
     # BLOCK heading_mismatch for a caption whose year is not the column's. A HEADER_MISPRINT note
@@ -5802,7 +5843,8 @@ What the module shows:
   "Mayor's Office:" over the sources of "Managing Director Sub-Total", and the sum and the reports of
   FY2017 and FY2023 give them to the Managing Director (SUPOP-Q93), WARN `misprinted_heading`. The
   heading gives way only when the Sub-Total's name is a department of the registry and shares no word
-  with it.
+  with it. A Sub-Total with no line over it since the last total or banner blocks,
+  `sub_total_without_sources`.
 - **A statement with no grand total blocks.** FY2019 page 62 prints none (SUPOP-Q83).
 - **A total with no label is told by the row after it** (SUPOP-Q55). Over another department it is
   its department's, and over another category or the grand total it is its category's.
@@ -5812,8 +5854,9 @@ What the module shows:
   fail on them.
 - **Ten printed increases of FY2010 miss a sum**, eight of the General Fund and two of Water. Twelve
   checks fail on them, and four acknowledgments cover the twelve, one for each cause. In the other
-  22 reports 162 checks fail, and 65 acknowledgments cover them (S12-D). FY2012 needs none, and its
-  page 76 warns, since nothing was collected there and every percent is a dash (SUPOP-Q94).
+  22 reports 336 checks fail. 162 of them block, and 65 acknowledgments cover those (S12-D). The
+  other 174 are printed percents, and they warn. FY2012 needs no acknowledgment, and its page 76
+  warns, since nothing was collected there and every percent is a dash (SUPOP-Q94).
 - **A name that the registry lacks blocks.** A department is a part of its rows' keys here, and a
   key made of a spelling would start a new series at the next one.
 - A Sub-Total printed as a dash under valued sources needs a `[[dash_rule]]` of no value, and is
@@ -5822,6 +5865,51 @@ What the module shows:
 - `percent_collected` starts at WARN. It becomes BLOCK only after a `suggest` run shows it holds
   over the corpus (change 16). No row of FY2010 fails it, and 174 of the other 22 reports
   do. `docs/evidence/step-12/percents.tsv` has a line for each (SUPOP-Q100).
+
+**The five other operating tables** (S12-E) are 667 statements that the same helpers read.
+`supp_columns.py` holds the columns, the measures and the checks that a revenue table shares with
+the other two, and an activity table with the other two.
+
+```python
+# datadesk/core/tables/supp_columns.py (signatures)
+def revenue_columns(budgets: tuple[str, str], collected: str, pieces: Pieces = Pieces.REFUSE
+                    ) -> tuple[ColumnSpec, ...]: ...
+def revenue_checks(table: str) -> CheckSet: ...
+def activity_eras(pieces: Pieces = Pieces.REFUSE) -> tuple[Era, ...]: ...    # five, six, seven, nine
+def activity_checks(table: str, era: str) -> CheckSet: ...
+    # sections_add_up in each money column that the era prints;
+    # obligations_are_encumbrances_and_expenditures; unencumbered_is_final_less_obligations;
+    # percent_obligated at WARN (SUPOP-Q118). `nine` adds expenditures_are_famis_and_adjustments
+```
+
+- **A summary joins the pieces of a split number** (`Pieces.JOIN`, SUPOP-Q80). FY2025 page 11 splits
+  six and FY2020 page 12 one. No other table of the family joins any.
+- **"Total General Fund" has the key of "General"**, `fund=phl_fund_general`, which is the fund's line
+  in every other report. FY2020 page 11 alone prints "General" and "Budget Stabilization Reserve" under
+  it, and their keys add `fund_group=general_fund`.
+- **An agency's key holds its unit.** `unit` is one of 20 parts of the Director of Finance and of the
+  Mayor's Office, told by its words, since the indents differ from report to report (SUPOP-Q112).
+  A class under "100 Personal Services:" or "700 Debt Service:" is a class of its own, so its key
+  holds no `class_group`.
+- **A total with no label closes what stands open**: the office first, then its agency. Most print
+  none, and some "x" or "Department Total" (SUPOP-Q108). Where one total stands under an agency with
+  one office it is the agency's, and where a fund of one agency prints one total it is the fund's.
+- **A name that no page prints is taken from the pages beside it, with a WARN.** The Grants Revenue
+  and Wage Tax Reduction funds print no heading over "Office of Director of Finance:", which is a unit
+  in every report (SUPOP-Q110). The HealthChoices and Water Residual funds print their one agency in
+  some reports only (SUPOP-Q07).
+- **An agency that one statement prints twice is numbered** with `Occurrences("agency")` (SUPOP-Q114).
+  It is "Zoning Code Commission" of FY2010 page 32 and "Health" of FY2009 page 78. Where each class
+  of the second block is a 700 class, its rows take `class_group=700 debt service` and neither block
+  has a number. That is "Director of Finance" of the Aviation fund in FY2015 to FY2017.
+- **A class that prints no label has the key `line=unlabeled`** (FY2021 page 56, SUPOP-Q105).
+- **56 checks of the five tables block**, in 11 reports, and 18 acknowledgments cover them, one for each
+  cause in a report (SUPOP-Q27 to Q29, Q109, Q113 and Q119). FY2012 stays blocked. Every percent of
+  its pages 77 and 78 is a dash where nothing was spent, and `percent_obligated` names no `zero_bases`
+  (SUPOP-Q94).
+- **Three lines that print no amounts of their own are left out, with a WARN**: a dash beside a
+  heading, a dash beside an amount, and a line of dashes with no label (SUPOP-Q107). A dash after an
+  amount is the next column's where that column prints nothing else.
 
 ### 5.3 Monthly City collections
 
@@ -6356,7 +6444,8 @@ Column eras per table, as they will be declared:
 | BiB fund summary | `ruled` (FY2009 and FY2010), `ruled_scan` (FY2011 to FY2015, whose columns list the dashes of a scan, section 8.3) and `ruled_with_blanks` (from FY2016, whose columns are `SPARSE`), told apart by the fiscal year over the budget column. `ruled_scan_with_no_change_year` reads page 69 of FY2015, which prints no year over its change, and two HEADER_MISPRINT notes date it (BIB-Q79). The schedule reference is a TEXT column that is not published, and LINE NO. is the row's prefix. A dash is zero | none: each text page prints six columns | BIB-Q26, Q29, Q30, Q50 |
 | BiB revenue schedules | `ruled`, `ruled_scan`, `ruled_with_blanks` (FY2016 to FY2018) and `ruled_with_blanks_and_zeros` (from FY2019), told apart in the same way. A dash is no value to FY2018 and zero from FY2019 | none | BIB-Q26, Q30, Q50 |
 | Supplemental revenues | `net_revenue`, and `net_revenue_unnamed_budgets` for a page that prints no "Original" | none | SUPOP-Q53 |
-| Supplemental activity | `seven`, with FAMIS and "Fd BAL/AP Adjs" optional | FAMIS, adjustments | SUPOP-Q15 (unsure) |
+| Supplemental revenues by source and summary of net revenues | `by_source`, `summary_revenues` | none | SUPOP-Q09, Q80 |
+| Supplemental activity, four eras for the three tables | `five` (the summary to FY2007, which excludes "Unencumbered"), `six` (excludes "Expenditures", the Grants Revenue agencies of FY2018), `seven` (excludes "FAMIS") and `nine` ("FAMIS", FY2021 pages 75 and 76) | none | SUPOP-Q15 (unsure), Q75 |
 | Supplemental capital activity | `nine` and `ten` (leading numeric column) | none | SUPCAP-Q14 |
 | QSMR CF-3 | `one_up`, `two_up` | none | QSMR-Q10 |
 
@@ -6560,7 +6649,9 @@ spellings (change 11).
 | BiB obligation history | grammar | `dept` (the registry id of the running section's department), `class` (a class id), `line` for `total` and `total_general_fund` | department, class |
 | BiB fund summary | closed, by period | fund in the table instance; `line` | fund |
 | BiB revenue schedule | grammar, text or scan | fund and category in the instance; `agency`, `refine`, `label` for a source, `group`, `tax`, `label` for a tax of the General Fund, `line` for a subtotal, a total and the recap | fund, department |
-| Supplemental activity tables | grammar | fund in the instance; `agency`, `class` or `label` | fund, department, class |
+| Supplemental activity by class | grammar | fund in the instance; `agency`, with `occurrence` where a statement prints it twice, `unit`, `class_group` for a heading over classes and for an agency's second block of debt service, `class`; `line` for a subtotal, a total and the one class with no label | fund, department, class |
+| Supplemental summaries | grammar | `fund_group`, `fund`; `line` for a group's total and the grand total | fund |
+| Supplemental revenues by source | grammar | as the supplemental revenues | fund |
 | Supplemental revenues | grammar | fund in the instance; `category`, then `tax_group` and `tax`, or `department`, `source_group` and `source`, then `label`; `line` for a subtotal and a total | fund, department |
 | Supplemental capital | grammar | `agency`, `category`, `project` (label as printed); summary: `budget_year` | department |
 | QSMR CF-3 | list grammar | `label`, `occurrence` when a label repeats; `line` for Subtotal, Other Payments, Total | none |
@@ -6804,8 +6895,9 @@ that passed in every edition. The owner promotes one by changing its severity in
 6. Bound. `PerOperand(i)` gives `i x (1 + n) / 2` with n parts, the old bound at
    `tables/checks.py:80-100`. `Ratio` uses half the printed increment of the result cell.
 7. Coverage (change 1). A `CellsEqual`'s scope is the tables its cells name, and every other
-   relation's is the tables named as its `CheckSet`. For every table in a check's scope, a declared
-   check must return at least one result, else BLOCK `check_not_evaluated`. A check whose every
+   relation's is the tables named as its `CheckSet`, of an era the set names where it names any
+   (step 12, S12-E: FY2018 and FY2021 each print one table in two layouts). For every table in a
+   check's scope, a declared check must return at least one result, else BLOCK `check_not_evaluated`. A check whose every
    result on a table is `MISSING_OPERAND` gives BLOCK `check_all_missing` (changed after the Codex
    review: evidence that disappears must not pass). It is WARN in two cases, whatever the check's
    severity. In both the check is a `Ratio` that names `zero_bases`, the table has each of those
@@ -6816,9 +6908,9 @@ that passed in every edition. The owner promotes one by changing its severity in
    of those columns have a value. FY2012 page 76 prints budgets of 136,000.00 and a dash for every
    actual and every percent (decision 74). A table whose rows need both cases blocks. A heading that
    prints nothing in the check's columns is passed over. A blank budget blocks, also in a row that
-   gives no result. No check names `zero_bases` by default, and `percent_collected` of
-   `supplemental_revenues` alone names any, the original and the final budget. The rule reads the
-   cells and computes nothing. A TOTAL or SUBTOTAL row with an Amount and no child other than
+   gives no result. No check names `zero_bases` by default, and `percent_collected` alone names any,
+   the original and the final budget. The three revenue tables of the supplemental report have it.
+   The rule reads the cells and computes nothing. A TOTAL or SUBTOTAL row with an Amount and no child other than
    itself gives BLOCK `total_without_parts` (change 2). The exception is a row that a declared
    `ColumnSum` in scope names as its total, or that a `CellsEqual` names among its left cells. This
    closes the silent loss of MSCH-Q14.
@@ -7215,7 +7307,8 @@ Determinism rules:
   table_instance, row_key, column)`, the key of `diff_rows`, and its encoder refuses two rows of
   one key. So the bytes depend only on the set of rows, and a file does not keep the order in
   which a table prints its rows.
-- Parquet is written with a fixed Arrow schema, zstd, dictionary encoding off, no statistics, a
+- Parquet is written with a fixed Arrow schema, where a dataset's `value_places` alone sets the
+  digits after the point of the `value` field, zstd, dictionary encoding off, no statistics, a
   pinned writer version and no timestamps in metadata. Its key-value metadata holds the Arrow
   schema alone. CSV uses `\n`, UTF-8, quoting only when needed. In the CSV a value has one text
   form: a decimal in plain digits with no trailing zero after the point and "0" for zero, a date
@@ -7676,7 +7769,8 @@ landed, `core/records.py` holds 518, `core/checks/run.py` 711 and `shell/loaders
 | `core/tables/bib_fund_summary.py` | operating fund summary | 100 |
 | `core/tables/bib_revenue_schedule.py` | revenue schedules, `grammar_for`, `SCAN_SUB_BANNERS`, `schedule_lines`, `recap_checks` | 140 |
 | `core/tables/bib_cross.py` | cross-table checks (section 5.4) | 60 |
-| `core/tables/supp_common.py` | `Statement`, `split_statements`, `statement_id`, `statement_body`, `statement_lanes`, `caption_findings`, `statement_lines`, `listed_as` | 180 |
+| `core/tables/supp_common.py` | `Statement`, `split_statements`, `statement_id`, `statement_body`, `statement_lanes`, `caption_findings`, `year_findings`, `cut_statement`, `statement_table`, `read_statements`, `named_rows`, `statement_lines`, `listed_as` | 180 |
+| `core/tables/supp_columns.py` | the columns, eras, measures and checks that the operating tables share | 200 |
 | `core/tables/supp_activity.py` | agency by class, fund by class | 120 |
 | `core/tables/supp_revenues.py` | Statement of Net Revenues (section 5.2) | 125 |
 | `core/tables/supp_by_source.py` | revenues by major source | 90 |
@@ -7737,6 +7831,7 @@ with decision 61 and 3,917 with decision 62. `core/glyphs.py` and `shell/run_gly
 when they landed, with 151 and 69 lines, and added to the totals. The same pull request took
 `shell/adapters/pdf_pdfplumber.py` from 136 lines to 240, past the 210 estimated.
 `supp_common.py` keeps its 180, since its estimate never gave `link_departments` a share of its own.
+`core/tables/supp_columns.py` was added to the totals when S12-E built it.
 
 ### 12.4 Totals
 
@@ -7744,10 +7839,10 @@ when they landed, with 151 and 69 lines, and added to the totals. The same pull 
 |---|---:|---:|
 | `checkedtables` | 24 | 3,785 |
 | `phillyledger` | 8 | 840 |
-| `datadesk` (core 10,933, shell 3,655) | 96 | 14,588 |
-| **Grand total** | **128** | **19,213** |
+| `datadesk` (core 11,133, shell 3,655) | 97 | 14,788 |
+| **Grand total** | **129** | **19,413** |
 | QSMR, added in build step 14 | 13 | 1,290 |
-| Grand total with the QSMR | 141 | 20,503 |
+| Grand total with the QSMR | 142 | 20,703 |
 
 QSMR modules, for the last build step:
 
@@ -7870,7 +7965,7 @@ name = "family helpers do not import table modules"
 type = "forbidden"
 source_modules = ["datadesk.core.tables.common", "datadesk.core.tables.qcmr_common",
                   "datadesk.core.tables.collections_common", "datadesk.core.tables.bib_common",
-                  "datadesk.core.tables.supp_common"]
+                  "datadesk.core.tables.supp_common", "datadesk.core.tables.supp_columns"]
 forbidden_modules = ["datadesk.core.tables.catalog", "datadesk.core.tables.qcmr_cash",
                      "datadesk.core.tables.qcmr_obligations",
                      "datadesk.core.tables.qcmr_personal_services",
@@ -7943,7 +8038,9 @@ It starts from design C's file. Every renamed mechanism and every quirk whose ha
 was updated. Of the 437 inherent rows, 85 changed, 50 of them to a new mechanism, and three
 mechanism names changed module. `docs/evidence/coverage.tsv` started with the same counts, 437
 inherent rows and 87 unsure rows, and step 3 added one inherent quirk, QPOS-Q38. Mechanisms over
-the 438 inherent quirks of `docs/evidence/coverage.tsv`, with the number each carries:
+the 438 inherent quirks of `docs/evidence/coverage.tsv`, with the number each carries. The table
+leaves out the quirks that later steps added, so that file can give a mechanism more:
+`supp_common.statement_lines` has one here and seven there.
 
 | Mechanism | Quirks | By dossier |
 |---|---:|---|
@@ -8024,7 +8121,7 @@ the 438 inherent quirks of `docs/evidence/coverage.tsv`, with the number each ca
 | `datadesk.core.tables.qcmr_personal_services._notes` | 1 | QOBL 1 |
 | `datadesk.core.tables.qcmr_personal_services.measures` | 1 | QOBL 1 |
 | `datadesk.core.tables.qcmr_positions.parse` | 1 | QPOS 1 |
-| `datadesk.core.tables.supp_activity.parse` | 1 | SUPOP 1 |
+| `datadesk.core.tables.supp_activity.parse_agencies` | 1 | SUPOP 1 |
 | `datadesk.core.tables.supp_common.statement_lines` | 1 | SUPOP 1 |
 | `datadesk.core.tables.wage_industry.parse` | 1 | WAGE 1 |
 
@@ -9275,7 +9372,7 @@ here with the section that answers it.
 | A level shown only by indent (R3 case F3) | `RowRule` reads no x position. A family helper can rewrite rows first. If two families need it, an indent field on `RowRule` is a reviewed kit change. |
 | Two rows with the same exact label in one block of one edition (R3 case F6) | `match_rows` reports `ambiguous_row` and blocks; telling them apart needs print position, which the design refuses outside list tables. |
 | Supplemental wrapped-label joins warn instead of blocking | Decision 9. |
-| Occurrence keys in list tables are positional among equal names | Accepted for CF-3 only, with acknowledgments refused on them and key changes gated by `--accept-diff`. |
+| Occurrence keys in list tables are positional among equal names | Accepted for CF-3, and for an agency that one supplemental statement prints twice (SUPOP-Q114), with acknowledgments refused on them and key changes gated by `--accept-diff`. |
 | A 2023 CF-3 name that starts with a 4 to 8 digit token loses it to `line_no` | The printed label keeps every word; the key is affected. Narrow the prefix by era if the corpus shows such names. |
 | SUPOP-Q46 comparison with budget books | Budget detail stays in gov-budget-data (section 13). |
 | QSMR era boundaries, VOID position, OF-3 margin numbers | From two editions read through a summarising fetch; placeholders until the corpus is held. |

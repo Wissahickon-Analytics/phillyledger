@@ -10,7 +10,15 @@ from typing import NamedTuple
 
 import pytest
 from tests.bib_statements import evidence, lines_of
-from tests.supp_tables import REPORTS, parsed, report, statements
+from tests.supp_tables import (
+    REPORTS,
+    REVENUE_SUMMARY,
+    REVENUES,
+    SOURCES,
+    parsed,
+    report,
+    statements,
+)
 from tests.supp_tables import page as fixture
 from tests.test_bib_fund_summary import text, word_changed
 
@@ -198,11 +206,13 @@ def test_a_prior_actual_of_two_years_before_is_named_as_one() -> None:
 
 @pytest.mark.enable_socket
 def test_last_years_column_is_the_report_before() -> None:
-    found = []
-    for before, after in pairwise(REPORTS):
-        last, this = statements(report(before)), statements(report(after))
-        for fund in sorted({*last, *this}):
-            found += pairs(after.id(), fund, lines(last.get(fund)), lines(this.get(fund)))
     listed = evidence("step-12/restated.tsv")
-    assert as_listed(found) == [tuple(line[field] for field in LISTED) for line in listed]
+    for of in (REVENUES, SOURCES, REVENUE_SUMMARY):
+        found = []
+        for before, after in pairwise(REPORTS):
+            last, this = statements(report(before), of), statements(report(after), of)
+            for fund in sorted({*last, *this}):
+                found += pairs(after.id(), fund, lines(last.get(fund)), lines(this.get(fund)))
+        own = [line for line in listed if line["table"] == of]
+        assert as_listed(found) == [tuple(line[field] for field in LISTED) for line in own]
     assert all(line["cause"].strip() for line in listed)

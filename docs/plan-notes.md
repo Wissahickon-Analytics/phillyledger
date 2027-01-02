@@ -670,6 +670,10 @@ file, `docs/progress.md`, `docs/followups.md` or `docs/deviations/`.
   whether a page that shows entities over time, their fiscal years and the gaps would help. It was
   his question and not a decision. The manifest's editions and its withheld entries are its
   natural source.
+- **A dataset's value field can hold more than six places, a note for the step 13 plan**
+  (January 2, 2027, S12-E). The Parquet file of `supplemental_operating` holds seven digits after
+  the point, and the others hold six (`DatasetSpec.value_places`, SUPOP-Q120). A reader that joins
+  two datasets has to cast the field, and the manifest says so only in a note of the dataset.
 - **What step 11 leaves** (December 31, 2026, S11-B. Updated January 1, 2027, S11-D).
   - No rule yet holds a book to the statements it is due to print. FY2009 has no schedule IF-1
     (BIB-Q75), and only a test reads `pages.tsv`, which lists each statement. Step 12 (S12-C) built

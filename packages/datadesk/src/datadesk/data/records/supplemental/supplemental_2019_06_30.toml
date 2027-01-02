@@ -1,3 +1,23 @@
+[[note]]
+id = "supplemental_2019_06_30_liquid_fuels_budgets"
+kind = "header_misprint"
+doc_sha256 = "9b38e0362b7ef1d26c1231c19c4114422fc9aee1573fef7047674dfa27ff10ed"
+table = "supplemental_fund_by_class"
+page = 34
+printed = "Fiscal 2018"
+value = "Fiscal 2019"
+reason = "The line under the title names June 30, 2019, and the total of final appropriations, 9,273,000.00, is the County Liquid Fuels Tax fund's in the summary of fiscal 2019 on page 12."
+
+[[note]]
+id = "supplemental_2019_06_30_liquid_fuels_agency_budgets"
+kind = "header_misprint"
+doc_sha256 = "9b38e0362b7ef1d26c1231c19c4114422fc9aee1573fef7047674dfa27ff10ed"
+table = "supplemental_agency_by_class"
+page = 35
+printed = "Fiscal 2018"
+value = "Fiscal 2019"
+reason = "The line under the title names June 30, 2019, and the total of final appropriations, 9,273,000.00, is the County Liquid Fuels Tax fund's in the summary of fiscal 2019 on page 12."
+
 [[expected_tables]]
 id = "supplemental_2019_06_30_revenues"
 doc_sha256 = "9b38e0362b7ef1d26c1231c19c4114422fc9aee1573fef7047674dfa27ff10ed"
@@ -18,3 +38,61 @@ instances = [
   "I-P-1 phl_fund_residual",
 ]
 no_total = { "I-K-1 phl_fund_car_rental_tax" = "Page 62 prints one line, Current, and Total Taxes, which both have the actual 6,219,602.07, and no Total Net Revenues under them." }
+
+[[expected_tables]]
+id = "supplemental_2019_06_30_revenues_by_source"
+doc_sha256 = "9b38e0362b7ef1d26c1231c19c4114422fc9aee1573fef7047674dfa27ff10ed"
+table = "supplemental_revenues_by_source"
+instances = ["I-D-1 phl_fund_general"]
+
+[[expected_tables]]
+id = "supplemental_2019_06_30_summary_revenues"
+doc_sha256 = "9b38e0362b7ef1d26c1231c19c4114422fc9aee1573fef7047674dfa27ff10ed"
+table = "supplemental_summary_revenues"
+instances = ["I-A"]
+
+[[expected_tables]]
+id = "supplemental_2019_06_30_summary_activity"
+doc_sha256 = "9b38e0362b7ef1d26c1231c19c4114422fc9aee1573fef7047674dfa27ff10ed"
+table = "supplemental_summary_activity"
+instances = ["I-B"]
+
+[[expected_tables]]
+id = "supplemental_2019_06_30_fund_by_class"
+doc_sha256 = "9b38e0362b7ef1d26c1231c19c4114422fc9aee1573fef7047674dfa27ff10ed"
+table = "supplemental_fund_by_class"
+instances = [
+  "I-D-3 phl_fund_general",
+  "I-E-2 phl_fund_county_liquid_fuels",
+  "I-F-2 phl_fund_special_gasoline_tax",
+  "I-G-2 phl_fund_healthchoices_behavioral_health",
+  "I-H-2 phl_fund_hotel_tax",
+  "I-I-2 phl_fund_grants_revenue",
+  "I-J-2 phl_fund_community_development",
+  "I-K-2 phl_fund_car_rental_tax",
+  "I-L-2 phl_fund_housing_trust",
+  "I-M-2 phl_fund_acute_care_hospital",
+  "I-N-2 phl_fund_water",
+  "I-O-2 phl_fund_aviation",
+  "I-P-2 phl_fund_residual",
+]
+
+[[expected_tables]]
+id = "supplemental_2019_06_30_agency_by_class"
+doc_sha256 = "9b38e0362b7ef1d26c1231c19c4114422fc9aee1573fef7047674dfa27ff10ed"
+table = "supplemental_agency_by_class"
+instances = [
+  "I-D-4 phl_fund_general",
+  "I-E-3 phl_fund_county_liquid_fuels",
+  "I-F-3 phl_fund_special_gasoline_tax",
+  "I-G-3 phl_fund_healthchoices_behavioral_health",
+  "I-H-3 phl_fund_hotel_tax",
+  "I-I-3 phl_fund_grants_revenue",
+  "I-J-3 phl_fund_community_development",
+  "I-K-3 phl_fund_car_rental_tax",
+  "I-L-3 phl_fund_housing_trust",
+  "I-M-3 phl_fund_acute_care_hospital",
+  "I-N-3 phl_fund_water",
+  "I-O-3 phl_fund_aviation",
+  "I-P-3 phl_fund_residual",
+]

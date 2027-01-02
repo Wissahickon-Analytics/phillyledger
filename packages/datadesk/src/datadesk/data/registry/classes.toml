@@ -42,3 +42,34 @@ names = [
 [[class]]
 id = "phl_class_debt_service"
 names = [{ value = "Debt Service" }]
+
+# The supplemental report prints a number before each class, "300 Materials & Supplies", and splits
+# three classes that the book joins: materials from equipment, the two kinds of benefits, and the
+# parts of debt service.
+[[class]]
+id = "phl_class_materials_supplies"
+names = [{ value = "Materials & Supplies" }]
+
+[[class]]
+id = "phl_class_equipment"
+names = [{ value = "Equipment" }]
+
+[[class]]
+id = "phl_class_pension_contributions"
+names = [{ value = "Pension Contributions" }]
+
+[[class]]
+id = "phl_class_other_employee_benefits"
+names = [{ value = "Other Employee Benefits" }]
+
+[[class]]
+id = "phl_class_debt_service_principal"
+names = [{ value = "Debt Service-Principal" }]
+
+[[class]]
+id = "phl_class_debt_service_interest"
+names = [{ value = "Debt Service-Interest" }]
+
+[[class]]
+id = "phl_class_short_term_interest"
+names = [{ value = "Short-Term Interest" }]

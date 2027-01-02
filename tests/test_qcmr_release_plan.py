@@ -19,6 +19,7 @@ from packages.datadesk.tests.core.test_release_plan import (
 from tests.bib_statements import DATASET as STATEMENTS
 from tests.bib_statements import SCHEDULE, SUMMARY, VALUES, every_book, evidence
 from tests.collections_reports import archived
+from tests.supp_tables import REPORTS, report
 from tests.tax_reports import BIRT, SALES
 from tests.test_bib_history_checks import checked as bib_texts
 from tests.test_bib_history_release_plan import PINNED_DATA_FILES as BIB_DATA_FILES
@@ -111,6 +112,8 @@ DATASETS = tuple(sorted((*PUBLISHED, *NEW)))
 # tests/test_obligations_checks.py pins what stops it.
 OF_FY2007 = {(P1, edition) for edition in PAGES}
 HELD = BLOCKED | OF_FY2007
+# Nothing was spent in the fund of pages 77 and 78, and no acknowledgment takes that finding.
+FY2012 = "supplemental:2012-06-30:none"
 LATER = ReleaseId("2026.12.03")
 # S8-B acknowledges the City's own sums of Table O-2 in FY2018 Q3 (fact 15).
 BROKEN = (OBLIGATIONS, "qcmr:2018-03-31:none")
@@ -176,7 +179,8 @@ def parquet_rows(release: ReleasePlanned, dataset: str) -> tuple[ReleaseRow, ...
 
 
 def rows_files(release: ReleasePlanned, dataset: str) -> tuple[tuple[ReleaseRow, ...], ...]:
-    return parquet_rows(release, dataset), rows_of_csv(blob(release, f"{dataset}.csv"))
+    places = repo().catalog.dataset(dataset).value_places
+    return parquet_rows(release, dataset), rows_of_csv(blob(release, f"{dataset}.csv"), places)
 
 
 def listed_as_regraded() -> list[dict[str, str]]:
@@ -328,6 +332,18 @@ def listed_as_added_by_step_10() -> dict[str, int]:
     return {edition: int(rows.replace(",", "")) for edition, rows in lines}
 
 
+def listed_as_added_by_step_12() -> dict[tuple[str, str], int]:
+    page = (REPO / "docs/evidence/step-12/release-operating.md").read_text(encoding="utf-8")
+    lines = findall(r"(?m)^\| `(supplemental:\S+)` \| ([\d, |]+) \|$", page)
+    (head,) = findall(r"(?m)^\| Report \| (.+) \| Added rows \|$", page)
+    tables = [name.strip("`") for name in head.split(" | ")]
+    return {
+        (edition, table): int(rows.replace(",", ""))
+        for edition, cells in lines
+        for table, rows in zip(tables, cells.split(" | ")[:-1], strict=True)
+    }
+
+
 def cells_of_the_statement_pages() -> Counter[tuple[str, str]]:
     cells: Counter[tuple[str, str]] = Counter()
     for line in evidence("step-11/pages.tsv"):
@@ -338,13 +354,10 @@ def cells_of_the_statement_pages() -> Counter[tuple[str, str]]:
 @pytest.mark.enable_socket
 def test_every_edition_of_every_dataset_releases() -> None:
     every = {(each.dataset, each.version.edition.id()) for each in check_all([], repo())}
-    # Its reports are released once S12-E reads the last of its six tables.
-    waiting = {gate for gate in every if gate[0] == SUPPLEMENTAL}
-    assert len(waiting) == 23
-    assert len(every - waiting) == 343 + ARCHIVED_EDITIONS.total() + 19
+    assert len(every) == 343 + ARCHIVED_EDITIONS.total() + 19 + 23
     read = (edition for series in ARCHIVED_EDITIONS for edition in archived(series).values())
-    checked = (*held_corpus(), *read, *every_book().values())
-    assert sorted(gates(checked)) == sorted(every - waiting)
+    checked = (*held_corpus(), *read, *every_book().values(), *map(report, REPORTS))
+    assert sorted(gates(checked)) == sorted(every)
     assert Counter(d for (d, _), passes in gates(checked).items() if passes) == {
         P1: 79,
         BIB: 19,
@@ -352,16 +365,21 @@ def test_every_edition_of_every_dataset_releases() -> None:
         OBLIGATIONS: 80,
         PERSONAL_SERVICES: 81,
         STATEMENTS: 19,
+        SUPPLEMENTAL: 22,
         **ARCHIVED_EDITIONS,
     }
     release = planned_as_graded(checked)
-    assert_each_passing_gate_releases_and_the_others_are_left_out(checked, release, HELD)
+    assert_each_passing_gate_releases_and_the_others_are_left_out(
+        checked, release, HELD | {(SUPPLEMENTAL, FY2012)}
+    )
     assert rows_added_by_step_10(release) == listed_as_added_by_step_10()
     statements = parquet_rows(release, STATEMENTS)
     assert Counter(row.table for row in statements) == {SUMMARY: 52_224, SCHEDULE: 50_838}
     assert Counter((row.edition_id, row.table) for row in statements) == (
         cells_of_the_statement_pages()
     )
+    operating = parquet_rows(release, SUPPLEMENTAL)
+    assert Counter((row.edition_id, row.table) for row in operating) == listed_as_added_by_step_12()
     before = held_release_to_fy2026()
     assert_the_published_datasets_keep_their_files_and_the_new_ones_are_added(before)
     assert_it_holds_the_pinned_files(before, {**FILES_2026_12_28, **O3_FILES_2026_12_28})

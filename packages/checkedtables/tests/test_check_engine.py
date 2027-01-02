@@ -726,6 +726,36 @@ def test_run_checks_refuses_two_sets_of_one_table() -> None:
         run_checks([table(row("a", n("5"), n("3"), n("2")))], twice)
 
 
+def test_each_layout_of_a_table_takes_the_set_of_its_era() -> None:
+    first = replace(table(row("a", n("5"), n("3"), n("2"))), era="seven")
+    second = replace(
+        table(row("b", n("5"), n("3"), n("9")), table_id=TableId("t", (("fund", "b"),))), era="nine"
+    )
+    whole = RowSum("whole", "total", ("general", "other"))
+    sets = [
+        declare("t", EXACT, eras=("seven",)).add(SPLIT),
+        declare("t", EXACT, eras=("nine",)).add(whole),
+    ]
+    report = run_checks([first, second], sets)
+    ran = [(r.key.check_id, r.key.table) for r in report.results]
+    assert ran == [("split", first.id), ("whole", second.id)]
+    assert report.findings == ()
+
+
+def test_a_total_that_only_another_layout_s_set_names_has_no_parts() -> None:
+    summed = ColumnSum("sum", key("all"), (Plus(Keys((key("a"),))),), ("total",))
+    sets = [declare("t", EXACT, eras=("nine",)).add(summed)]
+    alone = replace(table(row("all", n("5"), n("3"), n("2"), kind=RowKind.TOTAL)), era="seven")
+    assert [each.code for each in run_checks([alone], sets).findings] == ["total_without_parts"]
+
+
+@pytest.mark.parametrize("eras", [(), ("seven",), ("nine", "seven")])
+def test_run_checks_refuses_two_sets_of_one_layout(eras: tuple[str, ...]) -> None:
+    twice = [declare("t", EXACT, eras=("seven",)), declare("t", EXACT, eras=eras)]
+    with pytest.raises(ValueError, match="two check sets name the table t"):
+        run_checks([table(row("a", n("5"), n("3"), n("2")))], twice)
+
+
 def test_run_checks_refuses_a_cells_equal_named_as_a_check_of_its_first_cell_s_table() -> None:
     cells = CellsEqual("split", (CellSel(T, key("a"), "total"),), (CellSel(T, key("a"), "other"),))
     sets = [declare("t", EXACT).add(SPLIT), declare("cross", EXACT).add(cells)]

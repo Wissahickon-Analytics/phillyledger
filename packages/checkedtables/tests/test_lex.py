@@ -827,6 +827,22 @@ def test_a_percent_in_pieces_is_read_only_where_its_column_declares_them() -> No
     assert reason("64. 63%", PERCENT) == "two_tokens"
 
 
+def test_each_split_number_of_the_summaries_reads_whole() -> None:
+    # SUPOP-Q80: six of FY2025 page 11, and one of FY2020 page 12.
+    for text, printed in (
+        ("6,5 17 ,4 8 7,2 77 . 7 7", "6517487277.77"),
+        ("4 53 , 91 3,2 66 . 8 6", "453913266.86"),
+        ("11,7 11 , 56 3,92 8 . 9 1", "11711563928.91"),
+        ("1,1 17 , 20 8,7 46 . 9 2", "1117208746.92"),
+        ("1 ,737,957,000.00", "1737957000.00"),
+    ):
+        assert amount(text, PIECED_MONEY).printed == Decimal(printed)
+        assert reason(text, MONEY) == "two_tokens", text
+    for text, printed in (("101. 09 %", "101.09"), ("92. 25 %", "92.25")):
+        assert amount(text, PIECED_PERCENT).printed == Decimal(printed)
+        assert reason(text, PERCENT) == "two_tokens", text
+
+
 def test_parentheses_after_a_dollar_word_wrap_no_number_in_pieces() -> None:
     for text in ("$ (1 23,456)", "$ (1.2 3)", "$ ( 1, 130, 698)"):
         for col in (PIECED_MONEY, PIECED_PERCENT):
@@ -917,6 +933,9 @@ def test_footnote_marks_leave_the_amount() -> None:
     assert amount("(5,678)\u2021").printed == Decimal("-5678")
     assert amount("12.3%\xa7", PERCENT).marks == ("\xa7",)
     assert amount("1,234 # **").marks == ("#", "**")
+    # SUPOP-Q101: FY2004 page 29.
+    assert amount("86,569.00***").marks == ("***",)
+    assert amount("86,569.00***").printed == Decimal("86569.00")
     cell = amount("242,096*")
     assert (cell.text, cell.words) == ("242,096*", (WordRef(SHA, 1, 0),))
     assert reason("2*42,096") == "grouping"
@@ -996,6 +1015,11 @@ def test_a_spreadsheet_error_is_not_applicable_and_keeps_its_text() -> None:
     # MCITY-Q59, MSCH-Q39
     for error in ("#DIV/0!", "#VALUE!", "#REF!"):
         assert lexed(error, CASH) == NotApplicable(error, (WordRef(SHA, 1, 0),)), error
+
+
+def test_err_is_not_applicable_and_keeps_its_text() -> None:
+    # SUPOP-Q106
+    assert lexed("ERR", CASH) == NotApplicable("ERR", (WordRef(SHA, 1, 0),))
 
 
 def test_a_fused_money_lane_is_unreadable() -> None:

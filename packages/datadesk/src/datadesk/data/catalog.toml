@@ -621,9 +621,24 @@ notes = [
 
 [[dataset]]
 id = "supplemental_operating"
-tables = ["supplemental_revenues"]
+tables = [
+  "supplemental_revenues",
+  "supplemental_revenues_by_source",
+  "supplemental_summary_revenues",
+  "supplemental_summary_activity",
+  "supplemental_fund_by_class",
+  "supplemental_agency_by_class",
+]
 vintage = "all_vintages"
+value_places = 7
 notes = [
   "Every check of the release compares cells within one edition. Comparisons across editions run at WARN and decide nothing.",
-  "A dash in a money column is published as zero, since the printed sums add up with it as zero. A dash in the percent column has no value, and a cell that prints nothing has none.",
+  "A dash in a money column is published as zero, since the printed sums add up with it as zero, but for two. They are the encumbrances in the total of the Mayor's Office of Community Services on page 25 of the reports of FY2022 and FY2023, under a line that prints an amount, and they have no value. A dash in the percent column has no value, and neither has a cell that prints nothing, ERR or #DIV/0!.",
+  "Each amount is of the fiscal year of its report, which ends on June 30, but for the prior actual, which is of the fiscal year before. The increase is the actual less the prior actual. Some prior actuals differ from the actual that the report of that year prints.",
+  "Two parts of the reports are not published: the statements of prior years' encumbrances, and the notes that list obligations outside the budget. Nor are the columns FAMIS and Fd BAL/AP Adjs, which pages 75 and 76 of the report of FY2021 print for the agencies of the Water Fund, since no page says what they hold.",
+  "In the report of FY2024 (supplemental:2024-06-30:none), the prior column of the net revenues of the Grants Revenue Fund is headed fiscal 2023. 57 of the 94 amounts in it are the prior actuals of the report of FY2023, which are of fiscal 2022. They are published as printed, under fiscal 2023.",
+  "A percent is published as printed. In the 23 reports of FY2003 to FY2025, 175 percents of the net revenues and 142 of the other five tables are not the share of the final budget that the amounts beside them give, and 202 of them print 0.00.",
+  "On page 78 of the report of FY2021 (supplemental:2021-06-30:none), the net revenues of the Aviation Fund, each increase and each percent is the one that the report of FY2020 prints on the same line. They are published as printed.",
+  "Two statements of one report can print the same amount of a fund, and they differ in 107 places in the 23 reports of FY2003 to FY2025. Both are published as printed.",
+  "The value field of this dataset's Parquet file holds seven digits after the point, and that of the other datasets holds six. Page 39 of the reports of FY2023 and FY2024 prints the percent collected of the Interest Earnings of the Special Gasoline Tax Fund as 118.9588109 and as 161.2443492.",
 ]

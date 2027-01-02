@@ -939,16 +939,19 @@ def misplaced_labels(
 def lane_box(page: CutPage, row: Row, column: str) -> Box | None:
     """Return the box of a cell from its column's lane across its row's line on the page.
 
-    It needs no word of the cell, so it is where a cell with no word prints. None when the page
-    binds no lane to the column.
+    It needs no word of the cell, so it is where a cell with no word prints. The line is found by
+    the row's label, or by its other cells where it prints none, as the agencies' totals of the
+    supplemental reports do (SUPOP-Q108). None when the page binds no lane to the column.
     """
     lane = {spec.name: lane for spec, lane in page.binding.columns}[column]
     if lane is None:
         return None
+    held = {word for cell in row.cells if not isinstance(cell, Blank) for word in cell.words}
     (raw,) = [
         raw
         for raw in page.raws
         if tuple(word.ref for word in (*raw.prefix, *raw.label_words)) == row.label_words
+        and (row.label_words or held <= {word.ref for _, cell in raw.cells for word in cell})
     ]
     line = Box.around(
         word.box

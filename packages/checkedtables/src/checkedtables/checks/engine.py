@@ -299,7 +299,8 @@ def run_checks(tables: Sequence[Table], checks: Sequence[CheckSet]) -> CheckRepo
     """Evaluate every declared check on the tables in its scope, and report what none covers.
 
     A `CellsEqual` runs on the tables its cells name, and every other relation on each table
-    named as its set is. A check that names no tolerance takes its set's default.
+    named as its set is, of an era that the set names where it names any. A check that names no
+    tolerance takes its set's default.
 
     Returns
     -------
@@ -309,10 +310,11 @@ def run_checks(tables: Sequence[Table], checks: Sequence[CheckSet]) -> CheckRepo
     Raises
     ------
     ValueError
-        When two sets name one table, which would run its checks twice (65-3), or two checks
-        would key their results alike: a `CellsEqual` whose id is a check of the set named as
-        the table of its first left cell (64-7), or two `CellsEqual` checks of one id and one
-        first left cell (67-7). So every instance has a key of its own (design section 8.4).
+        When two sets name one table and share an era of it, or one of them runs on every era,
+        which would run its checks twice (65-3), or two checks would key their results alike: a
+        `CellsEqual` whose id is a check of the set named as the table of its first left cell
+        (64-7), or two `CellsEqual` checks of one id and one first left cell (67-7). So every
+        instance has a key of its own (design section 8.4).
     """
     # coverage.py imports this module's types, so this import runs here and not at load.
     from checkedtables.checks.coverage import check_coverage
@@ -334,9 +336,17 @@ def run_checks(tables: Sequence[Table], checks: Sequence[CheckSet]) -> CheckRepo
 
 
 def _refuse_shared_keys(checks: Sequence[CheckSet]) -> None:
-    """Refuse two sets of one table, and checks of two sets whose results would share a key."""
-    names = [check_set.table for check_set in checks]
-    if twice := sorted({name for name in names if names.count(name) > 1}):
+    """Refuse two sets of one layout, and checks of two sets whose results would share a key."""
+    twice = sorted(
+        {
+            one.table
+            for at, one in enumerate(checks)
+            for other in checks[at + 1 :]
+            if one.table == other.table
+            and (not one.eras or not other.eras or {*one.eras} & {*other.eras})
+        }
+    )
+    if twice:
         raise ValueError(f"two check sets name the table {', '.join(twice)}")
     relations = {
         (check_set.table, check.id)
@@ -386,9 +396,14 @@ def _scope(check_set: CheckSet, check: Check, tables: Sequence[Table]) -> tuple[
             cells = (*check.left, *check.right)
             return tuple(table for table in tables if any(_names(table, cell) for cell in cells))
         case RowSum() | RowDifference() | ColumnSum() | ChildrenSum() | Ratio():
-            return tuple(table for table in tables if table.id.name == check_set.table)
+            return tuple(table for table in tables if _covers(check_set, table))
         case _:
             assert_never(check)
+
+
+def _covers(check_set: CheckSet, table: Table) -> bool:
+    """Whether a set is of a table's name and, where it names eras, of its era."""
+    return table.id.name == check_set.table and (not check_set.eras or table.era in check_set.eras)
 
 
 def _instances(check: Check, tables: Sequence[Table]) -> Iterable[_Instance]:

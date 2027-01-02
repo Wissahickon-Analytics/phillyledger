@@ -5,6 +5,7 @@ from decimal import Decimal
 
 import pytest
 from tests.bib_statements import evidence, lines_of
+from tests.supp_captions import over_the_labels
 from tests.supp_tables import (
     FY2010,
     REPORTS,
@@ -175,8 +176,7 @@ LABELED = (
 )
 
 
-# FY2004 page 38 prints another statement under this one, FY2017 page 17 prints five labels one line
-# over their values, and FY2021 page 18 prints U+2010 for a minus and for a dash.
+# SUPOP-Q03: FY2004 page 38. SUPOP-Q18: FY2017 page 17. SUPOP-Q77: FY2021 page 18.
 @pytest.mark.parametrize(
     ("year", "numbers"),
     [(2010, (16,)), (2010, (22, 23)), (2010, (77,)), (2004, (38,)), (2017, (17,)), (2021, (18,))],
@@ -461,8 +461,7 @@ def test_every_grand_total_adds_its_category_totals() -> None:
 
 
 # Each caption that is not the usual one, with the reports of each fund that print it. {0} is the
-# year of the report and {1} the year before. The percent of 14 statements is read with no "of",
-# whose word stands more over the prior actuals than over the percents.
+# year of the report and {1} the year before.
 _NO_ESTIMATE = {
     "general": "2003-2025",
     "grants_revenue": "2008-2025",
@@ -478,10 +477,6 @@ OTHER_CAPTIONS = {
     ("final", "Final Fiscal Budget Estimate"): {"hotel_tax": "2014"},
     ("actual", "Fiscal Actual"): {"hotel_tax": "2014"},
     ("actual", "Fiscal {0} Actual (1)"): {"grants_revenue": "2003-2007"},
-    ("percent", "Percent Final Budget Collected"): {
-        "aviation": "2005-2007 2011-2018",
-        "county_liquid_fuels": "2011-2013",
-    },
     ("prior_actual", "Fiscal {1} Actual (1)"): {"grants_revenue": "2003-2007"},
     ("prior_actual", "Fiscal 2005 Actual"): {"car_rental_tax": "2007"},
     ("prior_actual", "Fiscal USD) Actual"): {"hotel_tax": "2014"},
@@ -507,13 +502,14 @@ def test_every_caption_names_its_period() -> None:
         "increase": "Increase (Decrease)",
     }
     others: dict[tuple[str, str], set[tuple[str, int]]] = defaultdict(set)
+    labels: dict[str, set[tuple[int, str]]] = defaultdict(set)
     for of in REPORTS:
         edition, year = report(of), of.period.end.year
 
         def dated(caption: str, year: int = year) -> str:
             return caption.replace(str(year), "{0}").replace(str(year - 1), "{1}")
 
-        for cell in released(edition):
+        for cell in (each for each in released(edition) if each.table == REVENUES):
             assert cell.value_year == year - (cell.column == "prior_actual"), cell
             assert (cell.period_end, cell.edition_id) == (
                 of.period.end.replace(year=cell.value_year),
@@ -522,13 +518,18 @@ def test_every_caption_names_its_period() -> None:
             if (caption := dated(cell.caption_printed)) != usual[cell.column]:
                 fund = cell.table_instance.removeprefix("fund=phl_fund_")
                 others[cell.column, caption].add((fund, year))
-        for document in edition.parsed:
+        for document in (each for each in edition.parsed if each.table == REVENUES):
             assert isinstance(document.result, Parsed)
             for statement, cut in zip(document.tables, document.result.cuts, strict=True):
                 published = {each.name: dated(each.caption) for each in statement.columns}
                 for own in cut.pages:
                     assert {name: dated(each) for name, each in own.binding.captions} == published
+                    labels[over_the_labels(own)].add((year, dict(statement.id.instance)["fund"]))
     assert others == {
         caption: {(fund, year) for fund, spans in funds.items() for year in each_year(spans)}
         for caption, funds in OTHER_CAPTIONS.items()
+    }
+    assert set(labels) == {"", "Budget Agency"}
+    assert labels["Budget Agency"] == {
+        (year, "phl_fund_grants_revenue") for year in range(2003, 2008)
     }

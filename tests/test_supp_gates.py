@@ -5,17 +5,24 @@ import pytest
 from packages.datadesk.tests.core.editions import repo
 from tests.bib_statements import evidence, lines_of
 from tests.supp_tables import (
+    ACTIVITY_SUMMARY,
+    AGENCY_CLASSES,
+    FUND_CLASSES,
     FY2010,
     REPORTS,
+    REVENUE_SUMMARY,
     REVENUES,
+    SOURCES,
     fiscal,
     fy2010,
     page,
     parsed,
     report,
+    snapshot,
     snapshot_of,
     statements,
 )
+from tests.supp_tables import TABLES as OPERATING
 from tests.test_bib_fund_summary import text, word_changed
 
 from checkedtables.cells import Dash
@@ -50,8 +57,14 @@ def test_fy2010_revenues_pass_their_gate() -> None:
 @pytest.mark.parametrize("of", REPORTS, ids=EditionKey.id)
 def test_each_table_passes_alone_in_every_report(of: EditionKey) -> None:
     edition = report(of)
-    assert [document.table for document in edition.parsed] == [REVENUES]
+    assert [document.table for document in edition.parsed] == sorted(OPERATING)
     assert edition.gate.passed, render_text(edition.report, edition.gate)
+
+
+def test_a_report_with_no_parse_of_a_table_blocks() -> None:
+    (edition,) = run.check_all([parsed(page(77))], snapshot())
+    lacked = {each.subject for each in edition.gate.findings if each.code == "not_parsed"}
+    assert lacked == {f"b1fa884e:{name}" for name in OPERATING if name != REVENUES}
 
 
 def undivided(
@@ -305,38 +318,51 @@ def test_a_page_whose_schedule_is_not_read_splits_its_statement_and_blocks() -> 
 
 @pytest.mark.enable_socket
 def test_every_statement_is_on_its_pages() -> None:
-    listed: dict[str, dict[str, tuple[int, ...]]] = defaultdict(lambda: defaultdict(tuple))
+    listed: dict[tuple[str, str], dict[str, tuple[int, ...]]]
+    listed = defaultdict(lambda: defaultdict(tuple))
     for line in evidence("step-12/pages.tsv"):
-        if line["table"] == REVENUES:
-            statement = f"{line['schedule']} {line['fund']}"
-            listed[line["edition"]][statement] += (int(line["page"]),)
+        if line["table"] in OPERATING:
+            statement = f"{line['schedule']} {line['fund']}".rstrip()
+            listed[line["edition"], line["table"]][statement] += (int(line["page"]),)
     # SUPOP-Q49: FY2015 page 82 prints page 81 again, and is read once.
-    assert listed[fiscal(2015).id()]["I-O-1 phl_fund_aviation"] == (81, 82)
-    listed[fiscal(2015).id()]["I-O-1 phl_fund_aviation"] = (81,)
+    assert listed[fiscal(2015).id(), REVENUES]["I-O-1 phl_fund_aviation"] == (81, 82)
+    listed[fiscal(2015).id(), REVENUES]["I-O-1 phl_fund_aviation"] = (81,)
     records = {
-        each.doc_sha256: each.instances
+        (each.doc_sha256, each.table): each.instances
         for file in repo().records.files
         for each in file.expected_tables
     }
     for of in REPORTS:
-        (document,) = report(of).parsed
-        assert isinstance(document.result, Parsed)
-        read = zip(document.result.tables, document.result.cuts, strict=True)
-        pages = {listed_as(table, cut): table.pages for table, cut in read}
-        assert pages == listed[of.id()], of.id()
-        assert len(pages) == len(document.result.tables)
-        assert sorted(records.pop(document.version.sha256)) == sorted(pages)
+        for document in report(of).parsed:
+            assert isinstance(document.result, Parsed)
+            at = of.id(), document.table
+            read = zip(document.result.tables, document.result.cuts, strict=True)
+            pages = {listed_as(table, cut): table.pages for table, cut in read}
+            assert pages == listed[at], at
+            assert len(pages) == len(document.result.tables)
+            assert sorted(records.pop((document.version.sha256, document.table))) == sorted(pages)
     assert records == {}
-    assert sum(map(len, listed.values())) == 298
+    counts = {
+        table: sum(len(own) for (_, of), own in listed.items() if of == table)
+        for table in OPERATING
+    }
+    assert counts == {
+        REVENUES: 298,
+        SOURCES: 27,
+        REVENUE_SUMMARY: 23,
+        ACTIVITY_SUMMARY: 23,
+        FUND_CLASSES: 297,
+        AGENCY_CLASSES: 297,
+    }
 
 
 def test_no_released_table_is_listed(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert {each.name for each in TABLES if each.listed_as is not None} == {REVENUES}
+    assert {each.name for each in TABLES if each.listed_as is not None} == {*OPERATING}
     assert {each.dataset for each in TABLES if each.listed_as is not None} == {
         "supplemental_operating"
     }
     recorded = {each.table for file in repo().records.files for each in file.expected_tables}
-    assert recorded == {REVENUES}
+    assert recorded == {*OPERATING}
 
     def unlisted_entry(name: str) -> TableEntry:
         return replace(entry(name), listed_as=None)

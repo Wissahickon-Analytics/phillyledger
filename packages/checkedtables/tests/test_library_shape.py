@@ -203,7 +203,7 @@ FIELD_SNAPSHOT: dict[str, tuple[str, ...]] = {
         "zero_bases",
     ),
     "CellsEqual": ("id", "left", "right", "tolerance", "severity"),
-    "CheckSet": ("table", "checks", "default_tolerance"),
+    "CheckSet": ("table", "checks", "default_tolerance", "eras"),
     "Suggestion": ("check", "holds_in", "fails_in"),
     "FailureKey": ("doc_sha256", "check_id", "table", "row", "column"),
     "Operand": ("table", "row", "column", "page", "value", "cell", "evidence"),

@@ -27,6 +27,7 @@ from checkedtables.checks.engine import (
     FailureKey,
     Outcome,
     Result,
+    _covers,
     _names,
     _operand,
     _resolve,
@@ -47,7 +48,7 @@ def check_coverage(
 
     - ``check_not_evaluated``: a declared check with no result on a table in its scope. A
       `CellsEqual` runs on the tables its cells name, and every other relation on each table
-      named as its set is.
+      named as its set is, of an era that the set names where it names any.
     - ``check_all_missing``: every result of a check on one table is MISSING_OPERAND, so
       evidence that disappears does not pass. It is WARN, whatever the check's severity, for a
       `Ratio` that names `zero_bases`, all of them columns of the table, when each row it selects
@@ -195,7 +196,7 @@ def _named_totals(table: Table, checks: Sequence[CheckSet]) -> frozenset[RowKey]
     summed = (
         check.total
         for check_set in checks
-        if check_set.table == table.id.name
+        if _covers(check_set, table)
         for check in check_set.checks
         if isinstance(check, ColumnSum)
     )

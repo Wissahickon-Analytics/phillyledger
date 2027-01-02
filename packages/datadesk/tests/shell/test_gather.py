@@ -101,6 +101,11 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
             *(rtt.table_name(era.name) for era in rtt.ERAS),
             "wage_industry",
             "supplemental_revenues",
+            "supplemental_revenues_by_source",
+            "supplemental_summary_revenues",
+            "supplemental_summary_activity",
+            "supplemental_fund_by_class",
+            "supplemental_agency_by_class",
         }
     )
     assert repo.records == load_records(texts(RECORDS_PATH), repo.index, tables)
@@ -289,6 +294,7 @@ def test_gather_repo_loads_the_catalog_the_index_the_registry_the_rows_records_a
         ("supplemental_operating", "supplemental_2009_06_30"),
         ("supplemental_operating", "supplemental_2010_06_30"),
         ("supplemental_operating", "supplemental_2011_06_30"),
+        ("supplemental_operating", "supplemental_2012_06_30"),
         ("supplemental_operating", "supplemental_2013_06_30"),
         ("supplemental_operating", "supplemental_2015_06_30"),
         ("supplemental_operating", "supplemental_2016_06_30"),

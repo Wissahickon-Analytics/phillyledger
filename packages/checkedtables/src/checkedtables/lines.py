@@ -22,7 +22,7 @@ _MARKS = "*\u2020\u2021\xa7#`\u2070\xb9\xb2\xb3\u2074-\u2079"
 _VALUE_GLYPHS = r"\d,.$%()\-\u2212\u2013\u2014"
 _MARK_WORD = compile(f"[{_MARKS}]+")
 _FOOTNOTE = compile(f"[0-9][{_MARKS}]*")
-_SPREADSHEET_ERRORS = ("#DIV/0!", "#VALUE!", "#REF!")
+_SPREADSHEET_ERRORS = ("#DIV/0!", "#VALUE!", "#REF!", "ERR")
 _NOT_APPLICABLE = ("N/A", "NA", "n/a", *_SPREADSHEET_ERRORS)
 _VALUE_WORD = compile(
     rf"{'|'.join(_NOT_APPLICABLE)}|-|--|{_HYPHEN}|\u2013|\u2014|"
@@ -280,9 +280,9 @@ def has_values(line: Line) -> bool:
 
     The last word that is not a mark word decides. A mark word holds only ``*``, ``†``, ``‡``,
     ``§``, ``#``, a backtick and superscript digits. A value word is ``N/A``, ``NA``, ``n/a``, a
-    spreadsheet error (``#DIV/0!``, ``#VALUE!`` or ``#REF!``, MCITY-Q59), a dash placeholder
-    (``-``, ``--``, U+2010, an en dash or an em dash), or a digit with nothing else but ``,``,
-    ``.``, ``$``, ``%``, parentheses, minus glyphs and trailing marks.
+    spreadsheet error (``#DIV/0!``, ``#VALUE!`` or ``#REF!``, MCITY-Q59, or ``ERR``, SUPOP-Q106),
+    a dash placeholder (``-``, ``--``, U+2010, an en dash or an em dash), or a digit with nothing
+    else but ``,``, ``.``, ``$``, ``%``, parentheses, minus glyphs and trailing marks.
 
     Parameters
     ----------

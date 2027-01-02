@@ -32,6 +32,16 @@ LABELED = REPO / "docs/evidence/labeled"
 GRAND_TOTAL = RowKey.of(line="total_general_fund")
 SINKING_FUND = "phl_dept_sinking_fund_commission"
 YEAR = compile(r"\d{4}")
+# The classes that the supplemental reports split and the book joins (registry/classes.toml).
+SUPPLEMENTAL_CLASSES = {
+    "phl_class_materials_supplies",
+    "phl_class_equipment",
+    "phl_class_pension_contributions",
+    "phl_class_other_employee_benefits",
+    "phl_class_debt_service_principal",
+    "phl_class_debt_service_interest",
+    "phl_class_short_term_interest",
+}
 
 # Each seam of shape 9, with the page on either side: the last text book before the name or the
 # scope changes and the first after it, each with the heading it prints and the entity it takes.
@@ -307,8 +317,9 @@ def assert_every_block_has_a_department_and_no_two_share_one(year: int) -> None:
 
 
 def assert_every_class_line_has_one_of_the_eight_classes(year: int) -> None:
-    classes = {entity.id for entity in registry().entities if entity.kind is EntityKind.CLASS}
-    assert len(classes) == 8
+    every = {entity.id for entity in registry().entities if entity.kind is EntityKind.CLASS}
+    classes = every - SUPPLEMENTAL_CLASSES
+    assert (len(every), len(classes)) == (15, 8)
     scope = LookupScope(TABLE, year, versions()[edition(year)].sha256)
     for row in of_kind(year, RowKind.ITEM):
         spelled = part(row.key, "class")

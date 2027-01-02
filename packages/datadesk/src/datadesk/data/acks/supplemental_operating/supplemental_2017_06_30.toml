@@ -211,3 +211,207 @@ reviewed_on = 2027-01-01
     ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|label=adjustments", "increase", "-2156804.73"],
     ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|label=pica city accounts", "increase", "26083708.06"],
   ]
+
+[[acknowledgment]]
+id = "supplemental-fy2017-general-procurement-equipment"
+kind = "source_typo"
+reason = "On page 28, 400 Equipment of Procurement prints a final appropriation of 22,524.00, encumbrances of 18,468.07 and expenditures of 3,921.09, and neither obligations nor a balance. The total line of Procurement leaves both out. Its obligations, 4,781,435.50, are 22,389.16 under its encumbrances and expenditures, and its balance, 107,493.50, is 22,524.00 under its final appropriation less its obligations. The Totals on page 31 count both. Their obligations are 22,389.16 over the sum of the agencies. Their balance is 728.84 over it, which is the 134.84 that this line has left and the 594.00 that the Civil Service Commission leaves out on page 30. Two blind reads by gpt-6.3-astra gave each of the 118 numbers, dashes and blanks that its checks read as our words do."
+reviewed_by = "S12-E"
+reviewed_on = 2027-01-02
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "fb03e2d9a90f70057d615d60b1f2037992ca1eed2f73283599caf038a396cca9"
+  check = "obligations_are_encumbrances_and_expenditures"
+  table = "supplemental_agency_by_class|fund=phl_fund_general"
+  row = "agency=phl_dept_procurement|class=phl_class_equipment"
+  column = "obligations"
+  page = 28
+  operands = [
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_procurement|class=phl_class_equipment", "obligations", "blank"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_procurement|class=phl_class_equipment", "encumbrances", "18468.07"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_procurement|class=phl_class_equipment", "expenditures", "3921.09"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "fb03e2d9a90f70057d615d60b1f2037992ca1eed2f73283599caf038a396cca9"
+  check = "obligations_are_encumbrances_and_expenditures"
+  table = "supplemental_agency_by_class|fund=phl_fund_general"
+  row = "agency=phl_dept_procurement|line=subtotal"
+  column = "obligations"
+  residual = "-22389.16"
+  page = 28
+  operands = [
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_procurement|line=subtotal", "obligations", "4781435.50"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_procurement|line=subtotal", "encumbrances", "47675.71"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_procurement|line=subtotal", "expenditures", "4756148.95"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "fb03e2d9a90f70057d615d60b1f2037992ca1eed2f73283599caf038a396cca9"
+  check = "sections_add_up"
+  table = "supplemental_agency_by_class|fund=phl_fund_general"
+  row = "line=total"
+  column = "obligations"
+  residual = "22389.16"
+  page = 31
+  operands = [
+    ["supplemental_agency_by_class|fund=phl_fund_general", "line=total", "obligations", "4139791161.48"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_art_museum|class=phl_class_contributions_indemnities_taxes", "obligations", "2550000.00"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_atwater_kent_museum|line=subtotal", "obligations", "298440.33"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_auditing_city_controllers_office|line=subtotal", "obligations", "8477318.35"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_board_of_ethics|line=subtotal", "obligations", "950742.95"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_board_of_revision_of_taxes|line=subtotal", "obligations", "1024764.82"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_city_commissioners_election_board|line=subtotal", "obligations", "10983892.16"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_city_council|line=subtotal", "obligations", "15604515.63"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_city_planning_commission|line=subtotal", "obligations", "2514423.30"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_city_representative|line=subtotal", "obligations", "858744.03"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_city_treasurer|line=subtotal", "obligations", "1092563.43"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_civil_service_commission|line=subtotal", "obligations", "190912.21"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_district_attorney|line=subtotal", "obligations", "36257652.84"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_finance|line=subtotal", "obligations", "1389754444.29"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_fire|line=subtotal", "obligations", "236274905.47"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_first_judicial_district|line=subtotal", "obligations", "109120852.66"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_fleet_management|line=subtotal", "obligations", "60818628.74"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_free_library|line=subtotal", "obligations", "40470906.72"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_historical_commission|line=subtotal", "obligations", "400662.14"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_human_relations_commission|line=subtotal", "obligations", "2004001.24"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_human_services|line=subtotal", "obligations", "103046620.57"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_l_and_i_board_of_building_standards|class=phl_class_personal_services", "obligations", "69682.63"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_l_and_i_board_of_l_and_i_review|line=subtotal", "obligations", "157863.92"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_l_and_i_zoning_board_of_adjustment|line=subtotal", "obligations", "344503.73"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_labor_mayors_office_of|line=subtotal", "obligations", "937483.66"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_law|line=subtotal", "obligations", "16465731.87"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_licenses_and_inspections|line=subtotal", "obligations", "32913392.24"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_managing_directors_office|line=subtotal", "obligations", "85190576.44"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_mayors_office_of_community_empowerment_and_oppo|line=subtotal", "obligations", "679347.00"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_mayors_office|line=subtotal", "obligations", "5007236.25"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_mural_arts_program|line=subtotal", "obligations", "1673842.51"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_office_of_arts_and_culture|line=subtotal", "obligations", "4139300.18"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_office_of_behavioral_health_and_intellectual_dis|line=subtotal", "obligations", "14131779.00"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_office_of_community_schools_and_pre_k|line=subtotal", "obligations", "13876365.98"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_office_of_homeless_services|line=subtotal", "obligations", "46784517.83"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_office_of_housing_and_community_development|line=subtotal", "obligations", "3373000.00"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_office_of_human_resources|line=subtotal", "obligations", "6188895.54"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_office_of_innovation_and_technology|line=subtotal", "obligations", "76912594.32"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_office_of_planning_and_development|line=subtotal", "obligations", "976526.65"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_office_of_property_assessment|line=subtotal", "obligations", "12694376.71"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_office_of_sustainability|line=subtotal", "obligations", "800940.33"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_office_of_the_chief_administrative_officer|line=subtotal", "obligations", "5437723.41"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_office_of_the_inspector_general|line=subtotal", "obligations", "1483102.53"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_parks_and_recreation|line=subtotal", "obligations", "61134109.22"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_police|line=subtotal", "obligations", "666275719.96"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_prisons|line=subtotal", "obligations", "260892091.70"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_procurement|line=subtotal", "obligations", "4781435.50"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_public_health|line=subtotal", "obligations", "132974083.86"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_public_property|line=subtotal", "obligations", "192772233.32"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_records|line=subtotal", "obligations", "4439439.02"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_register_of_wills|line=subtotal", "obligations", "3916424.07"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_revenue|line=subtotal", "obligations", "29160445.30"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_sheriff|line=subtotal", "obligations", "26388398.56"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_sinking_fund_commission|line=subtotal", "obligations", "238367243.18"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_group_city_representative_commerce|line=subtotal", "obligations", "23453007.89"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_group_streets_sanitation|line=subtotal", "obligations", "142280366.13"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "fb03e2d9a90f70057d615d60b1f2037992ca1eed2f73283599caf038a396cca9"
+  check = "sections_add_up"
+  table = "supplemental_agency_by_class|fund=phl_fund_general"
+  row = "line=total"
+  column = "unencumbered"
+  residual = "728.84"
+  page = 31
+  operands = [
+    ["supplemental_agency_by_class|fund=phl_fund_general", "line=total", "unencumbered", "117603054.52"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_art_museum|class=phl_class_contributions_indemnities_taxes", "unencumbered", "0"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_atwater_kent_museum|line=subtotal", "unencumbered", "3.67"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_auditing_city_controllers_office|line=subtotal", "unencumbered", "15228.65"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_board_of_ethics|line=subtotal", "unencumbered", "131375.05"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_board_of_revision_of_taxes|line=subtotal", "unencumbered", "2.18"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_city_commissioners_election_board|line=subtotal", "unencumbered", "1.84"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_city_council|line=subtotal", "unencumbered", "1407163.87"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_city_planning_commission|line=subtotal", "unencumbered", "26777.70"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_city_representative|line=subtotal", "unencumbered", "272161.97"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_city_treasurer|line=subtotal", "unencumbered", "99015.57"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_civil_service_commission|line=subtotal", "unencumbered", "3716516.79"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_district_attorney|line=subtotal", "unencumbered", "1392007.16"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_finance|line=subtotal", "unencumbered", "16481606.03"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_fire|line=subtotal", "unencumbered", "62197.29"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_first_judicial_district|line=subtotal", "unencumbered", "266311.10"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_fleet_management|line=subtotal", "unencumbered", "839425.48"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_free_library|line=subtotal", "unencumbered", "253833.52"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_historical_commission|line=subtotal", "unencumbered", "31069.86"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_human_relations_commission|line=subtotal", "unencumbered", "192367.76"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_human_services|line=subtotal", "unencumbered", "3945018.19"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_l_and_i_board_of_building_standards|class=phl_class_personal_services", "unencumbered", "5736.37"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_l_and_i_board_of_l_and_i_review|line=subtotal", "unencumbered", "13331.08"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_l_and_i_zoning_board_of_adjustment|line=subtotal", "unencumbered", "34169.27"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_labor_mayors_office_of|line=subtotal", "unencumbered", "158745.34"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_law|line=subtotal", "unencumbered", "645060.50"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_licenses_and_inspections|line=subtotal", "unencumbered", "2149449.74"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_managing_directors_office|line=subtotal", "unencumbered", "868680.54"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_mayors_office_of_community_empowerment_and_oppo|line=subtotal", "unencumbered", "1846471.00"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_mayors_office|line=subtotal", "unencumbered", "261805.59"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_mural_arts_program|line=subtotal", "unencumbered", "11667.49"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_office_of_arts_and_culture|line=subtotal", "unencumbered", "36517.82"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_office_of_behavioral_health_and_intellectual_dis|line=subtotal", "unencumbered", "0"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_office_of_community_schools_and_pre_k|line=subtotal", "unencumbered", "13263582.02"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_office_of_homeless_services|line=subtotal", "unencumbered", "174542.17"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_office_of_housing_and_community_development|line=subtotal", "unencumbered", "0"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_office_of_human_resources|line=subtotal", "unencumbered", "278989.46"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_office_of_innovation_and_technology|line=subtotal", "unencumbered", "18863544.68"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_office_of_planning_and_development|line=subtotal", "unencumbered", "205670.35"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_office_of_property_assessment|line=subtotal", "unencumbered", "194155.29"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_office_of_sustainability|line=subtotal", "unencumbered", "42641.67"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_office_of_the_chief_administrative_officer|line=subtotal", "unencumbered", "232551.59"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_office_of_the_inspector_general|line=subtotal", "unencumbered", "203083.47"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_parks_and_recreation|line=subtotal", "unencumbered", "1926203.94"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_police|line=subtotal", "unencumbered", "501667.81"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_prisons|line=subtotal", "unencumbered", "2731739.95"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_procurement|line=subtotal", "unencumbered", "107493.50"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_public_health|line=subtotal", "unencumbered", "993838.86"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_public_property|line=subtotal", "unencumbered", "2269103.27"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_records|line=subtotal", "unencumbered", "400230.98"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_register_of_wills|line=subtotal", "unencumbered", "1.93"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_revenue|line=subtotal", "unencumbered", "1371027.70"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_sheriff|line=subtotal", "unencumbered", "1.74"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_sinking_fund_commission|line=subtotal", "unencumbered", "36972490.82"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_group_city_representative_commerce|line=subtotal", "unencumbered", "1.11"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_group_streets_sanitation|line=subtotal", "unencumbered", "1706044.95"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "fb03e2d9a90f70057d615d60b1f2037992ca1eed2f73283599caf038a396cca9"
+  check = "unencumbered_is_final_less_obligations"
+  table = "supplemental_agency_by_class|fund=phl_fund_general"
+  row = "agency=phl_dept_procurement|line=subtotal"
+  column = "unencumbered"
+  residual = "-22524.00"
+  page = 28
+  operands = [
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_procurement|line=subtotal", "unencumbered", "107493.50"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_procurement|line=subtotal", "final", "4911453.00"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_procurement|line=subtotal", "obligations", "4781435.50"],
+  ]
+
+[[acknowledgment]]
+id = "supplemental-fy2017-general-civil-service-equipment-balance"
+kind = "source_typo"
+root = "supplemental-general-civil-service-equipment-balance"
+reason = "On page 30, 400 Equipment of the Civil Service Commission prints a final appropriation of 594.00, a dash as its encumbrances and its expenditures, and neither obligations nor a balance. The total line of the Commission prints a balance of 3,716,516.79, which is 594.00 under its final appropriation of 3,908,023.00 less its obligations of 190,912.21. Two blind reads by gpt-6.3-astra gave each of the 3 numbers that its check reads as our words do."
+reviewed_by = "S12-E"
+reviewed_on = 2027-01-02
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "fb03e2d9a90f70057d615d60b1f2037992ca1eed2f73283599caf038a396cca9"
+  check = "unencumbered_is_final_less_obligations"
+  table = "supplemental_agency_by_class|fund=phl_fund_general"
+  row = "agency=phl_dept_civil_service_commission|line=subtotal"
+  column = "unencumbered"
+  residual = "-594.00"
+  page = 30
+  operands = [
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_civil_service_commission|line=subtotal", "unencumbered", "3716516.79"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_civil_service_commission|line=subtotal", "final", "3908023.00"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_civil_service_commission|line=subtotal", "obligations", "190912.21"],
+  ]
