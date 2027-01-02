@@ -1179,6 +1179,7 @@ class CheckSet:
     table: str
     checks: tuple[Check, ...]
     default_tolerance: Tolerance
+    eras: tuple[str, ...] = ()    # the layouts it runs on; empty is every one (step 12, S12-E)
 
     def __post_init__(self) -> None:
         relations = [c.id for c in self.checks if not isinstance(c, CellsEqual)]
@@ -1193,7 +1194,7 @@ class CheckSet:
     def add(self, check: Check) -> "CheckSet": ...    # chained; fills tolerance=None from the default
 
 
-def declare(table: str, tolerance: Tolerance) -> CheckSet: ...
+def declare(table: str, tolerance: Tolerance, eras: tuple[str, ...] = ()) -> CheckSet: ...
 ```
 
 A check that names both a column and a row set, or neither, cannot be built. Each relation is
@@ -2783,7 +2784,7 @@ def assemble(table_id: TableId, cut: CutPages, rows: Sequence[KeyedRow],
 def run_checks(tables: Sequence[Table], checks: Sequence[CheckSet]) -> CheckReport: ...
     # runs each check on the tables in its scope (section 8.2 item 7), a None tolerance filled
     # from its set's default, and adds the findings of check_coverage. ValueError for two sets
-    # of one table (65-3), and for two checks of the sets whose results would share a key
+    # of one layout of a table (65-3; step 12, S12-E), and for two checks of the sets whose results would share a key
     # (step 8, S8-A, 64-7)
 def evaluate(check: Check, tables: Sequence[Table]) -> tuple[Result, ...]: ...
     # expands a check into instances, reads operands, computes the residual exactly in Decimal,
@@ -6804,8 +6805,9 @@ that passed in every edition. The owner promotes one by changing its severity in
 6. Bound. `PerOperand(i)` gives `i x (1 + n) / 2` with n parts, the old bound at
    `tables/checks.py:80-100`. `Ratio` uses half the printed increment of the result cell.
 7. Coverage (change 1). A `CellsEqual`'s scope is the tables its cells name, and every other
-   relation's is the tables named as its `CheckSet`. For every table in a check's scope, a declared
-   check must return at least one result, else BLOCK `check_not_evaluated`. A check whose every
+   relation's is the tables named as its `CheckSet`, of an era the set names where it names any
+   (step 12, S12-E: FY2018 and FY2021 each print one table in two layouts). For every table in a
+   check's scope, a declared check must return at least one result, else BLOCK `check_not_evaluated`. A check whose every
    result on a table is `MISSING_OPERAND` gives BLOCK `check_all_missing` (changed after the Codex
    review: evidence that disappears must not pass). It is WARN in two cases, whatever the check's
    severity. In both the check is a `Ratio` that names `zero_bases`, the table has each of those
