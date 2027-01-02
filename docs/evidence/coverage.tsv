@@ -556,6 +556,7 @@ SUPOP-Q116	datadesk.core.tables.supp_by_source.GRAMMAR	One rule keys both labels
 SUPOP-Q117	NOT_HANDLED	Each statement is published as it prints, and no check of step 12 compares two statements.
 SUPOP-Q118	datadesk.core.tables.supp_columns.activity_checks	The percent checks are a WARN, and each percent is published as printed. `step-12/other_percents.tsv` has a line for each.
 SUPOP-Q119	DATA:Acknowledgment	Pinned, one acknowledgment for each cause.
+SUPOP-Q120	datadesk.core.catalog.DatasetSpec	The dataset's `value_places` is 7, so both percents are published as printed. A percent of eight digits stops the release.
 VAL-Q02	DATA:WordSourcePlan	Declared source per page; no arithmetic choice of a source.
 VAL-Q03	DATA:WordSourcePlan	OCR source or reviewed unreadable cells for the two overprinted editions.
 VAL-Q05	datadesk.core.tables.qcmr_cash.split_grids	Caption regex tolerates the cid glyph.

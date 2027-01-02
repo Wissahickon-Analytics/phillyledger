@@ -1,6 +1,7 @@
 """What the notes of the operating tables say, held to the lists and the pages they rest on."""
 
 from collections import Counter
+from decimal import Decimal
 
 import pytest
 from packages.datadesk.tests.core.editions import repo
@@ -8,15 +9,22 @@ from tests.bib_statements import evidence
 from tests.supp_tables import AGENCY_CLASSES, REPORTS, fiscal, report, statements
 from tests.test_bib_fund_summary import text
 
-from checkedtables.cells import Dash
+from checkedtables.cells import Amount, Dash
 from checkedtables.kinds import DashMeaning
 
-NOTES = repo().catalog.dataset("supplemental_operating").notes
+SPEC = repo().catalog.dataset("supplemental_operating")
+NOTES = SPEC.notes
 
 
 def note(starts: str) -> str:
     (only,) = (each for each in NOTES if each.startswith(starts))
     return only
+
+
+def decimals(printed: Decimal) -> int:
+    exponent = printed.as_tuple().exponent
+    assert isinstance(exponent, int)
+    return -exponent
 
 
 def test_the_note_of_the_percents_counts_what_the_two_lists_hold() -> None:
@@ -47,6 +55,33 @@ def test_the_note_of_the_grants_of_fy2024_counts_what_the_list_holds() -> None:
         == (fiscal(2024).id(), "phl_fund_grants_revenue", "year_before")
     )
     assert f"{line['cells']} of the 94 amounts" in note("In the report of FY2024")
+
+
+def test_the_value_field_holds_the_seven_digits_that_the_note_names() -> None:
+    # SUPOP-Q120
+    assert SPEC.value_places == 7
+    told = note("The value field of this dataset's Parquet file")
+    for printed in ("118.9588109", "161.2443492"):
+        assert printed in told
+        assert decimals(Decimal(printed)) == SPEC.value_places
+
+
+@pytest.mark.enable_socket
+def test_two_cells_alone_need_more_digits_than_the_other_datasets_hold() -> None:
+    # SUPOP-Q120
+    needed = {
+        (of.period.end.year, row.page, column.name): str(cell.printed)
+        for of in REPORTS
+        for document in report(of).parsed
+        for table in document.tables
+        for row in table.rows
+        for column, cell in zip(table.columns, row.cells, strict=True)
+        if isinstance(cell, Amount) and decimals(cell.printed) > 2
+    }
+    assert needed == {
+        (2023, 39, "percent_collected"): "118.9588109",
+        (2024, 39, "percent_collected"): "161.2443492",
+    }
 
 
 @pytest.mark.enable_socket

@@ -3029,6 +3029,8 @@ class DatasetSpec:
     vintage: VintagePolicy
     notes: tuple[str, ...]           # lines for the manifest
     withheld: tuple[Withheld, ...]
+    value_places: int = 6            # the digits after the point of the value field of its
+                                     # files (SUPOP-Q120); under 6 or over 37 raises ValueError
     def withheld_in(self, edition: EditionKey) -> frozenset[tuple[RowKey, str]]: ...
         # each (row, column) of each record that names the edition, for to_release_rows
 @dataclass(frozen=True, slots=True)
@@ -3046,8 +3048,8 @@ def load_catalog(text: str) -> SourceCatalog | Refused: ...
     # catalog_missing_field, catalog_wrong_type (a date and time is not a date),
     # catalog_unknown_shape, catalog_bad_value (TOML that tomllib cannot read for another
     # reason, a vintage that is no member, a row key that RowKey.parse refuses, a withheld
-    # record that names nothing), catalog_duplicate_id. A source gives a finding for each of
-    # its problems, and a dataset one for its first
+    # record that names nothing, a value_places that DatasetSpec refuses), catalog_duplicate_id.
+    # A source gives a finding for each of its problems, and a dataset one for its first
 
 
 # datadesk/core/listings/*.py   (one module per publisher page shape)
@@ -4176,21 +4178,23 @@ def verify_cell_provenance(table: Table, doc: Document, cut_formats: Sequence[Co
     # records give it (decision 46), and the column's spec of the era (step 11, S11-C). Step 9
     # (S9-C): a dash takes the meaning of the one rule of its table that covers it, before the
     # floor, as assemble gives it. A Dash that a reading gave takes its column's meaning (S11-C)
-def encode_parquet(rows: Iterable[ReleaseRow]) -> bytes: ...
+def encode_parquet(rows: Iterable[ReleaseRow], places: int = 6) -> bytes: ...
 def decode_parquet(data: bytes) -> tuple[ReleaseRow, ...]: ...
-def encode_csv(rows: Iterable[ReleaseRow]) -> bytes: ...
-def decode_csv(data: bytes) -> tuple[ReleaseRow, ...]: ...
+def encode_csv(rows: Iterable[ReleaseRow], places: int = 6) -> bytes: ...
+def decode_csv(data: bytes, places: int = 6) -> tuple[ReleaseRow, ...]: ...
     # in release/encode.py. Both files hold one line for each row, sorted by the key of
     # diff_rows, and the encoders raise ValueError for two rows of one key, so the bytes depend
     # only on the set of rows (section 10). Parquet: one field for each field of ReleaseRow, in
-    # order and under its name; text, a Sha256 and a member of a list as string, value and scale
-    # as decimal128(38, 6), dates as date32, value_year and page as int32, is_canonical as bool,
-    # and only the optional fields nullable. CSV: the field names, then one line for each row;
-    # an empty field is None in an optional field and "" in another. Both encoders round no
-    # value and raise ValueError for a decimal that is not finite or needs more than 6 digits
-    # after the point or 32 before it, a whole number outside int32, and text UTF-8 cannot
-    # write. decode_csv reads a field only in the one form encode_csv writes, and
-    # decode_parquet refuses a file of another schema, each with ValueError
+    # order and under its name; text, a Sha256 and a member of a list as string, value as
+    # decimal128(38, places), scale as decimal128(38, 6), dates as date32, value_year and page
+    # as int32, is_canonical as bool, and only the optional fields nullable. CSV: the field
+    # names, then one line for each row; an empty field is None in an optional field and "" in
+    # another. Both encoders round no value and raise ValueError for a decimal that is not
+    # finite or needs more digits after the point than its field holds or more than the rest of
+    # its 38 before it, a whole number outside int32, and text UTF-8 cannot write. decode_csv
+    # reads a field only in the one form encode_csv writes, and
+    # decode_parquet refuses a file of another schema, each with ValueError. `places` is the
+    # dataset's value_places, and decode_parquet reads it from the file (step 12, S12-E)
 def encode_checks(rows: Sequence[Sequence[str]]) -> bytes: ...
     # the rows of report_rows, the field names first, as Parquet with every field a string that
     # is not nullable, in the order given. ValueError for no first row, a name given twice or a
@@ -7299,7 +7303,8 @@ Determinism rules:
   table_instance, row_key, column)`, the key of `diff_rows`, and its encoder refuses two rows of
   one key. So the bytes depend only on the set of rows, and a file does not keep the order in
   which a table prints its rows.
-- Parquet is written with a fixed Arrow schema, zstd, dictionary encoding off, no statistics, a
+- Parquet is written with a fixed Arrow schema, where a dataset's `value_places` alone sets the
+  digits after the point of the `value` field, zstd, dictionary encoding off, no statistics, a
   pinned writer version and no timestamps in metadata. Its key-value metadata holds the Arrow
   schema alone. CSV uses `\n`, UTF-8, quoting only when needed. In the CSV a value has one text
   form: a decimal in plain digits with no trailing zero after the point and "0" for zero, a date

@@ -21,6 +21,7 @@ from pydantic_core import PydanticCustomError
 from checkedtables.refs import Sha256
 from checkedtables.table import Finding, RowKey, Severity
 from datadesk.core.catalog import (
+    VALUE_PLACES,
     Capture,
     DatasetSpec,
     Held,
@@ -148,11 +149,17 @@ class _Dataset(BaseModel):
     vintage: Annotated[VintagePolicy, built_by(VintagePolicy)]
     notes: list[str] = []
     withheld: list[Annotated[Withheld, built_by(_Withheld.withheld, _Withheld)]] = []
+    value_places: int = VALUE_PLACES
 
     def spec(self) -> DatasetSpec:
         """Return the dataset as the core holds it."""
         return DatasetSpec(
-            self.id, tuple(self.tables), self.vintage, tuple(self.notes), tuple(self.withheld)
+            self.id,
+            tuple(self.tables),
+            self.vintage,
+            tuple(self.notes),
+            tuple(self.withheld),
+            self.value_places,
         )
 
 

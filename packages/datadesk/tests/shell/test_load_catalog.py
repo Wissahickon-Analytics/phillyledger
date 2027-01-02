@@ -104,6 +104,11 @@ def test_load_catalog_reads_each_dataset_with_the_cells_it_withholds() -> None:
     assert loaded.dataset("qcmr_positions") == POSITIONS
 
 
+def test_load_catalog_reads_the_places_of_a_dataset_s_value_field() -> None:
+    text = POSITIONS_TEXT.replace("notes = [", "value_places = 7\nnotes = [")
+    assert load_catalog(text) == SourceCatalog((), (replace(POSITIONS, value_places=7),))
+
+
 def test_load_catalog_reads_the_captures_of_a_source() -> None:
     assert load_catalog(QCMR_TEXT + CAPTURE_TEXT) == SourceCatalog(
         (replace(QCMR, captures=(CAPTURE,)),)
@@ -215,6 +220,16 @@ def test_the_empty_text_is_the_empty_catalog() -> None:
             POSITIONS_TEXT.replace("all_vintages", "newest_upload"),
             [("catalog_bad_value", "qcmr_positions")],
             id="a_vintage_policy_that_is_no_member",
+        ),
+        pytest.param(
+            POSITIONS_TEXT.replace("notes = [", "value_places = 5\nnotes = ["),
+            [("catalog_bad_value", "qcmr_positions")],
+            id="a_value_field_of_fewer_places_than_six",
+        ),
+        pytest.param(
+            POSITIONS_TEXT.replace("notes = [", 'value_places = "7"\nnotes = ['),
+            [("catalog_wrong_type", "qcmr_positions")],
+            id="places_that_are_not_a_number",
         ),
         pytest.param(
             POSITIONS_TEXT.replace('"dept=phl_dept_aviation"', '"phl_dept_aviation"'),

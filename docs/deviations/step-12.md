@@ -360,7 +360,7 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   appropriation plus the adjustments for the final one, and 17 of the 56 rows do not add up so (fact
   13 of the plan). `old_records.tsv` has 37 lines for the 28 records of these tables.
   `test_an_old_difference_is_settled_as_the_run_shows_it`. No design section changes.
-- **The dataset has eight notes** (January 2, 2027, S12-E, a choice of the run). They say what a dash, a
+- **The dataset has nine notes** (January 2, 2027, S12-E, a choice of the run). They say what a dash, a
   blank and a prior actual mean, what the reports print that is not published, and which printed
   numbers do not agree. Their counts are those of the evidence files, and `test_supp_notes.py` holds
   the two together. The FAMIS and adjustments columns of FY2021 are left out, since no page says what
@@ -378,3 +378,14 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
 - **A Sub-Total with no source over it blocks** (January 2, 2027, S12-E). `_headed` raised an
   `IndexError` for it. It now gives `sub_total_without_sources`. No page of the 23 reports has one.
   `test_a_sub_total_with_no_source_over_it_blocks`. Section 5.2.
+- **The value field of this dataset holds seven digits after the point** (January 2, 2027, S12-E, a
+  choice of the run). Page 39 of FY2023 and of FY2024 prints the percent of the Interest Earnings of the
+  Special Gasoline Tax Fund as 118.9588109 and 161.2443492 (SUPOP-Q120). A release's value field held
+  six and rounds none, so the dry run stopped. `DatasetSpec.value_places` sets the digits for one
+  dataset and is six by default, so the files of the 13 released datasets keep their bytes. A reader
+  who joins the Parquet files of two datasets may have to cast the field. Three other ways were
+  weighed. Seven digits for every dataset changes the bytes of every released file. Six digits rounds
+  a printed number. Withholding the two cells also withholds two sound percents of the County Liquid
+  Fuels Fund, because a withheld record names no fund and both funds print that row.
+  `test_a_value_field_of_seven_places_holds_a_seventh_digit_and_refuses_an_eighth` and
+  `test_two_cells_alone_need_more_digits_than_the_other_datasets_hold`. Sections 3.2 and 10.

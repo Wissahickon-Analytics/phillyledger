@@ -8,7 +8,9 @@ from json import loads
 from pathlib import Path
 from subprocess import PIPE, Popen
 
+import pyarrow.parquet as pq
 from packages.datadesk.tests.core.editions import ROOT, checked_editions, repo
+from pyarrow import BufferReader
 
 from checkedtables.table import Finding, Severity
 from datadesk.core.catalog import DatasetSpec
@@ -187,3 +189,12 @@ def test_release_bytes_are_deterministic(tmp_path: Path) -> None:
         out, err = child.communicate(timeout=600)
         assert child.returncode == 0, err
         assert loads(out) == releases, f"PYTHONHASHSEED={seed}"
+
+
+def test_a_dataset_s_rows_file_holds_the_places_its_spec_gives() -> None:
+    wider = replace(spec(), value_places=7)
+    release = planned(plan_release(inputs(checked(*FIVE), datasets=(wider,))))
+    held = pq.read_schema(BufferReader(blob(release, f"{DATASET}.parquet")))
+    assert str(held.field("value").type) == "decimal128(38, 7)"
+    assert parquet_rows(release) == parquet_rows(first())
+    assert blob(release, f"{DATASET}.csv") == blob(first(), f"{DATASET}.csv")

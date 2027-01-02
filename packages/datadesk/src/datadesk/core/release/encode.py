@@ -20,6 +20,7 @@ from decimal import (
     InvalidOperation,
 )
 from enum import StrEnum
+from functools import partial
 from io import StringIO
 from itertools import accumulate, pairwise
 from re import compile
@@ -31,7 +32,9 @@ from pyarrow import (
     BufferOutputStream,
     BufferReader,
     DataType,
+    Decimal128Type,
     Field,
+    Schema,
     Table,
     bool_,
     date32,
@@ -48,6 +51,7 @@ from checkedtables.cells import Reading
 from checkedtables.kinds import SourceKind
 from checkedtables.refs import Sha256
 from checkedtables.table import RowKind
+from datadesk.core.catalog import VALUE_PLACES
 from datadesk.core.measures import Basis
 from datadesk.core.release.proof import Proof
 from datadesk.core.release.rows import (
@@ -111,22 +115,22 @@ def _context() -> Context:
     )
 
 
-def _fitted(value: Decimal) -> Decimal:
-    """Return the value at six places, the scale of `decimal128(38, 6)`, without rounding.
+def _fitted(value: Decimal, places: int) -> Decimal:
+    """Return the value at `places`, the scale of `decimal128(38, places)`, without rounding.
 
     Raises
     ------
     ValueError
-        For a value that is not finite, or needs more than 6 digits after the point or more
-        than 32 before it.
+        For a value that is not finite, or needs more than `places` digits after the point or
+        more than the rest of the 38 before it.
     """
     if not value.is_finite():
-        raise ValueError(f"{value!r} does not fit decimal128(38, 6)")
+        raise ValueError(f"{value!r} does not fit decimal128(38, {places})")
     context = _context()
     try:
-        return value.quantize(Decimal("1E-6", context), context=context)
+        return value.quantize(Decimal(f"1E-{places}", context), context=context)
     except (InvalidOperation, Inexact) as error:
-        raise ValueError(f"{value!r} does not fit decimal128(38, 6) exactly") from error
+        raise ValueError(f"{value!r} does not fit decimal128(38, {places}) exactly") from error
 
 
 def _decimal_of(text: str) -> Decimal:
@@ -141,7 +145,7 @@ def _decimal_text(value: Decimal) -> str:
 
 
 def _unscaled(value: Decimal) -> int:
-    """Return a fitted value times 10**6, the whole number that `decimal128(38, 6)` stores."""
+    """Return a fitted value's digits with its sign, the whole number that decimal128 stores."""
     sign, digits, _ = value.as_tuple()
     return (-1) ** sign * int("".join(map(str, digits)))
 
@@ -215,10 +219,20 @@ def _named(kind: Callable[[str], object]) -> _Codec:
     return _Codec(string(), str, _texts, str, kind, kind)
 
 
+def _decimal(places: int) -> _Codec:
+    """Return the codec of a decimal whose field holds `places` digits after the point."""
+    return _Codec(
+        decimal128(38, places),
+        partial(_fitted, places=places),
+        _numbers(16, _unscaled),
+        _decimal_text,
+        _decimal_of,
+        _same,
+    )
+
+
 _TEXT = _named(str)
-_DECIMAL = _Codec(
-    decimal128(38, 6), _fitted, _numbers(16, _unscaled), _decimal_text, _decimal_of, _same
-)
+_DECIMAL = _decimal(VALUE_PLACES)
 _INT32 = _Codec(int32(), _int32, _numbers(4, int), str, int, _same)
 _DATE = _Codec(date32(), _same, _numbers(4, _days), date.isoformat, date.fromisoformat, _same)
 _BOOL = _Codec(bool_(), _same, _booleans, _bool_text, _bool_of, _same)
@@ -274,54 +288,58 @@ _COLUMNS = (
     _required("is_canonical", _BOOL),
 )
 _NAMES = tuple(column.field.name for column in _COLUMNS)
-_SCHEMA = schema(column.field for column in _COLUMNS)
 _FIELD = compile(r'(?:"((?:[^"]|"")*)"|([^,"\r\n]*))([,\n])')
 _QUOTED = compile(r'[,"\r\n]')
 
 
-def encode_parquet(rows: Iterable[ReleaseRow]) -> bytes:
+def encode_parquet(rows: Iterable[ReleaseRow], places: int = VALUE_PLACES) -> bytes:
     """Write release rows as one Parquet file, one line for each row in the order of its key.
 
     The file has one Arrow field for each field of `ReleaseRow`, in order and under its name:
-    text as string, `value` and `scale` as decimal128(38, 6), dates as date32, `value_year`
-    and `page` as int32 and `is_canonical` as bool. Only the optional fields are nullable. It
-    is written with zstd, no dictionary encoding and no statistics, so its bytes name pyarrow's
-    version and no time.
+    text as string, `value` as decimal128(38, `places`), `scale` as decimal128(38, 6), dates as
+    date32, `value_year` and `page` as int32 and `is_canonical` as bool. Only the optional
+    fields are nullable. It is written with zstd, no dictionary encoding and no statistics, so
+    its bytes name pyarrow's version and no time. `places` is the dataset's
+    `DatasetSpec.value_places`.
 
     Raises
     ------
     ValueError
         For two rows with one key, or a value that does not fit its field: a decimal that needs
-        more than 6 digits after the point or 32 before it, or a whole number outside int32.
-        Nothing rounds. Also for a text field whose values pass 2**31 - 1 bytes in all.
+        more digits after the point than its field holds, or more than the rest of its 38
+        before it, or a whole number outside int32. Nothing rounds. Also for a text field whose
+        values pass 2**31 - 1 bytes in all.
     """
-    ordered = _in_key_order(rows)
+    ordered, columns = _in_key_order(rows), _columns(places)
     arrays = [
         _array(column.codec, [_fit(column, getattr(row, column.field.name)) for row in ordered])
-        for column in _COLUMNS
+        for column in columns
     ]
-    return _written(Table.from_arrays(arrays, schema=_SCHEMA))
+    return _written(Table.from_arrays(arrays, schema=_schema(columns)))
 
 
 def decode_parquet(data: bytes) -> tuple[ReleaseRow, ...]:
     """Read the rows of a file `encode_parquet` wrote, in the file's order.
 
+    The file's own schema gives the places of its `value` field.
+
     Raises
     ------
     ValueError
-        When the file's schema is not the release rows' schema, or a value breaks its field's
-        rule.
+        When the file's schema is not the release rows' schema at six places or more, or a
+        value breaks its field's rule.
     """
     table = ParquetFile(BufferReader(data)).read()
-    if not table.schema.equals(_SCHEMA):
+    columns = _columns(_places_of(table.schema))
+    if not table.schema.equals(_schema(columns)):
         raise ValueError("the file's schema is not the schema of release rows")
     return tuple(
-        ReleaseRow(**{column.field.name: _parsed(column, record) for column in _COLUMNS})
+        ReleaseRow(**{column.field.name: _parsed(column, record) for column in columns})
         for record in table.to_pylist()
     )
 
 
-def encode_csv(rows: Iterable[ReleaseRow]) -> bytes:
+def encode_csv(rows: Iterable[ReleaseRow], places: int = VALUE_PLACES) -> bytes:
     """Write release rows as UTF-8 CSV, the field names first, one line for each row by key.
 
     Lines end in a line feed, and a field is quoted only when it holds a comma, a quote or a
@@ -334,21 +352,20 @@ def encode_csv(rows: Iterable[ReleaseRow]) -> bytes:
     ------
     ValueError
         For two rows with one key, or a value that does not fit its field, as `encode_parquet`
-        does.
+        does at the same `places`.
     """
-    ordered = _in_key_order(rows)
+    ordered, columns = _in_key_order(rows), _columns(places)
     text = StringIO()
     lines = writer(text, lineterminator="\n")
     lines.writerow(_NAMES)
     lines.writerows(
-        [_text_of(column, getattr(row, column.field.name)) for column in _COLUMNS]
-        for row in ordered
+        [_text_of(column, getattr(row, column.field.name)) for column in columns] for row in ordered
     )
     return text.getvalue().encode()
 
 
-def decode_csv(data: bytes) -> tuple[ReleaseRow, ...]:
-    """Read the rows of a file `encode_csv` wrote, in the file's order.
+def decode_csv(data: bytes, places: int = VALUE_PLACES) -> tuple[ReleaseRow, ...]:
+    """Read the rows of a file `encode_csv` wrote at the same `places`, in the file's order.
 
     A field reads only in the one form `encode_csv` writes, so "1.0" or "True" is refused.
 
@@ -361,7 +378,8 @@ def decode_csv(data: bytes) -> tuple[ReleaseRow, ...]:
     lines = _lines(data.decode())
     if next(lines, None) != list(_NAMES):
         raise ValueError("the first line is not the field names of a release row")
-    return tuple(_row_of(number, texts) for number, texts in enumerate(lines, 2))
+    columns = _columns(places)
+    return tuple(_row_of(number, columns, texts) for number, texts in enumerate(lines, 2))
 
 
 def encode_checks(rows: Sequence[Sequence[str]]) -> bytes:
@@ -423,6 +441,26 @@ def _in_key_order(rows: Iterable[ReleaseRow]) -> list[ReleaseRow]:
     return ordered
 
 
+def _columns(places: int) -> tuple[_Column, ...]:
+    """Return the fields of a release row, `value` with `places` digits after the point."""
+    value = _optional("value", _decimal(places))
+    return tuple(value if column.field.name == "value" else column for column in _COLUMNS)
+
+
+def _schema(columns: Iterable[_Column]) -> Schema:
+    return schema(column.field for column in columns)
+
+
+def _places_of(held: Schema) -> int:
+    """Return the places of a file's `value` field, six for a field of fewer or of no decimal.
+
+    Such a file then differs from the schema it is compared with, so `decode_parquet` refuses it.
+    """
+    at = held.get_field_index("value")
+    kind = held.field(at).type if at >= 0 else None
+    return max(VALUE_PLACES, kind.scale) if isinstance(kind, Decimal128Type) else VALUE_PLACES
+
+
 def _fit(column: _Column, value: object) -> Any:
     return None if value is None else column.codec.fit(value)
 
@@ -464,12 +502,12 @@ def _lines(text: str) -> Iterator[list[str]]:
         raise ValueError(f"not CSV: line {number + 1} is not fields as encode_csv writes them")
 
 
-def _row_of(number: int, texts: list[str]) -> ReleaseRow:
+def _row_of(number: int, columns: tuple[_Column, ...], texts: list[str]) -> ReleaseRow:
     """Read one line of the CSV, the `number`th of the file, into its row."""
-    if len(texts) != len(_COLUMNS):
-        raise ValueError(f"line {number} holds {len(texts)} fields, not {len(_COLUMNS)}")
+    if len(texts) != len(columns):
+        raise ValueError(f"line {number} holds {len(texts)} fields, not {len(columns)}")
     return ReleaseRow(
-        **{c.field.name: _value_of(number, c, t) for c, t in zip(_COLUMNS, texts, strict=True)}
+        **{c.field.name: _value_of(number, c, t) for c, t in zip(columns, texts, strict=True)}
     )
 
 

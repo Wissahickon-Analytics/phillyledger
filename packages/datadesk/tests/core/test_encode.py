@@ -210,6 +210,33 @@ def test_a_value_at_the_edge_of_the_field_reads_back_unrounded(value: str) -> No
     assert decode_csv(encode_csv([exact])) == (exact,)
 
 
+def test_a_value_field_of_seven_places_holds_a_seventh_digit_and_refuses_an_eighth() -> None:
+    # SUPOP-Q120
+    row = replace(ROW, value=Decimal("118.9588109"))
+    assert decode_parquet(encode_parquet([row], places=7)) == (row,)
+    assert decode_csv(encode_csv([row], places=7), places=7) == (row,)
+    with pytest.raises(ValueError, match="'118.9588109'.*does not fit"):
+        decode_csv(encode_csv([row], places=7))
+    for encode in ENCODERS:
+        for changes in ({"value": Decimal("1E-8")}, {"value": Decimal("1E+31")}):
+            with pytest.raises(ValueError, match="does not fit"):
+                encode([replace(ROW, **changes)], places=7)
+
+
+def test_the_places_of_a_value_field_widen_no_other_field() -> None:
+    six, seven = (
+        pq.read_schema(BufferReader(encode_parquet([ROW], places=places))) for places in (6, 7)
+    )
+    differ = [
+        (field.name, str(field.type), str(other.type))
+        for field, other in zip(six, seven, strict=True)
+        if field != other
+    ]
+    assert differ == [("value", "decimal128(38, 6)", "decimal128(38, 7)")]
+    with pytest.raises(ValueError, match="does not fit"):
+        encode_parquet([replace(ROW, scale=Decimal("1.0000005"))], places=7)
+
+
 def test_text_that_utf_8_cannot_write_is_refused_by_both_encoders() -> None:
     for encode in ENCODERS:
         with pytest.raises(ValueError, match="surrogates not allowed"):
@@ -386,6 +413,11 @@ def test_the_csv_reads_only_the_form_the_encoder_writes(
 def test_decode_parquet_refuses_a_file_of_another_schema() -> None:
     with pytest.raises(ValueError, match="schema"):
         decode_parquet(encode_checks(CHECK_ROWS))
+
+
+def test_decode_parquet_refuses_a_value_field_of_fewer_places_than_six() -> None:
+    with pytest.raises(ValueError, match="schema"):
+        decode_parquet(encode_parquet([ROW], places=5))
 
 
 def test_the_checks_file_holds_the_rows_given_as_text() -> None:
