@@ -1175,7 +1175,7 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   without one, and `fund_totals.tsv` for the 107 amounts that two statements of one report print
   differently (SUPOP-Q117). `old_records.tsv` settles the 28 records of the old repo for these tables.
 - **The operating modules after S12-E** (January 2, 2027). `supp_activity.py` is 479 lines (estimate
-  120), `supp_summaries.py` 146 (110), `supp_by_source.py` 134 (90), `supp_common.py` 496 (180, from
+  120), `supp_summaries.py` 146 (110), `supp_by_source.py` 134 (90), `supp_common.py` 530 (180, from
   287), `supp_columns.py` 197 (200) and `supp_revenues.py` 323 (125, from 445). In `supp_activity.py`
   the closed lists and the two grammars are 140 lines, and the rest mends what the pages print: a
   class on two lines, stray dashes, an agency with no name and a total with the name of a class. The
