@@ -101,9 +101,9 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   over, since a budget beside a heading is a budget too.
   `test_a_ratio_whose_every_row_is_a_dash_over_a_zero_budget_warns` and the four tests after it, and
   `test_an_original_budget_on_page_73_blocks_though_every_sum_holds`. A gate carries its BLOCK
-  findings alone, so its text does not print the warning.
-  `test_the_percents_with_no_budget_to_divide_by_are_the_ones_listed` names each table that takes it,
-  page 73 alone today. Sections 3, 5.2 and 8.2.
+  findings alone, so its text does not print the warning. Decision 74 adds a second case, below.
+  `test_the_statements_whose_dashes_for_percents_warn_are_the_ones_listed` names each table that
+  takes the warning. Sections 3, 5.2 and 8.2.
 - **U+2010 is a dash, and a minus where it touches a number** (January 1, 2027, S12-D). Decision 15
   adopted the dash, and the kit refused it until now: FY2013 to FY2019 and FY2021 print it in place
   of "-". A U+2010 that stands under 0.5 of a point before a number, in the cell of a column that
@@ -200,9 +200,18 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   does not add. Causes that come back have a `root`: from FY2018 on, the total of other governments
   of the Grants Revenue fund leaves out Planning & Development, and the grand total counts it. An
   amount that no page explains is named so, as the 23,000.00 of FY2009 page 24. FY2003 to FY2005,
-  FY2007, FY2008 and FY2014 need none. FY2012 waits for the owner's call about page 76 (SUPOP-Q94),
-  and its case of `test_each_table_passes_alone_in_every_report` fails until then. No design section
-  changes.
+  FY2007, FY2008, FY2012 and FY2014 need none. No design section changes.
+- **A percent column warns where nothing was collected** (January 1, 2027, S12-D, decision 74).
+  FY2012 page 76 prints a budget of 136,000.00 and a dash for its actual and its percent, on its one
+  line and its total (SUPOP-Q94), and the rule of decision 73 blocked the report. `check_all_missing`
+  is now WARN also where every row prints a dash for the ratio, its numerator is zero, and its
+  denominator and its `zero_bases` have a value. One case must hold in every row. The kit's public
+  shape does not change, and no check of a released dataset names `zero_bases`.
+  `test_a_ratio_whose_every_row_is_a_dash_with_nothing_collected_warns`, the two tests after it and
+  `test_page_76_of_fy2012_warns_while_nothing_is_collected`.
+  `test_an_original_budget_on_page_73_blocks_though_every_sum_holds` changed. It put an original
+  budget on FY2010 page 73 and collected nothing, which now warns, so its page collects 1.00 too.
+  Sections 2.1, 3.1, 5.2 and 8.2.
 - **One old difference has another amount** (January 1, 2027, S12-D). The 15 records of the old repo
   for net revenue in FY2015 and FY2020 to FY2024 hold 19 differences, and an acknowledgment covers
   each of the 19. Record 8 says 6,885,366.96 for the prior actuals of FY2024 page 53, where ours is

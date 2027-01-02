@@ -531,7 +531,7 @@ SUPOP-Q90	datadesk.core.tables.supp_revenues.parse	The words of the Sub-Total ma
 SUPOP-Q91	datadesk.core.tables.supp_common.statement_body	The body runs from the page's first captions to the grand total, and the notes are not published (call 2 of the plan).
 SUPOP-Q92	datadesk.core.tables.supp_revenues.GRAMMAR	A line under no category is keyed by its department.
 SUPOP-Q93	datadesk.core.tables.supp_revenues.parse	The department is the one the Sub-Total names, a WARN misprinted_heading.
-SUPOP-Q94	datadesk.core.tables.supp_revenues.checks_for	BLOCK check_all_missing. No acknowledgment covers a finding, so the report waits for a call of the run.
+SUPOP-Q94	datadesk.core.tables.supp_revenues.checks_for	WARN check_all_missing, since each actual is zero and each budget has a value (decision 74).
 SUPOP-Q95	DATA:EditionNote	A DROP_LINE note for each.
 SUPOP-Q96	datadesk.core.tables.supp_common.statement_lines	The dash or the line is left out, a WARN stray_word.
 SUPOP-Q97	DATA:Acknowledgment	`supplemental-fy2021-aviation-increases-of-fiscal-2020` covers the 20 differences that fail as printed.
