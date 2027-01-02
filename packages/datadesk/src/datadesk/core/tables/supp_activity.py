@@ -291,7 +291,7 @@ def _without_marks(
     amounts = False
     for raw, below in zip(raws, (*raws[1:], None), strict=True):
         amounts = (amounts and (raw.has_values() or _is(_CODE, raw))) or _amounts(raw)
-        whole = replace(raw, cells=tuple((each, _without_dash(cell)) for each, cell in raw.cells))
+        whole = replace(raw, cells=_own_cells(raw.cells))
         dashes = raw.has_values() and all(
             word.text in ("-", "\u2010") for _, words in raw.cells for word in words
         )
@@ -311,10 +311,21 @@ def _without_marks(
     return lines, tuple(findings)
 
 
-def _without_dash(words: tuple[Word, ...]) -> tuple[Word, ...]:
-    """Return the words of a cell without the dashes that stand beside its value."""
-    values = tuple(word for word in words if word.text != "-")
-    return values or words[:1]
+def _own_cells(
+    cells: Sequence[tuple[str, tuple[Word, ...]]],
+) -> tuple[tuple[str, tuple[Word, ...]], ...]:
+    """Return the cells of a line without the dashes that stand beside an amount.
+
+    SUPOP-Q107: a dash after an amount is the next column's where that column prints nothing else,
+    as the encumbrances of Procurement are on FY2009 page 82 and FY2010 page 80.
+    """
+    own: list[tuple[str, tuple[Word, ...]]] = []
+    after: tuple[Word, ...] = ()
+    for column, words in cells:
+        values = tuple(word for word in words if word.text != "-")
+        own.append((column, values or words[:1] or after))
+        after = words[-1:] if values and words[-1].text == "-" else ()
+    return tuple(own)
 
 
 def _headed_offices(

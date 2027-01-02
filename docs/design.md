@@ -5892,7 +5892,8 @@ def activity_checks(table: str, era: str) -> CheckSet: ...
   has a number. That is "Director of Finance" of the Aviation fund in FY2015 to FY2017.
 - **A class that prints no label has the key `line=unlabeled`** (FY2021 page 56, SUPOP-Q105).
 - **Three lines that print no amounts of their own are left out, with a WARN**: a dash beside a
-  heading, a dash beside an amount, and a line of dashes with no label (SUPOP-Q107).
+  heading, a dash beside an amount, and a line of dashes with no label (SUPOP-Q107). A dash after an
+  amount is the next column's where that column prints nothing else.
 
 ### 5.3 Monthly City collections
 

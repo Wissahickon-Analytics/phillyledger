@@ -543,7 +543,7 @@ SUPOP-Q103	datadesk.core.tables.supp_activity.parse_agencies	The second line of 
 SUPOP-Q104	DATA:Registry	The number is a name of the class in that year.
 SUPOP-Q105	datadesk.core.tables.supp_activity.parse_agencies	The row is keyed line=unlabeled, and no name is given to it.
 SUPOP-Q106	checkedtables.lex.lex_cell	Either is NotApplicable, a cell of no value that keeps its text.
-SUPOP-Q107	datadesk.core.tables.supp_activity.parse_agencies	The dash or the line is left out, a WARN stray_word.
+SUPOP-Q107	datadesk.core.tables.supp_activity.parse_agencies	The dash or the line is left out, a WARN stray_word. A dash after an amount goes to the next column where that prints nothing.
 SUPOP-Q108	datadesk.core.tables.supp_activity.parse_agencies	A total closes the office that stands open, and then its agency.
 SUPOP-Q109	datadesk.core.tables.supp_activity.parse_agencies	The amounts are an item of the agency, and a subtotal that leaves them out fails its sum.
 SUPOP-Q110	datadesk.core.tables.supp_activity.parse_agencies	The office is keyed by the Director of Finance, a WARN.

@@ -223,6 +223,20 @@ def test_a_dash_between_two_classes_is_no_row() -> None:
     assert codes(result, "joined_label") == ["stray_word"] * 8
 
 
+# SUPOP-Q107, FY2010 page 80.
+def test_a_dash_after_an_amount_is_the_next_columns_where_that_prints_nothing() -> None:
+    of, _ = read(page(80))
+    procurement = "agency=phl_dept_procurement|class=phl_class_personal_services"
+    (row,) = (row for row in of.rows if str(row.key) == procurement)
+    assert [text(cell) for cell in row.cells[:5]] == [
+        "69,028.00",
+        "69,028.00",
+        "-",
+        "69,028.00",
+        "69,028.00",
+    ]
+
+
 # SUPOP-Q102, FY2012 page 55. The 7 is a digit of the page's folio.
 def test_a_digit_of_the_folio_is_no_part_of_a_class() -> None:
     of = table(55, year=2012, of=FUND_CLASSES)
