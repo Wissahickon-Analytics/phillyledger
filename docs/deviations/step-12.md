@@ -303,8 +303,6 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   differently** (January 2, 2027, S12-E). The statements by class and by agency, the summaries and the
   revenues by source print 5,111 amounts that a fund's own statement prints too, and 107 differ
   (SUPOP-Q117). The file has both pages and both amounts of each, and each is published as printed.
-  The count of 5,106 that stood here left out the second line of the General Fund on FY2020 page 11,
-  its total with the Budget Stabilization Reserve.
   `test_two_statements_print_one_total_of_a_fund_but_where_listed`. No design section changes.
 - **`other_percents.tsv` names each percent of the five tables that is not its ratio** (January 1,
   2027, S12-E). 142 of 16,356 are not, and the file has a line for each with what the page prints in
