@@ -16,13 +16,13 @@ from checkedtables.words import Document, Page
 from datadesk.core.checks.run import CheckedEdition, check_all
 from datadesk.core.context import ParsedDocument, RepoSnapshot
 from datadesk.core.domain import ArchiveIndex, EditionKey, Period
-from datadesk.core.parse_plan import ParseJob, parse_context, run_parse_job
+from datadesk.core.parse_plan import ParseJob, parse_context, run_parse_job, text_layer_job
 from datadesk.core.tables import supp_activity, supp_by_source, supp_revenues, supp_summaries
 from datadesk.shell.adapters.cache_dir import DirCache
 from datadesk.shell.adapters.pdf_pdfplumber import PdfPlumberReader
 from datadesk.shell.adapters.s3 import s3_store
-from datadesk.shell.ports import Deps
-from datadesk.shell.run_parse import run_parse
+from datadesk.shell.ports import Deps, ObjectStore
+from datadesk.shell.run_parse import extract_words, merged_document, run_parse
 from datadesk.shell.settings import MissingSettings, load_settings
 
 REVENUES = supp_revenues.TABLE
@@ -41,6 +41,7 @@ def fiscal(year: int) -> EditionKey:
 
 FY2010 = fiscal(2010)
 REPORTS = tuple(map(fiscal, range(2003, 2026)))
+CACHE = DirCache(REPO / ".cache/words")
 
 
 def page(number: int, year: int = 2010) -> Page:
@@ -92,16 +93,28 @@ def table(*numbers: int, year: int = 2010, of: str = REVENUES) -> Table:
     return only
 
 
+def archive_store() -> ObjectStore:
+    try:
+        return s3_store(load_settings(os.environ))
+    except MissingSettings as error:
+        pytest.skip(f"the report is in the archive bucket: {error}")
+
+
 @cache
 def report(of: EditionKey = FY2010) -> CheckedEdition:
     """Return an archived report, parsed and checked."""
-    try:
-        store = s3_store(load_settings(os.environ))
-    except MissingSettings as error:
-        pytest.skip(f"the report is in the archive bucket: {error}")
-    deps = Deps(None, store, PdfPlumberReader(), DirCache(REPO / ".cache/words"), None, None)
+    deps = Deps(None, archive_store(), PdfPlumberReader(), CACHE, None, None)
     (edition,) = check_all(run_parse(deps, snapshot(of)), snapshot(of))
     return edition
+
+
+def archived_words(of: EditionKey) -> Document:
+    """Return the words of every page of an archived report."""
+    (version,) = snapshot(of).index.versions
+    reader = PdfPlumberReader()
+    job = text_layer_job(version.sha256, (), (), reader.tool())
+    extract_words(archive_store(), reader, CACHE, [job])
+    return merged_document(CACHE, [job.cache_key])
 
 
 def statements(edition: CheckedEdition, of: str = REVENUES) -> dict[str, Table]:
