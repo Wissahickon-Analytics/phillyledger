@@ -5809,14 +5809,17 @@ What the module shows:
   its sections adds up in four columns. Two printed increases miss by 1,427.00, and three checks
   fail on them.
 - **Ten printed increases of FY2010 miss a sum**, eight of the General Fund and two of Water. Twelve
-  checks fail on them, and four acknowledgments cover the twelve, one for each cause.
+  checks fail on them, and four acknowledgments cover the twelve, one for each cause. In the other
+  22 reports 162 checks fail, and 65 acknowledgments cover them (S12-D). FY2012 needs none and does
+  not pass, since page 76 prints a dash for every percent beside a budget (SUPOP-Q94).
 - **A name that the registry lacks blocks.** A department is a part of its rows' keys here, and a
   key made of a spelling would start a new series at the next one.
 - A Sub-Total printed as a dash under valued sources needs a `[[dash_rule]]` of no value, and is
   then `MISSING_TOTAL`, a failure that needs an acknowledgment (SUPOP-Q24, Q28). FY2010's revenue
   has none.
 - `percent_collected` starts at WARN. It becomes BLOCK only after a `suggest` run shows it holds
-  over the corpus (change 16). No row of FY2010 fails it, and 174 of the other 22 reports do.
+  over the corpus (change 16). No row of FY2010 fails it, and 174 of the other 22 reports
+  do. `docs/evidence/step-12/percents.tsv` has a line for each (SUPOP-Q100).
 
 ### 5.3 Monthly City collections
 
