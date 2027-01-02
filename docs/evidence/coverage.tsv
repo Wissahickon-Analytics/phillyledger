@@ -535,7 +535,7 @@ SUPOP-Q94	datadesk.core.tables.supp_revenues.checks_for	BLOCK check_all_missing.
 SUPOP-Q95	DATA:EditionNote	A DROP_LINE note for each.
 SUPOP-Q96	datadesk.core.tables.supp_common.statement_lines	The dash or the line is left out, a WARN stray_word.
 SUPOP-Q97	DATA:Acknowledgment	Twenty differences fail as printed. The run decides their acknowledgments after two blind reads (decision 62).
-SUPOP-Q98	DATA:EditionNote	Open. The column is published under the year that its caption prints, and P5 of the plan lists each row.
+SUPOP-Q98	DATA:EditionNote	The column is published under the year that its caption prints. The lines `year_before` of `step-12/restated.tsv` count and hash its 57, and the six have a line each.
 SUPOP-Q99	datadesk.core.tables.supp_revenues.COLUMNS	Each column is SPARSE, and a blank cell is published as null. A difference with a blank total fails.
 VAL-Q02	DATA:WordSourcePlan	Declared source per page; no arithmetic choice of a source.
 VAL-Q03	DATA:WordSourcePlan	OCR source or reviewed unreadable cells for the two overprinted editions.

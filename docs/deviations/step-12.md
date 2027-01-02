@@ -176,3 +176,11 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   its amount under a heading of that name. Of two labels in one place the one on top is published
   (SUPOP-Q84). A blank cell is published as null (SUPOP-Q99). "Recreation & Fairmount Park" is Parks &
   Recreation.
+- **`restated.tsv` groups three causes** (January 1, 2027, S12-D). 1,255 prior actuals of the 22 pairs of
+  reports do not stand on the same key with the same amount. 731 of them are a row that one report
+  lacks and the other prints with no amount. They are one line for each report. The 114 lines of the
+  Grants Revenue fund that gained their sources in FY2008 (SUPOP-Q92) are one line, and the 74 that
+  print the prior actual of the report before again are one line for each fund. Each of those lines
+  has the count and a hash of its sorted list, and the other 336 have a line each.
+  `test_last_years_column_is_the_report_before`. No prior actual is redated or left out. No design
+  section changes.
