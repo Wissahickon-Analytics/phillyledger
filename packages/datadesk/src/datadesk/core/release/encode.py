@@ -20,7 +20,6 @@ from decimal import (
     InvalidOperation,
 )
 from enum import StrEnum
-from functools import partial
 from io import StringIO
 from itertools import accumulate, pairwise
 from re import compile
@@ -32,9 +31,7 @@ from pyarrow import (
     BufferOutputStream,
     BufferReader,
     DataType,
-    Decimal128Type,
     Field,
-    Schema,
     Table,
     bool_,
     date32,
@@ -223,7 +220,7 @@ def _decimal(places: int) -> _Codec:
     """Return the codec of a decimal whose field holds `places` digits after the point."""
     return _Codec(
         decimal128(38, places),
-        partial(_fitted, places=places),
+        lambda value: _fitted(value, places),
         _numbers(16, _unscaled),
         _decimal_text,
         _decimal_of,
@@ -315,7 +312,7 @@ def encode_parquet(rows: Iterable[ReleaseRow], places: int = VALUE_PLACES) -> by
         _array(column.codec, [_fit(column, getattr(row, column.field.name)) for row in ordered])
         for column in columns
     ]
-    return _written(Table.from_arrays(arrays, schema=_schema(columns)))
+    return _written(Table.from_arrays(arrays, schema=schema(column.field for column in columns)))
 
 
 def decode_parquet(data: bytes) -> tuple[ReleaseRow, ...]:
@@ -326,17 +323,18 @@ def decode_parquet(data: bytes) -> tuple[ReleaseRow, ...]:
     Raises
     ------
     ValueError
-        When the file's schema is not the release rows' schema at six places or more, or a
-        value breaks its field's rule.
+        When the file's schema is not the release rows' schema at 6 to 37 places, or a value
+        breaks its field's rule.
     """
     table = ParquetFile(BufferReader(data)).read()
-    columns = _columns(_places_of(table.schema))
-    if not table.schema.equals(_schema(columns)):
-        raise ValueError("the file's schema is not the schema of release rows")
-    return tuple(
-        ReleaseRow(**{column.field.name: _parsed(column, record) for column in columns})
-        for record in table.to_pylist()
-    )
+    for places in range(VALUE_PLACES, 38):
+        columns = _columns(places)
+        if table.schema.equals(schema(column.field for column in columns)):
+            return tuple(
+                ReleaseRow(**{column.field.name: _parsed(column, record) for column in columns})
+                for record in table.to_pylist()
+            )
+    raise ValueError("the file's schema is not the schema of release rows")
 
 
 def encode_csv(rows: Iterable[ReleaseRow], places: int = VALUE_PLACES) -> bytes:
@@ -445,20 +443,6 @@ def _columns(places: int) -> tuple[_Column, ...]:
     """Return the fields of a release row, `value` with `places` digits after the point."""
     value = _optional("value", _decimal(places))
     return tuple(value if column.field.name == "value" else column for column in _COLUMNS)
-
-
-def _schema(columns: Iterable[_Column]) -> Schema:
-    return schema(column.field for column in columns)
-
-
-def _places_of(held: Schema) -> int:
-    """Return the places of a file's `value` field, six for a field of fewer or of no decimal.
-
-    Such a file then differs from the schema it is compared with, so `decode_parquet` refuses it.
-    """
-    at = held.get_field_index("value")
-    kind = held.field(at).type if at >= 0 else None
-    return max(VALUE_PLACES, kind.scale) if isinstance(kind, Decimal128Type) else VALUE_PLACES
 
 
 def _fit(column: _Column, value: object) -> Any:
