@@ -105,9 +105,12 @@ def report(of: EditionKey = FY2010) -> CheckedEdition:
 
 
 def statements(edition: CheckedEdition, of: str = REVENUES) -> dict[str, Table]:
-    """Return the statement of each fund of a report in one table, by the fund's id."""
+    """Return the statement of each fund of a report in one table, by the fund's id.
+
+    The one statement of a summary has no fund.
+    """
     return {
-        str(each.id.part("fund")): each
+        dict(each.id.instance).get("fund", ""): each
         for document in edition.parsed
         for each in document.tables
         if each.id.name == of
