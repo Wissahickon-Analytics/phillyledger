@@ -1017,6 +1017,11 @@ def test_a_spreadsheet_error_is_not_applicable_and_keeps_its_text() -> None:
         assert lexed(error, CASH) == NotApplicable(error, (WordRef(SHA, 1, 0),)), error
 
 
+def test_err_is_not_applicable_and_keeps_its_text() -> None:
+    # SUPOP-Q106
+    assert lexed("ERR", CASH) == NotApplicable("ERR", (WordRef(SHA, 1, 0),))
+
+
 def test_a_fused_money_lane_is_unreadable() -> None:
     # MSCH-Q29
     assert reason("1,234 5") == "two_tokens"

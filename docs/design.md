@@ -2352,8 +2352,8 @@ def page_lines(page: Page) -> PageLines: ...             # group_lines, and the 
 def has_values(line: Line) -> bool: ...                  # a value word, as lanes_from_values defines it
     # The last word that is not a mark word decides. A mark word holds only *, †, ‡, §, #,
     # a backtick and superscript digits. A value word is N/A, NA, n/a (step 10, S10-D), a
-    # spreadsheet error (#DIV/0!, #VALUE! or #REF!, step 9, S9-C), a dash placeholder (-, --,
-    # U+2010 (step 12, S12-D), an en dash, an em dash), or a digit with nothing else but
+    # spreadsheet error (#DIV/0!, #VALUE! or #REF!, step 9, S9-C, or ERR, step 12, S12-E), a dash
+    # placeholder (-, --, U+2010 (step 12, S12-D), an en dash, an em dash), or a digit with nothing else but
     # , . $ % ( ), minus glyphs and trailing marks. "Class 100 Total" has no values; "2.8" then a backtick word has.
 def lines_text(lines: Sequence[Line]) -> str: ...
     # each line's text, joined with a newline
@@ -2528,8 +2528,8 @@ def lex_cell(words: Sequence[Word], col: ColumnSpec, source: SourceKind) -> Cell
     # As built:
     # In order: no words -> Blank; a word that holds "(cid:", a font code that extraction could
     # not decode, -> Unreadable font_code in every column (VAL-Q05); YEAR, CODE and TEXT
-    # columns -> Text; one word "N/A", "NA", "n/a", "#DIV/0!", "#VALUE!" or "#REF!" ->
-    # NotApplicable, its text kept (decision 15; step 9, S9-C; step 10, S10-D); one word "-", "--", en or em
+    # columns -> Text; one word "N/A", "NA", "n/a", "#DIV/0!", "#VALUE!", "#REF!" or "ERR" ->
+    # NotApplicable, its text kept (decision 15; step 9, S9-C; step 10, S10-D; step 12, S12-E); one word "-", "--", en or em
     # dash, or U+2010 (step 12, S12-D), alone or after one "$" word ("$ -", RTT-Q39) ->
     # Dash(col.dash), so one word that holds a space, such as "$ -", is neither. On an OCR page one word of col.ocr_dashes, alone
     # in the cell, is a Dash too, with the text OCR read (step 11, S11-C, decision 71).
