@@ -1163,7 +1163,8 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
 
   56 checks fail in 11 reports, FY2009 to FY2012, FY2016 to FY2018 and FY2020 to FY2023, each on a
   printed amount that does not add up. None is acknowledged, so
-  `test_each_table_passes_alone_in_every_report` fails for the 11. Pages 77 and 78 of FY2012 also
+  `test_each_table_passes_alone_in_every_report` fails for the 11, and
+  `test_fy2010_revenues_pass_their_gate` with them. Pages 77 and 78 of FY2012 also
   have the finding of page 76, which no acknowledgment covers, and a failing subtotal of FY2016 page
   84 has a numbered key, which no acknowledgment may target.
   142 printed percents of 16,356 are not their ratio, 92 of them 0.00. The check warns, and
