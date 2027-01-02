@@ -1151,9 +1151,10 @@ class Ratio:
     scale: Decimal = Decimal(100)
     rows: RowSel = AllRows()
     severity: Severity = Severity.BLOCK
-    zero_bases: tuple[ColumnRef, ...] = ()   # the columns that must be zero, beside the
-                                             # denominator, for check_all_missing to warn
-                                             # (step 12, S12-C, decision 73)
+    zero_bases: tuple[ColumnRef, ...] = ()   # the columns that check_all_missing reads beside
+                                             # the denominator: it warns where all are zero, or
+                                             # where the numerator is zero and all have a value
+                                             # (step 12, decisions 73 and 74)
 
 
 @dataclass(frozen=True, slots=True)
@@ -2800,8 +2801,9 @@ def check_coverage(tables: Sequence[Table], checks: Sequence[CheckSet],
     # and a relation of one id never answer each other (step 8, S8-A, 65-2).
     # check_all_missing (BLOCK): every result of a check on one table is MISSING_OPERAND. WARN,
     # whatever its severity, for a Ratio that names zero_bases, each a column of the table, when
-    # each row it selects but an empty heading prints a dash for it, and its denominator and each
-    # of those columns are zero there (step 12, S12-C, decision 73).
+    # each row it selects but an empty heading prints a dash for it, and one of two cases holds in
+    # all of those rows: its denominator and each of those columns are zero (step 12, S12-C,
+    # decision 73), or its numerator is zero and each of them has a value (S12-D, decision 74).
     # total_without_parts (BLOCK): a TOTAL or SUBTOTAL row with an Amount, no child other than
     # itself, and no declared ColumnSum in scope or CellsEqual left cell that names it as
     # total (change 2).
@@ -5684,7 +5686,7 @@ def checks_for(era: str, period: Period) -> CheckSet: ...
     # sections_add_up: ChildrenSum of each subtotal and total, in the five columns of money, EXACT
     # increase_is_actual_less_prior: RowDifference, EXACT
     # percent_collected: Ratio at WARN, never checked before (SUPOP section 6). Its zero_bases are
-    # the original and the final budget (decision 73)
+    # the original and the final budget (decisions 73 and 74)
 def parse(doc: Document, ctx: ParseContext) -> ParseResult: ...
     # one table for each statement, and Failed when one of them cannot be read. A statement that
     # prints no grand total is BLOCK no_grand_total, since a page whose schedule is not read is in no
@@ -5810,8 +5812,8 @@ What the module shows:
   fail on them.
 - **Ten printed increases of FY2010 miss a sum**, eight of the General Fund and two of Water. Twelve
   checks fail on them, and four acknowledgments cover the twelve, one for each cause. In the other
-  22 reports 162 checks fail, and 65 acknowledgments cover them (S12-D). FY2012 needs none and does
-  not pass, since page 76 prints a dash for every percent beside a budget (SUPOP-Q94).
+  22 reports 162 checks fail, and 65 acknowledgments cover them (S12-D). FY2012 needs none, and its
+  page 76 warns, since nothing was collected there and every percent is a dash (SUPOP-Q94).
 - **A name that the registry lacks blocks.** A department is a part of its rows' keys here, and a
   key made of a spelling would start a new series at the next one.
 - A Sub-Total printed as a dash under valued sources needs a `[[dash_rule]]` of no value, and is
@@ -6805,15 +6807,18 @@ that passed in every edition. The owner promotes one by changing its severity in
    relation's is the tables named as its `CheckSet`. For every table in a check's scope, a declared
    check must return at least one result, else BLOCK `check_not_evaluated`. A check whose every
    result on a table is `MISSING_OPERAND` gives BLOCK `check_all_missing` (changed after the Codex
-   review: evidence that disappears must not pass). It is WARN in one case, whatever the check's
-   severity. The check is a `Ratio` that names `zero_bases`, the table has each of those columns,
-   and in each row that the check selects its result is a printed dash, and its denominator and each
-   of those columns are zero. A heading that prints nothing in the check's columns is passed over. A
-   blank budget blocks, also in a row that gives no result. No check names `zero_bases` by default,
-   and `percent_collected` of `supplemental_revenues` alone names any, the original and the final
-   budget. FY2010 page 73 of the supplemental report prints a dash for every budget and every
-   percent, so nothing has disappeared there (decision 73). The rule reads the cells and computes
-   nothing. A TOTAL or SUBTOTAL row with an Amount and no child other than
+   review: evidence that disappears must not pass). It is WARN in two cases, whatever the check's
+   severity. In both the check is a `Ratio` that names `zero_bases`, the table has each of those
+   columns, and its result is a printed dash in each row that the check selects. In the first, the
+   denominator and each of those columns are zero in every such row. FY2010 page 73 of the
+   supplemental report prints a dash for every budget and every percent (decision 73). In the second,
+   the numerator is zero in every such row, printed as a dash or as 0, and the denominator and each
+   of those columns have a value. FY2012 page 76 prints budgets of 136,000.00 and a dash for every
+   actual and every percent (decision 74). A table whose rows need both cases blocks. A heading that
+   prints nothing in the check's columns is passed over. A blank budget blocks, also in a row that
+   gives no result. No check names `zero_bases` by default, and `percent_collected` of
+   `supplemental_revenues` alone names any, the original and the final budget. The rule reads the
+   cells and computes nothing. A TOTAL or SUBTOTAL row with an Amount and no child other than
    itself gives BLOCK `total_without_parts` (change 2). The exception is a row that a declared
    `ColumnSum` in scope names as its total, or that a `CellsEqual` names among its left cells. This
    closes the silent loss of MSCH-Q14.

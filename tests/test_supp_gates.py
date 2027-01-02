@@ -13,7 +13,7 @@ from tests.supp_tables import (
     page,
     parsed,
     report,
-    snapshot,
+    snapshot_of,
     statements,
 )
 from tests.test_bib_fund_summary import text, word_changed
@@ -35,6 +35,7 @@ from datadesk.core.tables.supp_common import listed_as
 WATER, RESIDUAL = "I-O-1 phl_fund_water", "I-P-1 phl_fund_residual"
 GRANTS = "I-I-1 phl_fund_grants_revenue"
 WAGE_TAX_REDUCTION = "I-M-1 phl_fund_wage_tax_reduction"
+PARKS_PROGRAMS = "I-N-1 phl_fund_parks_recreation_programs"
 ID = "statements"
 
 
@@ -53,8 +54,10 @@ def test_each_table_passes_alone_in_every_report(of: EditionKey) -> None:
     assert edition.gate.passed, render_text(edition.report, edition.gate)
 
 
-def undivided(edition: CheckedEdition) -> list[tuple[str, str, tuple[int, ...], dict[str, str]]]:
-    """Return each table whose percents have no budget to divide by, and its original budgets."""
+def undivided(
+    edition: CheckedEdition,
+) -> list[tuple[str, str, tuple[int, ...], dict[str, tuple[str, ...]]]]:
+    """Return each table that warns for its percents, and its two budgets and actual by row."""
     percent = "percent_collected"
     tables = {
         f"{table.doc_sha256[:8]}:{table.id}:{percent}": table
@@ -66,33 +69,44 @@ def undivided(edition: CheckedEdition) -> list[tuple[str, str, tuple[int, ...], 
         if (finding.severity, finding.code) != (Severity.WARN, "check_all_missing"):
             continue
         of = tables[finding.subject]
-        original = [column.name for column in of.columns].index("original")
+        assert [column.name for column in of.columns][:3] == ["original", "final", "actual"]
         keys = [
             result.key.row
             for result in edition.report.results
             if (result.key.table, result.key.check_id) == (of.id, percent)
         ]
-        cells = {str(row.key): row.cells[original] for row in of.rows if row.key in keys}
-        budgets = {
-            key: str(cell.meaning) if isinstance(cell, Dash) else text(cell)
-            for key, cell in cells.items()
+        cells = {
+            str(row.key): tuple(
+                str(cell.meaning) if isinstance(cell, Dash) else text(cell)
+                for cell in row.cells[:3]
+            )
+            for row in of.rows
+            if row.key in keys
         }
-        found.append((edition.version.edition.id(), str(of.id), of.pages, budgets))
+        found.append((edition.version.edition.id(), str(of.id), of.pages, cells))
     return found
 
 
 @pytest.mark.enable_socket
-def test_the_percents_with_no_budget_to_divide_by_are_the_ones_listed() -> None:
+def test_the_statements_whose_dashes_for_percents_warn_are_the_ones_listed() -> None:
     recorded = {each.doc_sha256 for file in repo().records.files for each in file.expected_tables}
     reports = [each.edition for each in repo().index.versions if each.sha256 in recorded]
     state = "category=revenue_from_other_governments|department=phl_dept_finance|label=state"
+    current = "category=taxes|label=current|tax_group=acute care hospital assessment"
+    no_budget, none_collected = ("zero",) * 3, ("136,000.00", "136,000.00", "zero")
     assert [each for of in reports for each in undivided(report(of))] == [
         (
             FY2010.id(),
             f"{REVENUES}|fund=phl_fund_wage_tax_reduction",
             (73,),
-            {state: "zero", "line=total_net_revenue": "zero"},
-        )
+            {state: no_budget, "line=total_net_revenue": no_budget},
+        ),
+        (
+            fiscal(2012).id(),
+            f"{REVENUES}|fund=phl_fund_parks_recreation_programs",
+            (76,),
+            {current: none_collected, "line=total_net_revenue": none_collected},
+        ),
     ]
 
 
@@ -105,22 +119,27 @@ def listing(
     return ExpectedTables(ID, sha, REVENUES, instances, reasons, untotaled)
 
 
-def gate_of(record: ExpectedTables | None, *pages: Page) -> Gate:
-    """Return the gate of pages whose file has one record of its statements, or none.
+def edition_of(record: ExpectedTables | None, *pages: Page) -> CheckedEdition:
+    """Return the edition of pages whose file has one record of its statements, or none.
 
     Of the acknowledgments it keeps those whose failures are all on the pages.
     """
     records = () if record is None else (record,)
-    file = RecordsFile(FY2010.stem(), (), expected_tables=records)
     numbers = {each.number for each in pages}
-    of = snapshot()
+    of = snapshot_of(pages)
+    (version,) = of.index.versions
+    file = RecordsFile(version.edition.stem(), (), expected_tables=records)
     acks = tuple(
         replace(each, acknowledgments=own)
         for each in of.acks
         if (own := tuple(a for a in each.acknowledgments if {e.page for e in a.expects} <= numbers))
     )
     held = replace(of, records=RepoRecords((file,)), acks=acks)
-    return fy2010([parsed(*pages)], held).gate
+    return fy2010([parsed(*pages)], held)
+
+
+def gate_of(record: ExpectedTables | None, *pages: Page) -> Gate:
+    return edition_of(record, *pages).gate
 
 
 def held_to(record: ExpectedTables | None, *pages: Page) -> list[tuple[str, str, int | None]]:
@@ -131,17 +150,52 @@ def held_to(record: ExpectedTables | None, *pages: Page) -> list[tuple[str, str,
 def test_an_original_budget_on_page_73_blocks_though_every_sum_holds() -> None:
     of, listed = page(73), listing(WAGE_TAX_REDUCTION)
     assert gate_of(listed, of).passed
-    budgeted = word_changed(word_changed(of, "-", "1.00"), "-", "1.00", 3)
+    collected = of
+    for _ in range(2):
+        collected = word_changed(collected, "(86,544,851.15)", "(86,544,850.15)")
+    collected = word_changed(word_changed(collected, "-", "1.00", 2), "-", "1.00", 5)
+    assert gate_of(listed, collected).passed
+    budgeted = word_changed(word_changed(collected, "-", "1.00"), "-", "1.00", 2)
     (table,) = parsed(budgeted).tables
     assert [tuple(map(text, row.cells[:4])) for row in lines_of(table)] == [
-        ("1.00", "-", "-", "-"),
-        ("1.00", "-", "-", "-"),
+        ("1.00", "-", "1.00", "-"),
+        ("1.00", "-", "1.00", "-"),
     ]
     gate = gate_of(listed, budgeted)
     assert (gate.passed, gate.blocking, gate.unused) == (False, (), ())
     assert [(each.code, each.subject) for each in gate.findings] == [
         ("check_all_missing", f"b1fa884e:{table.id}:percent_collected")
     ]
+
+
+def test_page_76_of_fy2012_warns_while_nothing_is_collected() -> None:  # SUPOP-Q94
+    of = page(76, 2012)
+    listed = replace(listing(PARKS_PROGRAMS), doc_sha256=of.doc_sha256)
+    edition = edition_of(listed, of)
+    (document,) = edition.parsed
+    (table,) = document.tables
+    budget = "136,000.00"
+    assert [(row.label.printed, *map(text, row.cells)) for row in lines_of(table)] == [
+        ("Current", budget, budget, "-", "-", "-", "-"),
+        ("Total Net Revenue", budget, budget, "-", "-", "-", "-"),
+    ]
+    subject = f"70b06258:{table.id}:percent_collected"
+    assert [(each.severity, each.code, each.subject) for each in edition.report.findings] == [
+        (Severity.WARN, "check_all_missing", subject)
+    ]
+    assert edition.gate.passed
+
+    collected = of
+    for nth in (0, 2, 2, 4):
+        collected = word_changed(collected, "-", "1.00", nth)
+    (table,) = parsed(collected).tables
+    assert [tuple(map(text, row.cells[2:])) for row in lines_of(table)] == [
+        ("1.00", "-", "-", "1.00"),
+        ("1.00", "-", "-", "1.00"),
+    ]
+    gate = gate_of(listed, collected)
+    assert (gate.passed, gate.blocking, gate.unused) == (False, (), ())
+    assert [(each.code, each.subject) for each in gate.findings] == [("check_all_missing", subject)]
 
 
 def unlisted(statement: str, number: int) -> tuple[str, str, int]:
