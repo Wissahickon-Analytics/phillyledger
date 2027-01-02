@@ -6,7 +6,7 @@ Each page of a statement prints its schedule and its fund, and the schedule name
 
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
-from itertools import pairwise
+from itertools import pairwise, takewhile
 from re import compile
 from typing import assert_never
 
@@ -37,7 +37,8 @@ from datadesk.core.tables.common import lanes_from_labels, with_rows
 # SUPOP-Q32: FY2015 prints "I-D - 2" and FY2024 "I- Q -4".
 _SCHEDULE = compile(r"(?im)\b(?:Schedule|Exhibit) ([IVX]+(?: ?- ?[A-Z0-9]+)+)$")
 _TITLE = compile(r"(?i)(?:Summary )?Statement of ")
-_FUND = compile(r"(?i).+ Fund$")
+# FY2019 page 75 prints the schedule after "Water Fund".
+_FUND = compile(r"(?i).+ Fund(?: Schedule .+)?$")
 _FOLIO = compile(r"\d{1,3}")
 _YEAR = compile(r"\d{4}")
 _LETTER = compile(r"[^\W\d_]")
@@ -57,6 +58,8 @@ CATEGORY = rf"(?:{'|'.join(printed for printed, _ in CATEGORIES)})"
 # SUPOP-Q52: the upper line of a label that wraps stands at least 3.8 points right of the heading
 # over it in FY2010, and a heading with no colon stands within 0.01 of the heading above.
 _INDENT = 1.0
+# A dash ends 5 to 8 points left of the amounts of its column, and two columns stand 40 apart.
+_SLIVER = 10.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -115,6 +118,10 @@ def _parts(page: PageLines) -> tuple[PageLines, ...]:
     return tuple(replace(page, lines=page.lines[top:end]) for top, end in pairwise(edges))
 
 
+def _before_fund(words: Sequence[Word]) -> tuple[Word, ...]:
+    return tuple(takewhile(lambda word: word.text.lower() != "fund", words))
+
+
 def split_statements(
     doc: Document, ctx: ParseContext, table: str, schedules: str
 ) -> tuple[tuple[Statement, ...], tuple[Finding, ...], frozenset[str]]:
@@ -149,7 +156,7 @@ def split_statements(
         page = replace(page, lines=lines)
         used |= noted
         line = next((line for line in page.lines if _FUND.fullmatch(line.text)), None)
-        banner = None if line is None else parse_label((), line.words[:-1])
+        banner = None if line is None else parse_label((), _before_fund(line.words))
         before = found[-1] if found else None
         if (
             before is not None
@@ -244,17 +251,31 @@ def statement_lanes(body: Sequence[Line], columns: int) -> tuple[Lane, ...]:
     The longest label can reach past the left edge of the first column's widest amount, as
     "HealthChoices Behavioral Health Grant" does on FY2004 page 38, so that lane starts right of
     each word with a letter.
+
+    A column of dashes beside columns whose dashes end left of their amounts has neither, as "Fd
+    BAL/AP Adjs" on FY2021 page 75. There each lane too narrow to hold an amount is the edge of the
+    amounts of the lane before it.
     """
-    lanes = lanes_from_values(body)
-    spans = lanes_from_extents(body)
-    if len(lanes) != columns == len(spans):
-        lanes = spans
+    edges = lanes_from_values(body)
+    counted = (edges, lanes_from_extents(body), _without_slivers(edges))
+    lanes = next((each for each in counted if len(each) == columns), edges)
     if not lanes:
         return ()
     first, *others = lanes_from_labels(body, lanes)
     words = (word for line in body for word in line.words if word.box.x1 < first.x1)
     ends = (word.box.x1 for word in words if _LETTER.search(word.text))
     return (replace(first, x0=max((first.x0, *ends))), *others)
+
+
+def _without_slivers(lanes: Sequence[Lane]) -> tuple[Lane, ...]:
+    """Join each lane that is too narrow to hold an amount to the lane on its left."""
+    wide: list[Lane] = []
+    for lane in lanes:
+        if wide and lane.x1 - lane.x0 < _SLIVER:
+            wide[-1] = replace(wide[-1], x1=lane.x1)
+        else:
+            wide.append(lane)
+    return tuple(wide)
 
 
 def _misprints(statement: Statement, page: int) -> list[EditionNote]:
@@ -351,75 +372,100 @@ class CutStatement:
     used: frozenset[str]
 
 
-def cut_statement(
-    statement: Statement,
-    eras: tuple[Era, ...],
-    body: BodyRule,
-    years: Callable[[Statement, CutPage], tuple[tuple[Finding, ...], frozenset[str]]],
-    uncaptioned: Uncaptioned = Uncaptioned.STOP,
-) -> CutStatement | Finding:
-    """Cut the pages of a statement into rows, and hold each page to the years it prints.
+@dataclass(frozen=True, slots=True)
+class StatementLayout:
+    """How the pages of one table's statements are cut.
 
-    Parameters
+    Attributes
     ----------
     eras : tuple[Era, ...]
-        The table's printed formats. The captions of the statement's first page name one, whose
+        The table's printed formats. The captions of a statement's first page name one, whose
         columns are the lanes that each page must have.
     years : Callable[[Statement, CutPage], tuple[tuple[Finding, ...], frozenset[str]]]
         Gives the findings of a page's years and the notes that excuse one, as `year_findings`
-        does. The findings are among those of the cut.
+        does.
+    lanes : Callable[[Sequence[Line], int], tuple[Lane, ...]]
+        Gives the lanes of a page's body from its lines and the count of columns.
+    uncaptioned : Uncaptioned
+        Whether a later page that prints no caption stops the statement or continues it.
+    """
+
+    eras: tuple[Era, ...]
+    years: Callable[[Statement, CutPage], tuple[tuple[Finding, ...], frozenset[str]]]
+    lanes: Callable[[Sequence[Line], int], tuple[Lane, ...]] = statement_lanes
+    uncaptioned: Uncaptioned = Uncaptioned.STOP
+
+
+def cut_statement(
+    statement: Statement, layout: StatementLayout, body: BodyRule
+) -> CutStatement | Finding:
+    """Cut the pages of a statement into rows, and hold each page to the years it prints.
 
     Returns
     -------
     CutStatement | Finding
-        The cut, or the finding of `cut_pages` that stops it.
+        The cut, with the findings of its years among its own, or the finding of `cut_pages` that
+        stops it.
     """
     end = statement.ctx.period.end
     header, _, _ = slice_body(statement.pages[0].lines, body)
-    era = choose_era(eras, lines_text(header), end)
+    era = choose_era(layout.eras, lines_text(header), end)
     columns = len(era.columns) if isinstance(era, Era) else 0
-    layout = Layout(
-        statement.table, eras, body, lambda lines: statement_lanes(lines, columns), uncaptioned
+    pages = Layout(
+        statement.table,
+        layout.eras,
+        body,
+        lambda lines: layout.lanes(lines, columns),
+        layout.uncaptioned,
     )
-    cut = cut_pages(layout, statement.pages, end)
+    cut = cut_pages(pages, statement.pages, end)
     if isinstance(cut, Finding):
         return cut
     findings = list(cut.findings)
     used: frozenset[str] = frozenset()
     for page in cut.pages:
-        found, excused = years(statement, page)
+        found, excused = layout.years(statement, page)
         findings += found
         used |= excused
     return CutStatement(replace(cut, findings=tuple(findings)), used)
 
 
-def statement_table(
-    statement: Statement,
-    table: TableId,
-    cut: CutStatement,
-    raws: Sequence[RawRow],
-    rows: Sequence[KeyedRow],
-    findings: Sequence[Finding],
-    total: RowKey,
-) -> Parsed | Failed:
-    """Assemble the table of a statement from its keyed rows.
+@dataclass(frozen=True, slots=True)
+class ReadStatement:
+    """What a table module read from the cut of a statement.
 
-    Parameters
+    Attributes
     ----------
+    rows : Sequence[KeyedRow]
+        The keyed rows, in print order.
     raws : Sequence[RawRow]
         The lines that the rows were read from, each of whose stray words is a finding.
     findings : Sequence[Finding]
         What the module found in the lines and the rows, beside the findings of the cut.
     total : RowKey
-        The grand total's key. A table that lacks it is BLOCK ``no_grand_total``, which the gate
-        drops where the report's `ExpectedTables` names the statement (SUPOP-Q83).
+        The grand total's key.
     """
-    joined = with_rows(cut.pages, rows)
-    built = assemble(table, joined, rows, statement.ctx.cell_records)
-    found = (*cut.pages.findings, *findings, *built.findings, *stray_findings(raws))
+
+    rows: Sequence[KeyedRow]
+    raws: Sequence[RawRow]
+    findings: Sequence[Finding]
+    total: RowKey
+
+
+def statement_table(
+    statement: Statement, table: TableId, cut: CutStatement, read: ReadStatement
+) -> Parsed | Failed:
+    """Assemble the table of a statement from its keyed rows.
+
+    A table that lacks its grand total is BLOCK ``no_grand_total``, which the gate drops where the
+    report's `ExpectedTables` names the statement (SUPOP-Q83).
+    """
+    joined = with_rows(cut.pages, read.rows)
+    built = assemble(table, joined, read.rows, statement.ctx.cell_records)
+    found = (*cut.pages.findings, *read.findings, *built.findings, *stray_findings(read.raws))
     if built.table is None:
         return Failed(found)
-    if built.table.row(total) is None:
+    if built.table.row(read.total) is None:
         sha = statement.ctx.version.sha256
         subject = f"{sha[:8]}:{statement.table}:{listed_as(built.table, joined)}"
         message = "no page of the statement prints its grand total"
@@ -428,27 +474,40 @@ def statement_table(
     return Parsed((built.table,), (joined,), found, built.used | cut.used)
 
 
-def read_statements(
-    doc: Document,
-    ctx: ParseContext,
-    table: str,
-    schedules: str,
-    read: Callable[[Statement], Parsed | Failed],
-) -> ParseResult:
-    """Read each statement of a table with `read`, in page order.
+@dataclass(frozen=True, slots=True)
+class StatementTable:
+    """A table whose every instance is one statement of a report.
+
+    Attributes
+    ----------
+    name : str
+        The table's name.
+    schedules : str
+        A pattern of the letters and numbers of its schedules, such as ``"I-[E-Z]-1"``.
+    read : Callable[[Statement], Parsed | Failed]
+        Reads one statement.
+    """
+
+    name: str
+    schedules: str
+    read: Callable[[Statement], Parsed | Failed]
+
+
+def read_statements(doc: Document, ctx: ParseContext, table: StatementTable) -> ParseResult:
+    """Read each statement of a table in page order.
 
     Returns
     -------
     ParseResult
         `Parsed` with the tables and their cuts in page order, every finding, sorted, and the ids
-        of the records used. `Failed`, with the findings so far, when `read` fails on one.
+        of the records used. `Failed`, with the findings so far, when one fails.
     """
     tables: list[Table] = []
     cuts: list[CutPages] = []
-    statements, repeated, used = split_statements(doc, ctx, table, schedules)
+    statements, repeated, used = split_statements(doc, ctx, table.name, table.schedules)
     findings = list(repeated)
     for statement in statements:
-        result = read(statement)
+        result = table.read(statement)
         findings += result.findings
         match result:
             case Parsed():
@@ -501,7 +560,6 @@ def with_ids(rows: Sequence[KeyedRow], slot: str, ids: Mapping[str, str]) -> tup
 def named_rows(
     rows: Sequence[KeyedRow],
     statement: Statement,
-    part: str,
     kind: EntityKind,
     read: Callable[[KeyedRow], Label] = lambda row: row.label,
 ) -> tuple[tuple[KeyedRow, ...], tuple[Finding, ...]]:
@@ -509,8 +567,9 @@ def named_rows(
 
     Parameters
     ----------
-    part : str
-        The key part that takes the id, in place of ``label``.
+    kind : EntityKind
+        The kind that the labels name. Its name is the key part that takes the id, in place of
+        ``label``.
     read : Callable[[KeyedRow], Label]
         The name that a row prints, where it is not the whole label.
 
@@ -532,7 +591,9 @@ def named_rows(
             match found:
                 case Resolved(entity_id=entity):
                     del parts["label"]
-                    row = replace(row, key=RowKey.of(**{part: entity}, **parts), entity=entity)
+                    row = replace(
+                        row, key=RowKey.of(**{kind.value: entity}, **parts), entity=entity
+                    )
                 case Unknown() | Ambiguous():
                     message = f"{label.text!r} is not the name of one {kind.value} in this year"
                     code = f"unknown_{kind.value}"

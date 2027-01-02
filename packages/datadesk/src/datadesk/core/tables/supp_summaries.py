@@ -25,7 +25,10 @@ from datadesk.core.registry.model import EntityKind
 from datadesk.core.tables import supp_columns
 from datadesk.core.tables.supp_columns import NAMED_BUDGETS, REVENUE_SIGNATURE, revenue_columns
 from datadesk.core.tables.supp_common import (
+    ReadStatement,
     Statement,
+    StatementLayout,
+    StatementTable,
     cut_statement,
     named_rows,
     read_statements,
@@ -149,16 +152,17 @@ def _reads(
     def read(statement: Statement) -> Parsed | Failed:
         body = statement_body(statement, last_caption, r"Total Operating Funds\b", ())
         # SUPOP-Q102: the folio's digits stand in the left margin, one on a row of FY2009 page 12.
-        cut = cut_statement(statement, eras, replace(body, prefix=r"\d"), years)
+        cut = cut_statement(statement, StatementLayout(eras, years), replace(body, prefix=r"\d"))
         if isinstance(cut, Finding):
             return Failed((cut,))
         raws = tuple(map(_whole_heading, cut.pages.raws))
         matched = read_grammar(raws, grammar)
         rows, unnamed = named_rows(
-            with_ids(matched.rows, "fund_group", _GROUPS), statement, "fund", EntityKind.FUND, _fund
+            with_ids(matched.rows, "fund_group", _GROUPS), statement, EntityKind.FUND, _fund
         )
         findings = (*matched.findings, *unnamed)
-        return statement_table(statement, TableId(table), cut, raws, rows, findings, TOTAL)
+        read_rows = ReadStatement(rows, raws, findings, TOTAL)
+        return statement_table(statement, TableId(table), cut, read_rows)
 
     return read
 
@@ -186,7 +190,7 @@ def parse_revenues(doc: Document, ctx: ParseContext) -> ParseResult:
         As `read_statements` gives it.
     """
     read = _reads(REVENUES, REVENUE_ERAS, r"\(Decrease\)$", supp_columns.revenue_years)
-    return read_statements(doc, ctx, REVENUES, "I-A", read)
+    return read_statements(doc, ctx, StatementTable(REVENUES, "I-A", read))
 
 
 def parse_activity(doc: Document, ctx: ParseContext) -> ParseResult:
@@ -199,4 +203,4 @@ def parse_activity(doc: Document, ctx: ParseContext) -> ParseResult:
     """
     captions = r"Obligations(?: Appropriations Appropriations)?$"
     read = _reads(ACTIVITY, ACTIVITY_ERAS, captions, year_findings)
-    return read_statements(doc, ctx, ACTIVITY, "I-B", read)
+    return read_statements(doc, ctx, StatementTable(ACTIVITY, "I-B", read))

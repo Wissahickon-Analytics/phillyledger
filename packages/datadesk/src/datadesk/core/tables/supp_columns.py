@@ -178,7 +178,10 @@ def revenue_checks(table: str) -> CheckSet:
     )
 
 
-_APPROPRIATIONS = r"(?:Fiscal \d{4} )?Appropriations"
+# SUPOP-Q57: words of a caption and of the title over it reach into the next lane, so each caption
+# may hold one between its own.
+_APPROPRIATIONS = r"(?:Fiscal \d{4} )?(?:\(1\) )?(?:Appropriation )?(?:Class )?Appropriations"
+_OBLIGATED = r"Percent (?:of )?(?:Unencumbered )?Total (?:of )?Obligations (?:to )?Appropriations"
 
 
 def activity_columns(pieces: Pieces = Pieces.REFUSE) -> tuple[ColumnSpec, ...]:
@@ -194,9 +197,9 @@ def activity_columns(pieces: Pieces = Pieces.REFUSE) -> tuple[ColumnSpec, ...]:
         money("famis", r"FAMIS", pieces),
         money("adjustments", r"Fd BAL/AP Adjs", pieces),
         money("expenditures", r"Expenditures", pieces),
-        money("obligations", r"Total Obligations", pieces),
+        money("obligations", r"(?:Total (?:\(\d\) )?)?Obligations", pieces),
         money("unencumbered", r"Unencumbered Balance of Appropriations", pieces),
-        percent(r"Percent of Total Obligations to Appropriations", pieces),
+        percent(_OBLIGATED, pieces),
     )
 
 
@@ -279,7 +282,7 @@ def activity_checks(table: str, era: str) -> CheckSet:
     columns = {each.name: each.columns for each in activity_eras()}[era]
     amounts = tuple(column.name for column in columns if column.kind is ValueKind.MONEY)
     totals = Kinds((RowKind.SUBTOTAL, RowKind.TOTAL))
-    checks = declare(table, tolerance=EXACT).add(ChildrenSum("sections_add_up", totals, amounts))
+    checks = declare(table, EXACT, (era,)).add(ChildrenSum("sections_add_up", totals, amounts))
     if era != _SIX:
         checks = checks.add(
             RowSum(

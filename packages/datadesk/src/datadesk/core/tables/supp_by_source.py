@@ -24,7 +24,10 @@ from datadesk.core.tables.supp_columns import (
 )
 from datadesk.core.tables.supp_common import (
     CATEGORY,
+    ReadStatement,
     Statement,
+    StatementLayout,
+    StatementTable,
     cut_statement,
     join_labels,
     keyed_by_category,
@@ -132,13 +135,14 @@ def _read(statement: Statement) -> Parsed | Failed:
     if isinstance(table, Finding):
         return Failed((table,))
     body = statement_body(statement, r"\(Decrease\)$", r"Totals\b|Total Net Rev", ())
-    cut = cut_statement(statement, ERAS, body, revenue_years)
+    cut = cut_statement(statement, StatementLayout(ERAS, revenue_years), body)
     if isinstance(cut, Finding):
         return Failed((cut,))
     raws, joined = join_labels(cut.pages.raws, statement, _UPPER)
     matched = read_grammar(raws, GRAMMAR)
     rows = keyed_by_category(matched.rows)
-    return statement_table(statement, table, cut, raws, rows, (*joined, *matched.findings), TOTAL)
+    read = ReadStatement(rows, raws, (*joined, *matched.findings), TOTAL)
+    return statement_table(statement, table, cut, read)
 
 
 def parse(doc: Document, ctx: ParseContext) -> ParseResult:
@@ -149,4 +153,4 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
     ParseResult
         As `read_statements` gives it.
     """
-    return read_statements(doc, ctx, TABLE, SCHEDULES, _read)
+    return read_statements(doc, ctx, StatementTable(TABLE, SCHEDULES, _read))

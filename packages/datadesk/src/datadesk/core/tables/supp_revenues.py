@@ -40,7 +40,10 @@ from datadesk.core.tables.supp_common import (
     CATEGORY,
     HYPHEN,
     SUB_TOTAL,
+    ReadStatement,
     Statement,
+    StatementLayout,
+    StatementTable,
     cut_statement,
     keyed_by_category,
     read_statements,
@@ -411,7 +414,7 @@ def _read(statement: Statement) -> Parsed | Failed:
     body = statement_body(statement, r"\(Decrease\)$", "Total Net Rev", _DROP)
     # SUPOP-Q89: two bars stand in the left margin beside seven lines of FY2017 pages 50 and 51.
     body = replace(body, prefix=r"\|\|")
-    cut = cut_statement(statement, ERAS, body, revenue_years)
+    cut = cut_statement(statement, StatementLayout(ERAS, revenue_years), body)
     if isinstance(cut, Finding):
         return Failed((cut,))
     raws, joined = statement_lines(cut.pages.raws, statement, _BANNER)
@@ -419,7 +422,7 @@ def _read(statement: Statement) -> Parsed | Failed:
     matched = read_grammar(raws, GRAMMAR)
     rows, linked = _linked(_unnamed_totals(_named_by_id(_outdented(matched.rows))), ctx)
     findings = (*joined, *headed, *matched.findings, *linked)
-    return statement_table(statement, table, cut, raws, rows, findings, TOTAL)
+    return statement_table(statement, table, cut, ReadStatement(rows, raws, findings, TOTAL))
 
 
 def parse(doc: Document, ctx: ParseContext) -> ParseResult:
@@ -432,4 +435,4 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
         of the records used. `Failed` when one statement names no fund of the registry, when its
         cut stops, or when its assembly builds no table.
     """
-    return read_statements(doc, ctx, TABLE, SCHEDULES, _read)
+    return read_statements(doc, ctx, StatementTable(TABLE, SCHEDULES, _read))
