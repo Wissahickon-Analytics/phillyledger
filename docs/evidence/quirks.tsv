@@ -688,7 +688,7 @@ SUPOP-Q113	inherent	Five class lines print a budget and no obligations or no bal
 SUPOP-Q114	inherent	An agency statement prints one agency twice in five reports
 SUPOP-Q115	inherent	Classes 500 and 900 print on two lines, with amounts on either
 SUPOP-Q116	inherent	Page 15 of FY2019 and FY2021 cuts the label of the rentals
-SUPOP-Q117	inherent	A fund's total differs between two statements of one report in 107 of 5,106 places
+SUPOP-Q117	inherent	A fund's total differs between two statements of one report in 107 of 5,111 places
 SUPOP-Q118	inherent	142 printed percents of the five other operating tables are not their share of the final budget, 92 of them 0.00
 VAL-Q01	artifact	Word source per edition chosen by arithmetic rank, stored outside git
 VAL-Q02	inherent	QCMR cash FY07 Q4: Textract digits wrong and tie better; text layer right
