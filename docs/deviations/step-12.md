@@ -184,3 +184,11 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   has the count and a hash of its sorted list, and the other 336 have a line each.
   `test_last_years_column_is_the_report_before`. No prior actual is redated or left out. No design
   section changes.
+- **`old_release.tsv` has one line for a rule and one for a page that one release lacks** (January 1,
+  2027, S12-D). Release `2026.08.02` holds ten of the 23 reports. Its 26,862 cells of net revenue
+  match ours on every value and year. It puts the 1,790 cells of the General Fund of FY2003 in the
+  table of the revenues by source, and the comparison takes them from there. It holds nothing of the
+  Water, Aviation and Water Residual funds of FY2020 to FY2023, and it reads FY2015 page 82, which
+  prints page 81 again. In FY2015 and FY2021 it leaves out dashes that are U+2010. Each of those
+  is one line with a count and a hash, and every other difference has a line of its own.
+  `test_every_cell_matches_the_old_release`. No design section changes.

@@ -1,7 +1,7 @@
 import os
 import re
 from collections import defaultdict
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from decimal import Decimal
 from hashlib import sha256
 from json import loads
@@ -15,7 +15,7 @@ from pyarrow import BufferReader
 from tests.bib_statements import evidence
 from tests.supp_names import COLUMNS, printed_names
 from tests.supp_reports import FUNDS
-from tests.supp_tables import FY2010, REVENUES, checked, report
+from tests.supp_tables import FY2010, REVENUES, checked, fiscal, report
 from tests.test_p1_pages import fixture_page
 from tests.test_positions_names import ARCHIVE, MANIFEST_SHA256, OLD_RELEASE, unique
 from tests.test_registry_data import REPO
@@ -26,8 +26,12 @@ from datadesk.core.release.plan import edition_rows
 from datadesk.core.release.rows import ReleaseRow
 
 DATASET = "supplemental_operating"
-REPORTS = (FY2010,)
-OLD_CELLS_AND_ROWS = {REVENUES: (3_008, 505)}
+REPORTS = tuple(map(fiscal, (2003, 2004, 2005, 2010, 2015, 2020, 2021, 2022, 2023, 2024)))
+OLD_CELLS_AND_ROWS = {REVENUES: (26_862, 4_541)}
+# The old release puts the General Fund of FY2003 in the table of the revenues by source.
+OLD_TABLE = {
+    (REVENUES, fiscal(2003), page): "supplemental_revenues_by_source" for page in range(13, 22)
+}
 OLD_COLUMNS = {
     REVENUES: {
         "Original Budget Estimate": "original",
@@ -38,19 +42,27 @@ OLD_COLUMNS = {
         "Increase (Decrease)": "increase",
     }
 }
-NUMBER = re.compile(r"\(?-?[\d,]+(?:\.\d+)?\)?")
-# The differences that one rule gives every cell of a kind. Each has one line for a report, with the
-# count of its cells and a hash of their list: a dash is zero in a money column, and the old release
-# gives a percent no unit.
-BY_RULE = (("value", "None", "0"), ("unit", "", "percent"))
+# "59,136,000.00 -" is a number and a stray dash (SUPOP-Q96).
+NUMBER = re.compile(r"\(?-?[\d,]+(?:\.\d+)?\)?%?(?: -)?")
+# The differences that one rule gives every cell of a kind, each a column or every one, then the
+# field and its two values. A rule has one line for a report, with the count of its cells and a hash
+# of their list. A dash is zero in a money column, and the old release gives a percent no unit. In
+# FY2015 and FY2021 it leaves out a percent that is a dash, and in FY2021 a row that is all dashes.
+BY_RULE = (
+    ("*", "value", "None", "0"),
+    ("*", "unit", "", "percent"),
+    ("percent", "cell", "", "\u2010"),
+    ("*", "row", "", "\u2010"),
+    ("*", "row", "", "blank"),
+)
 
 
 class Difference(NamedTuple):
     """One field of one cell that the old release and the new one do not share.
 
     `row` is the key of the new row, or the label of an old row that stands on no line of the new
-    release. `field` is "row" for a cell of such a row, and "cell" for a cell that one of the two
-    lacks on a row of both.
+    release. `field` is "row" for a cell of such a row, "page" where the other release has no row
+    of the page, and "cell" for a cell that one of the two lacks on a row of both.
     """
 
     edition: str
@@ -87,7 +99,7 @@ def baseline_lines(table: str, of: EditionKey, cells: list[dict[str, Any]]) -> I
         assert value == number(cell["value_text"]), cell
         assert cell["value_unit"] == (None if names[cell["column_tag"]] == "percent" else "USD")
     for (page, _), row in sorted(rows.items()):
-        ((fund, label),) = {(cell["ctx_fund"], cell["label"]) for cell in row}
+        ((fund, label),) = {(cell["ctx_fund"] or "", cell["label"]) for cell in row}
         texts = unique((names[cell["column_tag"]], cell["value_text"]) for cell in row)
         assert all(texts.values()), row
         top = min(cell["bbox_y0"] for cell in row)
@@ -111,7 +123,11 @@ def baseline_bytes(folder: Path, table: str) -> bytes:
         content = (data / path).read_bytes()
         assert sha256(content).hexdigest() == shas[path], path
         old = pq.read_table(BufferReader(content)).to_pylist()
-        cells = [cell for cell in old if cell["table_type"] == table]
+        cells = [
+            cell
+            for cell in old
+            if cell["table_type"] == OLD_TABLE.get((table, of, cell["source_page"]), table)
+        ]
         held += len(cells)
         lines += baseline_lines(table, of, cells)
     assert (held, len(lines) - 1 - len(REPORTS)) == OLD_CELLS_AND_ROWS[table]
@@ -157,8 +173,14 @@ def differences(
         if row.table == table:
             new[row.page, row.table_instance, row.row_key][row.column] = row
     tops = {key: float(next(iter(line.values())).box.split(",")[1]) for key, line in new.items()}
+    shared = {row.page for row in release if row.table == table} & {
+        int(row["page"]) for row in rows
+    }
     cells = 0
     found: list[Difference] = []
+
+    def lacked(page: int) -> str:
+        return "row" if page in shared else "page"
 
     def differ(own: ReleaseRow, field: str, old: str, prints: str) -> None:
         if old != prints:
@@ -172,10 +194,16 @@ def differences(
         match [key for key in new if key[0] == page and abs(tops[key] - top) < 2]:
             case []:
                 at = of.id(), table, theirs["page"], theirs["label"]
-                found += (Difference(*at, name, "row", text, "") for name, text in printed.items())
+                found += (
+                    Difference(*at, name, lacked(page), text, "") for name, text in printed.items()
+                )
             case [key]:
-                assert key[1] == f"fund={FUNDS[theirs['fund'].upper()]}", theirs
                 line = new.pop(key)
+                if not theirs["fund"]:
+                    at = of.id(), f"{table}|{key[1]}", str(page), key[2]
+                    found.append(Difference(*at, "*", "fund", "", key[1].removeprefix("fund=")))
+                else:
+                    assert key[1] == f"fund={FUNDS[theirs['fund'].upper()]}", theirs
                 found += (
                     Difference(
                         of.id(), f"{table}|{key[1]}", str(page), key[2], name, "cell", text, ""
@@ -195,7 +223,7 @@ def differences(
                 raise AssertionError((theirs, keys))
     for line in new.values():
         for own in line.values():
-            differ(own, "row", "", own.printed or "blank")
+            differ(own, lacked(own.page), "", own.printed or "blank")
     return cells, found
 
 
@@ -209,17 +237,36 @@ def test_a_cell_that_one_of_the_two_releases_lacks_is_a_difference() -> None:
     assert set(found) - set(whole) == {Difference(FY2010.id(), *at, "cell", "613,610,000.00", "")}
 
 
+def rule_of(each: Difference) -> tuple[str, ...] | None:
+    return next(
+        (rule for rule in BY_RULE if each[-3:] == rule[1:] and rule[0] in ("*", each.column)), None
+    )
+
+
+def hash_of(lines: Iterable[Iterable[str]]) -> str:
+    return sha256("\n".join(sorted("|".join(each) for each in lines)).encode()).hexdigest()
+
+
 def as_listed(table: str, found: list[Difference]) -> list[tuple[str, ...]]:
-    """Return the lines of ``old_release.tsv`` but their causes, those of a rule first."""
+    """Return the lines of ``old_release.tsv`` but their causes, those of a rule or page first."""
     lines: list[tuple[str, ...]] = []
     for rule in BY_RULE:
-        own = [each for each in found if each[-3:] == rule]
+        own = [each for each in found if rule_of(each) == rule]
         if own:
             page = min((each.page for each in own), key=int)
-            held = sha256("\n".join(sorted("|".join(each[1:5]) for each in own)).encode())
-            at = own[0].edition, table, page, "*", "*"
-            lines.append((*at, *rule, str(len(own)), held.hexdigest()))
-    return lines + [(*each, "1", "") for each in found if each[-3:] not in BY_RULE]
+            at = own[0].edition, table, page, "*"
+            lines.append((*at, *rule, str(len(own)), hash_of(each[1:5] for each in own)))
+    pages: dict[tuple[str, str], list[Difference]] = defaultdict(list)
+    for each in found:
+        if each.field == "page":
+            pages[each.table, each.page].append(each)
+    for (of, page), own in pages.items():
+        sides = ("*", "") if own[0].old else ("", "*")
+        at = own[0].edition, of, page, "*", "*", "page"
+        lines.append((*at, *sides, str(len(own)), hash_of(each[1:] for each in own)))
+    return lines + [
+        (*each, "1", "") for each in found if each.field != "page" and rule_of(each) is None
+    ]
 
 
 @pytest.mark.enable_socket
