@@ -116,6 +116,9 @@ def table_of(table: TableEntry, version: DocumentVersion) -> TableId:
         "sales_sector": (("fiscal_year", year),),
         "wage_industry": (("window", "month"),),
         "supplemental_revenues": (("fund", "phl_fund_general"),),
+        "supplemental_revenues_by_source": (("fund", "phl_fund_general"),),
+        "supplemental_fund_by_class": (("fund", "phl_fund_general"),),
+        "supplemental_agency_by_class": (("fund", "phl_fund_general"),),
     }
     return TableId(table.name, instances.get(table.name, ()))
 
@@ -461,6 +464,11 @@ def test_every_table_of_the_catalog_keeps_the_catalog_rules() -> None:
         "rtt_calendar_year",
         "wage_industry",
         "supplemental_revenues",
+        "supplemental_revenues_by_source",
+        "supplemental_summary_revenues",
+        "supplemental_summary_activity",
+        "supplemental_fund_by_class",
+        "supplemental_agency_by_class",
     ]
     for table in TABLES:
         assert catalog_problems(table, fund_ids()) == [], table.name
@@ -523,6 +531,17 @@ def test_two_columns_of_one_table_never_share_a_description() -> None:
         ("wage_industry", "nine"),
         ("supplemental_revenues", "net_revenue"),
         ("supplemental_revenues", "net_revenue_unnamed_budgets"),
+        ("supplemental_revenues_by_source", "by_source"),
+        ("supplemental_summary_revenues", "summary_revenues"),
+        *(
+            (table, era)
+            for table in (
+                "supplemental_summary_activity",
+                "supplemental_fund_by_class",
+                "supplemental_agency_by_class",
+            )
+            for era in ("five", "six", "seven", "nine")
+        ),
     }
 
 

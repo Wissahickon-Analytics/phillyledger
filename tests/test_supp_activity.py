@@ -309,7 +309,7 @@ def test_a_statement_whose_every_percent_is_a_dash_beside_a_budget_blocks() -> N
     ]
 
 
-# SUPOP-Q113, FY2022 page 25.
+# SUPOP-Q28, FY2022 page 25.
 def test_a_dash_for_a_total_over_an_amount_is_a_missing_total() -> None:
     community = "agency=phl_dept_mayors_office_of_community_empowerment_and_oppo|line=subtotal"
     assert failures(page(25, 2022)) == {
