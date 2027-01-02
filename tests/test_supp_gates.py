@@ -18,6 +18,7 @@ from tests.supp_tables import (
     page,
     parsed,
     report,
+    snapshot,
     snapshot_of,
     statements,
 )
@@ -58,6 +59,12 @@ def test_each_table_passes_alone_in_every_report(of: EditionKey) -> None:
     edition = report(of)
     assert [document.table for document in edition.parsed] == sorted(OPERATING)
     assert edition.gate.passed, render_text(edition.report, edition.gate)
+
+
+def test_a_report_with_no_parse_of_a_table_blocks() -> None:
+    (edition,) = run.check_all([parsed(page(77))], snapshot())
+    lacked = {each.subject for each in edition.gate.findings if each.code == "not_parsed"}
+    assert lacked == {f"b1fa884e:{name}" for name in OPERATING if name != REVENUES}
 
 
 def undivided(

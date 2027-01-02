@@ -65,8 +65,21 @@ def parsed(*pages: Page, of: str = REVENUES) -> ParsedDocument:
     return run_parse_job(job, document, parse_context(job, snapshot_of(pages)))
 
 
+def of_tables(of: RepoSnapshot, tables: frozenset[str]) -> RepoSnapshot:
+    """Return a checkout whose dataset holds some of the operating tables alone."""
+    specs = tuple(
+        replace(each, tables=tuple(name for name in each.tables if name in tables))
+        if REVENUES in each.tables
+        else each
+        for each in of.catalog.datasets
+    )
+    return replace(of, catalog=replace(of.catalog, datasets=specs))
+
+
 def fy2010(documents: Sequence[ParsedDocument], of: RepoSnapshot | None = None) -> CheckedEdition:
-    (edition,) = check_all(documents, of or snapshot())
+    """Return some parses of a report checked as if its dataset held no other table."""
+    given = frozenset(each.table for each in documents)
+    (edition,) = check_all(documents, of_tables(of or snapshot(), given))
     return edition
 
 
