@@ -17,6 +17,7 @@ tables = ["supplemental_revenues"]
 entity = "phl_dept_auditing_city_controllers_office"
 label = "City Controller's"
 tables = ["supplemental_revenues"]
+editions = ["30dd02c6ba34e67f4119531026ee889d985fe618d383aa687d7e1fcf60387d1a"]
 
 [[alias]]
 entity = "phl_dept_board_of_revision_of_taxes"
@@ -33,6 +34,13 @@ tables = ["supplemental_revenues"]
 entity = "phl_dept_city_commissioners_election_board"
 label = "City Commisssioners"
 tables = ["supplemental_revenues"]
+editions = [
+    "18550c68e40c0361838a77a8cebbb6915e14a1d544741f541a99ea018bd3ba93", # FY2007
+    "f599b1b94ed81ebcb76b5e68dcb179d4925f08a65b231edebc64f7cc1a2acfb4", # FY2008
+    "b1fa884e591cd82cb44c1ca01f8d7f7f25133a0bb863f4fe794c32c0315a50e6", # FY2010
+    "5d6ae033d189d5e425a3b6936ac9460c0fd64e558447f435967415a158ed5e9e", # FY2011
+    "70b062589b092bf7f0f4f3eea1c210f4db3c6a0c1c0e8656be7ce6efb8f3fb8a", # FY2012
+]
 
 [[alias]]
 entity = "phl_dept_city_planning_commission"
@@ -154,6 +162,18 @@ tables = ["supplemental_revenues"]
 entity = "phl_dept_mayors_office_of_transportation_and_utilities"
 label = "Mayor's Office of Transporatation"
 tables = ["supplemental_revenues"]
+editions = [
+    "b1fa884e591cd82cb44c1ca01f8d7f7f25133a0bb863f4fe794c32c0315a50e6", # FY2010
+    "5d6ae033d189d5e425a3b6936ac9460c0fd64e558447f435967415a158ed5e9e", # FY2011
+    "70b062589b092bf7f0f4f3eea1c210f4db3c6a0c1c0e8656be7ce6efb8f3fb8a", # FY2012
+    "d24709278a4ab85ceedc2113dacef7fb82131a27cefe7dba875882031ae9283f", # FY2013
+    "cef47a138e9909551cfa92736686a5dad8efe1d8665a98b1e7747a1fff56be9c", # FY2014
+    "e87c1aeeca41789711157fa0cfda69034d1a37723533509ccd12179b9502ab67", # FY2015
+    "4e5f1dc97d30b8a410a153d6cbd7569f74acd52dac4fed45b46b5f116c821586", # FY2016
+    "fb03e2d9a90f70057d615d60b1f2037992ca1eed2f73283599caf038a396cca9", # FY2017
+    "08ea9117897aa7ac7f9ad8ddb6aac6607f7862a6f0b59e0f9e3644262ad54ab7", # FY2018
+    "9b38e0362b7ef1d26c1231c19c4114422fc9aee1573fef7047674dfa27ff10ed", # FY2019
+]
 
 [[alias]]
 entity = "phl_dept_mural_arts_program"
@@ -310,6 +330,13 @@ tables = ["supplemental_revenues"]
 entity = "phl_dept_office_of_the_chief_administrative_officer"
 label = "Mayor-Office of Chief Adminstrative Officer"
 tables = ["supplemental_revenues"]
+editions = [
+    "08ea9117897aa7ac7f9ad8ddb6aac6607f7862a6f0b59e0f9e3644262ad54ab7", # FY2018
+    "9b38e0362b7ef1d26c1231c19c4114422fc9aee1573fef7047674dfa27ff10ed", # FY2019
+    "c76260bc0b4a87ed77859720c694b779ebfa180703c9c270bfcb3c7275578170", # FY2020
+    "edbf962eaf78069cc114f96b11f467ee7bbf82b30bcdde5f10d428295d70da37", # FY2021
+    "239eba8065c4fc2cb2902ce259d8e04705b94a2a74772a8e610151244c76538d", # FY2025
+]
 
 [[alias]]
 entity = "phl_dept_office_of_the_inspector_general"

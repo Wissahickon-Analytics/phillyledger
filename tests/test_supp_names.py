@@ -25,14 +25,18 @@ from tests.supp_tables import (
     REVENUE_SUMMARY,
     REVENUES,
     SOURCES,
+    archived_words,
     checked,
     fiscal,
     report,
 )
+from tests.supp_tables import REPORTS as ALL_REPORTS
 from tests.test_p1_pages import fixture_page
 from tests.test_positions_names import ARCHIVE, MANIFEST_SHA256, OLD_RELEASE, unique
 from tests.test_registry_data import REPO
 
+from checkedtables.lines import page_lines
+from checkedtables.text import normalize_label
 from datadesk.core.checks.run import CheckedEdition
 from datadesk.core.domain import EditionKey
 from datadesk.core.release.plan import edition_rows
@@ -182,6 +186,39 @@ def test_the_baseline_is_the_pinned_old_release(table: str) -> None:
     if not folder:
         pytest.skip(f"set {OLD_RELEASE} to the folder of the gov-budget-data release 2026.08.02")
     assert baseline_bytes(Path(folder), table) == baseline_path(table).read_bytes()
+
+
+# SUPOP-Q34 and the names that one table of a report spells wrong, each with the reports that do.
+MISSPELLED = {
+    "City Controller's": {2009},
+    "City Commisssioners": {2007, 2008, 2010, 2011, 2012},
+    "Communtiy Development": {*range(2019, 2026)},
+    "Mayor's Office of Transporatation": {*range(2010, 2020)},
+    "Mayor-Office of Chief Adminstrative Officer": {2018, 2019, 2020, 2021, 2025},
+    "Office of Emergency Support and Services": {2006},
+}
+
+
+def test_a_misspelled_name_holds_in_the_reports_that_print_it_alone() -> None:
+    years = {version.sha256: version.edition.period.end.year for version in repo().index.versions}
+    held = {
+        alias.label: {years[sha] for sha in alias.editions}
+        for alias in repo().registry.aliases
+        if alias.editions and {*alias.tables} & {*OLD_CELLS_AND_ROWS}
+    }
+    assert held == MISSPELLED
+
+
+@pytest.mark.enable_socket
+def test_the_reports_that_print_a_misspelled_name_are_the_ones_listed() -> None:
+    printing: dict[str, set[int]] = {label: set() for label in MISSPELLED}
+    for of in ALL_REPORTS:
+        for page in archived_words(of).pages:
+            lines = {normalize_label(line.text) for line in page_lines(page).lines}
+            for label, years in printing.items():
+                if any(line.startswith(normalize_label(label)) for line in lines):
+                    years.add(of.period.end.year)
+    assert printing == MISSPELLED
 
 
 @pytest.mark.enable_socket

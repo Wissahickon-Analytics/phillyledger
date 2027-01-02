@@ -340,10 +340,12 @@ entity = "phl_dept_office_of_homeless_services"
 label = "Office of Emergency Shelter and Services"
 tables = ["supplemental_agency_by_class"]
 
+# A misprint of FY2006 page 46. Its other pages, and the other reports to FY2007, print Shelter.
 [[alias]]
 entity = "phl_dept_office_of_homeless_services"
 label = "Office of Emergency Support and Services"
 tables = ["supplemental_agency_by_class"]
+editions = ["b1ef7f22b7ec7ba9265f679198b1cab545f4a0dad5ec54c8977805c0c3d7d073"]
 
 [[alias]]
 entity = "phl_dept_office_of_homeless_services"
@@ -483,10 +485,20 @@ entity = "phl_fund_budget_stabilization"
 label = "General Fund-Budget Stabilization Reserve"
 tables = ["supplemental_revenues_by_source"]
 
+# SUPOP-Q34: a misprint of the banner over the agencies of the fund.
 [[alias]]
 entity = "phl_fund_community_development"
 label = "Communtiy Development"
 tables = ["supplemental_agency_by_class"]
+editions = [
+    "9b38e0362b7ef1d26c1231c19c4114422fc9aee1573fef7047674dfa27ff10ed", # FY2019
+    "c76260bc0b4a87ed77859720c694b779ebfa180703c9c270bfcb3c7275578170", # FY2020
+    "edbf962eaf78069cc114f96b11f467ee7bbf82b30bcdde5f10d428295d70da37", # FY2021
+    "00ebb3acdd78128ba3969e67927cb63c38d897213059aceb5a21fec29aa54f63", # FY2022
+    "ae4800ec4c320de12865d4a13fb14cc299feca360643b259bed4e7b84b489ffb", # FY2023
+    "500479016b4f379280aec00531794bedaea434eccd5b8c6b02a93dd70de1a07f", # FY2024
+    "239eba8065c4fc2cb2902ce259d8e04705b94a2a74772a8e610151244c76538d", # FY2025
+]
 
 [[alias]]
 entity = "phl_fund_demolition"
