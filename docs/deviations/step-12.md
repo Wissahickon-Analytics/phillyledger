@@ -101,6 +101,129 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   over, since a budget beside a heading is a budget too.
   `test_a_ratio_whose_every_row_is_a_dash_over_a_zero_budget_warns` and the four tests after it, and
   `test_an_original_budget_on_page_73_blocks_though_every_sum_holds`. A gate carries its BLOCK
-  findings alone, so its text does not print the warning.
-  `test_the_percents_with_no_budget_to_divide_by_are_the_ones_listed` names each table that takes it,
-  page 73 alone today. Sections 3, 5.2 and 8.2.
+  findings alone, so its text does not print the warning. Decision 74 adds a second case, below.
+  `test_the_statements_whose_dashes_for_percents_warn_are_the_ones_listed` names each table that
+  takes the warning. Sections 3, 5.2 and 8.2.
+- **U+2010 is a dash, and a minus where it touches a number** (January 1, 2027, S12-D). Decision 15
+  adopted the dash, and the kit refused it until now: FY2013 to FY2019 and FY2021 print it in place
+  of "-". A U+2010 that stands under 0.5 of a point before a number, in the cell of a column that
+  reads a number, is its minus. That is call 5 of the plan, a choice of the run. Eleven value cells
+  print one (SUPOP-Q77), and no id, label or caption changes. `test_released_fixtures_read_as_before`
+  pins the lines and the lanes of every word fixture of the thirteen released datasets, and the 989
+  pins are equal before and after. Written with U+2010 as "-" in every word, 38 of them change.
+  `tests/test_supp_hyphen.py` reads the two percents of FY2021 pages 15 and 18. Design sections 3.1,
+  16 (decision 15) and 16.3.
+- **A statement that prints no grand total blocks** (January 1, 2027, S12-D). A page whose schedule is
+  not read falls out of its statement, and the rows that stay can still add up where no total is
+  left to miss one. `no_grand_total` names such a statement.
+  `test_a_statement_that_prints_no_grand_total_blocks`. One of the 298 statements prints none, FY2019
+  page 62 (SUPOP-Q83). Section 5.2.
+- **A record can say that a statement prints no grand total** (January 1, 2027, S12-D, a choice of
+  the run). FY2019 page 62 stops at "Total Taxes", so its `no_grand_total` is a fact of the page, and
+  no acknowledgment can cover a finding. `ExpectedTables` gains `no_total`, a statement and its
+  reason as in `absent`. The gate drops the finding for a statement that it names. It blocks with
+  `grand_total_printed` when a page prints the total after all, and the constructor refuses a
+  statement that the record does not list, so the record cannot go stale.
+  `test_a_statement_whose_record_says_it_prints_no_grand_total_passes` and
+  `test_a_record_of_no_grand_total_blocks_where_the_page_prints_one`. The finding now names its
+  statement by schedule and fund, as the two findings of the list do. Sections 5.2 and 18.3.
+- **Two lists of one table of one file are refused** (January 1, 2027, S12-D). Two `expected_tables`
+  records of one sha and one table made each other's statements unlisted. The loader now gives
+  `records_two_expected_tables`. Section 3.2.
+- **A folio out of step names both statements** (January 1, 2027, S12-D). One of the two is wrong, and
+  the finding of `tests/supp_reports.py` named only the later. The texts that `PRINTED_SO` pins change
+  with it. `test_the_list_and_the_contents_page_are_compared_both_ways`. No design section changes.
+- **Nothing lifts a Sub-Total label** (January 1, 2027, S12-D). The design's `lift_subtotal_labels`
+  was to move a "Sub-Total" that stands right of a source's label to the line below. No page of the
+  23 reports prints one so. Two other faults stand behind what the old repo saw. On FY2017 page 17
+  and page 19 of FY2006 and FY2007 each label stands one line over its values (SUPOP-Q18), and on
+  three pages of FY2020 and FY2022 to FY2025 one label lies under another (SUPOP-Q84).
+  `statement_lines` reads both, and warns.
+  `test_a_page_is_read_as_it_is_labeled` holds FY2017 page 17 cell for cell. Sections 5.2, 6.1, 12
+  and 13.
+- **`split_statements` and `caption_findings` give back more** (January 1, 2027, S12-D). The first
+  adds a WARN `repeated_page` for FY2015 page 82, which prints page 81 again and is read once. The
+  second adds the ids of the HEADER_MISPRINT notes that it used, for FY2007 page 52 and FY2014 page
+  47 (SUPOP-Q73). Section 5.2.
+- **The lanes of a statement come from two readings** (January 1, 2027, S12-D). Right edges alone
+  gave the General Fund of FY2015 more lanes than columns, since its dashes end left of its amounts
+  (SUPOP-Q81). `statement_lanes` takes the spans of the numbers where the right edges do not give one
+  lane to each column. `test_supp_years.py` reads a page of each kind. Section 5.2.
+- **The grammar gains four kinds of line and two rules on headings** (January 1, 2027, S12-D).
+  The four are a source with no department, a category with its
+  own amount, a department with no category, and a department's line left of the open department
+  (SUPOP-Q87, Q88 and Q92). A Sub-Total names its department where no heading does, or where the
+  heading is another department's (SUPOP-Q90 and Q93). Each has a test on its page in
+  `test_supp_years.py`. Sections 5.2 and 6.1.
+- **A money column takes the decimals it prints** (January 1, 2027, S12-D). It asked for cents, and
+  five amounts of the Housing Trust fund print none (SUPOP-Q85). Section 5.2.
+- **`with_rows` is shared** (January 1, 2027, S12-D). A blank cell beside a label that wraps had no
+  one line, and `lane_box` raised for it on four pages (FY2013 page 62, FY2020 page 53, FY2021 page 51 and
+  FY2025 page 60), which would have stopped a release. The cut now keeps the joined lines, as that of
+  the collections does, with the same function, moved to `core/tables/common.py`.
+  `test_a_blank_cell_beside_a_label_that_wraps_has_its_lane_across_both_lines`. Sections 5.2 and 5.3.
+- **Fourteen captions of the percent are published without their "of"** (January 1, 2027, S12-D). The
+  "of" of "Percent of Final Budget Collected" stands mostly over the next lane on the aviation
+  statements of FY2005 to FY2007 and FY2011 to FY2018 and the county liquid fuels statements of
+  FY2011 to FY2013. The kit gives a word to the lane that holds most of it. A lane that ends halfway
+  to the next leaves columns unbound on about half of the statements, so the rule stands.
+  `test_every_caption_names_its_period` pins the 14. No design section changes.
+- **The calls of the build about what a page means** (January 1, 2027, S12-D, choices of the run). The
+  owner may overturn each. "Mayor's Office:" over the sources of "Managing Director Sub-Total" is the
+  Managing Director (SUPOP-Q93). "Federal" on FY2011 page 52 is published under its category with no
+  department, though FY2012 gives its amount to Revenue (SUPOP-Q87). "Chief Administrative Office" on
+  FY2017 page 19 is a source of the Board of Revision of Taxes, as the page has it, though FY2018 prints
+  its amount under a heading of that name. Of two labels in one place the one on top is published
+  (SUPOP-Q84). A blank cell is published as null (SUPOP-Q99). "Recreation & Fairmount Park" is Parks &
+  Recreation.
+- **`restated.tsv` groups three causes** (January 1, 2027, S12-D). 1,255 prior actuals of the 22 pairs of
+  reports do not stand on the same key with the same amount. 731 of them are a row that one report
+  lacks and the other prints with no amount. They are one line for each report. The 114 lines of the
+  Grants Revenue fund that gained their sources in FY2008 (SUPOP-Q92) are one line, and the 74 that
+  print the prior actual of the report before again are one line for each fund. Each of those lines
+  has the count and a hash of its sorted list, and the other 336 have a line each.
+  `test_last_years_column_is_the_report_before`. No prior actual is redated or left out. No design
+  section changes.
+- **`old_release.tsv` has one line for a rule and one for a page that one release lacks** (January 1,
+  2027, S12-D). Release `2026.08.02` holds ten of the 23 reports. Its 26,862 cells of net revenue
+  have our values and years, but that a dash has no value there. It puts the 1,790 cells of the
+  General Fund of FY2003 in the table of the revenues by source, and the comparison takes them from
+  there. It holds nothing of the
+  Water, Aviation and Water Residual funds of FY2020 to FY2023, and it reads FY2015 page 82, which
+  prints page 81 again. In FY2015 and FY2021 it leaves out dashes that are U+2010. Each of those
+  is one line with a count and a hash, and every other difference has a line of its own.
+  `test_every_cell_matches_the_old_release`. No design section changes.
+- **65 acknowledgments cover the 162 failures of 15 reports** (January 1, 2027, S12-D, a choice of
+  the run). Each covers one cause, and its reason names the page, the sum and the difference. Two
+  blind reads gave every number that the failures read as our words do. Of the 65, 32 are a cell
+  that is blank, repeated or misplaced, 18 are a total that leaves out a line, and 15 are a sum that
+  does not add. Causes that come back have a `root`: from FY2018 on, the total of other governments
+  of the Grants Revenue fund leaves out Planning & Development, and the grand total counts it. An
+  amount that no page explains is named so, as the 23,000.00 of FY2009 page 24. FY2003 to FY2005,
+  FY2007, FY2008, FY2012 and FY2014 need none. No design section changes.
+- **A percent column warns where nothing was collected** (January 1, 2027, S12-D, decision 74).
+  FY2012 page 76 prints a budget of 136,000.00 and a dash for its actual and its percent, on its one
+  line and its total (SUPOP-Q94), and the rule of decision 73 blocked the report. `check_all_missing`
+  is now WARN also where every row prints a dash for the ratio, its numerator is zero, and its
+  denominator and its `zero_bases` have a value. One case must hold in every row. The kit's public
+  shape does not change, and no check of a released dataset names `zero_bases`.
+  `test_a_ratio_whose_every_row_is_a_dash_with_nothing_collected_warns`, the two tests after it and
+  `test_page_76_of_fy2012_warns_while_nothing_is_collected`.
+  `test_an_original_budget_on_page_73_blocks_though_every_sum_holds` changed. It put an original
+  budget on FY2010 page 73 and collected nothing, which now warns, so its page collects 1.00 too.
+  Sections 2.1, 3.1, 5.2 and 8.2.
+- **One old difference has another amount** (January 1, 2027, S12-D). The 15 records of the old repo
+  for net revenue in FY2015 and FY2020 to FY2024 hold 19 differences, and an acknowledgment covers
+  each of the 19. Record 8 says 6,885,366.96 for the prior actuals of FY2024 page 53, where ours is
+  6,895,171.96. The sum of that record left out the 9,805.00 of the Mayor's Office on page 51.
+  `old_records.tsv` gains the column `note` for it. `test_each_old_difference_is_settled`. No design
+  section changes.
+- **`percents.tsv` names each percent that is not its ratio** (January 1, 2027, S12-D). The percents
+  are checked at WARN (call 12 of the plan), so a gate passes over them. 175 printed percents are not
+  the actual over the final budget, and the file has a line for each. 110 print 0.00 beside an actual
+  and a budget. 34 are a ratio that ends in 5 after the last printed digit, which the page rounds away
+  from zero and the check counts as a miss, since a residual must stay under half a step. 19 are the
+  percents of fiscal 2020 on FY2021 page 78. Nine totals print the sum of the percents over them, and
+  three cells print an amount. The 454 that print 0.00 with no final budget are one line for each
+  report, with their count and a hash. None is a reading of ours, and each is published as printed
+  (SUPOP-Q100). `test_each_percent_that_is_not_its_ratio_is_listed`. No design section changes.

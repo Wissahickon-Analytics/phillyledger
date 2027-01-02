@@ -1014,8 +1014,14 @@ def _blocks(document: ParsedDocument, records: EditionRecords) -> tuple[Finding,
     subject = f"{sha[:8]}:{document.table}"
     match document.result:
         case Parsed(findings=found) as result:
+            excused = {
+                f"{subject}:{instance}"
+                for record in records.expected_tables
+                if record.table == document.table
+                for instance, _ in record.no_total
+            }
             own = (
-                *found,
+                *(f for f in found if f.code != "no_grand_total" or f.subject not in excused),
                 *_no_table(document, result.tables, table_entry.printed_on),
                 *_not_as_listed(document, result, table_entry.listed_as, records.expected_tables),
             )
@@ -1072,42 +1078,45 @@ def _not_as_listed(
     A listed statement that no parsed table is gives ``statement_missing``, unless its record says
     why it is absent. A parsed table gives ``statement_unlisted`` on its first page when no record
     lists it, when one says that it is absent, and when an earlier table of the parse is the same
-    statement. Each subject is ``"<sha8>:<table>:<statement>"``.
+    statement. One that a record says prints no grand total, and that the parse gave no
+    ``no_grand_total`` for, is ``grand_total_printed`` on its last page. Each subject is
+    ``"<sha8>:<table>:<statement>"``.
     """
     if listed_as is None:
         return ()
+    own = [record for record in records if record.table == document.table]
     due = [
         instance
-        for record in records
-        if record.table == document.table
+        for record in own
         for instance in record.instances
         if instance not in dict(record.absent)
     ]
+    no_total = {instance for record in own for instance, _ in record.no_total}
     sha = document.version.sha256
     subject = f"{sha[:8]}:{document.table}"
+    lacking = {each.subject for each in result.findings if each.code == "no_grand_total"}
+    printed: list[Finding] = []
     unlisted: list[Finding] = []
     for table, cut in zip(result.tables, result.cuts, strict=True):
         named = listed_as(table, cut)
+        at = f"{subject}:{named}"
+        if named in no_total and at not in lacking:
+            message = "a record says that the statement prints no grand total, and a page prints it"
+            last = table.pages[-1]
+            printed.append(Finding(Severity.BLOCK, "grand_total_printed", at, message, last, sha))
         if named in due:
             due.remove(named)
             continue
         message = "the parse gave a statement that no record lists, or gave it again"
         unlisted.append(
-            Finding(
-                Severity.BLOCK,
-                "statement_unlisted",
-                f"{subject}:{named}",
-                message,
-                table.pages[0],
-                sha,
-            )
+            Finding(Severity.BLOCK, "statement_unlisted", at, message, table.pages[0], sha)
         )
     message = "a record lists the statement, and the parse gave no table of it"
     missing = (
         Finding(Severity.BLOCK, "statement_missing", f"{subject}:{each}", message, None, sha)
         for each in due
     )
-    return (*unlisted, *missing)
+    return (*printed, *unlisted, *missing)
 
 
 def _unused(

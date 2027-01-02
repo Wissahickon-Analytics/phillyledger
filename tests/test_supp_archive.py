@@ -5,6 +5,7 @@ from datetime import date
 import pytest
 from tests.supp_reports import (
     FUNDS,
+    File,
     Listed,
     Placed,
     against_contents,
@@ -27,7 +28,7 @@ EVIDENCE = REPO / "docs/evidence/step-12"
 # Q70 to Q72).
 PRINTED_SO = {
     "supplemental:2006-06-30:none": (
-        "I-M-4 stands at page 60 and folio 55, out of step with the statement before it",
+        "I-M-4 stands at page 60 and folio 55, out of step with I-M-3 at page 59 and folio 53",
     ),
     "supplemental:2013-06-30:none": (
         "page 77 prints I-N-1 and the contents page does not list it",
@@ -40,15 +41,15 @@ PRINTED_SO = {
         "the contents page lists I-Q-4 and no page prints it",
         "I-O-1 is of phl_fund_residual on page 83 and phl_fund_water in the contents",
         "I-O-2 is of phl_fund_residual on page 84 and phl_fund_water in the contents",
-        "I-O-2 stands at page 84 and folio 71, out of step with the statement before it",
+        "I-O-2 stands at page 84 and folio 71, out of step with I-O-1 at page 83 and folio 69",
         "I-O-3 is of phl_fund_residual on page 85 and phl_fund_water in the contents",
         "I-O-4 is of phl_fund_residual on page 86 and phl_fund_water in the contents",
-        "I-O-4 stands at page 86 and folio 74, out of step with the statement before it",
+        "I-O-4 stands at page 86 and folio 74, out of step with I-O-3 at page 85 and folio 72",
         "I-P-1 is of phl_fund_aviation on page 87 and phl_fund_residual in the contents",
         "I-P-2 is of phl_fund_aviation on page 88 and phl_fund_residual in the contents",
         "I-P-3 is of phl_fund_aviation on page 89 and phl_fund_residual in the contents",
         "I-P-4 is of phl_fund_aviation on page 92 and phl_fund_residual in the contents",
-        "II-A stands at page 93 and folio 85, out of step with the statement before it",
+        "II-A stands at page 93 and folio 85, out of step with I-P-4 at page 92 and folio 78",
     ),
     "supplemental:2015-06-30:none": (
         "page 82 prints page 81 again",
@@ -259,7 +260,7 @@ def test_the_list_and_the_contents_page_are_compared_both_ways() -> None:
     )
     late = (*listed[:2], listed[2]._replace(folio=3), *listed[3:])
     assert against_contents(placed, late) == (
-        "I-H-1 stands at page 7 and folio 6, out of step with the statement before it",
+        "I-H-1 stands at page 7 and folio 6, out of step with I-D-2 at page 5 and folio 3",
     )
 
 
@@ -377,6 +378,11 @@ REPORTS = tuple(
     EditionKey("supplemental", Period(date(year - 1, 7, 1), date(year, 6, 30)))
     for year in range(2003, 2026)
 )
+
+
+def test_the_two_lists_name_their_columns() -> None:
+    assert tuple(evidence("files.tsv")[0]) == File._fields
+    assert tuple(evidence("pages.tsv")[0]) == ("edition", *Placed._fields)
 
 
 def test_the_index_holds_the_23_reports() -> None:

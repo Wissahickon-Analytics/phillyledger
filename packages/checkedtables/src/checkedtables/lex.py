@@ -9,14 +9,21 @@ from typing import assert_never
 from checkedtables.cells import Amount, Blank, Cell, Dash, NotApplicable, Text, Unreadable
 from checkedtables.columns import ColumnSpec
 from checkedtables.kinds import PercentSign, Pieces, SourceKind, UnreadableReason, ValueKind
-from checkedtables.lines import _FOOTNOTE, _NOT_APPLICABLE, _are_pieces, _is_raised_digit
+from checkedtables.lines import (
+    _FOOTNOTE,
+    _HYPHEN,
+    _NOT_APPLICABLE,
+    _are_pieces,
+    _is_minus_of,
+    _is_raised_digit,
+)
 from checkedtables.words import Word
 
 _DIGITS = "0123456789"
 _MINUS = "-\u2212\u2013\u2014"
 _MARKS = "*\u2020\u2021\xa7#`\u2070\xb9\xb2\xb3\u2074\u2075\u2076\u2077\u2078\u2079"
 _GLYPHS = f"{_DIGITS},.$%()+{_MINUS}{_MARKS}"
-_DASHES = ("-", "--", "\u2013", "\u2014")
+_DASHES = ("-", "--", _HYPHEN, "\u2013", "\u2014")
 _TEXT_KINDS = (ValueKind.YEAR, ValueKind.CODE, ValueKind.TEXT)
 _JOIN_KINDS = (ValueKind.MONEY, ValueKind.PERCENT)
 _PERCENT_ALLOWED = (
@@ -41,7 +48,7 @@ _NUMBER = compile(
     r"(?P<digits>(?:0|[1-9][0-9]{0,2}(?:,[0-9]{3})*|[1-9][0-9]*)(?:\.[0-9]+)?)%?(?(open)\))"
 )
 _MARK_WORD = compile(f"[{_MARKS}]+")
-_MINUS_GLYPHS = f"{_MINUS}\u2010"
+_MINUS_GLYPHS = f"{_MINUS}{_HYPHEN}"
 _CONFUSABLE_GLYPHS = "".join(glyph for glyph, _ in _CONFUSABLES)
 _DIGIT_GLYPHS = compile(f"[0-9{_CONFUSABLE_GLYPHS}]+")
 _NUMBER_WORD = compile(
@@ -77,6 +84,8 @@ def _tokens_and_marks(words: Sequence[Word]) -> tuple[tuple[str, ...], tuple[str
     while kept and (_MARK_WORD.fullmatch(kept[-1].text) or _is_raised_digit(kept)):
         marks.insert(0, kept.pop().text)
     tokens = [word.text for word in kept]
+    if len(kept) > 1 and _is_minus_of(kept[-2], kept[-1]):
+        tokens[-2:] = [f"-{tokens[-1]}"]
     footnote_after_a_number = (
         tokens[:-1] not in ([], ["$"]) and _FOOTNOTE.fullmatch(tokens[-1]) is not None
     )
@@ -213,23 +222,24 @@ def lex_cell(words: Sequence[Word], col: ColumnSpec, source: SourceKind) -> Cell
     that extraction could not decode, makes the cell `Unreadable` with "font_code" in every
     column (VAL-Q05). A year, code or text column gives `Text`. One word "N/A", "NA", "n/a",
     "#DIV/0!", "#VALUE!" or "#REF!" gives `NotApplicable` with its text kept (decision 15), and
-    one word "-", "--", an en dash or an em dash, alone or after one ``$`` word, gives a `Dash`
-    with the column's meaning, so one word that holds a space, such as "$ -", is neither. On an
-    OCR page a word that ``col.ocr_dashes`` lists, alone in the cell, gives a `Dash` too, with the
-    text OCR read (decision 71). A number may end in marks, which the `Amount` keeps apart from its
-    value: the glyphs ``*``, ``†``, ``‡``, ``§``, ``#``, a backtick and superscript digits, and a
-    last word of one digit, alone or with those glyphs after it as in "1*", under 0.7 of the size of
-    the number word just before it whose bottom is above that word's bottom. That word is one mark
-    as it prints. Such a word that is not small and raised reads only alone or after one ``$`` word,
-    so "1*" is 1 with the mark ``*`` and "2.8 1*" is `Unreadable` with "two_tokens". A ``$`` word
-    may stand first in the cell. It is the one ``$`` that the number may print, so "$ $1,234" prints
-    two.
+    one word "-", "--", U+2010, an en dash or an em dash, alone or after one ``$`` word, gives a
+    `Dash` with the column's meaning, so one word that holds a space, such as "$ -", is neither. On
+    an OCR page a word that ``col.ocr_dashes`` lists, alone in the cell, gives a `Dash` too, with
+    the text OCR read (decision 71). A number may end in marks, which the `Amount` keeps apart from
+    its value: the glyphs ``*``, ``†``, ``‡``, ``§``, ``#``, a backtick and superscript digits, and
+    a last word of one digit, alone or with those glyphs after it as in "1*", under 0.7 of the size
+    of the number word just before it whose bottom is above that word's bottom. That word is one
+    mark as it prints. Such a word that is not small and raised reads only alone or after one ``$``
+    word, so "1*" is 1 with the mark ``*`` and "2.8 1*" is `Unreadable` with "two_tokens". A ``$``
+    word may stand first in the cell. It is the one ``$`` that the number may print, so "$ $1,234"
+    prints two.
 
     A word reads as a number when paired parentheses around it or one leading minus glyph
-    (``-``, U+2212, an en dash or an em dash) give its sign, a ``$`` stands at most once before
-    the digits on either side of that sign, the digits are ASCII, 1 to 3 then comma groups of
-    3, or plain, then an optional point and digits, with a leading zero only as the whole
-    integer part, and a ``%``, if any, follows the digits inside the parentheses. Several
+    (``-``, U+2212, an en dash or an em dash, or a word U+2010 that touches the digits of the next
+    word, SUPOP-Q77) give its sign, a ``$`` stands at most once before the digits on either side of
+    that sign, the digits are ASCII, 1 to 3 then comma groups of 3, or plain, then an optional point
+    and digits, with a leading zero only as the whole integer part, and a ``%``, if any, follows the
+    digits inside the parentheses. Several
     words read as one number only in a money or percent column on a text layer. Two words do in
     two printed forms, each of which may sit inside one pair of parentheses around the whole
     cell: one bare digit, then 1 or 2 digits and comma groups ("1 37,332,523"), or a number with

@@ -1,0 +1,28 @@
+[[note]]
+id = "supplemental_2007_06_30_car_rental_prior_year"
+kind = "header_misprint"
+doc_sha256 = "18550c68e40c0361838a77a8cebbb6915e14a1d544741f541a99ea018bd3ba93"
+table = "supplemental_revenues"
+page = 52
+printed = "Fiscal 2005"
+value = "Fiscal 2006"
+reason = "The column holds the actual of fiscal 2006. Its total, 4,930,191.76, is the actual that page 54 of the report for 2006 prints, and the line under the title names June 30, 2007 and 2006."
+
+[[expected_tables]]
+id = "supplemental_2007_06_30_revenues"
+doc_sha256 = "18550c68e40c0361838a77a8cebbb6915e14a1d544741f541a99ea018bd3ba93"
+table = "supplemental_revenues"
+instances = [
+  "I-D-2 phl_fund_general",
+  "I-E-1 phl_fund_county_liquid_fuels",
+  "I-F-1 phl_fund_special_gasoline_tax",
+  "I-G-1 phl_fund_healthchoices_behavioral_health",
+  "I-H-1 phl_fund_hotel_tax",
+  "I-I-1 phl_fund_grants_revenue",
+  "I-J-1 phl_fund_community_development",
+  "I-K-1 phl_fund_car_rental_tax",
+  "I-L-1 phl_fund_housing_trust",
+  "I-M-1 phl_fund_water",
+  "I-N-1 phl_fund_residual",
+  "I-O-1 phl_fund_aviation",
+]

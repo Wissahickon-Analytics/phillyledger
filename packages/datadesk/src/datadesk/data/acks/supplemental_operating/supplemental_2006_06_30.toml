@@ -1,0 +1,52 @@
+[[acknowledgment]]
+id = "supplemental-fy2006-aviation-fleet-management-increase"
+kind = "source_omission"
+reason = "On page 62, Total Locally Generated Non-Tax Revenues prints an increase of 23,130,215.24. Its two actuals, 269,453,473.56 and 246,344,458.32, differ by 23,109,015.24, and the increases under it add to the same. The printed increase is 21,200.00 over both. Other of Fleet Management prints an increase of (21,200.00), and the rest add to the printed amount, so the total leaves that line out. Total Net Revenues prints 22,532,100.42, which is also 21,200.00 over the difference of its own two actuals, 271,501,508.50 and 248,990,608.08. Two blind reads by gpt-6.3-astra gave each of the 12 numbers that its checks read as our words do."
+reviewed_by = "S12-D"
+reviewed_on = 2027-01-01
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "b1ef7f22b7ec7ba9265f679198b1cab545f4a0dad5ec54c8977805c0c3d7d073"
+  check = "increase_is_actual_less_prior"
+  table = "supplemental_revenues|fund=phl_fund_aviation"
+  row = "category=locally_generated_non_tax|line=total"
+  column = "increase"
+  residual = "21200.00"
+  page = 62
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_aviation", "category=locally_generated_non_tax|line=total", "increase", "23130215.24"],
+    ["supplemental_revenues|fund=phl_fund_aviation", "category=locally_generated_non_tax|line=total", "actual", "269453473.56"],
+    ["supplemental_revenues|fund=phl_fund_aviation", "category=locally_generated_non_tax|line=total", "prior_actual", "246344458.32"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "b1ef7f22b7ec7ba9265f679198b1cab545f4a0dad5ec54c8977805c0c3d7d073"
+  check = "increase_is_actual_less_prior"
+  table = "supplemental_revenues|fund=phl_fund_aviation"
+  row = "line=total_net_revenue"
+  column = "increase"
+  residual = "21200.00"
+  page = 62
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_aviation", "line=total_net_revenue", "increase", "22532100.42"],
+    ["supplemental_revenues|fund=phl_fund_aviation", "line=total_net_revenue", "actual", "271501508.50"],
+    ["supplemental_revenues|fund=phl_fund_aviation", "line=total_net_revenue", "prior_actual", "248990608.08"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "b1ef7f22b7ec7ba9265f679198b1cab545f4a0dad5ec54c8977805c0c3d7d073"
+  check = "sections_add_up"
+  table = "supplemental_revenues|fund=phl_fund_aviation"
+  row = "category=locally_generated_non_tax|line=total"
+  column = "increase"
+  residual = "21200.00"
+  page = 62
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_aviation", "category=locally_generated_non_tax|line=total", "increase", "23130215.24"],
+    ["supplemental_revenues|fund=phl_fund_aviation", "category=locally_generated_non_tax|department=phl_dept_city_representative|line=subtotal", "increase", "20801295.76"],
+    ["supplemental_revenues|fund=phl_fund_aviation", "category=locally_generated_non_tax|department=phl_dept_city_treasurer|label=interest earnings", "increase", "2150228.01"],
+    ["supplemental_revenues|fund=phl_fund_aviation", "category=locally_generated_non_tax|department=phl_dept_finance|label=other", "increase", "-1441.00"],
+    ["supplemental_revenues|fund=phl_fund_aviation", "category=locally_generated_non_tax|department=phl_dept_fleet_management|label=other", "increase", "-21200.00"],
+    ["supplemental_revenues|fund=phl_fund_aviation", "category=locally_generated_non_tax|department=phl_dept_procurement|label=other", "increase", "-1801.90"],
+    ["supplemental_revenues|fund=phl_fund_aviation", "category=locally_generated_non_tax|department=phl_dept_public_property|label=other", "increase", "181934.37"],
+  ]

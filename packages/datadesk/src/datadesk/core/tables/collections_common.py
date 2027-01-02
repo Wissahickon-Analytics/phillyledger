@@ -21,7 +21,7 @@ from checkedtables.lines import Line, PageLines, group_lines, has_values
 from checkedtables.pages import BodyRule
 from checkedtables.pipeline import CutPage, CutPages, Layout, cut_pages
 from checkedtables.refs import Sha256
-from checkedtables.rows import KeyedRow, RawRow, RowSchema, join_rows, match_rows, stray_findings
+from checkedtables.rows import RawRow, RowSchema, join_rows, match_rows, stray_findings
 from checkedtables.table import Finding, Severity, TableId
 from checkedtables.text import normalize_label, parse_label
 from checkedtables.words import Document, Page, Word
@@ -38,7 +38,7 @@ from datadesk.core.measures import (
 )
 from datadesk.core.periods import fiscal_year_of
 from datadesk.core.records import EditionNote, NoteKind, blank_cells, drop_noted_lines
-from datadesk.core.tables.common import dedupe_overprint
+from datadesk.core.tables.common import dedupe_overprint, with_rows
 from datadesk.core.vocab import How, Kind, Quantity, Version, Window
 
 # To November 2015 both statements print each row's label on the line above its amounts (MCITY-Q20,
@@ -132,7 +132,7 @@ def read_statement(
         raws = attach_stacked_labels(raws)
     raws = join_displaced_cells(raws)
     matched = match_rows(raws, schema)
-    joined = _with_rows(cut, matched.rows)
+    joined = with_rows(cut, matched.rows)
     built = assemble(TableId(table), joined, matched.rows, ctx.cell_records)
     findings += (*orphan_findings(raws), *stray_findings(raws), *matched.findings, *built.findings)
     if built.table is None:
@@ -437,17 +437,6 @@ def _cut_after_year(word: Word) -> tuple[Word, ...]:
     return (
         replace(word, text=word.text[:4], box=replace(word.box, x1=cut)),
         replace(word, text=word.text[4:], box=replace(word.box, x0=cut)),
-    )
-
-
-def _with_rows(cut: CutPages, rows: Sequence[KeyedRow]) -> CutPages:
-    """Return a cut whose pages hold the matched rows, two lines joined in one among them."""
-    return replace(
-        cut,
-        pages=tuple(
-            replace(page, raws=tuple(row.raw for row in rows if row.raw.page == page.number))
-            for page in cut.pages
-        ),
     )
 
 

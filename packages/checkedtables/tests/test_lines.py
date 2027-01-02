@@ -338,7 +338,7 @@ def test_a_label_that_ends_in_text_has_no_values() -> None:
 
 
 def test_a_row_that_ends_in_a_dash_has_values() -> None:
-    for dash in ("-", "--", "\u2013", "\u2014"):
+    for dash in ("-", "--", "\u2010", "\u2013", "\u2014"):
         assert has_values(line(f"Grants {dash}")), dash
     assert not has_values(line("Grants ---"))
 

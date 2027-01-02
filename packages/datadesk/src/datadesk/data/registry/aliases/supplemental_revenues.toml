@@ -12,6 +12,12 @@ entity = "phl_dept_auditing_city_controllers_office"
 label = "City Controller"
 tables = ["supplemental_revenues"]
 
+# A misprint of FY2009 page 53.
+[[alias]]
+entity = "phl_dept_auditing_city_controllers_office"
+label = "City Controller's"
+tables = ["supplemental_revenues"]
+
 [[alias]]
 entity = "phl_dept_board_of_revision_of_taxes"
 label = "Board of Revision of Taxes"
@@ -22,19 +28,22 @@ entity = "phl_dept_city_commissioners_election_board"
 label = "City Commissioners"
 tables = ["supplemental_revenues"]
 
-# A misprint of FY2010 page 23.
+# A misprint of FY2007 page 20, FY2008 page 21, FY2010 page 23, FY2011 page 23 and FY2012 page 24.
 [[alias]]
 entity = "phl_dept_city_commissioners_election_board"
 label = "City Commisssioners"
 tables = ["supplemental_revenues"]
-editions = [
-  "b1fa884e591cd82cb44c1ca01f8d7f7f25133a0bb863f4fe794c32c0315a50e6",
-]
 
 [[alias]]
 entity = "phl_dept_city_planning_commission"
 label = "City Planning"
 tables = ["supplemental_revenues"]
+
+[[alias]]
+entity = "phl_dept_commerce"
+label = "Commerce"
+tables = ["supplemental_revenues"]
+last_fy = 2023
 
 [[alias]]
 entity = "phl_dept_fairmount_park"
@@ -47,8 +56,34 @@ label = "Office of the Director of Finance"
 tables = ["supplemental_revenues"]
 
 [[alias]]
+entity = "phl_dept_finance"
+label = "Office of the Director of Finance (Finance)"
+tables = ["supplemental_revenues"]
+
+[[alias]]
+entity = "phl_dept_first_judicial_district"
+label = "First Judicial District (FJD)"
+tables = ["supplemental_revenues"]
+
+[[alias]]
+entity = "phl_dept_first_judicial_district"
+label = "First Judicial District of PA"
+tables = ["supplemental_revenues"]
+
+[[alias]]
+entity = "phl_dept_fleet_management"
+label = "Fleet Management"
+tables = ["supplemental_revenues"]
+first_fy = 2022
+
+[[alias]]
 entity = "phl_dept_free_library"
 label = "Free Library of Philadelphia"
+tables = ["supplemental_revenues"]
+
+[[alias]]
+entity = "phl_dept_free_library"
+label = "Philadelphia Free Library"
 tables = ["supplemental_revenues"]
 
 [[alias]]
@@ -62,27 +97,77 @@ label = "Zoning Board of Adjustments"
 tables = ["supplemental_revenues"]
 
 [[alias]]
+entity = "phl_dept_labor_mayors_office_of"
+label = "Mayor's Office-Labor Relations"
+tables = ["supplemental_revenues"]
+
+[[alias]]
+entity = "phl_dept_licenses_and_inspections"
+label = "License and Inspections"
+tables = ["supplemental_revenues"]
+
+[[alias]]
+entity = "phl_dept_licenses_and_inspections"
+label = "Licenses and Inspections (L&I)"
+tables = ["supplemental_revenues"]
+
+[[alias]]
 entity = "phl_dept_managing_directors_office"
 label = "Managing Director"
 tables = ["supplemental_revenues"]
+
+[[alias]]
+entity = "phl_dept_managing_directors_office"
+label = "Managing Director's Office"
+tables = ["supplemental_revenues"]
+last_fy = 2013
+
+[[alias]]
+entity = "phl_dept_mayors_office"
+label = "Mayor"
+tables = ["supplemental_revenues"]
+first_fy = 2014
+
+[[alias]]
+entity = "phl_dept_mayors_office"
+label = "Mayor's Office"
+tables = ["supplemental_revenues"]
+last_fy = 2013
 
 [[alias]]
 entity = "phl_dept_mayors_office_of_community_empowerment_and_oppo"
 label = "Mayor's Office of Community Services"
 tables = ["supplemental_revenues"]
 
-# A misprint of FY2010 page 53.
+[[alias]]
+entity = "phl_dept_mayors_office_of_community_empowerment_and_oppo"
+label = "Mayor-Office of Community Services"
+tables = ["supplemental_revenues"]
+
+[[alias]]
+entity = "phl_dept_mayors_office_of_community_empowerment_and_oppo"
+label = "Mayor-Office of Community Svcs"
+tables = ["supplemental_revenues"]
+
+# A misprint of the Grants Revenue fund of FY2010 to FY2019.
 [[alias]]
 entity = "phl_dept_mayors_office_of_transportation_and_utilities"
 label = "Mayor's Office of Transporatation"
 tables = ["supplemental_revenues"]
-editions = [
-  "b1fa884e591cd82cb44c1ca01f8d7f7f25133a0bb863f4fe794c32c0315a50e6",
-]
+
+[[alias]]
+entity = "phl_dept_mural_arts_program"
+label = "Mayor's Office of Mural Arts"
+tables = ["supplemental_revenues"]
 
 [[alias]]
 entity = "phl_dept_mural_arts_program"
 label = "Mayor's Office-Mural Arts"
+tables = ["supplemental_revenues"]
+
+[[alias]]
+entity = "phl_dept_office_of_arts_and_culture"
+label = "Office of Arts & Culture"
 tables = ["supplemental_revenues"]
 
 [[alias]]
@@ -95,18 +180,74 @@ entity = "phl_dept_office_of_behavioral_health_and_intellectual_dis"
 label = "Office of Behavioral Health"
 tables = ["supplemental_revenues"]
 
-# The General Fund's page 18 prints an original and a final budget of 1,338,000.00. Page 23 of the
-# FY2010 Budget in Brief prints 1,338 under Office of Supportive Housing.
+[[alias]]
+entity = "phl_dept_office_of_behavioral_health_and_intellectual_dis"
+label = "Office of Behavioral Health/Mental Retardation Services"
+tables = ["supplemental_revenues"]
+
+[[alias]]
+entity = "phl_dept_office_of_community_schools_and_pre_k"
+label = "Mayor-Office of Community Schools & Pre-K"
+tables = ["supplemental_revenues"]
+
+[[alias]]
+entity = "phl_dept_office_of_community_schools_and_pre_k"
+label = "Mayor-Office of Community Schools/Pre-K"
+tables = ["supplemental_revenues"]
+
+# The name of FY2006, FY2007 and FY2010 to FY2014 in the General Fund. Its actuals are the prior
+# actuals of the Office of Supportive Housing in FY2008 and FY2015, and its prior actuals in FY2006
+# are the Office of the Homeless of FY2005. Page 23 of the FY2010 Budget in Brief prints its budget,
+# 1,338, under Office of Supportive Housing.
 [[alias]]
 entity = "phl_dept_office_of_homeless_services"
 label = "Office of Emergency Services"
 tables = ["supplemental_revenues"]
-first_fy = 2010
-last_fy = 2010
+
+# The Grants Revenue fund of FY2003 to FY2007. Its actual of FY2007 is the prior actual of the Office
+# of Supportive Housing in FY2008.
+[[alias]]
+entity = "phl_dept_office_of_homeless_services"
+label = "Office of Emergency Shelter and Services"
+tables = ["supplemental_revenues"]
 
 [[alias]]
 entity = "phl_dept_office_of_homeless_services"
 label = "Office of Supportive Housing"
+tables = ["supplemental_revenues"]
+
+[[alias]]
+entity = "phl_dept_office_of_homeless_services"
+label = "Office of Supportive Housing (OSH)"
+tables = ["supplemental_revenues"]
+
+# The name of FY2003 to FY2005. Its actuals of FY2005 are the prior actuals of the Office of
+# Emergency Services on FY2006 page 14.
+[[alias]]
+entity = "phl_dept_office_of_homeless_services"
+label = "Office of the Homeless"
+tables = ["supplemental_revenues"]
+
+# FY2013 page 16 and FY2014 page 16 print it where FY2012 page 16 prints Office of Community
+# Development, each over the one source Other.
+[[alias]]
+entity = "phl_dept_office_of_housing_and_community_development"
+label = "Community Development"
+tables = ["supplemental_revenues"]
+
+[[alias]]
+entity = "phl_dept_office_of_housing_and_community_development"
+label = "Mayor-Office of Housing"
+tables = ["supplemental_revenues"]
+
+[[alias]]
+entity = "phl_dept_office_of_housing_and_community_development"
+label = "Mayor-Office of Housing and Community Development"
+tables = ["supplemental_revenues"]
+
+[[alias]]
+entity = "phl_dept_office_of_housing_and_community_development"
+label = "Office of Community Development"
 tables = ["supplemental_revenues"]
 
 [[alias]]
@@ -130,13 +271,97 @@ label = "Mayor's Office of Information Services"
 tables = ["supplemental_revenues"]
 
 [[alias]]
+entity = "phl_dept_office_of_innovation_and_technology"
+label = "Mayor's Office of Information Systems"
+tables = ["supplemental_revenues"]
+
+[[alias]]
+entity = "phl_dept_office_of_innovation_and_technology"
+label = "Mayor's Office-Information Services"
+tables = ["supplemental_revenues"]
+
+[[alias]]
+entity = "phl_dept_office_of_innovation_and_technology"
+label = "Office of Information Technology (OIT)"
+tables = ["supplemental_revenues"]
+
+[[alias]]
+entity = "phl_dept_office_of_innovation_and_technology"
+label = "Technology (DOT)"
+tables = ["supplemental_revenues"]
+
+[[alias]]
+entity = "phl_dept_office_of_sustainability"
+label = "Mayor's Office of Sustainability"
+tables = ["supplemental_revenues"]
+
+[[alias]]
+entity = "phl_dept_office_of_sustainability"
+label = "Mayor-Office of Sustainability"
+tables = ["supplemental_revenues"]
+
+[[alias]]
+entity = "phl_dept_office_of_the_chief_administrative_officer"
+label = "Chief Administrative Office"
+tables = ["supplemental_revenues"]
+
+# A misprint of the Grants Revenue fund of FY2018 to FY2021 and FY2025.
+[[alias]]
+entity = "phl_dept_office_of_the_chief_administrative_officer"
+label = "Mayor-Office of Chief Adminstrative Officer"
+tables = ["supplemental_revenues"]
+
+[[alias]]
+entity = "phl_dept_office_of_the_inspector_general"
+label = "Inspector General"
+tables = ["supplemental_revenues"]
+
+[[alias]]
+entity = "phl_dept_office_of_the_inspector_general"
+label = "Mayor-Office of Inspector General"
+tables = ["supplemental_revenues"]
+
+# One department from FY2011. Its prior actuals on FY2011 page 17 are those of Recreation and of the
+# Fairmount Park Commission on FY2010 page 17. The Grants Revenue fund prints the two apart in every
+# year.
+[[alias]]
+entity = "phl_dept_parks_and_recreation"
+label = "Recreation & Fairmount Park"
+tables = ["supplemental_revenues"]
+
+[[alias]]
+entity = "phl_dept_planning_and_development"
+label = "Dept of Planning & Development"
+tables = ["supplemental_revenues"]
+
+[[alias]]
 entity = "phl_dept_prisons"
 label = "Philadelphia Prisons"
 tables = ["supplemental_revenues"]
 
 [[alias]]
+entity = "phl_dept_revenue"
+label = "Department of Revenue"
+tables = ["supplemental_revenues"]
+
+[[alias]]
+entity = "phl_dept_sinking_fund_commission"
+label = "Sinking Fund Commission"
+tables = ["supplemental_revenues"]
+
+[[alias]]
 entity = "phl_fund_aviation"
 label = "Aviation Fund"
+tables = ["supplemental_revenues"]
+
+[[alias]]
+entity = "phl_fund_capital_projects"
+label = "Capital Projects Funds"
+tables = ["supplemental_revenues"]
+
+[[alias]]
+entity = "phl_fund_demolition"
+label = "Demolition"
 tables = ["supplemental_revenues"]
 
 [[alias]]
@@ -157,6 +382,11 @@ tables = ["supplemental_revenues"]
 [[alias]]
 entity = "phl_fund_other"
 label = "Other Funds"
+tables = ["supplemental_revenues"]
+
+[[alias]]
+entity = "phl_fund_parks_recreation_programs"
+label = "Parks & Recreation Program Facilities"
 tables = ["supplemental_revenues"]
 
 [[alias]]

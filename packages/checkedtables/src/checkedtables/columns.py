@@ -13,6 +13,7 @@ from checkedtables.lines import (
     _MARK_WORD,
     Line,
     _are_pieces,
+    _is_minus_of,
     _is_raised_digit,
     _value_words,
 )
@@ -595,10 +596,11 @@ def _seeds(line: Line) -> list[list[Word]]:
         return []
     height = median(_height(word) for word in line.words)
     runs: list[list[Word]] = []
-    for word in line.words:
+    for word, after in zip(line.words, (*line.words[1:], None), strict=True):
         joins = (
             bool(runs)
             and word.text != _DOLLAR
+            and not (after is not None and _is_minus_of(word, after))
             and (
                 word.box.x0 - runs[-1][-1].box.x1 < height
                 or (runs[-1][-1].text == _DOLLAR and word in values)

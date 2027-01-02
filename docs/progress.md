@@ -17,7 +17,7 @@ Every session reads this file first, so it stays short.
 | 9 | Monthly City and School collections | check passed; release `2026.12.31` adds both tables | `step-09/a-plan`, `step-09/b-archive`, `step-09/c-cut`, `step-09/d-city`, `step-09/e-school` | December 30, 2026, pull requests 145, 146, 147 and 148 |
 | 10 | Five tax families | check passed; release `2026.12.31.2` adds five datasets | `step-10/a-plan`, `step-10/b-archive`, `step-10/c-years`, `step-10/d-rtt`, `step-10/e-wage` | December 31, 2026, pull requests 150, 151, 152 and 153 |
 | 11 | Budget in Brief | check passed; release `2027.01.01` adds `bib_fund_statements`, the fund summaries and the revenue schedules, 103,062 rows, and changes none (`docs/evidence/step-11/release-diff.md`). The obligation history is in release `2026.12.14` (`docs/plans/bib-obligation-history.md`) | `step-11/a-plan`, `step-11/b-text`, `step-11/c-scans`, `step-11/d-cross` | January 1, 2027, pull requests 155, 156 and 157 |
-| 12 | Supplemental reports, one statement at a time | in build; the plan is written, and S12-B has the source, its rules, the City's 23 files in the archive and the list of their statements. S12-C reads the 14 revenue statements of FY2010, and their gate passes | `step-12/a-plan`, `step-12/b-archive`, `step-12/c-revenues-fy2010` | |
+| 12 | Supplemental reports, one statement at a time | in build; the plan is written, and S12-B has the source, its rules, the City's 23 files in the archive and the list of their statements. S12-C reads the 14 revenue statements of FY2010, and their gate passes. S12-D reads the 284 of the other 22 reports, and all 23 pass | `step-12/a-plan`, `step-12/b-archive`, `step-12/c-revenues-fy2010`, `step-12/d-revenues` | |
 | 13 | `watch`, the reader, first full release | not started | | |
 | 14 | QSMR, the held-out test of the kit | not started | | |
 
@@ -1128,3 +1128,24 @@ session needs it. A note for one later step goes in `docs/plan-notes.md`.
   design section 12 counts: `supp_revenues.py` 342 lines (estimate 125), of which 112 are the
   grammar's rules and its closed lists, and `supp_common.py` 149 (180). `checks/coverage.py` of the
   kit is 135 (90, from 112), and the kit size report prints 3,789 lines against its budget of 3,800.
+- **The kit passes its budget by twelve lines** (January 1, 2027, S12-D). U+2010 as a dash and as a
+  minus brings the kit size report to 3,809 lines, from 3,789, against its budget of 3,800, and
+  decision 74 to 3,812. No test holds the budget. `lines.py` is 154 lines now (estimate 120),
+  `columns.py` 446 (330), `lex.py` 297 (265) and `checks/coverage.py` 138 (90).
+- **The revenue statements of all 23 reports are read and pass their gate** (January 1, 2027,
+  S12-D). The other 22 reports give 284 statements, 10,677 rows with values and 63,601 printed
+  cells. Seven of them pass their gate with no acknowledgment: FY2003, FY2004, FY2005, FY2007,
+  FY2008, FY2012 and FY2014. The other 15 have 162 failing checks, each on a printed total or
+  increase that does not add up or is not printed, and 65 acknowledgments cover them: FY2006 3,
+  FY2009 16, FY2011 9, FY2013 3, FY2015 3, FY2016 11, FY2017 9, FY2018 17, FY2019 13, FY2020 16,
+  FY2021 33, FY2022 7, FY2023 4, FY2024 11 and FY2025 7. Page 76 of FY2012 prints a dash for every
+  actual and every percent beside its budgets (SUPOP-Q94). That is a warning, by the owner's
+  decision 74.
+- **The revenue statements are compared three ways** (January 1, 2027, S12-D). All in
+  `docs/evidence/step-12/`: `old_release.tsv` against the ten reports of release `2026.08.02`,
+  `restated.tsv` for each prior actual that the report before prints otherwise, and `old_records.tsv`
+  for the records of the old repo. `percents.tsv` has each percent that is not its own ratio. The
+  prior column of the Grants Revenue fund in FY2024 holds figures of fiscal 2022 under the caption of
+  fiscal 2023 (SUPOP-Q98), and is published under its caption.
+- **The revenue modules after S12-D** (January 1, 2027). `supp_revenues.py` is 441 lines (estimate 125,
+  from 342) and `supp_common.py` 287 (180, from 149).

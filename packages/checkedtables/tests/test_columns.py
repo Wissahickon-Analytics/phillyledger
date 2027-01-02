@@ -265,6 +265,37 @@ def test_two_amounts_that_stand_close_seed_two_lanes_and_cut_into_two_cells() ->
     ]
 
 
+def with_hyphen(of: Line) -> Line:
+    """Return a line whose last word opens with a U+2010 that is a word of its own."""
+    *before, printed = of.words
+    x = printed.box.x0 + 6.0
+    hyphen = replace(printed, text=printed.text[:1], box=replace(printed.box, x1=x))
+    ref = replace(printed.ref, index=99)
+    number = replace(printed, ref=ref, text=printed.text[1:], box=replace(printed.box, x0=x))
+    return replace(of, words=(*before, hyphen, number))
+
+
+def test_a_hyphen_that_touches_a_number_close_to_another_seeds_two_lanes() -> None:
+    (row,) = text_lines("Parks       120 \u2010130")
+    lanes = lanes_from_values((with_hyphen(row),))
+    assert lanes == (Lane(72.0, 90.0, ""), Lane(90.0, 120.0, ""))
+
+
+def test_a_hyphen_that_touches_a_number_cuts_into_its_cell_and_seeds_no_lane() -> None:
+    # SUPOP-Q77
+    lines = text_lines("         Money\nTax     \u20102.75\nFee         \u2010")
+    row = with_hyphen(lines[1])
+    lanes = lanes_from_values((row, lines[2]))
+    assert lanes == (Lane(48.0, 78.0, ""),)
+    binding = bind_columns(CASH, lines[:1], lanes, ())
+    assert isinstance(binding, Binding)
+    cut = cut_line(row, binding, ())
+    assert [word.text for word in cut.label_words] == ["Tax"]
+    assert [[word.text for word in words] for _, words in cut.cells] == [["\u2010", "2.75"]]
+    dash = cut_line(lines[2], binding, ())
+    assert isinstance(lex_cell(dash.cells[0][1], MONEY, SourceKind.TEXT_LAYER), Dash)
+
+
 def test_a_dash_after_a_dollar_sign_cuts_into_one_cell() -> None:
     # RTT-Q39
     lines = text_lines("         Money\nTax      $ -")

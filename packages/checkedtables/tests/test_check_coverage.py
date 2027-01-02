@@ -38,6 +38,8 @@ from checkedtables.table import Row, RowKey, RowKind, Severity, Table, TableId
 
 NAMES = ("budget", "actual", "remaining")
 PERCENT = Ratio("percent", "actual", "budget", "percent", zero_bases=("original",))
+UNBUDGETED = root(n("3"), ZERO, DASH, ZERO)
+UNCOLLECTED = root(ZERO, n("5"), DASH, n("5"))
 SUBJECT = f"{SHA[:8]}:t"
 
 
@@ -86,15 +88,16 @@ def test_a_check_with_one_result_that_is_not_missing_is_not_all_missing() -> Non
 
 
 def gate_of(
-    check: Ratio | RowDifference, other: Row
+    check: Ratio | RowDifference, other: Row, first: Row = UNBUDGETED
 ) -> tuple[list[tuple[Severity, str, str]], bool]:
     """Return the findings of a check over a heading and two rows, and whether its gate passes.
 
-    The first row prints a dash over a zero budget, and its original budget is zero too.
+    Unless another is given, the first row prints a dash over a zero budget, and its original
+    budget is zero too.
     """
     heading = row("heading", BLANK, kind=RowKind.HEADING, parent=None)
     columns = ("actual", "budget", "percent", "original")
-    rows = table(heading, root(n("3"), ZERO, DASH, ZERO), other, columns=columns)
+    rows = table(heading, first, other, columns=columns)
     report = run_checks([rows], [declare("t", EXACT).add(check)])
     gate = match_acknowledgments(report, [], frozenset({SHA}))
     return [(f.severity, f.code, f.subject) for f in report.findings], gate.passed
@@ -147,6 +150,66 @@ def test_a_ratio_of_dashes_over_zero_blocks_unless_it_names_columns_of_the_table
 ) -> None:
     dashes = row("a", n("3"), n("0"), DASH, ZERO)
     assert gate_of(replace(PERCENT, zero_bases=named), dashes) == (
+        [(Severity.BLOCK, "check_all_missing", f"{SUBJECT}:percent")],
+        False,
+    )
+
+
+@pytest.mark.parametrize(
+    "other",
+    [
+        pytest.param(row("a", ZERO, n("5"), DASH, n("5")), id="a_dash_for_the_actual"),
+        pytest.param(row("a", n("0"), n("5"), DASH, n("5")), id="an_actual_of_0"),
+        pytest.param(row("a", ZERO, ZERO, DASH, n("5")), id="a_final_budget_of_zero"),
+        pytest.param(row("a", ZERO, n("5"), DASH, n("0")), id="an_original_budget_of_zero"),
+    ],
+)
+def test_a_ratio_whose_every_row_is_a_dash_with_nothing_collected_warns(other: Row) -> None:
+    assert gate_of(PERCENT, other, UNCOLLECTED) == (
+        [(Severity.WARN, "check_all_missing", f"{SUBJECT}:percent")],
+        True,
+    )
+
+
+@pytest.mark.parametrize(
+    "other",
+    [
+        pytest.param(row("a", n("1"), n("5"), DASH, n("5")), id="an_actual_that_is_not_zero"),
+        pytest.param(row("a", BLANK, n("5"), DASH, n("5")), id="a_blank_actual"),
+        pytest.param(row("a", DASH, n("5"), DASH, n("5")), id="an_actual_that_no_rule_reads"),
+        pytest.param(row("a", ZERO, n("5"), DASH, BLANK), id="a_blank_original_budget"),
+        pytest.param(row("a", ZERO, BLANK, DASH, n("5")), id="a_blank_final_budget"),
+        pytest.param(row("a", ZERO, DASH, DASH, n("5")), id="a_final_budget_that_no_rule_reads"),
+        pytest.param(row("a", ZERO, n("5"), BLANK, n("5")), id="a_blank_percent"),
+        pytest.param(row("a", ZERO, ZERO, n("3"), n("5")), id="a_number_for_the_percent"),
+        pytest.param(row("a"), id="a_row_of_blanks_that_is_no_heading"),
+        pytest.param(
+            row("a", ZERO, kind=RowKind.HEADING), id="a_heading_that_prints_an_actual_alone"
+        ),
+        pytest.param(
+            row("a", n("3"), ZERO, DASH, ZERO), id="an_amount_collected_over_a_budget_of_zero"
+        ),
+    ],
+)
+def test_a_ratio_with_nothing_collected_in_one_row_alone_blocks(other: Row) -> None:
+    assert gate_of(PERCENT, other, UNCOLLECTED) == (
+        [(Severity.BLOCK, "check_all_missing", f"{SUBJECT}:percent")],
+        False,
+    )
+
+
+@pytest.mark.parametrize(
+    "named",
+    [
+        pytest.param((), id="no_column"),
+        pytest.param(("original", "estimate"), id="a_column_that_the_table_lacks"),
+    ],
+)
+def test_a_ratio_with_nothing_collected_blocks_unless_it_names_columns_of_the_table(
+    named: tuple[str, ...],
+) -> None:
+    uncollected = row("a", ZERO, n("5"), DASH, n("5"))
+    assert gate_of(replace(PERCENT, zero_bases=named), uncollected, UNCOLLECTED) == (
         [(Severity.BLOCK, "check_all_missing", f"{SUBJECT}:percent")],
         False,
     )

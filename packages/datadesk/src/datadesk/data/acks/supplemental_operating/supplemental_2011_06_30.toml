@@ -1,0 +1,191 @@
+[[acknowledgment]]
+id = "supplemental-fy2011-general-board-of-ethics-increase"
+kind = "source_arithmetic"
+reason = "On page 19, the Sub-Total of Board of Ethics prints an increase of 273,493.42. Its one line, Other Fines, prints (48,364.50), and its own two actuals, 11,325.00 and 59,689.50, differ by the same. No other line of the report's revenue statements prints 273,493.42. Total Locally Generated Non-Tax Revenue on page 20 prints an increase of 50,668,473.86 and counts Board of Ethics as (48,364.50), so the parts as printed add to 321,857.92 more. Two blind reads by gpt-6.3-astra gave each of the 41 numbers that its checks read as our words do."
+reviewed_by = "S12-D"
+reviewed_on = 2027-01-01
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "5d6ae033d189d5e425a3b6936ac9460c0fd64e558447f435967415a158ed5e9e"
+  check = "increase_is_actual_less_prior"
+  table = "supplemental_revenues|fund=phl_fund_general"
+  row = "category=locally_generated_non_tax|department=phl_dept_board_of_ethics|line=subtotal"
+  column = "increase"
+  residual = "321857.92"
+  page = 19
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_board_of_ethics|line=subtotal", "increase", "273493.42"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_board_of_ethics|line=subtotal", "actual", "11325.00"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_board_of_ethics|line=subtotal", "prior_actual", "59689.50"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "5d6ae033d189d5e425a3b6936ac9460c0fd64e558447f435967415a158ed5e9e"
+  check = "sections_add_up"
+  table = "supplemental_revenues|fund=phl_fund_general"
+  row = "category=locally_generated_non_tax|department=phl_dept_board_of_ethics|line=subtotal"
+  column = "increase"
+  residual = "321857.92"
+  page = 19
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_board_of_ethics|line=subtotal", "increase", "273493.42"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_board_of_ethics|label=other fines", "increase", "-48364.50"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "5d6ae033d189d5e425a3b6936ac9460c0fd64e558447f435967415a158ed5e9e"
+  check = "sections_add_up"
+  table = "supplemental_revenues|fund=phl_fund_general"
+  row = "category=locally_generated_non_tax|line=total"
+  column = "increase"
+  residual = "-321857.92"
+  page = 20
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|line=total", "increase", "50668473.86"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_auditing_city_controllers_office|label=other", "increase", "-1022713.36"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_board_of_ethics|line=subtotal", "increase", "273493.42"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_board_of_revision_of_taxes|label=other fees and charges", "increase", "-439.62"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_city_commissioners_election_board|label=other", "increase", "12476.11"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_city_council|label=act 39 license fees", "increase", "-40647.59"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_city_planning_commission|label=other", "increase", "130.46"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_city_treasurer|line=subtotal", "increase", "1178148.11"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_clerk_of_quarter_sessions|line=subtotal", "increase", "8021372.45"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_district_attorney|label=other", "increase", "-1181.36"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_finance|line=subtotal", "increase", "6194216.37"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_fire|line=subtotal", "increase", "565290.71"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_first_judicial_district|line=subtotal", "increase", "2361655.04"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_fleet_management|line=subtotal", "increase", "964347.41"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_free_library|line=subtotal", "increase", "451448.32"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_human_services|line=subtotal", "increase", "1449453.19"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_l_and_i_zoning_board_of_adjustment|line=subtotal", "increase", "-10827.50"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_law|line=subtotal", "increase", "485095.00"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_licenses_and_inspections|line=subtotal", "increase", "1540117.07"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_managing_directors_office|label=other", "increase", "23526.64"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_mayors_office|label=other", "increase", "5935.90"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_office_of_homeless_services|line=subtotal", "increase", "-304193.05"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_office_of_housing_and_community_development|label=other", "increase", "6.68"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_office_of_human_resources|label=other", "increase", "871.22"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_office_of_innovation_and_technology|label=other", "increase", "-1085372.09"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_other_departments|label=other", "increase", "21237073.54"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_parks_and_recreation|line=subtotal", "increase", "-449439.71"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_police|line=subtotal", "increase", "375611.09"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_prisons|line=subtotal", "increase", "-99077.57"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_procurement|line=subtotal", "increase", "129193.75"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_public_health|line=subtotal", "increase", "17155.21"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_public_property|line=subtotal", "increase", "1920103.92"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_records|line=subtotal", "increase", "-532551.80"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_register_of_wills|line=subtotal", "increase", "18998.70"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_revenue|line=subtotal", "increase", "1067804.19"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_sheriff|line=subtotal", "increase", "-4079113.43"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_group_city_representative_commerce|line=subtotal", "increase", "-7470.47"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_group_streets_sanitation|line=subtotal", "increase", "10329834.83"],
+  ]
+
+[[acknowledgment]]
+id = "supplemental-fy2011-water-witness-and-jury-fees"
+kind = "source_omission"
+reason = "On page 76, Witness and Jury Fees of the Office of Innovation and Technology prints an actual of 906.00, a prior actual of 1,427.00 and an increase of (521.00). Total Locally Generated Non-Tax Revenues prints 537,461,635.11, 516,376,943.55 and 21,084,691.56, which the other lines and Sub-Totals under it add to, so the total leaves that line out of all three columns. Total Net Revenues prints 567,469,150.66, 546,743,438.11 and 20,725,712.55 and counts the line, so each differs by the line's amount from the sum of the three category totals. Two blind reads by gpt-6.3-astra gave each of the 33 numbers that its checks read as our words do."
+reviewed_by = "S12-D"
+reviewed_on = 2027-01-01
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "5d6ae033d189d5e425a3b6936ac9460c0fd64e558447f435967415a158ed5e9e"
+  check = "sections_add_up"
+  table = "supplemental_revenues|fund=phl_fund_water"
+  row = "category=locally_generated_non_tax|line=total"
+  column = "actual"
+  residual = "-906.00"
+  page = 76
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|line=total", "actual", "537461635.11"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|department=phl_dept_city_treasurer|label=interest and earnings income", "actual", "1530469.24"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|department=phl_dept_fleet_management|label=sale of vehicles and equipment", "actual", "12833.10"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|department=phl_dept_licenses_and_inspections|label=miscellaneous charges", "actual", "8264.50"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|department=phl_dept_office_of_innovation_and_technology|label=witness and jury fees", "actual", "906.00"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|department=phl_dept_procurement|label=sale of vehicles and equipment", "actual", "86301.69"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|department=phl_dept_revenue|line=subtotal", "actual", "499975817.93"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|department=phl_dept_water|line=subtotal", "actual", "35847948.65"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "5d6ae033d189d5e425a3b6936ac9460c0fd64e558447f435967415a158ed5e9e"
+  check = "sections_add_up"
+  table = "supplemental_revenues|fund=phl_fund_water"
+  row = "category=locally_generated_non_tax|line=total"
+  column = "increase"
+  residual = "521.00"
+  page = 76
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|line=total", "increase", "21084691.56"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|department=phl_dept_city_treasurer|label=interest and earnings income", "increase", "704762.05"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|department=phl_dept_fleet_management|label=sale of vehicles and equipment", "increase", "-214204.78"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|department=phl_dept_licenses_and_inspections|label=miscellaneous charges", "increase", "-6817.06"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|department=phl_dept_office_of_innovation_and_technology|label=witness and jury fees", "increase", "-521.00"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|department=phl_dept_procurement|label=sale of vehicles and equipment", "increase", "26208.27"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|department=phl_dept_revenue|line=subtotal", "increase", "29379558.94"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|department=phl_dept_water|line=subtotal", "increase", "-8804815.86"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "5d6ae033d189d5e425a3b6936ac9460c0fd64e558447f435967415a158ed5e9e"
+  check = "sections_add_up"
+  table = "supplemental_revenues|fund=phl_fund_water"
+  row = "category=locally_generated_non_tax|line=total"
+  column = "prior_actual"
+  residual = "-1427.00"
+  page = 76
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|line=total", "prior_actual", "516376943.55"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|department=phl_dept_city_treasurer|label=interest and earnings income", "prior_actual", "825707.19"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|department=phl_dept_fleet_management|label=sale of vehicles and equipment", "prior_actual", "227037.88"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|department=phl_dept_licenses_and_inspections|label=miscellaneous charges", "prior_actual", "15081.56"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|department=phl_dept_office_of_innovation_and_technology|label=witness and jury fees", "prior_actual", "1427.00"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|department=phl_dept_procurement|label=sale of vehicles and equipment", "prior_actual", "60093.42"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|department=phl_dept_revenue|line=subtotal", "prior_actual", "470596258.99"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|department=phl_dept_water|line=subtotal", "prior_actual", "44652764.51"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "5d6ae033d189d5e425a3b6936ac9460c0fd64e558447f435967415a158ed5e9e"
+  check = "sections_add_up"
+  table = "supplemental_revenues|fund=phl_fund_water"
+  row = "line=total_net_revenue"
+  column = "actual"
+  residual = "906.00"
+  page = 76
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_water", "line=total_net_revenue", "actual", "567469150.66"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|line=total", "actual", "537461635.11"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=revenue_from_other_funds|line=total", "actual", "27137826.00"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=revenue_from_other_governments|line=total", "actual", "2868783.55"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "5d6ae033d189d5e425a3b6936ac9460c0fd64e558447f435967415a158ed5e9e"
+  check = "sections_add_up"
+  table = "supplemental_revenues|fund=phl_fund_water"
+  row = "line=total_net_revenue"
+  column = "increase"
+  residual = "-521.00"
+  page = 76
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_water", "line=total_net_revenue", "increase", "20725712.55"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|line=total", "increase", "21084691.56"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=revenue_from_other_funds|line=total", "increase", "-595841.26"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=revenue_from_other_governments|line=total", "increase", "237383.25"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "5d6ae033d189d5e425a3b6936ac9460c0fd64e558447f435967415a158ed5e9e"
+  check = "sections_add_up"
+  table = "supplemental_revenues|fund=phl_fund_water"
+  row = "line=total_net_revenue"
+  column = "prior_actual"
+  residual = "1427.00"
+  page = 76
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_water", "line=total_net_revenue", "prior_actual", "546743438.11"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=locally_generated_non_tax|line=total", "prior_actual", "516376943.55"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=revenue_from_other_funds|line=total", "prior_actual", "27733667.26"],
+    ["supplemental_revenues|fund=phl_fund_water", "category=revenue_from_other_governments|line=total", "prior_actual", "2631400.30"],
+  ]

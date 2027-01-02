@@ -1,4 +1,4 @@
-"""The supplemental reports, parsed from the archive, and FY2010 from its word fixtures too."""
+"""The supplemental reports, parsed from the archive, and some of their pages from word fixtures."""
 
 import os
 from collections.abc import Sequence
@@ -26,11 +26,19 @@ from datadesk.shell.run_parse import run_parse
 from datadesk.shell.settings import MissingSettings, load_settings
 
 REVENUES = supp_revenues.TABLE
-FY2010 = EditionKey("supplemental", Period(date(2009, 7, 1), date(2010, 6, 30)))
 
 
-def page(number: int) -> Page:
-    return fixture_page(f"{FY2010.stem()}_p{number}")
+def fiscal(year: int) -> EditionKey:
+    """Return the report of a fiscal year, which ends on June 30 of it."""
+    return EditionKey("supplemental", Period(date(year - 1, 7, 1), date(year, 6, 30)))
+
+
+FY2010 = fiscal(2010)
+REPORTS = tuple(map(fiscal, range(2003, 2026)))
+
+
+def page(number: int, year: int = 2010) -> Page:
+    return fixture_page(f"{fiscal(year).stem()}_p{number}")
 
 
 def snapshot(of: EditionKey = FY2010) -> RepoSnapshot:
@@ -39,10 +47,16 @@ def snapshot(of: EditionKey = FY2010) -> RepoSnapshot:
     return replace(repo(), index=ArchiveIndex(held))
 
 
+def snapshot_of(pages: Sequence[Page]) -> RepoSnapshot:
+    """Return the checkout with an index of the report that pages come from."""
+    (of,) = (each for each in repo().index.versions if each.sha256 == pages[0].doc_sha256)
+    return snapshot(of.edition)
+
+
 def parsed(*pages: Page) -> ParsedDocument:
     document = Document(pages[0].doc_sha256, pages)
     job = ParseJob(document.sha256, REVENUES, ())
-    return run_parse_job(job, document, parse_context(job, snapshot()))
+    return run_parse_job(job, document, parse_context(job, snapshot_of(pages)))
 
 
 def fy2010(documents: Sequence[ParsedDocument], of: RepoSnapshot | None = None) -> CheckedEdition:
@@ -51,11 +65,11 @@ def fy2010(documents: Sequence[ParsedDocument], of: RepoSnapshot | None = None) 
 
 
 def checked(*pages: Page) -> CheckedEdition:
-    return fy2010([parsed(*pages)])
+    return fy2010([parsed(*pages)], snapshot_of(pages))
 
 
-def table(*numbers: int) -> Table:
-    (only,) = parsed(*map(page, numbers)).tables
+def table(*numbers: int, year: int = 2010) -> Table:
+    (only,) = parsed(*(page(number, year) for number in numbers)).tables
     return only
 
 

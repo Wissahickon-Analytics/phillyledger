@@ -171,9 +171,9 @@ from fixed header positions. No page or table classifier is needed, and no LLM s
 | Funds sum to group totals and "Total Operating Funds" | summary activity | 1 ack (FY20 Grants original excluded) |
 | Source rows sum to department Sub-Total, Sub-Totals to category total, categories to Total Net Revenues | revenues | 4 acks on additive columns (FY20 p23; FY20, FY23, FY24 p53 prior actual) |
 | Increase (Decrease) = Actual minus Prior Year Actual, per row | revenues | 20 of 21 revenue acks involve this column |
-| Percent Collected = Actual / Final Budget Estimate | revenues | not checked by the old code; not verified |
+| Percent Collected = Actual / Final Budget Estimate | revenues | not checked by the old code. 175 printed percents of the 23 reports are not it (SUPOP-Q100) |
 | Summary fund row equals that fund's statement total | summary vs detail | never checked; no cross-table rule names this family (`reconciliation.yml`, `resolved_assertions.yml`) |
-| Edition N prior actual equals edition N-1 actual | revenues | never checked. Holds in 3 cases readable from acks: FY21 to FY22 Other Governments 1,207,741,264.06; Grants LGNT FY20 to FY21 47,651,915.36 and FY21 to FY22 64,213,937.30 |
+| Edition N prior actual equals edition N-1 actual | revenues | never checked by the old code. `docs/evidence/step-12/restated.tsv` has each that differs in the 23 reports. It holds in 3 cases readable from acks: FY21 to FY22 Other Governments 1,207,741,264.06; Grants LGNT FY20 to FY21 47,651,915.36 and FY21 to FY22 64,213,937.30 |
 
 The Increase column is the weakest. Grants Revenue I-I-1 breaks it in FY20, FY21, FY22, FY23
 and FY24, on Sub-Totals, local non-tax totals and the Other Governments grand total.
@@ -291,8 +291,8 @@ original appropriation printed as 74,000,000 against 69,000,000 in the FY2021 bo
 | SUPOP-Q15 | FAMIS and "Fd BAL/AP Adjs" columns make 9 numeric columns; FAMIS has no mapped meaning. | `semantics.yml:577-582`; CASES.md:45 | unsure: which editions print them (check each activity header) |
 | SUPOP-Q16 | Indented class 100 detail lines under the class row are not additive. | `audit.py:705-708`; `audit.yml:44-46` | inherent; label format unsure |
 | SUPOP-Q17 | A small agency prints one amount row with no classes. | `audit.py:723-731` | inherent |
-| SUPOP-Q18 | Revenue Sub-Total label sits on the last item's baseline; its amounts print a line below. | `tables/line_repair.py:101`; `tables/row_repairs.py:1138-1206`; `tables/reconciliation_trials.py:236-262`; `tests/test_table_primitives.py:1464-1491` | inherent |
-| SUPOP-Q19 | Text layer drops spaces ("PublicHealthSub-Total"). | `tables/row_repairs.py:1179-1184` | unsure: edition not named |
+| SUPOP-Q18 | Revenue labels can stand one line over their values. FY2017 page 17 prints "Other Leases" with no value, and the four labels under it, "Recreation Sub-Total" the last, each beside the values of the label above. FY2006 page 19 and FY2007 page 19 do so for "Title IV-B State Match" and the label under it. | `tables/line_repair.py:101`; `tables/row_repairs.py:1138-1206`; `tables/reconciliation_trials.py:236-262`; `tests/test_table_primitives.py:1464-1491` | inherent |
+| SUPOP-Q19 | The text layer of FY2023 drops the spaces of the labels that lie under others (SUPOP-Q84), as "PublicHealthSub-Total" on page 17. | `tables/row_repairs.py:1179-1184` | inherent |
 | SUPOP-Q20 | Parent banners repeat on continuation pages; a later Sub-Total closes the whole parent. | `tables/totals.py:1370-1428`; 6 acks name `items_since_continued_section_r*` | inherent |
 | SUPOP-Q21 | The old repo held that bold type alone shows some hierarchy of FY2010 Water. The bold lines of page 77, read at step 12, are its banner and its three category headings, which hold no value and stand above their rows. | `tables/totals.py:1846-1872`; yml:433 | artifact |
 | SUPOP-Q22 | Two value-less banners in a row (category then department) between money rows. | `layouts/supplemental-report.yml:911-915,961`; `parsers/geometric_backend.py:1025-1027`; `tables/region_detection.py:278-284` | artifact of column-consensus region detection |
@@ -331,7 +331,7 @@ original appropriation printed as 74,000,000 against 69,000,000 in the FY2021 bo
 | SUPOP-Q55 | FY2010 prints three totals with no label: two of a category on page 62 and one of a department, Records, on page 69. | none | inherent |
 | SUPOP-Q56 | FY2010 page 53 prints a lone dash under the increase beside "Mayor's Office- Mural Arts", a heading. | none | inherent |
 | SUPOP-Q57 | A caption can reach past the right edge of the values under it, and so into the lane of the next column: "Estimate" on FY2010 page 73 and "Collected" on page 35. | none | inherent |
-| SUPOP-Q58 | The text layer of FY2010 page 51 holds a line that the page does not show, "type orig final thisyr per 45,618.00 dif". | none | inherent |
+| SUPOP-Q58 | The text layer of FY2010 page 51 holds a line that the page does not show, "type orig final thisyr per 45,618.00 dif". So do FY2008 page 49, FY2009 page 51, FY2011 page 50, FY2013 page 51 and FY2014 page 51, which has "ACTUAL" for the number. FY2012 page 51 shows it. | none | inherent |
 | SUPOP-Q70 | The contents page of FY2006 gives Schedule I-M-3, the Water fund's agency statement, folio 53. That folio is the page of the City's seal (PDF page 58), and the statement starts on folio 54 (PDF page 59). | none | inherent |
 | SUPOP-Q71 | The contents page of FY2013 letters the Water, Water Residual and Aviation funds I-O, I-P and I-Q. Pages 77 to 92 letter them I-N, I-O and I-P. The funds and the folios agree. | none | inherent |
 | SUPOP-Q72 | FY2019 page 82 goes on with Schedule I-O-3, the Aviation fund's agency statement, under its title and prints no column captions. Page 81 prints them, over the same columns. The page's last line is the fund's totals. | none | inherent |
@@ -343,6 +343,26 @@ original appropriation printed as 74,000,000 against 69,000,000 in the FY2021 bo
 | SUPOP-Q78 | An activity statement can name the year before. "Fiscal 2012" stands over the budgets of FY2013 pages 36, 84 and 85, "Fiscal 2014" over those of FY2015 page 88, and "Fiscal 2018" over those of FY2019 pages 34 and 35. The period line of FY2021 page 52 says June 30, 2020, and those of FY2004 pages 22 to 31 name two years over one year's columns. The totals equal the line of the report's own Exhibit I-B on FY2013 pages 36 and 84, FY2015 page 88, FY2019 page 34 and FY2021 page 52. | none | inherent |
 | SUPOP-Q79 | FY2018 page 43, the HealthChoices fund's agency statement, prints 76,469,380.68 as the original and the final appropriation of 200 Purchase of Services. That is the row's encumbrances. Page 42 prints 1,298,400,000.00 for both. The balance of page 43, -919,743,165.63, and its percent, 1,302.76, follow from it. | none | inherent |
 | SUPOP-Q80 | FY2020 page 12, the activity summary, splits the original appropriation of the Grants Revenue fund into two words, `1` and `,737,957,000.00`. | none | inherent |
+| SUPOP-Q81 | A dash can end up to 8 points left of its column's amounts, on every page of the General Fund in FY2015, so its right edge is no edge of the column. Both budgets and the actual of FY2010 page 73 are dashes alone. "HealthChoices Behavioral Health Grant" of FY2004 page 38 reaches past the left edge of the widest amount beside it. | none | inherent |
+| SUPOP-Q82 | FY2016 page 17 prints "Public Health Sub-Tota". | none | inherent |
+| SUPOP-Q83 | FY2019 page 62, the Car Rental Tax fund, prints "Current" and "Total Taxes" and no grand total. Its page stops there. | none | inherent |
+| SUPOP-Q84 | The text layer of FY2020 and of FY2022 to FY2025 draws two labels over one another in five places: "Public Health Sub-Total" and "Public Property Sub-Total" under "Other" on page 17, "Board of Revision of Taxes:" under "Chief Administrative Office" and "Other" on page 19, and "Emergency Mgmt. Performance" under "World Meeting of Families" or "Hurricane Ida" on page 20. The page shows the one drawn last. | none | inherent |
+| SUPOP-Q85 | The Housing Trust fund prints five amounts of "Rev from Other Funds" in whole dollars, two on FY2019 page 65 and three on FY2020 page 67, beside amounts in cents. | none | inherent |
+| SUPOP-Q86 | Captions print the year in other forms: "FISCAL" in capitals over the prior actual of the Hotel Tax fund in FY2015 to FY2025 and of the Car Rental Tax fund in FY2018, and a year alone over that of the Water fund in FY2021 to FY2025. | none | inherent |
+| SUPOP-Q87 | A source can stand under its category with no department: the PICA lines of the General Fund from FY2011, the transfers of the Water Residual fund from FY2012, and "Federal" with 31,509.74 after a Sub-Total on FY2011 page 52. FY2012 page 53 prints that amount as the prior actual of Revenue's Federal. | none | inherent |
+| SUPOP-Q88 | FY2019 page 65 and FY2020 page 67 print "Rev from Other Funds", a category, with its one amount on the same line, and "Dept of Planning & Development" left of "City Treasurer:" and under its one source, with no total between. | none | inherent |
+| SUPOP-Q89 | Two bars, "||", stand in the left margin beside seven lines of FY2017 pages 50 and 51. | none | inherent |
+| SUPOP-Q90 | FY2018 page 21 and FY2019 page 21 open with "Federal:" and its sources under no department. "Public Health Sub-Total" closes them, and FY2017 page 21 prints the same sources under "Public Health:". | none | inherent |
+| SUPOP-Q91 | The notes of the Grants Revenue fund in FY2003 to FY2007 print the column captions again, over a summary of the fund by category that stands under the grand total. | none | inherent |
+| SUPOP-Q92 | The Grants Revenue fund of FY2003 to FY2007 prints one line for each department and no category. It prints 164 such lines. | none | inherent |
+| SUPOP-Q93 | Page 20 of FY2018 to FY2022 prints "Mayor's Office:" over sources that end in "Managing Director Sub-Total". FY2017 page 20 prints the same amounts under "Managing Director:", and FY2023 page 20 has "Managing Director's Office:". | none | inherent |
+| SUPOP-Q94 | FY2012 page 76, the Parks & Recreation Program Facilities Fund, prints one source, a budget of 136,000.00, and a dash for its actual and every percent. 0 over 136,000.00 is 0, so its dashes are not the dashes of a budget of zero (decision 73). Nothing was collected, so the page warns (decision 74). | none | inherent |
+| SUPOP-Q95 | FY2020 page 23 prints two lines with no label under "Total Revenue from Other Funds". They repeat its two budgets and its actual. | none | inherent |
+| SUPOP-Q96 | Stray dashes stand in the revenue statements. One follows an amount of "Recreation" on FY2011 page 50 and FY2012 page 51, and of both totals of page 45 in FY2015 to FY2017. Page 50 of FY2017 to FY2019 prints a line of six with no label over the Sub-Total of Public Property, and FY2009 page 17 one over "Total Tax Revenue". | none | inherent |
+| SUPOP-Q97 | FY2021 page 78, the Aviation fund, prints the increases and the percents of the year before. Each of its 22 increases and 22 percents is the one that FY2020 page 80 prints on the same line. 20 of the increases differ from the actual less the prior, and 19 of the percents from the actual over the final budget. | none | inherent |
+| SUPOP-Q98 | The prior column of the Grants Revenue fund in FY2024, pages 51 to 53, is headed "Fiscal 2023 Actual" and holds two years. Of its 94 amounts other than zero, 57 are those of the prior column of FY2023, which is headed 2022, and 56 of the 57 are revenue from other governments. 31 are the actuals of FY2023, and six are neither, its three totals among them. | none | inherent |
+| SUPOP-Q99 | A money or percent cell of a row with values can be blank: 471 cells of the 23 reports, most of them the increases of pages 20, 21, 49 and 50 from FY2016 on. | none | inherent |
+| SUPOP-Q100 | A printed percent can be other than its actual over its final budget: 175 of the 23 reports. 110 print 0.00 beside both, from FY2017 on. Nine totals print the sum of the percents over them (page 17 of FY2011 to FY2013, the Grants Revenue fund in FY2011 to FY2014, FY2018 page 62 and FY2020 page 67). The Special Gasoline Tax fund prints an amount, on FY2021 page 37 and page 39 of FY2023 and FY2024. 454 more print 0.00 with no final budget. | none | inherent |
 
 Not in this ledger: `exclude_reporting_period_from_subtotals` (capital summary only,
 yml:8-9; `tables/reconciliation_periods.py`). The capital dossier owns it.
@@ -383,8 +403,8 @@ Inputs: the edition PDF (text layer), its fiscal year, and the declared statemen
    Drop footer and repeated header lines. Normalize hyphen variants in labels.
 5. Classify rows by label shape: colon banner, "Subtotal X:", "Sub-Total", "Total ...",
    "Totals", plain item. Track category and department sections, including repeats across pages.
-6. Parse values: dollars and cents, parentheses negative, dash as null, percent as its own
-   field.
+6. Parse values: dollars and cents, parentheses negative, a dash as zero in a money column and as no
+   value in a percent column (SUPOP-Q24), percent as its own field.
 7. Declare checks per table:
    - item rows sum to their section subtotal; subtotals to category totals; totals to the grand row;
    - Encumbrances + Expenditures = Total Obligations; Total Obligations + Unencumbered = Final;

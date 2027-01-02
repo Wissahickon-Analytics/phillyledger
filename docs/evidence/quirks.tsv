@@ -600,8 +600,8 @@ SUPOP-Q14	artifact	Roles assigned right to left; a missing percent column shifts
 SUPOP-Q15	unsure	FAMIS and "Fd BAL/AP Adjs" columns make 9 numeric columns; FAMIS has no mapped meaning.
 SUPOP-Q16	inherent	Indented class 100 detail lines under the class row are not additive.
 SUPOP-Q17	inherent	A small agency prints one amount row with no classes.
-SUPOP-Q18	inherent	Revenue Sub-Total label sits on the last item's baseline; its amounts print a line below.
-SUPOP-Q19	unsure	Text layer drops spaces ("PublicHealthSub-Total").
+SUPOP-Q18	inherent	Revenue labels can stand one line over their values (FY2006 and FY2007 page 19, FY2017 page 17).
+SUPOP-Q19	inherent	The text layer of FY2023 drops the spaces of labels that lie under others ("PublicHealthSub-Total", page 17).
 SUPOP-Q20	inherent	Parent banners repeat on continuation pages; a later Sub-Total closes the whole parent.
 SUPOP-Q21	artifact	The old repo held that bold type alone shows some hierarchy of FY2010 Water; the bold lines of page 77 are its banner and its three category headings, which hold no value and stand above their rows.
 SUPOP-Q22	artifact	Two value-less banners in a row (category then department) between money rows.
@@ -652,6 +652,26 @@ SUPOP-Q77	inherent	U+2010 that touches a number is its minus in eleven value cel
 SUPOP-Q78	inherent	The captions or the period line of an activity statement can name the year before (FY2004 pages 22 to 31, FY2013 pages 36, 84 and 85, FY2015 page 88, FY2019 pages 34 and 35, FY2021 page 52)
 SUPOP-Q79	inherent	FY2018 page 43 prints the encumbrances, 76,469,380.68, as both appropriations of HealthChoices class 200; page 42 prints 1,298,400,000.00
 SUPOP-Q80	inherent	FY2020 page 12 splits one amount into two words, "1 ,737,957,000.00"
+SUPOP-Q81	inherent	A dash can end up to 8 points left of its column's amounts (FY2015, General Fund), and a label can reach into the first column (FY2004 page 38)
+SUPOP-Q82	inherent	FY2016 page 17 prints "Public Health Sub-Tota"
+SUPOP-Q83	inherent	FY2019 page 62, the Car Rental Tax fund, prints no grand total
+SUPOP-Q84	inherent	Two labels are drawn over one another on pages 17, 19 and 20 of FY2020 and FY2022 to FY2025, and the page shows the last
+SUPOP-Q85	inherent	FY2019 page 65 and FY2020 page 67 print five amounts in whole dollars
+SUPOP-Q86	inherent	Captions print "FISCAL 2015" or a year alone over the prior actual (Hotel Tax from FY2015, Car Rental Tax in FY2018, Water from FY2021)
+SUPOP-Q87	inherent	A source can stand under its category with no department (PICA from FY2011, Water Residual from FY2012, "Federal" on FY2011 page 52)
+SUPOP-Q88	inherent	FY2019 page 65 and FY2020 page 67 print a category with its amount on its own line, and a department's line left of the open department
+SUPOP-Q89	inherent	Two bars stand in the margin beside seven lines of FY2017 pages 50 and 51
+SUPOP-Q90	inherent	FY2018 and FY2019 page 21 print the sources of Public Health with no heading over them
+SUPOP-Q91	inherent	The notes of the Grants Revenue fund in FY2003 to FY2007 print the captions again over a summary
+SUPOP-Q92	inherent	The Grants Revenue fund of FY2003 to FY2007 prints one line for each department and no category
+SUPOP-Q93	inherent	Page 20 of FY2018 to FY2022 prints "Mayor's Office:" over the sources of "Managing Director Sub-Total"
+SUPOP-Q94	inherent	FY2012 page 76 prints a budget of 136,000.00 and a dash for every percent
+SUPOP-Q95	inherent	FY2020 page 23 prints the budgets and the actual of its total of other funds again, with no label
+SUPOP-Q96	inherent	A dash can follow an amount, or stand on a line with no label (FY2009 page 17, FY2011 page 50, FY2012 page 51, page 45 of FY2015 to FY2017, page 50 of FY2017 to FY2019)
+SUPOP-Q97	inherent	FY2021 page 78 prints the increases and the percents of FY2020
+SUPOP-Q98	inherent	The prior column of FY2024's Grants Revenue fund, headed fiscal 2023, holds 57 amounts of fiscal 2022
+SUPOP-Q99	inherent	471 cells of rows with values are blank in the revenue statements
+SUPOP-Q100	inherent	175 printed percents of the revenue statements are not the actual over the final budget, 110 of them 0.00
 VAL-Q01	artifact	Word source per edition chosen by arithmetic rank, stored outside git
 VAL-Q02	inherent	QCMR cash FY07 Q4: Textract digits wrong and tie better; text layer right
 VAL-Q03	inherent	School 2016-04, 2016-11: overprinted text layer loses amounts, reads 77,500,000

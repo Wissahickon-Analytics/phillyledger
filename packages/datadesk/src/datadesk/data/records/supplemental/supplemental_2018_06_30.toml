@@ -1,0 +1,19 @@
+[[expected_tables]]
+id = "supplemental_2018_06_30_revenues"
+doc_sha256 = "08ea9117897aa7ac7f9ad8ddb6aac6607f7862a6f0b59e0f9e3644262ad54ab7"
+table = "supplemental_revenues"
+instances = [
+  "I-D-2 phl_fund_general",
+  "I-E-1 phl_fund_county_liquid_fuels",
+  "I-F-1 phl_fund_special_gasoline_tax",
+  "I-G-1 phl_fund_healthchoices_behavioral_health",
+  "I-H-1 phl_fund_hotel_tax",
+  "I-I-1 phl_fund_grants_revenue",
+  "I-J-1 phl_fund_community_development",
+  "I-K-1 phl_fund_car_rental_tax",
+  "I-L-1 phl_fund_housing_trust",
+  "I-M-1 phl_fund_acute_care_hospital",
+  "I-N-1 phl_fund_water",
+  "I-O-1 phl_fund_aviation",
+  "I-P-1 phl_fund_residual",
+]

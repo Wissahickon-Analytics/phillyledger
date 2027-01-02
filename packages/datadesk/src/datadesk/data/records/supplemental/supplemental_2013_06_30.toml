@@ -1,0 +1,29 @@
+[[note]]
+id = "supplemental_2013_06_30_leaked_line"
+kind = "drop_line"
+doc_sha256 = "d24709278a4ab85ceedc2113dacef7fb82131a27cefe7dba875882031ae9283f"
+table = "supplemental_revenues"
+page = 51
+printed = "type orig final thisyr per 45,618.00 dif"
+value = ""
+reason = "The page does not show this line. A render has nothing between Total Locally Generated Non-Tax Revenue and Revenue from Other Governments:, where the text layer holds seven words of a template, as on FY2010 page 51."
+
+[[expected_tables]]
+id = "supplemental_2013_06_30_revenues"
+doc_sha256 = "d24709278a4ab85ceedc2113dacef7fb82131a27cefe7dba875882031ae9283f"
+table = "supplemental_revenues"
+instances = [
+  "I-D-2 phl_fund_general",
+  "I-E-1 phl_fund_county_liquid_fuels",
+  "I-F-1 phl_fund_special_gasoline_tax",
+  "I-G-1 phl_fund_healthchoices_behavioral_health",
+  "I-H-1 phl_fund_hotel_tax",
+  "I-I-1 phl_fund_grants_revenue",
+  "I-J-1 phl_fund_community_development",
+  "I-K-1 phl_fund_car_rental_tax",
+  "I-L-1 phl_fund_housing_trust",
+  "I-M-1 phl_fund_acute_care_hospital",
+  "I-N-1 phl_fund_water",
+  "I-O-1 phl_fund_residual",
+  "I-P-1 phl_fund_aviation",
+]

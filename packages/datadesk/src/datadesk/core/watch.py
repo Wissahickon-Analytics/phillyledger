@@ -15,7 +15,7 @@ WARNED_SKIPS = MappingProxyType(
     {
         SkipReason.NOT_A_QUARTER_END: "reads as a report whose date is not a quarter end",
         SkipReason.NOT_A_MONTH_OF_ITS_PAGE: "names no month of the fiscal year of its page",
-        SkipReason.NAMES_NO_PERIOD: "names no month, quarter or year of a report",
+        SkipReason.NAMES_NO_PERIOD: "does not name one month, quarter or year of a report",
     }
 )
 

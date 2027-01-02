@@ -1,6 +1,6 @@
 import pytest
 from tests.bib_statements import evidence
-from tests.supp_tables import FY2010, REVENUES, checked, page, report
+from tests.supp_tables import FY2010, REVENUES, checked, fiscal, page, report
 
 from checkedtables.checks.engine import Outcome
 from datadesk.core.checks.run import CheckedEdition
@@ -8,8 +8,16 @@ from datadesk.core.tables.catalog import TABLES
 
 LINES = evidence("step-12/old_records.tsv")
 # The acknowledge_totals records of the old repo's supplemental layout file, counted from 1, by the
-# report that prints each.
-RECORDS = {FY2010: ["14", "15", "16", "17", "18", "19"]}
+# report that prints each. One with two differences stands twice.
+RECORDS = {
+    FY2010: ["14", "15", "16", "17", "18", "19"],
+    fiscal(2015): ["11"],
+    fiscal(2020): ["6", "6", "13", "13", "20", "21", "22"],
+    fiscal(2021): ["23", "24", "28"],
+    fiscal(2022): ["10", "25"],
+    fiscal(2023): ["7", "7"],
+    fiscal(2024): ["8", "8", "26", "27"],
+}
 
 
 def settled(line: dict[str, str], edition: CheckedEdition) -> tuple[str, str]:
@@ -49,6 +57,11 @@ def test_the_file_has_a_line_for_each_old_record() -> None:
     assert [(line["edition"], line["record"]) for line in LINES] == [
         (of.id(), record) for of, records in RECORDS.items() for record in records
     ]
+
+
+def test_each_line_of_the_file_names_another_cell() -> None:
+    cells = [tuple(line[name] for name in ("edition", "table", "row", "column")) for line in LINES]
+    assert len(set(cells)) == len(LINES)
 
 
 @pytest.mark.parametrize(

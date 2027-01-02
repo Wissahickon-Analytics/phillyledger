@@ -1151,9 +1151,10 @@ class Ratio:
     scale: Decimal = Decimal(100)
     rows: RowSel = AllRows()
     severity: Severity = Severity.BLOCK
-    zero_bases: tuple[ColumnRef, ...] = ()   # the columns that must be zero, beside the
-                                             # denominator, for check_all_missing to warn
-                                             # (step 12, S12-C, decision 73)
+    zero_bases: tuple[ColumnRef, ...] = ()   # the columns that check_all_missing reads beside
+                                             # the denominator: it warns where all are zero, or
+                                             # where the numerator is zero and all have a value
+                                             # (step 12, decisions 73 and 74)
 
 
 @dataclass(frozen=True, slots=True)
@@ -2349,13 +2350,11 @@ def group_lines(page: Page) -> tuple[Line, ...]: ...
     # shared under a tenth, the next 0.13.
 def page_lines(page: Page) -> PageLines: ...             # group_lines, and the page's rules
 def has_values(line: Line) -> bool: ...                  # a value word, as lanes_from_values defines it
-    # Decision 15 (section 16) adds value words at the step decision 18 names: na in lower
-    # case, U+2010 alone or as a minus sign.
     # The last word that is not a mark word decides. A mark word holds only *, †, ‡, §, #,
     # a backtick and superscript digits. A value word is N/A, NA, n/a (step 10, S10-D), a
-    # spreadsheet error (#DIV/0!, #VALUE! or #REF!, step 9, S9-C), a dash placeholder (-, --, an
-    # en dash, an em dash), or a digit with nothing else but , . $ % ( ), minus glyphs and
-    # trailing marks. "Class 100 Total" has no values; "2.8" then a backtick word has.
+    # spreadsheet error (#DIV/0!, #VALUE! or #REF!, step 9, S9-C), a dash placeholder (-, --,
+    # U+2010 (step 12, S12-D), an en dash, an em dash), or a digit with nothing else but
+    # , . $ % ( ), minus glyphs and trailing marks. "Class 100 Total" has no values; "2.8" then a backtick word has.
 def lines_text(lines: Sequence[Line]) -> str: ...
     # each line's text, joined with a newline
 
@@ -2383,8 +2382,6 @@ def choose_era(eras: Sequence[Era], header_text: str, on: date) -> Era | Finding
     # the eras' names: era_not_found for no candidate, several_eras for two or more, and
     # era_out_of_range for a date outside.
 def lanes_from_values(body: Sequence[Line]) -> tuple[Lane, ...]: ...
-    # Decision 15 (section 16) adds value words at the step decision 18 names, as at
-    # has_values. As built:
     # cluster right edges of the cells of value words. A value word is a numeric word with no
     # non-numeric word to its right on its line but mark words, so "Class 100 Total" never
     # seeds a lane. A "$" with a value word right of it ends no such row either (step 10,
@@ -2393,7 +2390,9 @@ def lanes_from_values(body: Sequence[Line]) -> tuple[Lane, ...]: ...
     # value word opens a new run when the open run holds one, unless it is a raised digit
     # after the word before it, which lex_cell reads as a mark. A "$" always opens a new run,
     # and the value word after it joins that run however far it stands. So two amounts that stand
-    # close are two cells, and "$ 2.8 1" with a raised mark is one (VAL-Q28). A mark
+    # close are two cells, and "$ 2.8 1" with a raised mark is one (VAL-Q28). A U+2010 that
+    # touches the number right of it opens that number's run, is no value word of its own, and is
+    # cut into the number's cell (step 12, S12-D, SUPOP-Q77). A mark
     # beside a label is in the label's run and seeds no lane (QPOS-Q11). The "(1)" after
     # "Human Services" in Table P-1 stands at most 2.06 points off, and a label ends at least
     # 38.94 points before its first number, against a median height of 7.44 on all 40 grid
@@ -2531,8 +2530,8 @@ def lex_cell(words: Sequence[Word], col: ColumnSpec, source: SourceKind) -> Cell
     # not decode, -> Unreadable font_code in every column (VAL-Q05); YEAR, CODE and TEXT
     # columns -> Text; one word "N/A", "NA", "n/a", "#DIV/0!", "#VALUE!" or "#REF!" ->
     # NotApplicable, its text kept (decision 15; step 9, S9-C; step 10, S10-D); one word "-", "--", en or em
-    # dash, alone or after one "$" word ("$ -", RTT-Q39) -> Dash(col.dash), so one word that
-    # holds a space, such as "$ -", is neither. On an OCR page one word of col.ocr_dashes, alone
+    # dash, or U+2010 (step 12, S12-D), alone or after one "$" word ("$ -", RTT-Q39) ->
+    # Dash(col.dash), so one word that holds a space, such as "$ -", is neither. On an OCR page one word of col.ocr_dashes, alone
     # in the cell, is a Dash too, with the text OCR read (step 11, S11-C, decision 71).
     # Marks then leave the end of the cell into Amount.marks: *, †, ‡, §, #, a backtick,
     # Unicode superscript digits, and a last word of one digit, alone or with those glyphs after
@@ -2542,7 +2541,10 @@ def lex_cell(words: Sequence[Word], col: ColumnSpec, source: SourceKind) -> Cell
     # "2.8 1*" is Unreadable two_tokens. A "$" word that opens the cell leaves its tokens for
     # the join and comes back in front of the number they give, so "$ $1,234" prints two "$".
     # One token reads through one private reader, which apply_reading also calls. Paired
-    # parentheses or one leading minus glyph (-, U+2212, en dash, em dash) is negative, a "$"
+    # parentheses or one leading minus glyph (-, U+2212, en dash, em dash) is negative, and so is
+    # a number that the word U+2010 before it touches, at a gap under 0.5 of a point (step 12,
+    # S12-D, SUPOP-Q77: 0.05 at most in its eleven cells of the 23 supplemental reports, where a
+    # dash stands 19.74 at least before the number of the next cell). A "$"
     # stands at most once before the digits on either side of that sign, and the digits are
     # [0-9]{1,3}(,[0-9]{3})* or [0-9]+, then an optional .[0-9]+, ASCII only, with a leading
     # zero only as the whole integer part. The Decimal is built from the text, so no decimal
@@ -2799,8 +2801,9 @@ def check_coverage(tables: Sequence[Table], checks: Sequence[CheckSet],
     # and a relation of one id never answer each other (step 8, S8-A, 65-2).
     # check_all_missing (BLOCK): every result of a check on one table is MISSING_OPERAND. WARN,
     # whatever its severity, for a Ratio that names zero_bases, each a column of the table, when
-    # each row it selects but an empty heading prints a dash for it, and its denominator and each
-    # of those columns are zero there (step 12, S12-C, decision 73).
+    # each row it selects but an empty heading prints a dash for it, and one of two cases holds in
+    # all of those rows: its denominator and each of those columns are zero (step 12, S12-C,
+    # decision 73), or its numerator is zero and each of them has a value (S12-D, decision 74).
     # total_without_parts (BLOCK): a TOTAL or SUBTOTAL row with an Amount, no child other than
     # itself, and no declared ColumnSum in scope or CellsEqual left cell that names it as
     # total (change 2).
@@ -3433,7 +3436,9 @@ def load_records(texts: Sequence[tuple[str, str]], index: ArchiveIndex,
     # [[dash_rule]]: a meaning that is no DashMeaning, a row that is no RowKey and a blank id are
     # records_bad_value, and an empty list of columns or of rows is records_wrong_type. S12-C reads
     # [[expected_tables]], whose absent is a TOML table from a statement to its reason, and refuses
-    # as records_bad_value what ExpectedTables refuses. Later kinds add their own refusals
+    # as records_bad_value what ExpectedTables refuses. S12-D reads its no_total, a table like absent,
+    # and adds records_two_expected_tables, with "<sha>:<table>", for two lists of one table of one
+    # file. Later kinds add their own refusals
 
 
 # datadesk/shell/loaders/acks.py: in the shell (section 4), and listed here beside its values
@@ -5657,14 +5662,15 @@ What the module shows:
 `supplemental_revenues` has the deepest hierarchy, statements of up to nine pages, the offset
 Sub-Total label and 21 of the family's 26 acknowledgments (SUPOP section 11). It is an open
 table, so it uses a grammar. S12-C built it on the 14 statements of FY2010, and S12-D reads the
-other 22 reports.
+284 of the other 22 reports with the same grammar.
 
 ```python
-# datadesk/core/tables/supp_revenues.py (the parts that S12-D builds on)
+# datadesk/core/tables/supp_revenues.py
 TABLE = "supplemental_revenues"
 SCHEDULES = r"I-(?:D-2|[E-Z]-1)"          # I-D-1 is another table, the revenues by major source
 COLUMNS: tuple[ColumnSpec, ...]           # original, final, actual, percent, prior_actual, increase
-    # the five of money are SPARSE, in cents, a dash zero. The percent is SPARSE, a dash no value
+    # the five of money are SPARSE, a dash zero. The percent is SPARSE, a dash no value. Each takes
+    # the decimals it prints, since five amounts are in whole dollars (SUPOP-Q85)
 ERAS = (Era("net_revenue", ("Original", "Budget", "Actual", "Collected", "(Decrease)"), ...),
         Era("net_revenue_unnamed_budgets", (the same but "Original"), ..., excludes=("Original",)))
 GRAMMAR = RowGrammar(TABLE, ("category", "tax_group", "tax", "department", "source_group",
@@ -5680,9 +5686,11 @@ def checks_for(era: str, period: Period) -> CheckSet: ...
     # sections_add_up: ChildrenSum of each subtotal and total, in the five columns of money, EXACT
     # increase_is_actual_less_prior: RowDifference, EXACT
     # percent_collected: Ratio at WARN, never checked before (SUPOP section 6). Its zero_bases are
-    # the original and the final budget (decision 73)
+    # the original and the final budget (decisions 73 and 74)
 def parse(doc: Document, ctx: ParseContext) -> ParseResult: ...
-    # one table for each statement, and Failed when one of them cannot be read
+    # one table for each statement, and Failed when one of them cannot be read. A statement that
+    # prints no grand total is BLOCK no_grand_total, since a page whose schedule is not read is in no
+    # statement (S12-D). The gate drops it for one that the file's record names (section 18.3)
 ```
 
 The family helper does the work that is the same for the six operating tables:
@@ -5702,27 +5710,32 @@ class Statement:
 
 
 def split_statements(doc: Document, ctx: ParseContext, table: str, schedules: str
-                     ) -> tuple[tuple[Statement, ...], frozenset[str]]: ...
+                     ) -> tuple[tuple[Statement, ...], tuple[Finding, ...], frozenset[str]]: ...
     # the first schedule that a page prints names its table, whatever its title says (SUPOP-Q47),
     # so a page of another schedule is in no statement. Pages that follow one another and print one
     # schedule and one fund are one Statement. DROP_LINE notes are applied here, and their ids come
-    # back. S12-D splits the statements that share a page (SUPOP-Q03)
+    # back. No page holds two revenue statements. S12-E splits the statements that share a page
+    # (SUPOP-Q03). WARN repeated_page for a page that prints the page before it again, which is read
+    # once (SUPOP-Q49)
 def statement_id(statement: Statement) -> TableId | Finding: ...
     # the fund, through the registry; BLOCK unknown_fund
 def statement_body(statement: Statement, last_caption: str, last_row: str, drop: tuple[str, ...]
                    ) -> BodyRule: ...
-    # the lines from a page's captions to the statement's grand total
-def caption_findings(statement: Statement, page: int, binding: Binding,
-                     years_back: Mapping[str, int]) -> tuple[Finding, ...]: ...
-    # BLOCK heading_mismatch for a caption whose year is not the column's
+    # the lines from a page's first captions to the statement's grand total (SUPOP-Q91)
+def statement_lanes(body: Sequence[Line], columns: int) -> tuple[Lane, ...]: ...
+    # lanes_from_values, or lanes_from_extents where only that gives a lane to each column, since a
+    # dash can end left of its amounts (SUPOP-Q81). The first lane starts right of each label
+def caption_findings(statement: Statement, page: int, binding: Binding, years_back: Mapping[str, int]
+                     ) -> tuple[tuple[Finding, ...], frozenset[str]]: ...
+    # BLOCK heading_mismatch for a caption whose year is not the column's. A HEADER_MISPRINT note
+    # gives the words it should print (SUPOP-Q73), and the ids of the notes used come back
 def statement_lines(raws: Sequence[RawRow], statement: Statement, category: str
                     ) -> tuple[tuple[RawRow, ...], tuple[Finding, ...]]: ...
     # a label that wraps is one row, WARN joined_label (SUPOP-Q52). A category that is printed
     # again opens nothing, WARN continued_heading (SUPOP-Q20). A lone dash beside a heading is left
-    # out, WARN stray_word (SUPOP-Q56)
-def lift_subtotal_labels(raws: Sequence[RawRow]) -> tuple[RawRow, ...]: ...
-    # S12-D: a "Sub-Total" word group printed right of an item label on the same baseline moves to
-    # the next row when that row has values and no label (SUPOP-Q18). No page of FY2010 needs it
+    # out, WARN stray_word (SUPOP-Q56, Q96). Of two labels drawn over one another the last stands,
+    # WARN hidden_label (SUPOP-Q84). Where a page prints labels one line over their values, each
+    # label from the one with no value on goes one line down, WARN lowered_label (SUPOP-Q18)
 def listed_as(table: Table, cut: CutPages) -> str: ...
     # a statement as an ExpectedTables record lists it, "I-D-2 phl_fund_general": the schedule over
     # its first page, which the cut holds and the table does not, and its fund
@@ -5742,6 +5755,9 @@ def link_sections(rows: Sequence[KeyedRow], slot: str, scope: LookupScope,
                   find: Callable[[Label], Resolution]
                   ) -> tuple[tuple[KeyedRow, ...], tuple[Finding, ...]]: ...
     # what link_departments does with any lookup, as a fund's where a fund owns the rows
+def with_rows(cut: CutPages, rows: Sequence[KeyedRow]) -> CutPages: ...
+    # the cut with each row as it was joined, whose lines lane_box reads for a blank cell
+    # (collections_common until S12-D)
 class AnnualTable:                 # step 10, S10-C: BIRT and sales
     name: str
     part: str                      # the instance part of a page's year, "tax_year" or "fiscal_year"
@@ -5776,6 +5792,18 @@ What the module shows:
 - **Parents come from `closes`.** Sources hang under their Sub-Total, Sub-Totals under the category
   total, and category totals under the grand total through `AllSlots` (change 2). A row of a category
   that prints no total hangs under the grand total. One `ChildrenSum` checks every level.
+- **A category can hold a source with no department, or an amount of its own.** The PICA lines, the
+  transfers of the Water Residual fund and "Federal" of FY2011 page 52 are keyed `category` and
+  `label` (SUPOP-Q87), and "Rev from Other Funds" of two pages `category` alone (SUPOP-Q88). The
+  Grants Revenue fund of FY2003 to FY2007 prints no category, and its rows are keyed `department`
+  (SUPOP-Q92).
+- **A Sub-Total names its department where the heading does not.** FY2018 and FY2019 page 21 print no
+  "Public Health:" (SUPOP-Q90), WARN `unprinted_heading`. Page 20 of FY2018 to FY2022 prints
+  "Mayor's Office:" over the sources of "Managing Director Sub-Total", and the sum and the reports of
+  FY2017 and FY2023 give them to the Managing Director (SUPOP-Q93), WARN `misprinted_heading`. The
+  heading gives way only when the Sub-Total's name is a department of the registry and shares no word
+  with it.
+- **A statement with no grand total blocks.** FY2019 page 62 prints none (SUPOP-Q83).
 - **A total with no label is told by the row after it** (SUPOP-Q55). Over another department it is
   its department's, and over another category or the grand total it is its category's.
 - **No bold rule.** The bold lines of FY2010 Water are its banner and its three category headings,
@@ -5783,14 +5811,17 @@ What the module shows:
   its sections adds up in four columns. Two printed increases miss by 1,427.00, and three checks
   fail on them.
 - **Ten printed increases of FY2010 miss a sum**, eight of the General Fund and two of Water. Twelve
-  checks fail on them, and four acknowledgments cover the twelve, one for each cause.
+  checks fail on them, and four acknowledgments cover the twelve, one for each cause. In the other
+  22 reports 162 checks fail, and 65 acknowledgments cover them (S12-D). FY2012 needs none, and its
+  page 76 warns, since nothing was collected there and every percent is a dash (SUPOP-Q94).
 - **A name that the registry lacks blocks.** A department is a part of its rows' keys here, and a
   key made of a spelling would start a new series at the next one.
 - A Sub-Total printed as a dash under valued sources needs a `[[dash_rule]]` of no value, and is
   then `MISSING_TOTAL`, a failure that needs an acknowledgment (SUPOP-Q24, Q28). FY2010's revenue
   has none.
 - `percent_collected` starts at WARN. It becomes BLOCK only after a `suggest` run shows it holds
-  over the corpus (change 16). No row of FY2010 fails it.
+  over the corpus (change 16). No row of FY2010 fails it, and 174 of the other 22 reports
+  do. `docs/evidence/step-12/percents.tsv` has a line for each (SUPOP-Q100).
 
 ### 5.3 Monthly City collections
 
@@ -5827,7 +5858,7 @@ def read_statement(table: str, eras: tuple[Era, ...], doc: Document,
         raws = attach_stacked_labels(raws)
     raws = join_displaced_cells(raws)                                              # MCITY-Q63
     matched = match_rows(raws, schema)
-    joined = _with_rows(cut, matched.rows)      # the rows as joined, whose lines lane_box reads
+    joined = with_rows(cut, matched.rows)       # the rows as joined, whose lines lane_box reads
     built = assemble(TableId(table), joined, matched.rows, ctx.cell_records)
     findings += (*orphan_findings(raws), *stray_findings(raws), *matched.findings, *built.findings)
     if built.table is None:
@@ -6283,7 +6314,8 @@ A repair that is tied to neither an era window nor an edition record does not ex
 | `attach_stacked_labels` (School) | `STACKED_LABELS`, 2014-07 to 2015-11, confirmed on the saved files (S9-C) | MSCH-Q30 |
 | Bold owner banners (BiB revenue schedules) | each page that holds a bold word; the pages of the FY2021 book, four of FY2022 and the FY2011 to FY2015 scans use the scan grammar | BIB-Q21, Q73 |
 | `dedupe_overprint` | every City edition; it only removes overlapping duplicates, so it cannot change a clean page | MCITY-Q18 |
-| `lift_subtotal_labels` | every supplemental revenues edition; it moves only a "Sub-Total" word group | SUPOP-Q18 |
+| Labels one line over their values (supplemental revenues) | every report; a label moves only when one with no value opens the run, and values with no label or a second half of a label close it: FY2006 and FY2007 page 19 and FY2017 page 17 | SUPOP-Q18 |
+| One of two labels drawn in one place (supplemental revenues) | every report; the one drawn last, which the page shows, on pages 17, 19 and 20 of FY2020 and of FY2022 to FY2025 | SUPOP-Q84 |
 | A word beside an owner's name (BiB revenue schedules) | `WORDS_BESIDE_OWNERS`, FY2027 | BIB-Q74 |
 | The upper line of a wrapped source label (BiB revenue schedules) | every book, since each prints them; it joins only the three upper lines that `_UPPER_LINES` names in full | fact 13 of `docs/plans/step-11.md` |
 
@@ -6775,15 +6807,18 @@ that passed in every edition. The owner promotes one by changing its severity in
    relation's is the tables named as its `CheckSet`. For every table in a check's scope, a declared
    check must return at least one result, else BLOCK `check_not_evaluated`. A check whose every
    result on a table is `MISSING_OPERAND` gives BLOCK `check_all_missing` (changed after the Codex
-   review: evidence that disappears must not pass). It is WARN in one case, whatever the check's
-   severity. The check is a `Ratio` that names `zero_bases`, the table has each of those columns,
-   and in each row that the check selects its result is a printed dash, and its denominator and each
-   of those columns are zero. A heading that prints nothing in the check's columns is passed over. A
-   blank budget blocks, also in a row that gives no result. No check names `zero_bases` by default,
-   and `percent_collected` of `supplemental_revenues` alone names any, the original and the final
-   budget. FY2010 page 73 of the supplemental report prints a dash for every budget and every
-   percent, so nothing has disappeared there (decision 73). The rule reads the cells and computes
-   nothing. A TOTAL or SUBTOTAL row with an Amount and no child other than
+   review: evidence that disappears must not pass). It is WARN in two cases, whatever the check's
+   severity. In both the check is a `Ratio` that names `zero_bases`, the table has each of those
+   columns, and its result is a printed dash in each row that the check selects. In the first, the
+   denominator and each of those columns are zero in every such row. FY2010 page 73 of the
+   supplemental report prints a dash for every budget and every percent (decision 73). In the second,
+   the numerator is zero in every such row, printed as a dash or as 0, and the denominator and each
+   of those columns have a value. FY2012 page 76 prints budgets of 136,000.00 and a dash for every
+   actual and every percent (decision 74). A table whose rows need both cases blocks. A heading that
+   prints nothing in the check's columns is passed over. A blank budget blocks, also in a row that
+   gives no result. No check names `zero_bases` by default, and `percent_collected` of
+   `supplemental_revenues` alone names any, the original and the final budget. The rule reads the
+   cells and computes nothing. A TOTAL or SUBTOTAL row with an Amount and no child other than
    itself gives BLOCK `total_without_parts` (change 2). The exception is a row that a declared
    `ColumnSum` in scope names as its total, or that a `CellsEqual` names among its left cells. This
    closes the silent loss of MSCH-Q14.
@@ -7641,7 +7676,7 @@ landed, `core/records.py` holds 518, `core/checks/run.py` 711 and `shell/loaders
 | `core/tables/bib_fund_summary.py` | operating fund summary | 100 |
 | `core/tables/bib_revenue_schedule.py` | revenue schedules, `grammar_for`, `SCAN_SUB_BANNERS`, `schedule_lines`, `recap_checks` | 140 |
 | `core/tables/bib_cross.py` | cross-table checks (section 5.4) | 60 |
-| `core/tables/supp_common.py` | `Statement`, `split_statements`, `statement_id`, `statement_body`, `caption_findings`, `statement_lines`, `lift_subtotal_labels`, `listed_as` | 180 |
+| `core/tables/supp_common.py` | `Statement`, `split_statements`, `statement_id`, `statement_body`, `statement_lanes`, `caption_findings`, `statement_lines`, `listed_as` | 180 |
 | `core/tables/supp_activity.py` | agency by class, fund by class | 120 |
 | `core/tables/supp_revenues.py` | Statement of Net Revenues (section 5.2) | 125 |
 | `core/tables/supp_by_source.py` | revenues by major source | 90 |
@@ -7990,7 +8025,7 @@ the 438 inherent quirks of `docs/evidence/coverage.tsv`, with the number each ca
 | `datadesk.core.tables.qcmr_personal_services.measures` | 1 | QOBL 1 |
 | `datadesk.core.tables.qcmr_positions.parse` | 1 | QPOS 1 |
 | `datadesk.core.tables.supp_activity.parse` | 1 | SUPOP 1 |
-| `datadesk.core.tables.supp_common.lift_subtotal_labels` | 1 | SUPOP 1 |
+| `datadesk.core.tables.supp_common.statement_lines` | 1 | SUPOP 1 |
 | `datadesk.core.tables.wage_industry.parse` | 1 | WAGE 1 |
 
 `DATA:` record kinds:
@@ -8312,7 +8347,7 @@ and what he was shown. His answer asks for a write-up of both rules. Sections 16
 | 12 | Which 55 inputs does the probe clause of step 2 mean? | The 55 of VAL section 3.2.1. The original inputs are in no file. The owner decided on November 23, 2026, with the words "[u]se your list, but make row 4 unreadable." |
 | 13 | What may a reviewed reading change? | Tighten the rule, and fix its exact form before step 5, after a run on the old repository's reviewed readings. Every word of the cell must look like a number, or the cell takes only a null reading. A reading may add a decimal point or a sign that extraction lost, and may not move or drop one the cell prints. The pinned confusable list stays as it is. Section 16.2 holds the exact form the run proposes, and section 16.3 sets it beside this row. `transliteration_ok` keeps its signature. Built at step 5, with `load_records`. |
 | 14 | A raised footnote mark that falls outside its row | `group_lines` lets a small word join a line when its bottom edge falls inside that line's vertical span, with the 0.7 ratio of the lexer's raised-digit rule. Built at step 5 and proven on a word fixture of the page that holds "Human Services (1)", where the raised `(1)` opens a line of its own today. That is page 2 of the held FY2026 Q4 positions excerpt. The old repository's splitter audit puts positions on pages 32 to 34 of the publisher's 92-page report, which makes it page 33 of the publisher's file. Section 16.3 holds two details the run proposes. |
-| 15 | Which printed forms are a value with no number? | `N/A` and `NA` in any case are not applicable (`n/a` on page 19 of the FY2009 Budget in Brief). A cell that holds only U+2010 is a dash (page 17 of the FY2021 supplemental report). `#DIV/0!` is a value word and lexes as `NotApplicable` with its text kept (page 1 of the July 2020 School report). VAL section 3.2.1 pins `N/A` in upper case at row 28 and holds no row with `n/a`, U+2010 or `#DIV/0!`, so no acceptance row changes. Built at step 5. The recommendation said U+2010 is not a minus sign until a page prints it as one. A page does, and section 16.3 holds the change the run proposes. |
+| 15 | Which printed forms are a value with no number? | `N/A` and `NA` in any case are not applicable (`n/a` on page 19 of the FY2009 Budget in Brief). A cell that holds only U+2010 is a dash (page 17 of the FY2021 supplemental report). `#DIV/0!` is a value word and lexes as `NotApplicable` with its text kept (page 1 of the July 2020 School report). VAL section 3.2.1 pins `N/A` in upper case at row 28 and holds no row with `n/a`, U+2010 or `#DIV/0!`, so no acceptance row changes. Built at step 5. The recommendation said U+2010 is not a minus sign until a page prints it as one. A page does, and step 12 reads it so (S12-D): a U+2010 that touches a number, in the cell of a column that reads a number, is its minus. Eleven value cells of the supplemental reports print one (SUPOP-Q77). That is a call of the run, which the owner may overturn (section 16.3). |
 | 16 | When may a leading digit join a grouped number? | Only when the two words have the same size and the gap between them is under a limit. Step 5 sizes the limit on word fixtures. It must keep every row of VAL section 3.2.1 as documented, and it must leave `6` and `30,223` as two cells, which page 1 of the held FY2006 obligation-history excerpt prints 51.55 points apart. |
 | 17 | Is a bare digit at the end of a label a footnote mark? | Off by default. It is a mark only when it is small and raised, or when the table's row schema says its pages use digit footnotes ("Sheriff 2", ENT-Q07). Otherwise it stays in the label, so the project label that ends in "PHASE 2" on page 107 of the FY2023 supplemental report keeps its 2. The recommendation asked for this to be settled before step 12. Section 16.3 proposes building it at step 5, with the row schemas. |
 | 18 | Which of decisions 13 to 17 does step 5 build? | "Only 14 now (Recommended)". Its text: "Step 5 builds decision 14 and proves it on the 16 editions that print a raised mark. Decisions 13, 15, 16 and 17 each move to the first step whose pages print the case, and are sized there on word fixtures of real pages. Step 5 cannot hold those fixtures, because the reports that print the cases are not archived yet. I reword the four rows of section 16 and the pointers in section 3.1. Step 5 is six pull requests." He was shown that all 11,620 value words of Table P-1 in the 20 archived reports read as numbers and that no page prints the cases of the other four decisions. Two numbers he was shown were wrong: 12 editions print a raised mark, not 16, and the value words are 11,740 (`docs/plans/step-05.md`, facts 7 and 11). All of them read as numbers. Shown the corrected counts the same day, he answered "Answers stand". |
@@ -8371,6 +8406,7 @@ and what he was shown. His answer asks for a write-up of both rules. Sections 16
 | 71 | "Should I add this exception to hard rule 4 in `CLAUDE.md`, so the five scanned books can be published?" | "Yes, add the dash exception". He answered on December 31, 2026, in the session of the run, and said nothing else. The message above the question gave the words for the rule: "One exception stands: in the fund summary and the revenue schedules of the Budget in Brief for FY2011 to FY2015, which are scans, a cell that OCR read as `--`, `:`, `;` or `I` alone is the dash that the page prints, however sure OCR was. A list names each such cell with its ink, and a test rebuilds it from the pages." It said that the software "was unsure of about 3,250 of those marks, and read about 1,000 more as `:`, `;` or `I`", that "every one is a `--`", and that with them as zero in the fund summaries "17,005 of 17,007 sums come out exactly, and the other two are off by 1". It also said: "In the fund summaries the dash would count as zero. In the revenue schedules it would stay "no value", because some subtotals there include amounts that aren't itemized", and "This also relaxes your 95% confidence minimum for those cells." He had two sheets of crops with it, 107 crops of cells that OCR read as `:`, `I` or `;`. He was reminded of it once: "a yes or no on the dashes in the five scanned books". Worked out after he answered, and not his words: the rule already held one exception, that of decision 61, so its sentence begins "A second exception stands, by decision 71". |
 | 72 | "Should I make these three edits, so the seven cells count as dashes?" | "Yes". He answered on December 31, 2026, in the session of the run, and said nothing else. The message above the question gave the three edits: hard rule 4 in `CLAUDE.md` adds "So is a cell of those tables in which OCR read no word, when all six panel reads give it as two hyphens."; the first clause of the panel rule is to "say that such a cell is a dash, so the panel doesn't decide it"; and the accuracy page is to "update its wording to match. If any score changes, I'll come back to you before going further." It said that the seven are cells "of the fiscal 2011 and 2013 books" in which "the page prints `--`, but the scanning software read nothing", that "three AI models each read them twice and saw `--` every time", and that with a yes "five become zeros in the fund summaries, and two are recorded as dashes with no value in the revenue schedules". With a no, "the fiscal 2011 and 2013 books stay out of this release". The session had sent him one sheet of crops earlier that day, of the 18 cells in which OCR read no word, with the caption "The first seven print two hyphens, and the other eleven print nothing." Not in the message: the cells are two on page 59 and one on page 78 of the FY2011 book, and four on page 73 of the FY2013 book (BIB-Q83). |
 | 73 | "Should I change the rule so a table gives a warning instead of a block when every budget in it is zero and every percentage is a printed dash?" | "Yes, make that change". He answered on January 1, 2027, in the session of the run, and said nothing else. The message above the question said that page 73 of the 2010 report is the Wage Tax Reduction Fund, that "the City printed a dash for every budget that year, so the "percent of budget collected" column is all dashes too", and that "one of our rules blocks a report when a check can't test anything in a table. It's there so missing numbers can't slip through. Nothing is missing here, but the rule can't tell the difference, and it holds back all of the 2010 operating tables." It said what a yes would do: "A table would get a warning instead of a block only when every budget in it is zero and every percentage is a printed dash. In any other case the rule would still block. The dashes would be published just as the City printed them." With a no, "the 2010 operating tables stay unpublished until we find another way to handle that page." An earlier message that day had said that the rule would still block "if any row has a real budget, a blank budget or a printed percentage", and that this was the only one of 297 revenue statements found with no percentages at all, by a rough search. The build holds "every budget" to both budget columns, the original and the final. On page 73 both are dashes. |
+| 74 | "Should I change the rule so a table gives a warning instead of a block when nothing was collected on any line and every percentage is a printed dash?" | "Yes". He answered on January 1, 2027, in the session of the run, and said nothing else. He had asked "What's the issue", and the answer showed him page 76 of the 2012 report, the Parks & Recreation Program Facilities Fund, as a table: a budget of 136,000.00, original and final, and a dash for what was collected and for the percent, on its only line and its total. It said: "Here we read it correctly: 0 out of $136,000 is 0%, and the City printed that as a dash. But the rule can't tell the difference, so it blocks all of the 2012 operating tables." It said that his first exception (decision 73) was "only for tables where every budget is zero", and what a yes would do: "The table would get a warning instead of a block only when nothing was collected on any line and every percentage is a printed dash. If any money was collected, it would still block. Of the 298 revenue statements, this is the only one it would change, and the dashes would be published just as the City printed them." With a no, "the 2012 operating tables stay unpublished, and the other years go ahead." An earlier message that day had said that on the 390 lines of the 23 reports with a budget and nothing collected, the City printed a dash on 295, 0.00 on 94 and left one blank. After he answered, the session told him that "a budget that's missing will still block." The build holds "nothing was collected" to a printed dash or zero in the actual column of every row, and asks each budget to have a value. |
 
 ### 16.1 Supplemental reports the City posts
 
@@ -8408,8 +8444,7 @@ his to answer.
 private reader of `lex_cell`, and clauses 1 to 5 hold. `seen` is the cell's text less its mark
 words, which `apply_reading` removes today for an `Amount`. Its words are the pieces between
 single spaces. A digit glyph is an ASCII digit or a pinned confusable glyph, which reads as its
-digit. The minus glyphs are the four of section 3.1 and U+2010, as section 16.3 proposes for
-decision 15.
+digit. The minus glyphs are the four of section 3.1 and U+2010 (decision 15).
 
 1. Digits. The digits of `reading`, in order, equal the digit glyphs of `seen`. This is the rule
    of section 3.1, unchanged, with its refusal of a font code and of a decimal digit that is
@@ -8594,7 +8629,7 @@ confirmed that.
 |---|---|---|---|
 | 13 | Every word of the cell must look like a number. A reading may add a point or a sign that extraction lost, and may not move or drop one the cell prints. The confusable list stays. The recommendation also said that confusables would not be limited to OCR pages. | The five clauses and three tests of section 16.2. They add a limit of two number words with the point at their break, a comma or a colon between digits as a point unless the comma groups thousands, a `j` for a closing parenthesis, a first digit glyph that is an ASCII digit, a gap test on two words, and a confirmation of an `Amount`. One of them goes against the recommendation: clause 6 reads a confusable as a digit only on an OCR page, because `15030B` on a publisher's text layer would otherwise read as 150308. | Yes, on November 23, 2026: "I approve the detailed ruled". |
 | 14 | A small word joins a line when its bottom falls inside that line's vertical span, at the lexer's 0.7 ratio, proven on the FY2026 Q4 positions page as a word fixture. | The span holds the edge when the line's top is above it and the line's bottom is at or below it. Small is measured against that line's median word height. Where two lines hold the word, it joins the one whose bottom edge is nearer to its own, and on a tie it stays a line of its own. | Yes, on November 27, 2026: "Confirm as proposed (Recommended)" (decision 19). |
-| 15 | `N/A` and `NA` in any case. U+2010 as a dash placeholder only, and not a minus sign until a page shows it as one. `#DIV/0!` as a value word that lexes as `NotApplicable`. | U+2010 is also a minus glyph. The FY2021 supplemental report prints it before 2.75 on page 15 and before 435.43% on page 18. The owner was told this in chat and has not answered it. | Not yet. |
+| 15 | `N/A` and `NA` in any case. U+2010 as a dash placeholder only, and not a minus sign until a page shows it as one. `#DIV/0!` as a value word that lexes as `NotApplicable`. | U+2010 is also a minus glyph. The FY2021 supplemental report prints it before 2.75 on page 15 and before 435.43% on page 18, and nine more cells of FY2016 to FY2019 print it (SUPOP-Q77). The owner was told of the first two in chat and has not answered. Built at step 12 under the standing go, as call 5 of its plan. | Not yet. |
 | 16 | Keep the join, only at equal size and a small gap, with the limit sized on real fixtures at step 5. | Nothing. One question is open and is the owner's: whether the same test covers the lexer's second join shape (the list at the end of section 16.2). | The question is open. |
 | 17 | Off by default. A mark when small and raised, or where the row schema says the pages use digit footnotes. To be decided before step 12. | It was proposed for step 5, with the row schemas. Decision 18 moves it to the first step whose pages print the case. | Not yet. |
 
@@ -9345,6 +9380,9 @@ class ExpectedTables:                # one [[expected_tables]] (step 12, S12-C)
                                      # the contents page lists and no page prints
                                      # the constructor refuses an instance listed twice, an absent
                                      # one that is not listed, and a blank reason
+    no_total: tuple[tuple[str, str], ...] = ()   # (instance, reason) for each of instances whose
+                                     # pages print no grand total (S12-D, SUPOP-Q83). The
+                                     # constructor refuses the same of it, and one that is absent
 
 
 @dataclass(frozen=True, slots=True)
@@ -9382,7 +9420,9 @@ and later the QSMR. A closed table already blocks on a missing required row. Fro
 finding `statement_missing`, unless the record says why it is absent. A table that no record lists,
 that one says is absent, or that is the same statement as an earlier table gives the BLOCK finding
 `statement_unlisted` on its first page. The subject of both is `"<sha8>:<table>:<statement>"`. So a
-report with no record blocks on each statement it parses. `supplemental_revenues` is the first table
+report with no record blocks on each statement it parses. The `no_grand_total` of a parse has the
+same subject, and the gate drops it for a statement that `no_total` names (S12-D). One that it names
+and whose grand total a page prints is BLOCK `grand_total_printed`. `supplemental_revenues` is the first table
 to give `listed_as`. The Budget in Brief has no such list yet (`docs/followups.md`).
 
 A CI test recomputes every `ArticleFigure` from its pinned release; a correction is rehearsed once
