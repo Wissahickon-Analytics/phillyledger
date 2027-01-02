@@ -65,3 +65,23 @@ instances = [
   "I-O-2 phl_fund_aviation",
   "I-P-2 phl_fund_residual",
 ]
+
+[[expected_tables]]
+id = "supplemental_2021_06_30_agency_by_class"
+doc_sha256 = "edbf962eaf78069cc114f96b11f467ee7bbf82b30bcdde5f10d428295d70da37"
+table = "supplemental_agency_by_class"
+instances = [
+  "I-D-4 phl_fund_general",
+  "I-E-3 phl_fund_county_liquid_fuels",
+  "I-F-3 phl_fund_special_gasoline_tax",
+  "I-G-3 phl_fund_healthchoices_behavioral_health",
+  "I-H-3 phl_fund_hotel_tax",
+  "I-I-3 phl_fund_grants_revenue",
+  "I-J-3 phl_fund_community_development",
+  "I-K-3 phl_fund_car_rental_tax",
+  "I-L-3 phl_fund_housing_trust",
+  "I-M-3 phl_fund_acute_care_hospital",
+  "I-N-3 phl_fund_water",
+  "I-O-3 phl_fund_aviation",
+  "I-P-3 phl_fund_residual",
+]

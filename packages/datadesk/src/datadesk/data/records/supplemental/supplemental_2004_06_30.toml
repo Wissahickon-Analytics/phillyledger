@@ -8,6 +8,96 @@ printed = "June 30, 2004 and 2003"
 value = "June 30, 2004"
 reason = "The statement holds fiscal 2004 alone: both of its budgets print Fiscal 2004, and its total of final appropriations, 3,316,287,107.00, is the General Fund's on page 7, for the year ended June 30, 2004."
 
+[[note]]
+id = "supplemental_2004_06_30_page_23_years"
+kind = "header_misprint"
+doc_sha256 = "5f801d3346522b0e555a1c4d502290eb6adb3dfd3911e3027ceb1058b619c332"
+table = "supplemental_agency_by_class"
+page = 23
+printed = "June 30, 2004 and 2003"
+value = "June 30, 2004"
+reason = "The statement holds fiscal 2004 alone: both of its budgets print Fiscal 2004, and its total on page 31 is the one of page 22."
+
+[[note]]
+id = "supplemental_2004_06_30_page_24_years"
+kind = "header_misprint"
+doc_sha256 = "5f801d3346522b0e555a1c4d502290eb6adb3dfd3911e3027ceb1058b619c332"
+table = "supplemental_agency_by_class"
+page = 24
+printed = "June 30, 2004 and 2003"
+value = "June 30, 2004"
+reason = "The statement holds fiscal 2004 alone: both of its budgets print Fiscal 2004, and its total on page 31 is the one of page 22."
+
+[[note]]
+id = "supplemental_2004_06_30_page_25_years"
+kind = "header_misprint"
+doc_sha256 = "5f801d3346522b0e555a1c4d502290eb6adb3dfd3911e3027ceb1058b619c332"
+table = "supplemental_agency_by_class"
+page = 25
+printed = "June 30, 2004 and 2003"
+value = "June 30, 2004"
+reason = "The statement holds fiscal 2004 alone: both of its budgets print Fiscal 2004, and its total on page 31 is the one of page 22."
+
+[[note]]
+id = "supplemental_2004_06_30_page_26_years"
+kind = "header_misprint"
+doc_sha256 = "5f801d3346522b0e555a1c4d502290eb6adb3dfd3911e3027ceb1058b619c332"
+table = "supplemental_agency_by_class"
+page = 26
+printed = "June 30, 2004 and 2003"
+value = "June 30, 2004"
+reason = "The statement holds fiscal 2004 alone: both of its budgets print Fiscal 2004, and its total on page 31 is the one of page 22."
+
+[[note]]
+id = "supplemental_2004_06_30_page_27_years"
+kind = "header_misprint"
+doc_sha256 = "5f801d3346522b0e555a1c4d502290eb6adb3dfd3911e3027ceb1058b619c332"
+table = "supplemental_agency_by_class"
+page = 27
+printed = "June 30, 2004 and 2003"
+value = "June 30, 2004"
+reason = "The statement holds fiscal 2004 alone: both of its budgets print Fiscal 2004, and its total on page 31 is the one of page 22."
+
+[[note]]
+id = "supplemental_2004_06_30_page_28_years"
+kind = "header_misprint"
+doc_sha256 = "5f801d3346522b0e555a1c4d502290eb6adb3dfd3911e3027ceb1058b619c332"
+table = "supplemental_agency_by_class"
+page = 28
+printed = "June 30, 2004 and 2003"
+value = "June 30, 2004"
+reason = "The statement holds fiscal 2004 alone: both of its budgets print Fiscal 2004, and its total on page 31 is the one of page 22."
+
+[[note]]
+id = "supplemental_2004_06_30_page_29_years"
+kind = "header_misprint"
+doc_sha256 = "5f801d3346522b0e555a1c4d502290eb6adb3dfd3911e3027ceb1058b619c332"
+table = "supplemental_agency_by_class"
+page = 29
+printed = "June 30, 2004 and 2003"
+value = "June 30, 2004"
+reason = "The statement holds fiscal 2004 alone: both of its budgets print Fiscal 2004, and its total on page 31 is the one of page 22."
+
+[[note]]
+id = "supplemental_2004_06_30_page_30_years"
+kind = "header_misprint"
+doc_sha256 = "5f801d3346522b0e555a1c4d502290eb6adb3dfd3911e3027ceb1058b619c332"
+table = "supplemental_agency_by_class"
+page = 30
+printed = "June 30, 2004 and 2003"
+value = "June 30, 2004"
+reason = "The statement holds fiscal 2004 alone: both of its budgets print Fiscal 2004, and its total on page 31 is the one of page 22."
+
+[[note]]
+id = "supplemental_2004_06_30_page_31_years"
+kind = "header_misprint"
+doc_sha256 = "5f801d3346522b0e555a1c4d502290eb6adb3dfd3911e3027ceb1058b619c332"
+table = "supplemental_agency_by_class"
+page = 31
+printed = "June 30, 2004 and 2003"
+value = "June 30, 2004"
+reason = "The statement holds fiscal 2004 alone: both of its budgets print Fiscal 2004, and its total on page 31 is the one of page 22."
+
 [[expected_tables]]
 id = "supplemental_2004_06_30_revenues"
 doc_sha256 = "5f801d3346522b0e555a1c4d502290eb6adb3dfd3911e3027ceb1058b619c332"
@@ -60,4 +150,22 @@ instances = [
   "I-L-2 phl_fund_water",
   "I-M-2 phl_fund_residual",
   "I-N-2 phl_fund_aviation",
+]
+
+[[expected_tables]]
+id = "supplemental_2004_06_30_agency_by_class"
+doc_sha256 = "5f801d3346522b0e555a1c4d502290eb6adb3dfd3911e3027ceb1058b619c332"
+table = "supplemental_agency_by_class"
+instances = [
+  "I-D-4 phl_fund_general",
+  "I-E-3 phl_fund_county_liquid_fuels",
+  "I-F-3 phl_fund_special_gasoline_tax",
+  "I-G-3 phl_fund_healthchoices_behavioral_health",
+  "I-H-3 phl_fund_hotel_tax",
+  "I-I-3 phl_fund_grants_revenue",
+  "I-J-3 phl_fund_community_development",
+  "I-K-3 phl_fund_car_rental_tax",
+  "I-L-3 phl_fund_water",
+  "I-M-3 phl_fund_residual",
+  "I-N-3 phl_fund_aviation",
 ]

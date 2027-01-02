@@ -8,6 +8,16 @@ printed = "Fiscal 2018"
 value = "Fiscal 2019"
 reason = "The line under the title names June 30, 2019, and the total of final appropriations, 9,273,000.00, is the County Liquid Fuels Tax fund's in the summary of fiscal 2019 on page 12."
 
+[[note]]
+id = "supplemental_2019_06_30_liquid_fuels_agency_budgets"
+kind = "header_misprint"
+doc_sha256 = "9b38e0362b7ef1d26c1231c19c4114422fc9aee1573fef7047674dfa27ff10ed"
+table = "supplemental_agency_by_class"
+page = 35
+printed = "Fiscal 2018"
+value = "Fiscal 2019"
+reason = "The line under the title names June 30, 2019, and the total of final appropriations, 9,273,000.00, is the County Liquid Fuels Tax fund's in the summary of fiscal 2019 on page 12."
+
 [[expected_tables]]
 id = "supplemental_2019_06_30_revenues"
 doc_sha256 = "9b38e0362b7ef1d26c1231c19c4114422fc9aee1573fef7047674dfa27ff10ed"
@@ -65,4 +75,24 @@ instances = [
   "I-N-2 phl_fund_water",
   "I-O-2 phl_fund_aviation",
   "I-P-2 phl_fund_residual",
+]
+
+[[expected_tables]]
+id = "supplemental_2019_06_30_agency_by_class"
+doc_sha256 = "9b38e0362b7ef1d26c1231c19c4114422fc9aee1573fef7047674dfa27ff10ed"
+table = "supplemental_agency_by_class"
+instances = [
+  "I-D-4 phl_fund_general",
+  "I-E-3 phl_fund_county_liquid_fuels",
+  "I-F-3 phl_fund_special_gasoline_tax",
+  "I-G-3 phl_fund_healthchoices_behavioral_health",
+  "I-H-3 phl_fund_hotel_tax",
+  "I-I-3 phl_fund_grants_revenue",
+  "I-J-3 phl_fund_community_development",
+  "I-K-3 phl_fund_car_rental_tax",
+  "I-L-3 phl_fund_housing_trust",
+  "I-M-3 phl_fund_acute_care_hospital",
+  "I-N-3 phl_fund_water",
+  "I-O-3 phl_fund_aviation",
+  "I-P-3 phl_fund_residual",
 ]

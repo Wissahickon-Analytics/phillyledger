@@ -347,6 +347,16 @@ TABLES: tuple[TableEntry, ...] = (
         supp_activity.measures,
         listed_as=supp_common.listed_as,
     ),
+    TableEntry(
+        supp_activity.AGENCY_CLASSES,
+        "supplemental_operating",
+        "supplemental",
+        supp_activity.parse_agencies,
+        supp_activity.agency_checks,
+        supp_activity.ERAS,
+        supp_activity.measures,
+        listed_as=supp_common.listed_as,
+    ),
 )
 
 

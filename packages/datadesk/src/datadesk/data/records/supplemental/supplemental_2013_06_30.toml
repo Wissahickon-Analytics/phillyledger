@@ -28,6 +28,16 @@ printed = "Fiscal 2012"
 value = "Fiscal 2013"
 reason = "The line under the title names June 30, 2013, and the total, 72,605,000.00, is the Water Residual fund's in the summary of fiscal 2013 on page 12."
 
+[[note]]
+id = "supplemental_2013_06_30_residual_agency_budgets"
+kind = "header_misprint"
+doc_sha256 = "d24709278a4ab85ceedc2113dacef7fb82131a27cefe7dba875882031ae9283f"
+table = "supplemental_agency_by_class"
+page = 85
+printed = "Fiscal 2012"
+value = "Fiscal 2013"
+reason = "The line under the title names June 30, 2013, and the total, 72,605,000.00, is the Water Residual fund's in the summary of fiscal 2013 on page 12."
+
 [[expected_tables]]
 id = "supplemental_2013_06_30_revenues"
 doc_sha256 = "d24709278a4ab85ceedc2113dacef7fb82131a27cefe7dba875882031ae9283f"
@@ -84,4 +94,24 @@ instances = [
   "I-N-2 phl_fund_water",
   "I-O-2 phl_fund_residual",
   "I-P-2 phl_fund_aviation",
+]
+
+[[expected_tables]]
+id = "supplemental_2013_06_30_agency_by_class"
+doc_sha256 = "d24709278a4ab85ceedc2113dacef7fb82131a27cefe7dba875882031ae9283f"
+table = "supplemental_agency_by_class"
+instances = [
+  "I-D-4 phl_fund_general",
+  "I-E-3 phl_fund_county_liquid_fuels",
+  "I-F-3 phl_fund_special_gasoline_tax",
+  "I-G-3 phl_fund_healthchoices_behavioral_health",
+  "I-H-3 phl_fund_hotel_tax",
+  "I-I-3 phl_fund_grants_revenue",
+  "I-J-3 phl_fund_community_development",
+  "I-K-3 phl_fund_car_rental_tax",
+  "I-L-3 phl_fund_housing_trust",
+  "I-M-3 phl_fund_acute_care_hospital",
+  "I-N-3 phl_fund_water",
+  "I-O-3 phl_fund_residual",
+  "I-P-3 phl_fund_aviation",
 ]
