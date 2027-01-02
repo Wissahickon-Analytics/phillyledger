@@ -2,6 +2,7 @@ import os
 import re
 from collections import defaultdict
 from collections.abc import Iterable, Iterator, Sequence
+from dataclasses import replace
 from decimal import Decimal
 from hashlib import sha256
 from json import loads
@@ -48,12 +49,14 @@ NUMBER = re.compile(r"\(?-?[\d,]+(?:\.\d+)?\)?%?(?: -)?")
 # field and its two values. A rule has one line for a report, with the count of its cells and a hash
 # of their list. A dash is zero in a money column, and the old release gives a percent no unit. In
 # FY2015 and FY2021 it leaves out a percent that is a dash, and in FY2021 a row that is all dashes.
+# It has no cell where a column prints nothing.
 BY_RULE = (
     ("*", "value", "None", "0"),
     ("*", "unit", "", "percent"),
     ("percent", "cell", "", "\u2010"),
     ("*", "row", "", "\u2010"),
     ("*", "row", "", "blank"),
+    ("*", "cell", "", "blank"),
 )
 
 
@@ -213,9 +216,9 @@ def differences(
                 )
                 for name, own in line.items():
                     if name not in printed:
-                        differ(own, "cell", "", own.printed or "")
+                        differ(own, "cell", "", own.printed or "blank")
                         continue
-                    differ(own, "printed", printed[name], own.printed or "")
+                    differ(own, "printed", printed[name], own.printed or "blank")
                     differ(own, "value", str(number(printed[name])), str(own.value))
                     differ(own, "unit", "" if name == "percent" else "USD", own.unit)
                     differ(own, "value_year", years[name], str(own.value_year))
@@ -235,6 +238,26 @@ def test_a_cell_that_one_of_the_two_releases_lacks_is_a_difference() -> None:
     assert len(less) == len(rows) - 1
     _, found = differences(REVENUES, FY2010, less)
     assert set(found) - set(whole) == {Difference(FY2010.id(), *at, "cell", "613,610,000.00", "")}
+
+
+def test_a_published_blank_is_not_a_cell_that_is_not_there(monkeypatch: pytest.MonkeyPatch) -> None:
+    rows = released(checked(fixture_page("supplemental_2010_06_30_p77")))
+    at = f"{REVENUES}|fund=phl_fund_water", "77", "line=total_net_revenue", "original"
+    blank = [
+        replace(row, printed=None, value=None) if (row.row_key, row.column) == at[-2:] else row
+        for row in rows
+    ]
+    _, whole = differences(REVENUES, FY2010, rows)
+    _, found = differences(REVENUES, FY2010, blank)
+    assert Difference(FY2010.id(), *at, "printed", "613,610,000.00", "blank") in found
+
+    theirs, years = old_rows(REVENUES, FY2010)
+    less = [
+        row | {"original": ""} if row["original"] == "613,610,000.00" else row for row in theirs
+    ]
+    monkeypatch.setattr("tests.test_supp_names.old_rows", lambda *_: (less, years))
+    _, found = differences(REVENUES, FY2010, blank)
+    assert set(found) - set(whole) == {Difference(FY2010.id(), *at, "cell", "", "blank")}
 
 
 def rule_of(each: Difference) -> tuple[str, ...] | None:
