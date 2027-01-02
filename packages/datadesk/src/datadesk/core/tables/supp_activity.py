@@ -331,13 +331,15 @@ def _own_cells(
 def _headed_offices(
     raws: Sequence[RawRow], statement: Statement
 ) -> tuple[list[RawRow], tuple[Finding, ...]]:
-    """Name the agency over the Office of Director of Finance of the Grants Revenue fund.
+    """Name the agency over an Office of Director of Finance that prints none.
 
     SUPOP-Q110: the Water and Aviation funds print "Director of Finance:" over their office. The
     Grants fund prints none, as on FY2003 page 45: its "Office of Director of Finance:" has a total,
     and the next total, under "Provision for Other Grants:", is of both. So the agency takes the
-    last words of the office's line. FY2008 page 56 prints that line again over the provision, and
-    FY2016 page 56 prints it there alone. It opens nothing where a heading follows it.
+    last words of the office's line. FY2012 page 58 prints the office and no provision, and so does
+    the Wage Tax Reduction fund on FY2009 page 75. FY2008 page 56 prints the office again over the
+    provision, and FY2016 page 56 prints it there alone. It opens nothing where a heading follows
+    it.
 
     Returns
     -------
@@ -345,7 +347,7 @@ def _headed_offices(
         The lines, and a WARN ``unprinted_heading`` for an agency put over its office and
         ``continued_heading`` for an office left out.
     """
-    if not any(_is(r"Provision for Other Grants", raw) for raw in raws):
+    if any(_is(r"Director of Finance:?$", raw) for raw in raws):
         return list(raws), ()
     lines: list[RawRow] = []
     findings: list[Finding] = []

@@ -5884,8 +5884,9 @@ def activity_checks(table: str, era: str) -> CheckSet: ...
   none, and some "x" or "Department Total" (SUPOP-Q108). Where one total stands under an agency with
   one office it is the agency's, and where a fund of one agency prints one total it is the fund's.
 - **A name that no page prints is taken from the pages beside it, with a WARN.** The Grants Revenue
-  fund prints no heading over "Office of Director of Finance:" (SUPOP-Q110), and the HealthChoices and
-  Water Residual funds print their one agency in some reports only (SUPOP-Q07).
+  and Wage Tax Reduction funds print no heading over "Office of Director of Finance:", which is a unit
+  in every report (SUPOP-Q110). The HealthChoices and Water Residual funds print their one agency in
+  some reports only (SUPOP-Q07).
 - **An agency that one statement prints twice is numbered** with `Occurrences("agency")` (SUPOP-Q114).
   It is "Zoning Code Commission" of FY2010 page 32 and "Health" of FY2009 page 78. Where each class
   of the second block is a 700 class, its rows take `class_group=700 debt service` and neither block

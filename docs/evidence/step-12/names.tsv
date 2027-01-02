@@ -78,10 +78,9 @@ Commerce	phl_dept_commerce	rows	2003-2007 2010-2025	2003 p20
 District Attorney	phl_dept_district_attorney	rows	2003-2025	2003 p18
 Fairmount Park	phl_dept_fairmount_park	rows	2008-2011 2016-2021	2008 p49
 Fairmount Park Commission	phl_dept_fairmount_park	rows	2003-2010 2012-2013 2017-2019	2003 p15
+Director Of Finance	phl_dept_finance	rows	2009	2009 p75
 Director of Finance	phl_dept_finance	rows	2003-2025	2003 p27
 Finance	phl_dept_finance	rows	2017-2025	2017 p59
-Office of Director Of Finance	phl_dept_finance	rows	2009	2009 p75
-Office of Director of Finance	phl_dept_finance	rows	2012	2012 p58
 Office of the Director of Finance	phl_dept_finance	rows	2003-2025	2003 p16
 Office of the Director of Finance (Finance)	phl_dept_finance	rows	2015-2025	2015 p18
 Fire	phl_dept_fire	rows	2003-2025	2003 p14

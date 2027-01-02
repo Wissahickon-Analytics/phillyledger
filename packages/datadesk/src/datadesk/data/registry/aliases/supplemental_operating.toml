@@ -200,11 +200,6 @@ label = "Director of Finance"
 tables = ["supplemental_agency_by_class"]
 
 [[alias]]
-entity = "phl_dept_finance"
-label = "Office of Director of Finance"
-tables = ["supplemental_agency_by_class"]
-
-[[alias]]
 entity = "phl_dept_first_judicial_district"
 label = "First Judicial District of PA"
 tables = ["supplemental_agency_by_class"]

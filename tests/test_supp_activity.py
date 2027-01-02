@@ -362,6 +362,24 @@ def test_an_agency_printed_twice_is_numbered() -> None:
 
 
 # SUPOP-Q114, FY2016 pages 83 and 84.
+# SUPOP-Q110, FY2012 page 58, which prints no "Provision for Other Grants:".
+def test_the_finance_office_of_the_grants_fund_is_a_unit_where_it_stands_alone() -> None:
+    finance = [
+        row for row in table(58, year=2012, of=AGENCY_CLASSES).rows if "finance" in str(row.key)
+    ]
+    unit = "unit=office_of_the_director_of_finance"
+    assert [(row.label.printed, str(row.key), text(row.cells[1])) for row in finance] == [
+        ("Director of Finance:", "agency=phl_dept_finance", ""),
+        ("Office of Director of Finance:", f"agency=phl_dept_finance|{unit}", ""),
+        (
+            "900 Advances and Other Miscellaneous Payments",
+            f"agency=phl_dept_finance|class=phl_class_advances_miscellaneous_payments|{unit}",
+            "79,600,620.00",
+        ),
+        ("", "agency=phl_dept_finance|line=subtotal", "79,600,620.00"),
+    ]
+
+
 def test_the_debt_service_of_an_agency_printed_twice_has_keys_of_its_own() -> None:
     of, finance = table(83, 84, year=2016, of=AGENCY_CLASSES), "phl_dept_finance"
     whole, debt = RowKey.of(agency=finance), f"agency={finance}|class_group=700 debt service"

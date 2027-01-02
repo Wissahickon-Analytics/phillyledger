@@ -309,3 +309,15 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   `test_each_percent_that_is_not_its_ratio_is_listed` of S12-D read every table of a report, so it
   now passes over the five. `test_each_percent_that_its_row_does_not_give_is_listed`. No design
   section changes.
+- **A dash after an amount is the next column's where that prints nothing else** (January 2, 2027,
+  S12-E). The comparison with the old release found it: the dash of the encumbrances of Procurement
+  stands beside its final appropriation on FY2009 page 82 and FY2010 page 80, and the cell was
+  published as blank (SUPOP-Q107).
+  `test_a_dash_after_an_amount_is_the_next_columns_where_that_prints_nothing`. Section 5.2.
+- **"Office of Director of Finance:" is a unit wherever it stands alone** (January 2, 2027, S12-E, a
+  choice of the run). FY2012 page 58 prints it with no "Provision for Other Grants:" after it, and so
+  does FY2009 page 75, the Wage Tax Reduction fund. Their classes were keyed by the agency alone. The
+  same printed name has the same key in every report now. The one total of FY2012 stays the agency's, as every other report has one. Keeping the
+  agency alone for that year was weighed: what stands under the name is the class 900 that the
+  provision holds in the other reports, but the page does not say so.
+  `test_the_finance_office_of_the_grants_fund_is_a_unit_where_it_stands_alone`. Section 5.2.
