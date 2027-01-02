@@ -11,6 +11,7 @@ from decimal import (
     Rounded,
     localcontext,
 )
+from functools import partial
 from hashlib import sha256
 from json import loads
 
@@ -309,7 +310,11 @@ def test_plan_release_raises_when_a_rows_file_is_not_its_rows(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     real = getattr(release_plan, encoder)
-    monkeypatch.setattr(release_plan, encoder, lambda rows: short(real, list(rows)))
+    monkeypatch.setattr(
+        release_plan,
+        encoder,
+        lambda rows, places: short(partial(real, places=places), list(rows)),
+    )
     with pytest.raises(ValueError, match=f"the {encoder.removeprefix('encode_')} file"):
         plan_release(inputs(checked(JUNE)))
 
