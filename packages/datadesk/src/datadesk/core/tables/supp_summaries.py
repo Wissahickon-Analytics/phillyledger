@@ -35,6 +35,7 @@ from datadesk.core.tables.supp_common import (
     statement_body,
     statement_table,
     with_ids,
+    without_folio,
     year_findings,
 )
 
@@ -151,11 +152,10 @@ def _reads(
 
     def read(statement: Statement) -> Parsed | Failed:
         body = statement_body(statement, last_caption, r"Total Operating Funds\b", ())
-        # SUPOP-Q102: the folio's digits stand in the left margin, one on a row of FY2009 page 12.
         cut = cut_statement(statement, StatementLayout(eras, years), replace(body, prefix=r"\d"))
         if isinstance(cut, Finding):
             return Failed((cut,))
-        raws = tuple(map(_whole_heading, cut.pages.raws))
+        raws = tuple(_whole_heading(without_folio(raw)) for raw in cut.pages.raws)
         matched = read_grammar(raws, grammar)
         rows, unnamed = named_rows(
             with_ids(matched.rows, "fund_group", _GROUPS), statement, EntityKind.FUND, _fund

@@ -245,6 +245,16 @@ def statement_body(
     )
 
 
+def without_folio(raw: RawRow) -> RawRow:
+    """Leave out a digit of the page's folio that stands on a row's line.
+
+    SUPOP-Q102: the folio of a turned page stands in the left margin, one digit over the other, as
+    the 7 of 47 beside "800 Payments to Other Funds" on FY2012 page 55. A body whose `prefix` is a
+    digit cuts it from the label as a line number, which these statements do not print.
+    """
+    return replace(raw, prefix=())
+
+
 def statement_lanes(body: Sequence[Line], columns: int) -> tuple[Lane, ...]:
     """Return the lanes of a page of a statement, the first from where the widest label ends.
 
