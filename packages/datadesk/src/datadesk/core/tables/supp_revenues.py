@@ -8,121 +8,67 @@ line for a department and no source of it (pages 51 and 62), and the General Fun
 after its last department (page 23).
 """
 
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import replace
 from datetime import date
-from decimal import Decimal
 from itertools import takewhile
 from re import compile
-from types import MappingProxyType
-from typing import assert_never
 
-from checkedtables.assemble import assemble
-from checkedtables.checks.dsl import (
-    EXACT,
-    CheckSet,
-    ChildrenSum,
-    Kinds,
-    Ratio,
-    RowDifference,
-    declare,
-)
-from checkedtables.columns import ColumnSpec, Era, NumberFormat
+from checkedtables.checks.dsl import CheckSet
+from checkedtables.columns import Era
 from checkedtables.grammar import AllSlots, RowGrammar, RowRule, Values, read_grammar
-from checkedtables.kinds import DashMeaning, Density, PercentSign, ValueKind
 from checkedtables.labels import Label
-from checkedtables.pipeline import CutPages, Layout, cut_pages
-from checkedtables.rows import KeyedRow, RawRow, stray_findings
-from checkedtables.table import Finding, RowKey, RowKind, Severity, Table
+from checkedtables.rows import KeyedRow, RawRow
+from checkedtables.table import Finding, RowKey, RowKind, Severity
 from checkedtables.text import parse_label
 from checkedtables.words import Document
 from datadesk.core.context import Failed, ParseContext, Parsed, ParseResult
 from datadesk.core.domain import Period
-from datadesk.core.measures import Basis, Derived, Meaning, MeasureSet, MeasureSpec, Scope, Stated
 from datadesk.core.registry.model import EntityKind, LookupScope, Resolution, Resolved, Unknown
 from datadesk.core.registry.resolve import resolve
-from datadesk.core.tables.common import link_sections, with_rows
+from datadesk.core.tables.common import link_sections
+from datadesk.core.tables.supp_columns import (
+    NAMED_BUDGETS,
+    REVENUE_SIGNATURE,
+    UNNAMED_BUDGETS,
+    revenue_checks,
+    revenue_columns,
+    revenue_measures,
+    revenue_years,
+)
 from datadesk.core.tables.supp_common import (
+    CATEGORY,
+    HYPHEN,
     SUB_TOTAL,
     Statement,
-    caption_findings,
-    listed_as,
-    split_statements,
+    cut_statement,
+    keyed_by_category,
+    read_statements,
+    rekeyed,
     statement_body,
     statement_id,
-    statement_lanes,
     statement_lines,
+    statement_table,
 )
-from datadesk.core.vocab import How, Kind, Version, Window
 
 TABLE = "supplemental_revenues"
 # SUPOP-Q09: I-D-1 is another table, the General Fund's revenue by major source.
 SCHEDULES = r"I-(?:D-2|[E-Z]-1)"
 
-
-def _money(name: str, caption: str) -> ColumnSpec:
-    return ColumnSpec(
-        name,
-        caption,
-        ValueKind.MONEY,
-        # SUPOP-Q85: FY2019 page 65 prints two amounts in whole dollars, and FY2020 page 67 three.
-        NumberFormat(decimals=None),
-        dash=DashMeaning.ZERO,
-        density=Density.SPARSE,
-    )
-
-
-# SUPOP-Q57: a caption can reach into the lane to its right, as "Estimate" does on FY2010 page 73
-# and "Collected" on page 35. SUPOP-Q73: FY2014 page 47 prints "Fiscal" with no year, and "Fiscal
-# USD)" over the prior actual. SUPOP-Q86: twelve pages of the Hotel Tax and Car Rental Tax funds
-# print "FISCAL" there, and five of the Water fund a year alone.
-_BUDGET = r"Fiscal(?: \d{4})? (?:Estimate )?Budget(?: Estimate)?"
-_ACTUAL = r"(?:(?i:Fiscal)(?: \d{4}| USD\))?|\d{4}) (?:Estimate |Collected )?Actual"
-
-
-def _columns(original: str, final: str) -> tuple[ColumnSpec, ...]:
-    """Return the six columns. The two actuals print one caption, the report's year first."""
-    return (
-        _money("original", original),
-        _money("final", final),
-        _money("actual", _ACTUAL),
-        ColumnSpec(
-            "percent",
-            r"Percent of Final Budget Collected",
-            ValueKind.PERCENT,
-            NumberFormat(decimals=None, percent=PercentSign.OPTIONAL),
-            density=Density.SPARSE,
-        ),
-        _money("prior_actual", _ACTUAL),
-        _money("increase", r"Increase \(Decrease\)"),
-    )
-
-
-COLUMNS = _columns(rf"Original {_BUDGET}", rf"Final {_BUDGET}")
-_SIGNATURE = (r"Budget", r"Actual", r"Collected", r"\(Decrease\)")
+_COLLECTED = r"Percent of Final Budget Collected"
+COLUMNS = revenue_columns(NAMED_BUDGETS, _COLLECTED)
 _EXPECTED = (date(2002, 7, 1), None)
 # SUPOP-Q53: FY2010 page 82 prints neither "Original" nor "Final" over its two budgets, so they bind
 # in print order, the original first as on every other page.
 ERAS = (
-    Era("net_revenue", (r"Original", *_SIGNATURE), COLUMNS, _EXPECTED),
+    Era("net_revenue", (r"Original", *REVENUE_SIGNATURE), COLUMNS, _EXPECTED),
     Era(
         "net_revenue_unnamed_budgets",
-        _SIGNATURE,
-        _columns(_BUDGET, _BUDGET),
+        REVENUE_SIGNATURE,
+        revenue_columns(UNNAMED_BUDGETS, _COLLECTED),
         _EXPECTED,
         excludes=(r"Original",),
     ),
-)
-_YEARS_BACK = MappingProxyType({"original": 0, "final": 0, "actual": 0, "prior_actual": 1})
-_MONEY = tuple(column.name for column in COLUMNS if column.kind is ValueKind.MONEY)
-
-# SUPOP-Q32: FY2021 prints "Non \u2010 Tax".
-_HYPHEN = r" ?[-\u2010] ?"
-_CATEGORIES = (
-    (r"Tax(?:es| Revenues?)", "taxes"),
-    (rf"Locally Generated Non{_HYPHEN}Tax Revenues?", "locally_generated_non_tax"),
-    (r"Revenues? from Other Governments", "revenue_from_other_governments"),
-    (r"Rev(?:enues?)? from (?:Other )?Funds(?: of the City)?", "revenue_from_other_funds"),
 )
 # SUPOP-Q54: the taxes that stand under a group of taxes. The indents do not tell them, since page
 # 16 prints "Other Taxes:", a group, at the edge of "Net Profits Tax:", a tax of the group above.
@@ -141,14 +87,14 @@ _HEADING, _ITEM, _SUBTOTAL, _TOTAL = (
     RowKind.TOTAL,
 )
 _ABSENT, _PRESENT = Values.ABSENT, Values.PRESENT
-_BANNER = rf"(?:{'|'.join(printed for printed, _ in _CATEGORIES)}):?$"
+_BANNER = rf"{CATEGORY}:?$"
 # What is no source: a total, whether it names what it adds up or not.
 _NO_TOTAL = rf"(?!Total\b|{SUB_TOTAL.pattern.removeprefix('(?i)')})"
 # SUPOP-Q87: the sources that stand under a category and no department. The transfers are the Water
 # Residual fund's, as on FY2021 page 83. FY2011 page 52 prints "Federal" and its 31,509.74 after a
 # Sub-Total, with no heading.
 _CATEGORY_SOURCES = (
-    rf"PICA City Accounts$|PICA{_HYPHEN}JP Morgan Settlement$|PICA Excess Interest Earnings$"
+    rf"PICA City Accounts$|PICA{HYPHEN}JP Morgan Settlement$|PICA Excess Interest Earnings$"
     r"|(?:Contributions|Transfer) from .+|Federal$"
 )
 _LINE_TOTAL = (("line", "total"),)
@@ -169,7 +115,7 @@ _RULES = (
     RowRule(
         "category_total",
         _TOTAL,
-        rf"Total (?:{'|'.join(printed for printed, _ in _CATEGORIES)})$",
+        rf"Total {CATEGORY}$",
         _PRESENT,
         closes=("category",),
         key=("category",),
@@ -275,62 +221,12 @@ GRAMMAR = RowGrammar(
     TABLE, ("category", "tax_group", "tax", "department", "source_group", "source"), _RULES, _DROP
 )
 
-_FY = Window.FISCAL_YEAR
-_MEANINGS: Mapping[str, Meaning] = MappingProxyType(
-    {
-        "original": Stated(Kind.BUDGET, _FY, version=Version.ADOPTED),
-        "final": Stated(Kind.BUDGET, _FY, version=Version.REVISED),
-        "actual": Stated(Kind.ACTUAL, _FY),
-        "percent": Derived(How.RATIO, of=("actual", "final")),
-        "prior_actual": Stated(Kind.ACTUAL, _FY, year=-1),
-        "increase": Derived(How.DIFFERENCE, of=("actual", "prior_actual"), dated_by="actual"),
-    }
-)
-
-
-def measures(era: Era, scope: Scope) -> MeasureSet:
-    """Describe the six columns of a statement, each a flow of a fiscal year.
-
-    Each is in dollars but the percent. The increase is the change of the actual from the year
-    before, dated at the later year (decision 28).
-    """
-    return MeasureSet(
-        tuple(
-            MeasureSpec(
-                column.name,
-                _MEANINGS[column.name],
-                "percent" if column.kind is ValueKind.PERCENT else "USD",
-                Decimal(1),
-                Basis.FLOW,
-            )
-            for column in era.columns
-        )
-    )
+measures = revenue_measures
 
 
 def checks_for(era: str, period: Period) -> CheckSet:
-    """Declare the sums of a statement and the two relations across each of its rows.
-
-    The sums and the differences are exact and block. The percent is the actual over the final
-    budget, and its failures warn, as the old release never checked it. A statement whose every
-    percent is a dash blocks unless one of two cases holds in every row but a heading that prints
-    nothing. Both budgets are zero, as on FY2010 page 73 (decision 73), or the actual is zero and
-    both budgets have a value, as on FY2012 page 76 (SUPOP-Q94, decision 74).
-    """
-    percent = Ratio(
-        "percent_collected",
-        "actual",
-        "final",
-        "percent",
-        severity=Severity.WARN,
-        zero_bases=("original", "final"),
-    )
-    return (
-        declare(TABLE, tolerance=EXACT)
-        .add(ChildrenSum("sections_add_up", Kinds((_SUBTOTAL, _TOTAL)), _MONEY))
-        .add(RowDifference("increase_is_actual_less_prior", "actual", "prior_actual", "increase"))
-        .add(percent)
-    )
+    """Declare what `revenue_checks` does, for every era and every year."""
+    return revenue_checks(TABLE)
 
 
 def _headed(
@@ -428,31 +324,16 @@ def _category(row: KeyedRow) -> str:
 
 
 def _named_by_id(rows: Sequence[KeyedRow]) -> tuple[KeyedRow, ...]:
-    """Key each row by its category's id, and a department's own line by its department.
-
-    A category has more than one banner: "Taxes:" on FY2010 page 16 is "Tax Revenues:" on page 66,
-    and "Revenue from Other Funds:" on page 23 is "Revenue from Funds:" on page 82.
-    """
-    ids = {
-        _category(row): entity
-        for row in rows
-        for printed, entity in _CATEGORIES
-        if {name for name, _ in row.key.parts} == {"category"}
-        and compile(rf"(?i){printed}:?").fullmatch(row.label.text)
-    }
+    """Key each row by its category's id, and a department's own line by its department."""
 
     def named(key: RowKey) -> RowKey:
+        if _DEPARTMENT_LINE not in key.parts:
+            return key
         parts = dict(key.parts)
-        if "category" in parts:
-            parts["category"] = ids[parts["category"]]
-        if _DEPARTMENT_LINE in key.parts:
-            del parts["line"]
-            parts["department"] = parts.pop("label")
-        return RowKey.of(**parts)
+        del parts["line"]
+        return RowKey.of(department=parts.pop("label"), **parts)
 
-    return tuple(
-        replace(row, key=named(row.key), parent=row.parent and named(row.parent)) for row in rows
-    )
+    return rekeyed(keyed_by_category(rows), named)
 
 
 def _unnamed_totals(rows: Sequence[KeyedRow]) -> tuple[KeyedRow, ...]:
@@ -530,41 +411,15 @@ def _read(statement: Statement) -> Parsed | Failed:
     body = statement_body(statement, r"\(Decrease\)$", "Total Net Rev", _DROP)
     # SUPOP-Q89: two bars stand in the left margin beside seven lines of FY2017 pages 50 and 51.
     body = replace(body, prefix=r"\|\|")
-    layout = Layout(TABLE, ERAS, body, lambda lines: statement_lanes(lines, len(COLUMNS)))
-    cut = cut_pages(layout, statement.pages, ctx.period.end)
+    cut = cut_statement(statement, ERAS, body, revenue_years)
     if isinstance(cut, Finding):
         return Failed((cut,))
-    misprinted: list[Finding] = []
-    noted: frozenset[str] = frozenset()
-    for page in cut.pages:
-        found, excused = caption_findings(statement, page.number, page.binding, _YEARS_BACK)
-        misprinted += found
-        noted |= excused
-    raws, joined = statement_lines(cut.raws, statement, _BANNER)
+    raws, joined = statement_lines(cut.pages.raws, statement, _BANNER)
     raws, headed = _headed(raws, statement)
     matched = read_grammar(raws, GRAMMAR)
     rows, linked = _linked(_unnamed_totals(_named_by_id(_outdented(matched.rows))), ctx)
-    joined_cut = with_rows(cut, rows)
-    built = assemble(table, joined_cut, rows, ctx.cell_records)
-    findings = (
-        *cut.findings,
-        *misprinted,
-        *joined,
-        *headed,
-        *matched.findings,
-        *linked,
-        *built.findings,
-        *stray_findings(raws),
-    )
-    if built.table is None:
-        return Failed(findings)
-    if built.table.row(TOTAL) is None:
-        sha = ctx.version.sha256
-        subject = f"{sha[:8]}:{TABLE}:{listed_as(built.table, joined_cut)}"
-        message = "no page of the statement prints its grand total"
-        last = statement.pages[-1].number
-        findings += (Finding(Severity.BLOCK, "no_grand_total", subject, message, last, sha),)
-    return Parsed((built.table,), (joined_cut,), findings, built.used | noted)
+    findings = (*joined, *headed, *matched.findings, *linked)
+    return statement_table(statement, table, cut, raws, rows, findings, TOTAL)
 
 
 def parse(doc: Document, ctx: ParseContext) -> ParseResult:
@@ -577,20 +432,4 @@ def parse(doc: Document, ctx: ParseContext) -> ParseResult:
         of the records used. `Failed` when one statement names no fund of the registry, when its
         cut stops, or when its assembly builds no table.
     """
-    tables: list[Table] = []
-    cuts: list[CutPages] = []
-    statements, repeated, used = split_statements(doc, ctx, TABLE, SCHEDULES)
-    findings = list(repeated)
-    for statement in statements:
-        result = _read(statement)
-        findings += result.findings
-        match result:
-            case Parsed():
-                tables += result.tables
-                cuts += result.cuts
-                used |= result.used
-            case Failed():
-                return Failed(tuple(sorted(findings)))
-            case _:
-                assert_never(result)
-    return Parsed(tuple(tables), tuple(cuts), tuple(sorted(findings)), used)
+    return read_statements(doc, ctx, TABLE, SCHEDULES, _read)

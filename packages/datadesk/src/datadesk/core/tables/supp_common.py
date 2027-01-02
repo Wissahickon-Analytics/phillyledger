@@ -4,28 +4,39 @@ Each page of a statement prints its schedule and its fund, and the schedule name
 (SUPOP-Q47).
 """
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
+from itertools import pairwise
 from re import compile
 from typing import assert_never
 
-from checkedtables.columns import Binding, Lane, lanes_from_extents, lanes_from_values
+from checkedtables.assemble import assemble
+from checkedtables.columns import (
+    Binding,
+    Era,
+    Lane,
+    choose_era,
+    lanes_from_extents,
+    lanes_from_values,
+)
+from checkedtables.kinds import Uncaptioned
 from checkedtables.labels import Label
 from checkedtables.lines import Line, PageLines, lines_text, page_lines
-from checkedtables.pages import BodyRule
-from checkedtables.pipeline import CutPages
-from checkedtables.rows import RawRow, join_rows
-from checkedtables.table import Finding, Severity, Table, TableId
+from checkedtables.pages import BodyRule, slice_body
+from checkedtables.pipeline import CutPage, CutPages, Layout, cut_pages
+from checkedtables.rows import KeyedRow, RawRow, join_rows, stray_findings
+from checkedtables.table import Finding, RowKey, Severity, Table, TableId
 from checkedtables.text import parse_label
 from checkedtables.words import Document, Word
-from datadesk.core.context import ParseContext
-from datadesk.core.records import NoteKind, drop_noted_lines
+from datadesk.core.context import Failed, ParseContext, Parsed, ParseResult
+from datadesk.core.records import EditionNote, NoteKind, drop_noted_lines
 from datadesk.core.registry.model import Ambiguous, EntityKind, LookupScope, Resolved, Unknown
 from datadesk.core.registry.resolve import resolve
-from datadesk.core.tables.common import lanes_from_labels
+from datadesk.core.tables.common import lanes_from_labels, with_rows
 
 # SUPOP-Q32: FY2015 prints "I-D - 2" and FY2024 "I- Q -4".
-_SCHEDULE = compile(r"(?im)\bSchedule ([IVX]+(?: ?- ?[A-Z0-9]+)+)$")
+_SCHEDULE = compile(r"(?im)\b(?:Schedule|Exhibit) ([IVX]+(?: ?- ?[A-Z0-9]+)+)$")
+_TITLE = compile(r"(?i)(?:Summary )?Statement of ")
 _FUND = compile(r"(?i).+ Fund$")
 _FOLIO = compile(r"\d{1,3}")
 _YEAR = compile(r"\d{4}")
@@ -33,6 +44,16 @@ _LETTER = compile(r"[^\W\d_]")
 _DASHES = ("-", "\u2010")
 # SUPOP-Q82: FY2016 page 17 prints "Public Health Sub-Tota".
 SUB_TOTAL = compile(r"(?i)(?:.+ )?Sub ?[-\u2010] ?Total?$")
+# SUPOP-Q32: FY2021 prints "Non \u2010 Tax".
+HYPHEN = r" ?[-\u2010] ?"
+# The categories of a fund's revenue, each by the banners that the reports print for it.
+CATEGORIES = (
+    (r"Tax(?:es| Revenues?)", "taxes"),
+    (rf"Locally Generated Non{HYPHEN}Tax Revenues?", "locally_generated_non_tax"),
+    (r"Revenues? from Other Governments", "revenue_from_other_governments"),
+    (r"Rev(?:enues?)? from (?:Other )?Funds(?: of the City)?", "revenue_from_other_funds"),
+)
+CATEGORY = rf"(?:{'|'.join(printed for printed, _ in CATEGORIES)})"
 # SUPOP-Q52: the upper line of a label that wraps stands at least 3.8 points right of the heading
 # over it in FY2010, and a heading with no colon stands within 0.01 of the heading above.
 _INDENT = 1.0
@@ -83,10 +104,21 @@ def _printed_lines(page: PageLines) -> list[str]:
     return [line.text for line in page.lines if _FOLIO.fullmatch(line.text) is None]
 
 
+def _parts(page: PageLines) -> tuple[PageLines, ...]:
+    """Return the lines of each statement that a page prints, top to bottom.
+
+    SUPOP-Q03: two to four statements share a page in FY2003 to FY2007. Each one after the first
+    starts at the line over its title, which is the name of its fund.
+    """
+    titles = [at for at, line in enumerate(page.lines) if _TITLE.match(line.text)]
+    edges = (0, *(at - 1 for at in titles[1:]), len(page.lines))
+    return tuple(replace(page, lines=page.lines[top:end]) for top, end in pairwise(edges))
+
+
 def split_statements(
     doc: Document, ctx: ParseContext, table: str, schedules: str
 ) -> tuple[tuple[Statement, ...], tuple[Finding, ...], frozenset[str]]:
-    """Return the statements of a table, by the schedule that each page prints first.
+    """Return the statements of a table, by the schedule that each prints first.
 
     The schedule decides even where the title names another table (SUPOP-Q47). The contents pages
     print a folio after each schedule, so none of their lines ends in one. A page that prints every
@@ -109,7 +141,7 @@ def split_statements(
     found: list[Statement] = []
     repeated: list[Finding] = []
     used: frozenset[str] = frozenset()
-    for page in map(page_lines, doc.pages):
+    for page in (part for each in doc.pages for part in _parts(page_lines(each))):
         printed = next(iter(_schedules(page.lines)), None)
         if printed is None or own.fullmatch(printed) is None:
             continue
@@ -225,6 +257,50 @@ def statement_lanes(body: Sequence[Line], columns: int) -> tuple[Lane, ...]:
     return (replace(first, x0=max((first.x0, *ends))), *others)
 
 
+def _misprints(statement: Statement, page: int) -> list[EditionNote]:
+    """Return the notes on a misprint in a page's header."""
+    return [
+        note
+        for note in statement.ctx.notes
+        if note.kind is NoteKind.HEADER_MISPRINT and note.page == page
+    ]
+
+
+def year_findings(
+    statement: Statement, page: CutPage
+) -> tuple[tuple[Finding, ...], frozenset[str]]:
+    """Hold each year over an activity statement's columns to the report's fiscal year.
+
+    The line under the title names the year, and its captions may name it again. A HEADER_MISPRINT
+    note gives the words that a line should print, as for the "Fiscal 2012" over both budgets of
+    FY2013 page 36 (SUPOP-Q78).
+
+    Returns
+    -------
+    tuple[tuple[Finding, ...], frozenset[str]]
+        A BLOCK ``heading_mismatch`` for each line that prints another year and that no note
+        excuses, or for a page whose header prints no year, and the ids of the notes used.
+    """
+    misprints = _misprints(statement, page.number)
+    due = {str(statement.ctx.fiscal_year)}
+    dated = [line.text for line in page.header if _YEAR.search(line.text)]
+    found: list[Finding] = []
+    used: set[str] = set()
+    for text in dated or [""]:
+        if set(_YEAR.findall(text)) == due:
+            continue
+        excuses = [
+            note.id
+            for note in misprints
+            if set(_YEAR.findall(text.replace(note.printed, note.value))) == due
+        ]
+        used.update(excuses)
+        if not excuses:
+            message = f"{text!r} stands over the amounts of fiscal {min(due)}"
+            found.append(statement.finding("heading_mismatch", message, page.number))
+    return tuple(found), frozenset(used)
+
+
 def caption_findings(
     statement: Statement, page: int, binding: Binding, years_back: Mapping[str, int]
 ) -> tuple[tuple[Finding, ...], frozenset[str]]:
@@ -246,11 +322,7 @@ def caption_findings(
         A BLOCK ``heading_mismatch`` for each caption that prints another year or none and that no
         note excuses, and the ids of the notes used.
     """
-    misprints = [
-        note
-        for note in statement.ctx.notes
-        if note.kind is NoteKind.HEADER_MISPRINT and note.page == page
-    ]
+    misprints = _misprints(statement, page)
     found: list[Finding] = []
     used: set[str] = set()
     for column, caption in binding.captions:
@@ -269,6 +341,235 @@ def caption_findings(
             message = f"{caption!r} stands over the {column} of fiscal {min(due)}"
             found.append(statement.finding("heading_mismatch", message, page))
     return tuple(found), frozenset(used)
+
+
+@dataclass(frozen=True, slots=True)
+class CutStatement:
+    """The pages of a statement, cut into rows, and the ids of the notes that excuse a caption."""
+
+    pages: CutPages
+    used: frozenset[str]
+
+
+def cut_statement(
+    statement: Statement,
+    eras: tuple[Era, ...],
+    body: BodyRule,
+    years: Callable[[Statement, CutPage], tuple[tuple[Finding, ...], frozenset[str]]],
+    uncaptioned: Uncaptioned = Uncaptioned.STOP,
+) -> CutStatement | Finding:
+    """Cut the pages of a statement into rows, and hold each page to the years it prints.
+
+    Parameters
+    ----------
+    eras : tuple[Era, ...]
+        The table's printed formats. The captions of the statement's first page name one, whose
+        columns are the lanes that each page must have.
+    years : Callable[[Statement, CutPage], tuple[tuple[Finding, ...], frozenset[str]]]
+        Gives the findings of a page's years and the notes that excuse one, as `year_findings`
+        does. The findings are among those of the cut.
+
+    Returns
+    -------
+    CutStatement | Finding
+        The cut, or the finding of `cut_pages` that stops it.
+    """
+    end = statement.ctx.period.end
+    header, _, _ = slice_body(statement.pages[0].lines, body)
+    era = choose_era(eras, lines_text(header), end)
+    columns = len(era.columns) if isinstance(era, Era) else 0
+    layout = Layout(
+        statement.table, eras, body, lambda lines: statement_lanes(lines, columns), uncaptioned
+    )
+    cut = cut_pages(layout, statement.pages, end)
+    if isinstance(cut, Finding):
+        return cut
+    findings = list(cut.findings)
+    used: frozenset[str] = frozenset()
+    for page in cut.pages:
+        found, excused = years(statement, page)
+        findings += found
+        used |= excused
+    return CutStatement(replace(cut, findings=tuple(findings)), used)
+
+
+def statement_table(
+    statement: Statement,
+    table: TableId,
+    cut: CutStatement,
+    raws: Sequence[RawRow],
+    rows: Sequence[KeyedRow],
+    findings: Sequence[Finding],
+    total: RowKey,
+) -> Parsed | Failed:
+    """Assemble the table of a statement from its keyed rows.
+
+    Parameters
+    ----------
+    raws : Sequence[RawRow]
+        The lines that the rows were read from, each of whose stray words is a finding.
+    findings : Sequence[Finding]
+        What the module found in the lines and the rows, beside the findings of the cut.
+    total : RowKey
+        The grand total's key. A table that lacks it is BLOCK ``no_grand_total``, which the gate
+        drops where the report's `ExpectedTables` names the statement (SUPOP-Q83).
+    """
+    joined = with_rows(cut.pages, rows)
+    built = assemble(table, joined, rows, statement.ctx.cell_records)
+    found = (*cut.pages.findings, *findings, *built.findings, *stray_findings(raws))
+    if built.table is None:
+        return Failed(found)
+    if built.table.row(total) is None:
+        sha = statement.ctx.version.sha256
+        subject = f"{sha[:8]}:{statement.table}:{listed_as(built.table, joined)}"
+        message = "no page of the statement prints its grand total"
+        last = statement.pages[-1].number
+        found += (Finding(Severity.BLOCK, "no_grand_total", subject, message, last, sha),)
+    return Parsed((built.table,), (joined,), found, built.used | cut.used)
+
+
+def read_statements(
+    doc: Document,
+    ctx: ParseContext,
+    table: str,
+    schedules: str,
+    read: Callable[[Statement], Parsed | Failed],
+) -> ParseResult:
+    """Read each statement of a table with `read`, in page order.
+
+    Returns
+    -------
+    ParseResult
+        `Parsed` with the tables and their cuts in page order, every finding, sorted, and the ids
+        of the records used. `Failed`, with the findings so far, when `read` fails on one.
+    """
+    tables: list[Table] = []
+    cuts: list[CutPages] = []
+    statements, repeated, used = split_statements(doc, ctx, table, schedules)
+    findings = list(repeated)
+    for statement in statements:
+        result = read(statement)
+        findings += result.findings
+        match result:
+            case Parsed():
+                tables += result.tables
+                cuts += result.cuts
+                used |= result.used
+            case Failed():
+                return Failed(tuple(sorted(findings)))
+            case _:
+                assert_never(result)
+    return Parsed(tuple(tables), tuple(cuts), tuple(sorted(findings)), used)
+
+
+def rekeyed(rows: Sequence[KeyedRow], key: Callable[[RowKey], RowKey]) -> tuple[KeyedRow, ...]:
+    """Return rows whose own keys and parents' keys are what `key` makes of them."""
+    return tuple(
+        replace(row, key=key(row.key), parent=row.parent and key(row.parent)) for row in rows
+    )
+
+
+def keyed_by_category(rows: Sequence[KeyedRow]) -> tuple[KeyedRow, ...]:
+    """Put the id of each category in place of the banner that its rows were keyed by.
+
+    A category has more than one banner: "Taxes:" on FY2010 page 16 is "Tax Revenues:" on page 66,
+    and "Revenue from Other Funds:" on page 23 is "Revenue from Funds:" on page 82.
+    """
+    ids = {
+        row.key.parts[0][1]: entity
+        for row in rows
+        for printed, entity in CATEGORIES
+        if [name for name, _ in row.key.parts] == ["category"]
+        and compile(rf"(?i){printed}:?").fullmatch(row.label.text)
+    }
+    return with_ids(rows, "category", ids)
+
+
+def with_ids(rows: Sequence[KeyedRow], slot: str, ids: Mapping[str, str]) -> tuple[KeyedRow, ...]:
+    """Put an id in place of each value of a slot in the keys of the rows, where `ids` has one."""
+    return rekeyed(
+        rows,
+        lambda key: RowKey(
+            tuple(
+                (name, ids.get(value, value) if name == slot else value)
+                for name, value in key.parts
+            )
+        ),
+    )
+
+
+def named_rows(
+    rows: Sequence[KeyedRow],
+    statement: Statement,
+    part: str,
+    kind: EntityKind,
+    read: Callable[[KeyedRow], Label] = lambda row: row.label,
+) -> tuple[tuple[KeyedRow, ...], tuple[Finding, ...]]:
+    """Key each row that is keyed by its label by the entity that the label names.
+
+    Parameters
+    ----------
+    part : str
+        The key part that takes the id, in place of ``label``.
+    read : Callable[[KeyedRow], Label]
+        The name that a row prints, where it is not the whole label.
+
+    Returns
+    -------
+    tuple[tuple[KeyedRow, ...], tuple[Finding, ...]]
+        The rows, and a BLOCK ``unknown_fund``, or another kind, for each name that no one entity
+        has. Its row keeps the label.
+    """
+    ctx = statement.ctx
+    scope = LookupScope(statement.table, ctx.fiscal_year, ctx.version.sha256)
+    named: list[KeyedRow] = []
+    findings: list[Finding] = []
+    for row in rows:
+        parts = dict(row.key.parts)
+        if "label" in parts:
+            label = read(row)
+            found = resolve(ctx.registry, kind, label, scope)
+            match found:
+                case Resolved(entity_id=entity):
+                    del parts["label"]
+                    row = replace(row, key=RowKey.of(**{part: entity}, **parts), entity=entity)
+                case Unknown() | Ambiguous():
+                    message = f"{label.text!r} is not the name of one {kind.value} in this year"
+                    code = f"unknown_{kind.value}"
+                    findings.append(statement.finding(code, message, row.raw.page))
+                case _:
+                    assert_never(found)
+        named.append(row)
+    return tuple(named), tuple(findings)
+
+
+def join_labels(
+    raws: Sequence[RawRow], statement: Statement, upper: str
+) -> tuple[tuple[RawRow, ...], tuple[Finding, ...]]:
+    """Join each line of no value whose whole label `upper` matches to the line under it.
+
+    Returns
+    -------
+    tuple[tuple[RawRow, ...], tuple[Finding, ...]]
+        The lines in print order, and a WARN ``joined_label`` for each join.
+    """
+    part = compile(upper)
+    lines: list[RawRow] = []
+    findings: list[Finding] = []
+    for raw in raws:
+        above = lines[-1] if lines else None
+        if (
+            above is not None
+            and not above.has_values()
+            and above.page == raw.page
+            and part.fullmatch(_label(above).text)
+        ):
+            message = f"{_label(above).text!r} wraps onto {_label(raw).text!r}"
+            findings.append(statement.finding("joined_label", message, raw.page, Severity.WARN))
+            lines[-1] = join_rows(above, raw)
+        else:
+            lines.append(raw)
+    return tuple(lines), tuple(findings)
 
 
 def _label(raw: RawRow) -> Label:
