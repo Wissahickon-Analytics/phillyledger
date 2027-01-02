@@ -78,8 +78,8 @@ reviewed_on = 2027-01-01
 
 [[acknowledgment]]
 id = "supplemental-fy2017-general-prisoner-incentive-increase"
-kind = "source_arithmetic"
-reason = "On page 21, SSA Prisoner Incentive Payments of Prisons prints an increase of - 26,600.00. Its two actuals, 306,000.00 and 420,600.00, differ by (114,600.00), which is 88,000.00 less. The page does not say where the 88,000.00 comes from. The Prisons Sub-Total prints an increase of (236,164.80) and counts the line as (114,600.00), so the lines as printed add to 88,000.00 more. Two blind reads by gpt-6.3-astra gave each of the 5 numbers that its checks read as our words do."
+kind = "source_typo"
+reason = "On page 21, SSA Prisoner Incentive Payments of Prisons prints an increase of - 26,600.00. Its two actuals, 306,000.00 and 420,600.00, differ by (114,600.00), which is 88,000.00 less. Page 21 of the report of 2016 prints the same - 26,600.00 on that line, where it is the difference. The Prisons Sub-Total prints an increase of (236,164.80) and counts the line as (114,600.00), so the lines as printed add to 88,000.00 more. Two blind reads by gpt-6.3-astra gave each of the 5 numbers that its checks read as our words do."
 reviewed_by = "S12-D"
 reviewed_on = 2027-01-01
 
