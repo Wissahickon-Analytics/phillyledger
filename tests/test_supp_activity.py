@@ -7,9 +7,13 @@ import pytest
 from tests.supp_captions import Captions, printed_captions
 from tests.supp_labels import as_read, labeled
 from tests.supp_tables import (
+    ACTIVITY_SUMMARY,
     AGENCY_CLASSES,
     FUND_CLASSES,
     REPORTS,
+    REVENUE_SUMMARY,
+    REVENUES,
+    SOURCES,
     checked,
     page,
     parsed,
@@ -24,7 +28,7 @@ from checkedtables.cells import Amount
 from checkedtables.checks.engine import Outcome
 from checkedtables.table import Row, RowKey, RowKind, Severity, Table
 from checkedtables.words import Page
-from datadesk.core.context import Parsed
+from datadesk.core.context import Failed, Parsed
 
 TOTAL = RowKey.of(line="total")
 SEVEN = [
@@ -285,8 +289,10 @@ def test_a_mark_after_an_amount_is_kept_beside_it() -> None:
             2021,
             (75, 76),
             "{} Fiscal 2021 Appropriations",
-            ["Adjs Expenditures (1)"],
+            ["Expenditures (1)"],
         ),
+        (FUND_CLASSES, 2018, (46,), "{} Appropriations", ["Expenditures"]),
+        (FUND_CLASSES, 2021, (79,), "{} Fiscal 2021 Appropriations", ["Expenditures (1)"]),
     ],
 )
 def test_the_captions_of_a_page_are_over_cells_of_its_year(
@@ -299,11 +305,41 @@ def test_the_captions_of_a_page_are_over_cells_of_its_year(
         budget.format("Final"),
         "Encumbrances",
         *others,
-        "Obligations",
+        "Total Obligations",
         "Unencumbered Balance of Appropriations",
         "Percent of Total Obligations to Appropriations",
     ]
     assert {(cell.value_year, cell.period_end) for cell in cells} == {(year, date(year, 6, 30))}
+
+
+# SUPOP-Q57, FY2021 page 75: "Adjs" stands over the lane of the expenditures.
+def test_a_caption_wider_than_its_lane_keeps_its_words() -> None:
+    of = table(75, 76, year=2021, of=AGENCY_CLASSES)
+    assert [(each.name, each.caption) for each in of.columns[3:6]] == [
+        ("famis", "FAMIS"),
+        ("adjustments", "Fd BAL/AP Adjs"),
+        ("expenditures", "Expenditures (1)"),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("name", "number", "year"),
+    [
+        (REVENUES, 73, 2010),
+        (REVENUES, 82, 2010),
+        (SOURCES, 15, 2010),
+        (REVENUE_SUMMARY, 11, 2025),
+        (ACTIVITY_SUMMARY, 12, 2020),
+        (FUND_CLASSES, 63, 2021),
+    ],
+)
+def test_a_page_in_another_unit_blocks(name: str, number: int, year: int) -> None:
+    changed = word_changed(page(number, year), "USD)", "Thousands)")
+    result = parsed(changed, of=name).result
+    assert isinstance(result, Failed)
+    assert [(each.severity, each.code, each.page) for each in result.findings] == [
+        (Severity.BLOCK, "heading_mismatch", number)
+    ]
 
 
 # FY2021 page 63 prints 0.00 as the obligations of 7,000,000.00 spent, and again in its total.
@@ -568,27 +604,15 @@ def test_every_caption_names_its_period() -> None:
         },
         "encumbrances": {"Encumbrances"},
         "expenditures": {f"Expenditures{note}" for note in ("", " (1)", "(1)", " (2)")},
-        "obligations": {"Obligations"},
+        "obligations": {"Total Obligations"},
         "unencumbered": {"Unencumbered Balance of Appropriations"},
         "percent": {"Percent of Total Obligations to Appropriations"},
     }
-    # The kit gives a word to the lane that holds most of it, so some captions lose a word to the
-    # next: the Hotel Tax of FY2018, Aviation from FY2021 on and, for "Adjs", Water in FY2021.
-    hotel = {
-        "unencumbered": {"Unencumbered Balance Appropriations"},
-        "percent": {"Percent of Total of Obligations to Appropriations"},
-    }
-    aviation = {
-        "percent": {
-            "Percent of Total Obligations Appropriations",
-            "Percent Total Obligations Appropriations",
-        }
-    }
-    water = {
+    of_agencies = {
+        # SUPOP-Q121: pages 23 to 30 of FY2007 print the "A".
         "original": {"Original Fiscal {} AppropriationsA"},
         "famis": {"FAMIS"},
-        "adjustments": {"Fd BAL/AP"},
-        "expenditures": {"Adjs Expenditures (1)"},
+        "adjustments": {"Fd BAL/AP Adjs"},
     }
 
     def together(*texts: dict[str, set[str]]) -> dict[str, set[str]]:
@@ -600,12 +624,14 @@ def test_every_caption_names_its_period() -> None:
 
     liquid_fuels, residual = "phl_fund_county_liquid_fuels", "phl_fund_residual"
     assert printed_captions(FUND_CLASSES) == Captions(
-        together(printed, hotel, aviation, {"expenditures": {"Expenditures(2)"}}),
+        together(printed, {"expenditures": {"Expenditures(2)"}}),
+        {"Appropriation Class"},
         budgets_of((2013, liquid_fuels), (2013, residual), (2015, residual), (2019, liquid_fuels)),
         set(),
     )
     assert printed_captions(AGENCY_CLASSES) == Captions(
-        together(printed, hotel, water),
+        together(printed, of_agencies),
+        {"Budget Agency Appropriation Class", "Appropriation Class"},
         budgets_of((2013, residual), (2019, liquid_fuels)),
         {(2019, 82)},
     )

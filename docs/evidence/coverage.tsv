@@ -504,7 +504,7 @@ SUPOP-Q53	datadesk.core.tables.supp_revenues.ERAS	An era of its own, chosen by t
 SUPOP-Q54	datadesk.core.tables.supp_revenues.GRAMMAR	The taxes and the groups of taxes are two closed lists. A heading in neither reads as a department, and blocks as unknown.
 SUPOP-Q55	datadesk.core.tables.supp_revenues.parse	The row after a total with no label tells whose it is.
 SUPOP-Q56	datadesk.core.tables.supp_common.statement_lines	The dash is left out of the heading, a WARN stray_word.
-SUPOP-Q57	datadesk.core.tables.supp_revenues.COLUMNS	The captions of the budgets and the actuals allow the last word of the caption to their left.
+SUPOP-Q57	datadesk.core.tables.supp_revenues.COLUMNS	The captions of the budgets and the actuals allow the last word of the caption to their left, and `supp_common.cut_statement` then gives each caption its own words.
 SUPOP-Q58	DATA:EditionNote	A DROP_LINE note for the page of each of the seven reports.
 SUPOP-Q70	datadesk.core.tables.supp_common.split_statements	A statement is found by its own page, never by the contents page. `tests/supp_reports.py` reports the folio (S12-B).
 SUPOP-Q71	datadesk.core.tables.supp_common.split_statements	The schedule is read from the statement's own page, and the banner names the fund. `tests/supp_reports.py` reports each letter that differs (S12-B).
@@ -557,6 +557,7 @@ SUPOP-Q117	NOT_HANDLED	Each statement is published as it prints, and no check of
 SUPOP-Q118	datadesk.core.tables.supp_columns.activity_checks	The percent checks are a WARN, and each percent is published as printed. `step-12/other_percents.tsv` has a line for each.
 SUPOP-Q119	DATA:Acknowledgment	Pinned, one acknowledgment for each cause.
 SUPOP-Q120	datadesk.core.catalog.DatasetSpec	The dataset's `value_places` is 7, so both percents are published as printed. A percent of eight digits stops the release.
+SUPOP-Q121	datadesk.core.tables.supp_columns.activity_columns	Published as printed. The pattern of the caption ends before the letter.
 VAL-Q02	DATA:WordSourcePlan	Declared source per page; no arithmetic choice of a source.
 VAL-Q03	DATA:WordSourcePlan	OCR source or reviewed unreadable cells for the two overprinted editions.
 VAL-Q05	datadesk.core.tables.qcmr_cash.split_grids	Caption regex tolerates the cid glyph.

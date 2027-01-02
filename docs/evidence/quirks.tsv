@@ -692,6 +692,7 @@ SUPOP-Q117	inherent	A fund's total differs between two statements of one report 
 SUPOP-Q118	inherent	142 printed percents of the five other operating tables are not their share of the final budget, 92 of them 0.00
 SUPOP-Q119	inherent	A total leaves out a line, or a balance is not its row's, on seven pages of six reports
 SUPOP-Q120	inherent	Two percents of the Interest Earnings of the Special Gasoline Tax Fund print seven digits after the point
+SUPOP-Q121	inherent	Pages 23 to 30 of FY2007 print "AppropriationsA" over the original appropriations
 VAL-Q01	artifact	Word source per edition chosen by arithmetic rank, stored outside git
 VAL-Q02	inherent	QCMR cash FY07 Q4: Textract digits wrong and tie better; text layer right
 VAL-Q03	inherent	School 2016-04, 2016-11: overprinted text layer loses amounts, reads 77,500,000

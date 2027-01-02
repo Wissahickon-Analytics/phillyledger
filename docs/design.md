@@ -5744,6 +5744,10 @@ class StatementLayout:             # S12-E: how the pages of one table's stateme
     uncaptioned: Uncaptioned = Uncaptioned.STOP
 def cut_statement(statement: Statement, layout: StatementLayout, body: BodyRule
                   ) -> CutStatement | Finding: ...
+    # Each caption is every word that its column prints under "(Amounts in USD)", and no word of
+    # another's (SUPOP-Q57). Words less than half their height apart go together to the lane that
+    # holds most of them, where bind_columns gives each word alone to one. BLOCK heading_mismatch
+    # for a page that does not print that line
 @dataclass(frozen=True, slots=True)
 class ReadStatement:               # what a table module read from the cut
     rows: Sequence[KeyedRow]

@@ -162,12 +162,11 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   FY2025 page 60), which would have stopped a release. The cut now keeps the joined lines, as that of
   the collections does, with the same function, moved to `core/tables/common.py`.
   `test_a_blank_cell_beside_a_label_that_wraps_has_its_lane_across_both_lines`. Sections 5.2 and 5.3.
-- **Fourteen captions of the percent are published without their "of"** (January 1, 2027, S12-D). The
-  "of" of "Percent of Final Budget Collected" stands mostly over the next lane on the aviation
-  statements of FY2005 to FY2007 and FY2011 to FY2018 and the county liquid fuels statements of
-  FY2011 to FY2013. The kit gives a word to the lane that holds most of it. A lane that ends halfway
-  to the next leaves columns unbound on about half of the statements, so the rule stands.
-  `test_every_caption_names_its_period` pins the 14. No design section changes.
+- **A lane does not end halfway to the next** (January 1, 2027, S12-D). The "of" of "Percent of Final
+  Budget Collected" stands mostly over the next lane on 14 statements. A lane that ends halfway to
+  the next leaves columns unbound on about half of the statements, so the lanes stand, and
+  `cut_statement` reads the captions again ("A caption is every word that its column prints", below).
+  No design section changes.
 - **The calls of the build about what a page means** (January 1, 2027, S12-D, choices of the run). The
   owner may overturn each. "Mayor's Office:" over the sources of "Managing Director Sub-Total" is the
   Managing Director (SUPOP-Q93). "Federal" on FY2011 page 52 is published under its category with no
@@ -267,12 +266,18 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   of the row's other cells. Rows with a label take the line that they took.
   `test_a_blank_cell_of_a_total_with_no_label_is_released_with_the_box_of_its_line`. No design section
   changes.
-- **Some captions hold a neighbor's word, or lack one of theirs** (January 1, 2027, S12-E). The kit
-  gives a word of a caption to the lane that holds most of it, as in S12-D. The Water fund of FY2021
-  publishes "Adjs Expenditures (1)", the Hotel Tax of FY2018 "Unencumbered Balance Appropriations",
-  and the Aviation fund by class from FY2021 a percent with no "of" or no "to". The first lane is no
-  wider than the next one, since "Appropriation Class" would otherwise stand in its caption.
-  `test_every_caption_names_its_period` pins every form. No design section changes.
+- **A caption is every word that its column prints** (January 2, 2027, S12-E). The kit gives each word
+  of a caption to the lane that holds most of it, and a caption can be wider than its lane
+  (SUPOP-Q57). That gave "Adjs" to the expenditures of the Water fund on FY2021 page 75 and lost an
+  "of" or a "to" of other statements. The kit also dropped the "Total" over every "Obligations", since
+  it reads a caption from the lowest line where its pattern matches. `cut_statement` now reads the
+  lines under "(Amounts in USD)" again. Words less than half their height apart go together to the
+  lane that holds most of them, and what stands left of the lanes is over the labels. So every word
+  of those lines is in one caption or over the labels. A word over the next lane follows its own
+  caption by 0.42 of its height at most (FY2003 page 11), and two captions stand 0.61 apart or more
+  (FY2019 page 62). A page that does not say "(Amounts in USD)" blocks. The change is in the module
+  and not in the kit, whose rule gives the captions of released datasets.
+  `test_every_caption_names_its_period` and `test_a_page_in_another_unit_blocks`. Section 5.2.
 - **The calls of the build about the five tables** (January 1, 2027, S12-E, choices of the run). Each
   is a choice that a later release can replace.
   - Amounts beside an agency's heading are an item of the agency, whether its subtotal adds them

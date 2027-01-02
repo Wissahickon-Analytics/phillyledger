@@ -43,6 +43,7 @@ _FOLIO = compile(r"\d{1,3}")
 _YEAR = compile(r"\d{4}")
 _LETTER = compile(r"[^\W\d_]")
 _DASHES = ("-", "\u2010")
+_UNITS = "(Amounts in USD)"
 # SUPOP-Q82: FY2016 page 17 prints "Public Health Sub-Tota".
 SUB_TOTAL = compile(r"(?i)(?:.+ )?Sub ?[-\u2010] ?Total?$")
 # SUPOP-Q32: FY2021 prints "Non \u2010 Tax".
@@ -60,6 +61,10 @@ CATEGORY = rf"(?:{'|'.join(printed for printed, _ in CATEGORIES)})"
 _INDENT = 1.0
 # SUPOP-Q81: a dash ends 5 to 8 points left of its column's amounts, and two columns stand 40 apart.
 _SLIVER = 10.0
+# SUPOP-Q57: a word less than this share of its height after another is of the same caption. A word
+# over the next lane follows its own caption by 0.42 at most, on FY2003 page 11, and two captions
+# stand 0.61 apart or more, on FY2019 page 62.
+_CAPTION_GAP = 0.5
 
 
 @dataclass(frozen=True, slots=True)
@@ -379,6 +384,43 @@ def caption_findings(
     return tuple(found), frozenset(used)
 
 
+def _phrases(line: Line) -> list[list[Word]]:
+    """Return the words of a line, those that follow one another closely in one list."""
+    phrases: list[list[Word]] = []
+    for word in line.words:
+        gap = _CAPTION_GAP * (word.box.bottom - word.box.top)
+        if phrases and word.box.x0 - phrases[-1][-1].box.x1 < gap:
+            phrases[-1].append(word)
+        else:
+            phrases.append([word])
+    return phrases
+
+
+def _printed_captions(page: CutPage) -> tuple[tuple[str, str], ...]:
+    """Return the caption of each column of a page, every word that the page prints over it.
+
+    The kit gives each word alone to the lane that holds most of it, and a caption can be wider than
+    its lane (SUPOP-Q57). On FY2021 page 75 that puts the "Adjs" of "Fd BAL/AP Adjs" over the
+    expenditures. Here the words that follow one another closely go together to the lane that holds
+    most of them. What stands left of every lane is over the labels, and what stands right of every
+    lane is the last column's. The captions are the lines under `_UNITS`, which the header prints. A
+    page that prints no caption keeps none.
+    """
+    if not page.binding.captions:
+        return ()
+    lefts = [lane.x0 for _, lane in page.binding.columns if lane is not None]
+    strips = tuple(pairwise((float("-inf"), *lefts, float("inf"))))
+    printed: list[list[str]] = [[] for _ in strips]
+    title = max(at for at, line in enumerate(page.header) if _UNITS in line.text)
+    for phrase in (each for line in page.header[title + 1 :] for each in _phrases(line)):
+        x0, x1 = phrase[0].box.x0, phrase[-1].box.x1
+        held = [min(x1, right) - max(x0, left) for left, right in strips]
+        printed[held.index(max(held))] += [word.text for word in phrase]
+    _, *captions = map(" ".join, printed)
+    names = (name for name, _ in page.binding.captions)
+    return tuple(zip(names, captions, strict=True))
+
+
 @dataclass(frozen=True, slots=True)
 class CutStatement:
     """The pages of a statement, cut into rows, and the ids of the notes that excuse a caption."""
@@ -419,8 +461,10 @@ def cut_statement(
     Returns
     -------
     CutStatement | Finding
-        The cut, with the findings of its years among its own, or the finding of `cut_pages` that
-        stops it.
+        The cut, each caption with every word that its column prints and no other (SUPOP-Q57), and
+        with the findings of its years among its own. Otherwise the finding that stops it: one of
+        `cut_pages`, or a BLOCK ``heading_mismatch`` for a page whose title does not say
+        "(Amounts in USD)", the unit of every table here and the line that the captions stand under.
     """
     end = statement.ctx.period.end
     header, _, _ = slice_body(statement.pages[0].lines, body)
@@ -436,13 +480,22 @@ def cut_statement(
     cut = cut_pages(pages, statement.pages, end)
     if isinstance(cut, Finding):
         return cut
+    for page in cut.pages:
+        if _UNITS not in lines_text(page.header):
+            message = f"its title does not say {_UNITS}"
+            return statement.finding("heading_mismatch", message, page.number)
+    captioned = tuple(
+        replace(page, binding=replace(page.binding, captions=_printed_captions(page)))
+        for page in cut.pages
+    )
     findings = list(cut.findings)
     used: frozenset[str] = frozenset()
-    for page in cut.pages:
+    for page in captioned:
         found, excused = layout.years(statement, page)
         findings += found
         used |= excused
-    return CutStatement(replace(cut, findings=tuple(findings)), used)
+    whole = replace(cut, binding=captioned[0].binding, pages=captioned, findings=tuple(findings))
+    return CutStatement(whole, used)
 
 
 @dataclass(frozen=True, slots=True)

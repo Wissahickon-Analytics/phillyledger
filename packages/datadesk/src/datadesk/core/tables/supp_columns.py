@@ -178,8 +178,8 @@ def revenue_checks(table: str) -> CheckSet:
     )
 
 
-# SUPOP-Q57: words of a caption and of the title over it reach into the next lane, so each caption
-# may hold one between its own.
+# SUPOP-Q57: words of a caption and of the title over it reach into the next lane, so the words over
+# a lane may hold one of them between its own. `cut_statement` leaves it out of the caption.
 _APPROPRIATIONS = r"(?:Fiscal \d{4} )?(?:\(1\) )?(?:Appropriation )?(?:Class )?Appropriations"
 _OBLIGATED = r"Percent (?:of )?(?:Unencumbered )?Total (?:of )?Obligations (?:to )?Appropriations"
 

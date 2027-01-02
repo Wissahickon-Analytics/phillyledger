@@ -34,21 +34,15 @@ def child_keys(of: Table) -> list[str]:
 
 
 # The reserve's statement holds one source and its total.
-@pytest.mark.parametrize(
-    ("year", "number", "fund", "percent"),
-    [
-        (2010, 15, GENERAL, "Percent Final Budget Collected"),
-        (2024, 33, RESERVE, "Percent of Final Budget Collected"),
-    ],
-)
-def test_a_page_is_read_as_it_is_labeled(year: int, number: int, fund: str, percent: str) -> None:
+@pytest.mark.parametrize(("year", "number", "fund"), [(2010, 15, GENERAL), (2024, 33, RESERVE)])
+def test_a_page_is_read_as_it_is_labeled(year: int, number: int, fund: str) -> None:
     of = table(number, year=year, of=SOURCES)
     assert str(of.id) == f"{SOURCES}|fund={fund}"
     assert [(each.name, each.caption) for each in of.columns] == [
         ("original", f"Original Fiscal {year} Budget Estimate"),
         ("final", f"Final Fiscal {year} Budget Estimate"),
         ("actual", f"Fiscal {year} Actual"),
-        ("percent", percent),
+        ("percent", "Percent of Final Budget Collected"),
         ("prior_actual", f"Fiscal {year - 1} Actual"),
         ("increase", "Increase (Decrease)"),
     ]
@@ -116,11 +110,11 @@ def test_every_caption_names_its_period() -> None:
         "original": {"Original Fiscal {} Budget Estimate"},
         "final": {"Final Fiscal {} Budget Estimate"},
         "actual": {"Fiscal {} Actual"},
-        "percent": {"Percent of Final Budget Collected", "Percent Final Budget Collected"},
+        "percent": {"Percent of Final Budget Collected"},
         "prior_actual": {"Fiscal {} Actual"},
         "increase": {"Increase (Decrease)"},
     }
-    assert printed_captions(SOURCES) == Captions(texts, set(), set())
+    assert printed_captions(SOURCES) == Captions(texts, {""}, set(), set())
 
 
 @pytest.mark.enable_socket

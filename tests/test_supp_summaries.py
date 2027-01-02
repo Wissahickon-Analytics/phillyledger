@@ -85,7 +85,7 @@ def test_a_page_is_read_as_it_is_labeled(name: str, year: int, number: int) -> N
                 ("final", "Final Fiscal 2007 Appropriations"),
                 ("encumbrances", "Encumbrances"),
                 ("expenditures", "Expenditures"),
-                ("obligations", "Obligations"),
+                ("obligations", "Fiscal 2007 Total Obligations"),
             ],
         ),
         (
@@ -98,7 +98,7 @@ def test_a_page_is_read_as_it_is_labeled(name: str, year: int, number: int) -> N
                 ("final", "Final Appropriations"),
                 ("encumbrances", "Encumbrances"),
                 ("expenditures", "Expenditures"),
-                ("obligations", "Obligations"),
+                ("obligations", "Total Obligations"),
                 ("unencumbered", "Unencumbered Balance of Appropriations"),
                 ("percent", "Percent of Total Obligations to Appropriations"),
             ],
@@ -271,14 +271,14 @@ def test_every_caption_names_its_period() -> None:
         "prior_actual": {"Fiscal {} Actual"},
         "increase": {"Increase (Decrease)"},
     }
-    assert printed_captions(REVENUE_SUMMARY) == Captions(revenues, set(), set())
+    assert printed_captions(REVENUE_SUMMARY) == Captions(revenues, {"Fund"}, set(), set())
     activity = {
         "original": {"Original Fiscal {} Appropriations", "Original Appropriations"},
         "final": {"Final Fiscal {} Appropriations", "Final Appropriations"},
         "encumbrances": {"Encumbrances"},
         "expenditures": {"Expenditures"},
-        "obligations": {"Obligations"},
+        "obligations": {"Total Obligations", "Fiscal {} Total Obligations"},
         "unencumbered": {"Unencumbered Balance of Appropriations"},
         "percent": {"Percent of Total Obligations to Appropriations"},
     }
-    assert printed_captions(ACTIVITY_SUMMARY) == Captions(activity, set(), set())
+    assert printed_captions(ACTIVITY_SUMMARY) == Captions(activity, {"Fund"}, set(), set())
