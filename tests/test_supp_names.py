@@ -14,9 +14,21 @@ import pytest
 from packages.datadesk.tests.core.editions import repo
 from pyarrow import BufferReader
 from tests.bib_statements import evidence
+from tests.supp_labels import columns_of
 from tests.supp_names import COLUMNS, printed_names
 from tests.supp_reports import FUNDS
-from tests.supp_tables import FY2010, REVENUES, checked, fiscal, report
+from tests.supp_tables import (
+    ACTIVITY_SUMMARY,
+    AGENCY_CLASSES,
+    FUND_CLASSES,
+    FY2010,
+    REVENUE_SUMMARY,
+    REVENUES,
+    SOURCES,
+    checked,
+    fiscal,
+    report,
+)
 from tests.test_p1_pages import fixture_page
 from tests.test_positions_names import ARCHIVE, MANIFEST_SHA256, OLD_RELEASE, unique
 from tests.test_registry_data import REPO
@@ -28,28 +40,51 @@ from datadesk.core.release.rows import ReleaseRow
 
 DATASET = "supplemental_operating"
 REPORTS = tuple(map(fiscal, (2003, 2004, 2005, 2010, 2015, 2020, 2021, 2022, 2023, 2024)))
-OLD_CELLS_AND_ROWS = {REVENUES: (26_862, 4_541)}
+OLD_CELLS_AND_ROWS = {
+    REVENUES: (26_862, 4_541),
+    SOURCES: (2_081, 347),
+    REVENUE_SUMMARY: (960, 160),
+    ACTIVITY_SUMMARY: (1_034, 163),
+    FUND_CLASSES: (6_003, 873),
+    AGENCY_CLASSES: (40_762, 5_981),
+}
 # The old release puts the General Fund of FY2003 in the table of the revenues by source.
-OLD_TABLE = {
-    (REVENUES, fiscal(2003), page): "supplemental_revenues_by_source" for page in range(13, 22)
+OLD_TABLE = {(fiscal(2003), page): REVENUES for page in range(13, 22)}
+_REVENUE: dict[str | None, str] = {
+    "Original Budget Estimate": "original",
+    "Final Budget Estimate": "final",
+    "Actual": "actual",
+    "Percent Collected": "percent",
+    "Prior Year Actual": "prior_actual",
+    "Increase (Decrease)": "increase",
 }
-OLD_COLUMNS = {
-    REVENUES: {
-        "Original Budget Estimate": "original",
-        "Final Budget Estimate": "final",
-        "Actual": "actual",
-        "Percent Collected": "percent",
-        "Prior Year Actual": "prior_actual",
-        "Increase (Decrease)": "increase",
-    }
+# The old release names the percent of two layouts and no other, and "FAMIS" and the adjustments,
+# which are not published (SUPOP-Q15).
+_ACTIVITY: dict[str | None, str] = {
+    "Original Appropriations": "original",
+    "Final Appropriations": "final",
+    "Encumbrances": "encumbrances",
+    "FAMIS": "famis",
+    "Fd BAL/AP Adjs": "adjustments",
+    "Expenditures": "expenditures",
+    "Total Obligations": "obligations",
+    "Unencumbered Balance": "unencumbered",
+    "Percent of Obligations": "percent",
+    None: "percent",
 }
-# "59,136,000.00 -" is a number and a stray dash (SUPOP-Q96).
-NUMBER = re.compile(r"\(?-?[\d,]+(?:\.\d+)?\)?%?(?: -)?")
-# The differences that one rule gives every cell of a kind, each a column or every one, then the
-# field and its two values. A rule has one line for a report, with the count of its cells and a hash
+OLD_COLUMNS: dict[str, dict[str | None, str]] = {
+    **dict.fromkeys((REVENUES, SOURCES, REVENUE_SUMMARY), _REVENUE),
+    **dict.fromkeys((ACTIVITY_SUMMARY, FUND_CLASSES, AGENCY_CLASSES), _ACTIVITY),
+}
+# "59,136,000.00 -" is a number and a stray dash (SUPOP-Q96), "86,569.00***" one and its mark
+# (SUPOP-Q101), and "1 ,737,957,000.00" one printed as two words (SUPOP-Q80).
+NUMBER = re.compile(r"\$?\(?-?\d[\d, ]*(?:\.\d+)?\)?%?(?: -|\*+| #)?")
+# The differences that one rule gives every cell of a kind, each a column, the field and its two
+# values, where "*" is any. A rule has one line for a report, with the count of its cells and a hash
 # of their list. A dash is zero in a money column, and the old release gives a percent no unit. In
 # FY2015 and FY2021 it leaves out a percent that is a dash, and in FY2021 a row that is all dashes.
-# It has no cell where a column prints nothing.
+# It has no cell where a column prints nothing, and none for the first amount of most totals that
+# print no label. FAMIS and its adjustments are not published (SUPOP-Q15).
 BY_RULE = (
     ("*", "value", "None", "0"),
     ("*", "unit", "", "percent"),
@@ -57,6 +92,9 @@ BY_RULE = (
     ("*", "row", "", "\u2010"),
     ("*", "row", "", "blank"),
     ("*", "cell", "", "blank"),
+    ("original", "no_label", "", "*"),
+    ("famis", "cell", "*", ""),
+    ("adjustments", "cell", "*", ""),
 )
 
 
@@ -65,7 +103,8 @@ class Difference(NamedTuple):
 
     `row` is the key of the new row, or the label of an old row that stands on no line of the new
     release. `field` is "row" for a cell of such a row, "page" where the other release has no row
-    of the page, and "cell" for a cell that one of the two lacks on a row of both.
+    of the page, and "cell" for a cell that one of the two lacks on a row of both, or "no_label"
+    where the old one lacks it on a row with no label.
     """
 
     edition: str
@@ -106,10 +145,10 @@ def baseline_lines(table: str, of: EditionKey, cells: list[dict[str, Any]]) -> I
         texts = unique((names[cell["column_tag"]], cell["value_text"]) for cell in row)
         assert all(texts.values()), row
         top = min(cell["bbox_y0"] for cell in row)
-        printed = (texts.get(column, "") for column in names.values())
+        printed = (texts.get(column, "") for column in columns_of(table))
         yield "\t".join((of.id(), str(page), fund, f"{top:.0f}", label, *printed))
     years = unique({(names[cell["column_tag"]], str(cell["value_year"])) for cell in cells})
-    dated = (years[column] for column in names.values())
+    dated = (years.get(column, "") for column in columns_of(table))
     yield "\t".join((of.id(), "", "", "", "value_year", *dated))
 
 
@@ -118,7 +157,7 @@ def baseline_bytes(folder: Path, table: str) -> bytes:
     manifest = (data / "manifest.json").read_bytes()
     assert sha256(manifest).hexdigest() == MANIFEST_SHA256
     shas = {each["path"]: each["sha256"] for each in loads(manifest)["artifacts"]}
-    lines = ["\t".join(("edition", "page", "fund", "top", "label", *OLD_COLUMNS[table].values()))]
+    lines = ["\t".join(("edition", "page", "fund", "top", "label", *columns_of(table)))]
     held = 0
     for of in REPORTS:
         year = of.period.end.year
@@ -129,7 +168,7 @@ def baseline_bytes(folder: Path, table: str) -> bytes:
         cells = [
             cell
             for cell in old
-            if cell["table_type"] == OLD_TABLE.get((table, of, cell["source_page"]), table)
+            if OLD_TABLE.get((of, cell["source_page"]), cell["table_type"]) == table
         ]
         held += len(cells)
         lines += baseline_lines(table, of, cells)
@@ -137,11 +176,12 @@ def baseline_bytes(folder: Path, table: str) -> bytes:
     return "".join(f"{line}\n" for line in lines).encode()
 
 
-def test_the_baseline_is_the_pinned_old_release() -> None:
+@pytest.mark.parametrize("table", OLD_COLUMNS)
+def test_the_baseline_is_the_pinned_old_release(table: str) -> None:
     folder = os.environ.get(OLD_RELEASE)
     if not folder:
         pytest.skip(f"set {OLD_RELEASE} to the folder of the gov-budget-data release 2026.08.02")
-    assert baseline_bytes(Path(folder), REVENUES) == baseline_path(REVENUES).read_bytes()
+    assert baseline_bytes(Path(folder), table) == baseline_path(table).read_bytes()
 
 
 @pytest.mark.enable_socket
@@ -175,7 +215,12 @@ def differences(
     for row in release:
         if row.table == table:
             new[row.page, row.table_instance, row.row_key][row.column] = row
-    tops = {key: float(next(iter(line.values())).box.split(",")[1]) for key, line in new.items()}
+    # SUPOP-Q115: a class on two lines can print its percent on the lower one, and a blank cell of
+    # it has the height of both.
+    tops = {
+        key: {float(own.box.split(",")[1]) for own in line.values() if own.printed}
+        for key, line in new.items()
+    }
     shared = {row.page for row in release if row.table == table} & {
         int(row["page"]) for row in rows
     }
@@ -185,16 +230,21 @@ def differences(
     def lacked(page: int) -> str:
         return "row" if page in shared else "page"
 
+    def named(instance: str) -> str:
+        return f"{table}|{instance}".rstrip("|")
+
     def differ(own: ReleaseRow, field: str, old: str, prints: str) -> None:
         if old != prints:
-            at = of.id(), f"{table}|{own.table_instance}", str(own.page), own.row_key, own.column
+            at = of.id(), named(own.table_instance), str(own.page), own.row_key, own.column
             found.append(Difference(*at, field, old, prints))
 
     for theirs in rows:
-        printed = {name: theirs[name] for name in OLD_COLUMNS[table].values() if theirs[name]}
+        printed = {name: theirs[name] for name in columns_of(table) if theirs[name]}
         cells += len(printed)
         page, top = int(theirs["page"]), int(theirs["top"])
-        match [key for key in new if key[0] == page and abs(tops[key] - top) < 2]:
+        match [
+            key for key in new if key[0] == page and any(abs(each - top) < 2 for each in tops[key])
+        ]:
             case []:
                 at = of.id(), table, theirs["page"], theirs["label"]
                 found += (
@@ -202,24 +252,24 @@ def differences(
                 )
             case [key]:
                 line = new.pop(key)
-                if not theirs["fund"]:
-                    at = of.id(), f"{table}|{key[1]}", str(page), key[2]
-                    found.append(Difference(*at, "*", "fund", "", key[1].removeprefix("fund=")))
-                else:
-                    assert key[1] == f"fund={FUNDS[theirs['fund'].upper()]}", theirs
+                at = of.id(), named(key[1]), str(page), key[2]
+                banner = theirs["fund"].upper().replace(" - ", "-")
+                fund = f"fund={FUNDS[banner]}" if banner else ""
+                if fund != key[1]:
+                    found.append(Difference(*at, "*", "fund", fund, key[1]))
                 found += (
-                    Difference(
-                        of.id(), f"{table}|{key[1]}", str(page), key[2], name, "cell", text, ""
-                    )
+                    Difference(*at, name, "cell", text, "")
                     for name, text in printed.items()
                     if name not in line
                 )
                 for name, own in line.items():
                     if name not in printed:
-                        differ(own, "cell", "", own.printed or "blank")
+                        field = "cell" if own.label_printed or not own.printed else "no_label"
+                        differ(own, field, "", own.printed or "blank")
                         continue
                     differ(own, "printed", printed[name], own.printed or "blank")
-                    differ(own, "value", str(number(printed[name])), str(own.value))
+                    value = None if own.value is None else own.value + 0
+                    differ(own, "value", str(number(printed[name])), str(value))
                     differ(own, "unit", "" if name == "percent" else "USD", own.unit)
                     differ(own, "value_year", years[name], str(own.value_year))
             case keys:
@@ -262,7 +312,12 @@ def test_a_published_blank_is_not_a_cell_that_is_not_there(monkeypatch: pytest.M
 
 def rule_of(each: Difference) -> tuple[str, ...] | None:
     return next(
-        (rule for rule in BY_RULE if each[-3:] == rule[1:] and rule[0] in ("*", each.column)), None
+        (
+            rule
+            for rule in BY_RULE
+            if all(one in ("*", own) for one, own in zip(rule, each[-4:], strict=True))
+        ),
+        None,
     )
 
 
@@ -278,7 +333,9 @@ def as_listed(table: str, found: list[Difference]) -> list[tuple[str, ...]]:
         if own:
             page = min((each.page for each in own), key=int)
             at = own[0].edition, table, page, "*"
-            lines.append((*at, *rule, str(len(own)), hash_of(each[1:5] for each in own)))
+            # A rule of any value pins each cell with its values, and one of two values its place.
+            held = (each[1:] if "*" in rule[1:] else each[1:5] for each in own)
+            lines.append((*at, *rule, str(len(own)), hash_of(held)))
     pages: dict[tuple[str, str], list[Difference]] = defaultdict(list)
     for each in found:
         if each.field == "page":
@@ -295,12 +352,16 @@ def as_listed(table: str, found: list[Difference]) -> list[tuple[str, ...]]:
 @pytest.mark.enable_socket
 def test_every_cell_matches_the_old_release() -> None:
     listed = evidence("step-12/old_release.tsv")
-    found: list[tuple[str, ...]] = []
-    cells = 0
+    found: dict[str, list[tuple[str, ...]]] = {table: [] for table in OLD_COLUMNS}
+    cells = dict.fromkeys(OLD_COLUMNS, 0)
     for of in REPORTS:
-        held, differ = differences(REVENUES, of, released(report(of)))
-        cells += held
-        found += as_listed(REVENUES, differ)
-    assert cells == OLD_CELLS_AND_ROWS[REVENUES][0]
-    assert found == [tuple(line[name] for name in COMPARED) for line in listed]
+        rows = released(report(of))
+        for table, lines in found.items():
+            held, differ = differences(table, of, rows)
+            cells[table] += held
+            lines += as_listed(table, differ)
+    assert cells == {table: held for table, (held, _) in OLD_CELLS_AND_ROWS.items()}
+    assert [line for lines in found.values() for line in lines] == [
+        tuple(line[name] for name in COMPARED) for line in listed
+    ]
     assert all(line["cause"] for line in listed)
