@@ -1,0 +1,48 @@
+[[acknowledgment]]
+id = "supplemental-fy2013-community-development-commerce-increase"
+kind = "source_typo"
+reason = "On page 62, Commerce under Locally Generated Non-Tax Revenue prints a dash as its actual, 921,146.90 as its prior actual and a dash as its increase, where its two actuals differ by (921,146.90). The total of the category, which prints no label, prints an increase of (3,699,818.84), the sum of the increases with the dash as zero. That is 921,146.90 over the difference of its own two actuals, 7,855,899.71 and 12,476,865.45. Total Net Revenue prints (9,193,611.67), which is over the difference of its own two actuals, 38,316,237.85 and 48,430,996.42, by the same amount. Two blind reads by gpt-6.3-astra gave each of the 9 numbers and dashes that its checks read as our words do."
+reviewed_by = "S12-D"
+reviewed_on = 2027-01-01
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "d24709278a4ab85ceedc2113dacef7fb82131a27cefe7dba875882031ae9283f"
+  check = "increase_is_actual_less_prior"
+  table = "supplemental_revenues|fund=phl_fund_community_development"
+  row = "category=locally_generated_non_tax|department=phl_dept_commerce"
+  column = "increase"
+  residual = "921146.90"
+  page = 62
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_community_development", "category=locally_generated_non_tax|department=phl_dept_commerce", "increase", "0"],
+    ["supplemental_revenues|fund=phl_fund_community_development", "category=locally_generated_non_tax|department=phl_dept_commerce", "actual", "0"],
+    ["supplemental_revenues|fund=phl_fund_community_development", "category=locally_generated_non_tax|department=phl_dept_commerce", "prior_actual", "921146.90"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "d24709278a4ab85ceedc2113dacef7fb82131a27cefe7dba875882031ae9283f"
+  check = "increase_is_actual_less_prior"
+  table = "supplemental_revenues|fund=phl_fund_community_development"
+  row = "category=locally_generated_non_tax|line=total"
+  column = "increase"
+  residual = "921146.90"
+  page = 62
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_community_development", "category=locally_generated_non_tax|line=total", "increase", "-3699818.84"],
+    ["supplemental_revenues|fund=phl_fund_community_development", "category=locally_generated_non_tax|line=total", "actual", "7855899.71"],
+    ["supplemental_revenues|fund=phl_fund_community_development", "category=locally_generated_non_tax|line=total", "prior_actual", "12476865.45"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "d24709278a4ab85ceedc2113dacef7fb82131a27cefe7dba875882031ae9283f"
+  check = "increase_is_actual_less_prior"
+  table = "supplemental_revenues|fund=phl_fund_community_development"
+  row = "line=total_net_revenue"
+  column = "increase"
+  residual = "921146.90"
+  page = 62
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_community_development", "line=total_net_revenue", "increase", "-9193611.67"],
+    ["supplemental_revenues|fund=phl_fund_community_development", "line=total_net_revenue", "actual", "38316237.85"],
+    ["supplemental_revenues|fund=phl_fund_community_development", "line=total_net_revenue", "prior_actual", "48430996.42"],
+  ]

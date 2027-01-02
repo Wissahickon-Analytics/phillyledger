@@ -186,9 +186,20 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   section changes.
 - **`old_release.tsv` has one line for a rule and one for a page that one release lacks** (January 1,
   2027, S12-D). Release `2026.08.02` holds ten of the 23 reports. Its 26,862 cells of net revenue
-  match ours on every value and year. It puts the 1,790 cells of the General Fund of FY2003 in the
-  table of the revenues by source, and the comparison takes them from there. It holds nothing of the
+  have our values and years, but that a dash has no value there. It puts the 1,790 cells of the
+  General Fund of FY2003 in the table of the revenues by source, and the comparison takes them from
+  there. It holds nothing of the
   Water, Aviation and Water Residual funds of FY2020 to FY2023, and it reads FY2015 page 82, which
   prints page 81 again. In FY2015 and FY2021 it leaves out dashes that are U+2010. Each of those
   is one line with a count and a hash, and every other difference has a line of its own.
   `test_every_cell_matches_the_old_release`. No design section changes.
+- **65 acknowledgments cover the 162 failures of 15 reports** (January 1, 2027, S12-D, a choice of
+  the run). Each covers one cause, and its reason names the page, the sum and the difference. Two
+  blind reads gave every number that the failures read as our words do. Of the 65, 31 are a cell
+  that is blank, repeated or misplaced, 18 are a total that leaves out a line, and 16 are a sum that
+  does not add. Causes that come back have a `root`: from FY2018 on, the total of other governments
+  of the Grants Revenue fund leaves out Planning & Development, and the grand total counts it. An
+  amount that no page explains is named so, as the 23,000.00 of FY2009 page 24. FY2003 to FY2005,
+  FY2007, FY2008 and FY2014 need none. FY2012 waits for the owner's call about page 76 (SUPOP-Q94),
+  and its case of `test_each_table_passes_alone_in_every_report` fails until then. No design section
+  changes.

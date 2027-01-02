@@ -1,0 +1,237 @@
+[[acknowledgment]]
+id = "supplemental-fy2016-community-development-office-of-housing-increase"
+kind = "source_omission"
+root = "supplemental-community-development-office-of-housing-increase"
+reason = "On page 59, the total of Locally Generated Non-Tax Revenue, which prints no label, prints an increase of (4,746.78), the increase of Commerce alone. The Office of Housing prints an increase of 1,971,287.32, and the total leaves it out. So the total is 1,971,287.32 under the sum of its lines and under the difference of its own two actuals, 3,361,940.26 and 1,395,399.72. Total Net Revenue prints 6,325,785.19, which is under the difference of its own two actuals, 43,536,303.71 and 35,239,231.20, by the same amount. Two blind reads by gpt-6.3-astra gave each of the 8 numbers that its checks read as our words do."
+reviewed_by = "S12-D"
+reviewed_on = 2027-01-01
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "4e5f1dc97d30b8a410a153d6cbd7569f74acd52dac4fed45b46b5f116c821586"
+  check = "increase_is_actual_less_prior"
+  table = "supplemental_revenues|fund=phl_fund_community_development"
+  row = "category=locally_generated_non_tax|line=total"
+  column = "increase"
+  residual = "-1971287.32"
+  page = 59
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_community_development", "category=locally_generated_non_tax|line=total", "increase", "-4746.78"],
+    ["supplemental_revenues|fund=phl_fund_community_development", "category=locally_generated_non_tax|line=total", "actual", "3361940.26"],
+    ["supplemental_revenues|fund=phl_fund_community_development", "category=locally_generated_non_tax|line=total", "prior_actual", "1395399.72"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "4e5f1dc97d30b8a410a153d6cbd7569f74acd52dac4fed45b46b5f116c821586"
+  check = "increase_is_actual_less_prior"
+  table = "supplemental_revenues|fund=phl_fund_community_development"
+  row = "line=total_net_revenue"
+  column = "increase"
+  residual = "-1971287.32"
+  page = 59
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_community_development", "line=total_net_revenue", "increase", "6325785.19"],
+    ["supplemental_revenues|fund=phl_fund_community_development", "line=total_net_revenue", "actual", "43536303.71"],
+    ["supplemental_revenues|fund=phl_fund_community_development", "line=total_net_revenue", "prior_actual", "35239231.20"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "4e5f1dc97d30b8a410a153d6cbd7569f74acd52dac4fed45b46b5f116c821586"
+  check = "sections_add_up"
+  table = "supplemental_revenues|fund=phl_fund_community_development"
+  row = "category=locally_generated_non_tax|line=total"
+  column = "increase"
+  residual = "-1971287.32"
+  page = 59
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_community_development", "category=locally_generated_non_tax|line=total", "increase", "-4746.78"],
+    ["supplemental_revenues|fund=phl_fund_community_development", "category=locally_generated_non_tax|department=phl_dept_commerce", "increase", "-4746.78"],
+    ["supplemental_revenues|fund=phl_fund_community_development", "category=locally_generated_non_tax|department=phl_dept_office_of_housing_and_community_development", "increase", "1971287.32"],
+  ]
+
+[[acknowledgment]]
+id = "supplemental-fy2016-housing-trust-prior-year-expenditures-increase"
+kind = "source_omission"
+reason = "On page 66, Total Net Revenue of the Housing Trust Fund prints an increase of 1,286,297.30. Its two actuals, 13,082,452.30 and 11,733,452.00, differ by 1,349,000.30, and its three lines add to the same. The printed increase is 62,703.00 under both. Reimb. of Prior Year Expenditures prints an increase of 62,703.00, and the other two lines add to the printed amount, so the total leaves that line out. Two blind reads by gpt-6.3-astra gave each of the 6 numbers that its checks read as our words do."
+reviewed_by = "S12-D"
+reviewed_on = 2027-01-01
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "4e5f1dc97d30b8a410a153d6cbd7569f74acd52dac4fed45b46b5f116c821586"
+  check = "increase_is_actual_less_prior"
+  table = "supplemental_revenues|fund=phl_fund_housing_trust"
+  row = "line=total_net_revenue"
+  column = "increase"
+  residual = "-62703.00"
+  page = 66
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_housing_trust", "line=total_net_revenue", "increase", "1286297.30"],
+    ["supplemental_revenues|fund=phl_fund_housing_trust", "line=total_net_revenue", "actual", "13082452.30"],
+    ["supplemental_revenues|fund=phl_fund_housing_trust", "line=total_net_revenue", "prior_actual", "11733452.00"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "4e5f1dc97d30b8a410a153d6cbd7569f74acd52dac4fed45b46b5f116c821586"
+  check = "sections_add_up"
+  table = "supplemental_revenues|fund=phl_fund_housing_trust"
+  row = "line=total_net_revenue"
+  column = "increase"
+  residual = "-62703.00"
+  page = 66
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_housing_trust", "line=total_net_revenue", "increase", "1286297.30"],
+    ["supplemental_revenues|fund=phl_fund_housing_trust", "category=locally_generated_non_tax|department=phl_dept_city_treasurer|label=interest earnings", "increase", "79376.30"],
+    ["supplemental_revenues|fund=phl_fund_housing_trust", "category=locally_generated_non_tax|department=phl_dept_office_of_housing_and_community_development|label=reimb of prior year expenditures", "increase", "62703.00"],
+    ["supplemental_revenues|fund=phl_fund_housing_trust", "category=locally_generated_non_tax|department=phl_dept_records|label=recording of legal instruments", "increase", "1206921.00"],
+  ]
+
+[[acknowledgment]]
+id = "supplemental-fy2016-general-parks-and-recreation-increase"
+kind = "source_typo"
+reason = "On page 17, Reimbursement - Personal Services of Parks and Recreation prints an increase of (29,127.48). Its two actuals, 30,090.58 and 30,737.48, differ by (646.90). Page 17 of the report of 2015 prints 29,127.48 as the actual of that line. The Recreation Sub-Total prints an increase of 50,113.93 and counts the line as (646.90), so the lines as printed add to 28,480.58 less. Two blind reads by gpt-6.3-astra gave each of the 7 numbers that its checks read as our words do."
+reviewed_by = "S12-D"
+reviewed_on = 2027-01-01
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "4e5f1dc97d30b8a410a153d6cbd7569f74acd52dac4fed45b46b5f116c821586"
+  check = "increase_is_actual_less_prior"
+  table = "supplemental_revenues|fund=phl_fund_general"
+  row = "category=locally_generated_non_tax|department=phl_dept_parks_and_recreation|label=reimbursement personal services"
+  column = "increase"
+  residual = "-28480.58"
+  page = 17
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_parks_and_recreation|label=reimbursement personal services", "increase", "-29127.48"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_parks_and_recreation|label=reimbursement personal services", "actual", "30090.58"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_parks_and_recreation|label=reimbursement personal services", "prior_actual", "30737.48"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "4e5f1dc97d30b8a410a153d6cbd7569f74acd52dac4fed45b46b5f116c821586"
+  check = "sections_add_up"
+  table = "supplemental_revenues|fund=phl_fund_general"
+  row = "category=locally_generated_non_tax|department=phl_dept_parks_and_recreation|line=subtotal"
+  column = "increase"
+  residual = "28480.58"
+  page = 17
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_parks_and_recreation|line=subtotal", "increase", "50113.93"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_parks_and_recreation|label=other", "increase", "-1095.29"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_parks_and_recreation|label=other leases", "increase", "-14275.00"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_parks_and_recreation|label=reimbursement personal services", "increase", "-29127.48"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_parks_and_recreation|label=rent from real land buildings and real estate", "increase", "66131.12"],
+  ]
+
+[[acknowledgment]]
+id = "supplemental-fy2016-general-other-departments-increase"
+kind = "source_arithmetic"
+reason = "On page 20, Other of Other Departments prints an increase of (20,731.45). Its two actuals, 199,909.31 and 218,190.76, differ by (18,281.45), which is 2,450.00 more. The page does not say where the 2,450.00 comes from. Total Locally Generated Non-Tax Revenue on the same page prints an increase of (3,404,979.63) and counts the line as (18,281.45), so the parts as printed add to 2,450.00 less. Two blind reads by gpt-6.3-astra gave each of the 39 numbers that its checks read as our words do."
+reviewed_by = "S12-D"
+reviewed_on = 2027-01-01
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "4e5f1dc97d30b8a410a153d6cbd7569f74acd52dac4fed45b46b5f116c821586"
+  check = "increase_is_actual_less_prior"
+  table = "supplemental_revenues|fund=phl_fund_general"
+  row = "category=locally_generated_non_tax|department=phl_dept_other_departments|label=other"
+  column = "increase"
+  residual = "-2450.00"
+  page = 20
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_other_departments|label=other", "increase", "-20731.45"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_other_departments|label=other", "actual", "199909.31"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_other_departments|label=other", "prior_actual", "218190.76"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "4e5f1dc97d30b8a410a153d6cbd7569f74acd52dac4fed45b46b5f116c821586"
+  check = "sections_add_up"
+  table = "supplemental_revenues|fund=phl_fund_general"
+  row = "category=locally_generated_non_tax|line=total"
+  column = "increase"
+  residual = "2450.00"
+  page = 20
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|line=total", "increase", "-3404979.63"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_auditing_city_controllers_office|label=other", "increase", "-29111.61"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_board_of_ethics|label=other fines", "increase", "42430.00"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_board_of_revision_of_taxes|label=other fees and charges", "increase", "330.98"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_city_commissioners_election_board|label=other", "increase", "-33454.07"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_city_council|label=gifts of money", "increase", "-73395.04"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_city_planning_commission|label=other", "increase", "932.00"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_city_treasurer|line=subtotal", "increase", "3810113.40"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_district_attorney|label=other", "increase", "-4353.61"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_finance|line=subtotal", "increase", "-24229780.33"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_fire|line=subtotal", "increase", "6465817.56"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_first_judicial_district|line=subtotal", "increase", "-1044351.86"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_fleet_management|line=subtotal", "increase", "-1708289.51"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_free_library|line=subtotal", "increase", "273061.21"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_human_services|line=subtotal", "increase", "850444.44"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_l_and_i_zoning_board_of_adjustment|line=subtotal", "increase", "32405.00"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_law|line=subtotal", "increase", "5196.62"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_licenses_and_inspections|line=subtotal", "increase", "1557191.45"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_managing_directors_office|line=subtotal", "increase", "7953324.34"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_mayors_office|label=other", "increase", "-23268.42"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_office_of_homeless_services|line=subtotal", "increase", "384319.59"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_office_of_human_resources|label=other", "increase", "306.31"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_office_of_innovation_and_technology|line=subtotal", "increase", "-140821.38"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_office_of_the_inspector_general|label=other", "increase", "-493502.17"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_other_departments|label=other", "increase", "-20731.45"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_parks_and_recreation|line=subtotal", "increase", "50113.93"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_police|line=subtotal", "increase", "-203825.65"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_prisons|line=subtotal", "increase", "-20469.64"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_procurement|line=subtotal", "increase", "-80516.71"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_public_health|line=subtotal", "increase", "584236.24"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_public_property|line=subtotal", "increase", "4427767.34"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_records|line=subtotal", "increase", "521658.10"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_register_of_wills|line=subtotal", "increase", "7045.56"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_revenue|line=subtotal", "increase", "-1595277.02"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_dept_sheriff|line=subtotal", "increase", "-583262.11"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_group_city_representative_commerce|line=subtotal", "increase", "-15597.54"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=locally_generated_non_tax|department=phl_group_streets_sanitation|line=subtotal", "increase", "-74115.58"],
+  ]
+
+[[acknowledgment]]
+id = "supplemental-fy2016-general-county-health-increase"
+kind = "source_typo"
+root = "supplemental-general-county-health-increase"
+reason = "On page 21, County Health Environmental of Public Health prints an actual of 3,079,278.64, a dash as its prior actual and no increase. The Public Health Sub-Total prints an increase of 8,361,177.34 and counts the missing 3,079,278.64, so the increases that the lines print add to that much less. Two blind reads by gpt-6.3-astra gave each of the 17 numbers, dashes and blanks that its checks read as our words do."
+reviewed_by = "S12-D"
+reviewed_on = 2027-01-01
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "4e5f1dc97d30b8a410a153d6cbd7569f74acd52dac4fed45b46b5f116c821586"
+  check = "increase_is_actual_less_prior"
+  table = "supplemental_revenues|fund=phl_fund_general"
+  row = "category=revenue_from_other_governments|department=phl_dept_public_health|label=county health environmental|source_group=state"
+  column = "increase"
+  page = 21
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|department=phl_dept_public_health|label=county health environmental|source_group=state", "increase", "blank"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|department=phl_dept_public_health|label=county health environmental|source_group=state", "actual", "3079278.64"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|department=phl_dept_public_health|label=county health environmental|source_group=state", "prior_actual", "0"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "4e5f1dc97d30b8a410a153d6cbd7569f74acd52dac4fed45b46b5f116c821586"
+  check = "sections_add_up"
+  table = "supplemental_revenues|fund=phl_fund_general"
+  row = "category=revenue_from_other_governments|department=phl_dept_public_health|line=subtotal"
+  column = "increase"
+  residual = "3079278.64"
+  page = 21
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|department=phl_dept_public_health|line=subtotal", "increase", "8361177.34"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|department=phl_dept_public_health|label=county health program|source_group=state", "increase", "3274038.44"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|department=phl_dept_public_health|label=med assistance dist health ctrs|source_group=federal", "increase", "-2789275.31"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|department=phl_dept_public_health|label=med assistance dist health ctrs|source_group=state", "increase", "-2579210.60"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|department=phl_dept_public_health|label=med assistance pnh|source_group=state", "increase", "-220737.29"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|department=phl_dept_public_health|label=medical assistance pnh capital imp|source_group=federal", "increase", "632351.60"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|department=phl_dept_public_health|label=medical assistance pnh episcopal|source_group=federal", "increase", "-268493.45"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|department=phl_dept_public_health|label=medical assistance pnh|source_group=federal", "increase", "4228999.13"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|department=phl_dept_public_health|label=medical assistance pnh|source_group=state", "increase", "3758198.33"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|department=phl_dept_public_health|label=medicare health centers|source_group=federal", "increase", "-256015.75"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|department=phl_dept_public_health|label=medicare pnh capital imp|source_group=federal", "increase", "-513389.83"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|department=phl_dept_public_health|label=medicare pnh capital imp|source_group=state", "increase", "78225.09"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|department=phl_dept_public_health|label=medicare pnh|source_group=federal", "increase", "-62791.66"],
+    ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|department=phl_dept_public_health|label=summer food inspection|source_group=federal", "increase", "0"],
+  ]

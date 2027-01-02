@@ -1,0 +1,157 @@
+[[acknowledgment]]
+id = "supplemental-fy2025-community-development-commerce-prior"
+kind = "source_omission"
+root = "supplemental-community-development-total-leaves-out-commerce"
+reason = "On page 60, Commerce under Locally Generated Non-Tax Revenue prints a prior actual of 48.71 and an increase of (48.71). Total Locally Generated Non-Tax Revenue leaves the line out. Its prior actual, 28,345.00, is 48.71 under the sum of the lines, and its increase, 66,655.00, is 48.71 over. Two blind reads by gpt-6.3-astra gave each of the 12 numbers and dashes that its checks read as our words do."
+reviewed_by = "S12-D"
+reviewed_on = 2027-01-01
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "239eba8065c4fc2cb2902ce259d8e04705b94a2a74772a8e610151244c76538d"
+  check = "sections_add_up"
+  table = "supplemental_revenues|fund=phl_fund_community_development"
+  row = "category=locally_generated_non_tax|line=total"
+  column = "increase"
+  residual = "48.71"
+  page = 60
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_community_development", "category=locally_generated_non_tax|line=total", "increase", "66655.00"],
+    ["supplemental_revenues|fund=phl_fund_community_development", "category=locally_generated_non_tax|department=phl_dept_commerce", "increase", "-48.71"],
+    ["supplemental_revenues|fund=phl_fund_community_development", "category=locally_generated_non_tax|department=phl_dept_finance", "increase", "0"],
+    ["supplemental_revenues|fund=phl_fund_community_development", "category=locally_generated_non_tax|department=phl_dept_law", "increase", "0"],
+    ["supplemental_revenues|fund=phl_fund_community_development", "category=locally_generated_non_tax|department=phl_dept_licenses_and_inspections", "increase", "0"],
+    ["supplemental_revenues|fund=phl_fund_community_development", "category=locally_generated_non_tax|department=phl_dept_planning_and_development", "increase", "66655.00"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "239eba8065c4fc2cb2902ce259d8e04705b94a2a74772a8e610151244c76538d"
+  check = "sections_add_up"
+  table = "supplemental_revenues|fund=phl_fund_community_development"
+  row = "category=locally_generated_non_tax|line=total"
+  column = "prior_actual"
+  residual = "-48.71"
+  page = 60
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_community_development", "category=locally_generated_non_tax|line=total", "prior_actual", "28345.00"],
+    ["supplemental_revenues|fund=phl_fund_community_development", "category=locally_generated_non_tax|department=phl_dept_commerce", "prior_actual", "48.71"],
+    ["supplemental_revenues|fund=phl_fund_community_development", "category=locally_generated_non_tax|department=phl_dept_finance", "prior_actual", "0"],
+    ["supplemental_revenues|fund=phl_fund_community_development", "category=locally_generated_non_tax|department=phl_dept_law", "prior_actual", "0"],
+    ["supplemental_revenues|fund=phl_fund_community_development", "category=locally_generated_non_tax|department=phl_dept_licenses_and_inspections", "prior_actual", "0"],
+    ["supplemental_revenues|fund=phl_fund_community_development", "category=locally_generated_non_tax|department=phl_dept_planning_and_development", "prior_actual", "28345.00"],
+  ]
+
+[[acknowledgment]]
+id = "supplemental-fy2025-grants-sustainability-increase"
+kind = "source_typo"
+root = "supplemental-grants-sustainability-increase"
+reason = "On page 52, Other of the Mayor's Office of Sustainability prints a dash as its actual, 13,000.00 as its prior actual and no increase. The Sub-Total of the Mayor's Office of Sustainability prints an increase of 394,828.22, which is that of Federal alone. Its own two actuals, 394,828.22 and 13,000.00, differ by 381,828.22, so the increase is 13,000.00 over. Two blind reads by gpt-6.3-astra gave each of the 6 numbers, dashes and blanks that its checks read as our words do."
+reviewed_by = "S12-D"
+reviewed_on = 2027-01-01
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "239eba8065c4fc2cb2902ce259d8e04705b94a2a74772a8e610151244c76538d"
+  check = "increase_is_actual_less_prior"
+  table = "supplemental_revenues|fund=phl_fund_grants_revenue"
+  row = "category=revenue_from_other_governments|department=phl_dept_office_of_sustainability|label=other"
+  column = "increase"
+  page = 52
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|department=phl_dept_office_of_sustainability|label=other", "increase", "blank"],
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|department=phl_dept_office_of_sustainability|label=other", "actual", "0"],
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|department=phl_dept_office_of_sustainability|label=other", "prior_actual", "13000.00"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "239eba8065c4fc2cb2902ce259d8e04705b94a2a74772a8e610151244c76538d"
+  check = "increase_is_actual_less_prior"
+  table = "supplemental_revenues|fund=phl_fund_grants_revenue"
+  row = "category=revenue_from_other_governments|department=phl_dept_office_of_sustainability|line=subtotal"
+  column = "increase"
+  residual = "13000.00"
+  page = 52
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|department=phl_dept_office_of_sustainability|line=subtotal", "increase", "394828.22"],
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|department=phl_dept_office_of_sustainability|line=subtotal", "actual", "394828.22"],
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|department=phl_dept_office_of_sustainability|line=subtotal", "prior_actual", "13000.00"],
+  ]
+
+[[acknowledgment]]
+id = "supplemental-fy2025-grants-other-governments-total"
+kind = "source_omission"
+root = "supplemental-grants-other-governments-total"
+reason = "On page 53, Total Revenue from Other Governments of the Grants Revenue Fund prints an increase of 282,591,917.17. It leaves out the (20,658,365.29) of Planning & Development and the (52,502.36) of State of City Commissioners, both on page 53, so it is 20,710,867.65 over the sum of its parts. It is 20,723,867.65 over the difference of its own two actuals, 1,603,475,741.11 and 1,341,607,691.59. The other 13,000.00 is the prior actual of Other of Sustainability on page 52, which prints no increase. Two blind reads by gpt-6.3-astra gave each of the 28 numbers and dashes that its checks read as our words do."
+reviewed_by = "S12-D"
+reviewed_on = 2027-01-01
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "239eba8065c4fc2cb2902ce259d8e04705b94a2a74772a8e610151244c76538d"
+  check = "increase_is_actual_less_prior"
+  table = "supplemental_revenues|fund=phl_fund_grants_revenue"
+  row = "category=revenue_from_other_governments|line=total"
+  column = "increase"
+  residual = "20723867.65"
+  page = 53
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|line=total", "increase", "282591917.17"],
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|line=total", "actual", "1603475741.11"],
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|line=total", "prior_actual", "1341607691.59"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "239eba8065c4fc2cb2902ce259d8e04705b94a2a74772a8e610151244c76538d"
+  check = "sections_add_up"
+  table = "supplemental_revenues|fund=phl_fund_grants_revenue"
+  row = "category=revenue_from_other_governments|line=total"
+  column = "increase"
+  residual = "20710867.65"
+  page = 53
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|line=total", "increase", "282591917.17"],
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|department=phl_dept_auditing_city_controllers_office|line=subtotal", "increase", "184180.57"],
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|department=phl_dept_city_commissioners_election_board|line=subtotal", "increase", "-40763.12"],
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|department=phl_dept_district_attorney|line=subtotal", "increase", "-8098679.51"],
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|department=phl_dept_finance|line=subtotal", "increase", "64097474.34"],
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|department=phl_dept_fire|line=subtotal", "increase", "8911634.07"],
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|department=phl_dept_first_judicial_district|line=subtotal", "increase", "9680209.36"],
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|department=phl_dept_free_library|line=subtotal", "increase", "-652432.62"],
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|department=phl_dept_human_services|line=subtotal", "increase", "208533635.76"],
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|department=phl_dept_managing_directors_office|line=subtotal", "increase", "45234202.41"],
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|department=phl_dept_mayors_office_of_community_empowerment_and_oppo|line=subtotal", "increase", "-6211096.53"],
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|department=phl_dept_mayors_office|line=subtotal", "increase", "0"],
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|department=phl_dept_office_of_arts_and_culture|line=subtotal", "increase", "0"],
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|department=phl_dept_office_of_behavioral_health_and_intellectual_dis|line=subtotal", "increase", "-9127081.89"],
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|department=phl_dept_office_of_homeless_services|line=subtotal", "increase", "2482285.31"],
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|department=phl_dept_office_of_housing_and_community_development|line=subtotal", "increase", "0"],
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|department=phl_dept_office_of_innovation_and_technology|line=subtotal", "increase", "-2652843.30"],
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|department=phl_dept_office_of_sustainability|line=subtotal", "increase", "394828.22"],
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|department=phl_dept_planning_and_development|line=subtotal", "increase", "-20658365.29"],
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|department=phl_dept_police|line=subtotal", "increase", "3722729.99"],
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|department=phl_dept_public_health|line=subtotal", "increase", "-35575588.61"],
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|department=phl_dept_public_property|line=subtotal", "increase", "0"],
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|department=phl_dept_recreation|line=subtotal", "increase", "448041.93"],
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|department=phl_dept_revenue|line=subtotal", "increase", "0"],
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|department=phl_group_city_representative_commerce|line=subtotal", "increase", "-2001366.83"],
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|department=phl_group_streets_sanitation|line=subtotal", "increase", "3210045.26"],
+  ]
+
+[[acknowledgment]]
+id = "supplemental-fy2025-grants-total-net-revenue-increase"
+kind = "source_arithmetic"
+root = "supplemental-grants-total-net-revenue-increase"
+reason = "On page 53, Total Net Revenue of the Grants Revenue Fund prints an increase of 295,387,310.39, which is the difference of its own two actuals. The increases of its category totals add to 20,723,867.65 more, because Total Revenue from Other Governments on page 53 is 20,723,867.65 over the difference of its own two actuals. Two blind reads by gpt-6.3-astra gave each of the 3 numbers that its checks read as our words do."
+reviewed_by = "S12-D"
+reviewed_on = 2027-01-01
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "239eba8065c4fc2cb2902ce259d8e04705b94a2a74772a8e610151244c76538d"
+  check = "sections_add_up"
+  table = "supplemental_revenues|fund=phl_fund_grants_revenue"
+  row = "line=total_net_revenue"
+  column = "increase"
+  residual = "-20723867.65"
+  page = 53
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "line=total_net_revenue", "increase", "295387310.39"],
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=locally_generated_non_tax|line=total", "increase", "33519260.87"],
+    ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|line=total", "increase", "282591917.17"],
+  ]

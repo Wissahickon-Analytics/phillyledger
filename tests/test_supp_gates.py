@@ -20,12 +20,14 @@ from tests.test_bib_fund_summary import text, word_changed
 
 from checkedtables.cells import Dash
 from checkedtables.checks.acks import Gate
+from checkedtables.checks.report import render_text
 from checkedtables.lines import page_lines
 from checkedtables.table import Severity
 from checkedtables.words import Page
 from datadesk.core.checks import run
 from datadesk.core.checks.run import CheckedEdition
 from datadesk.core.context import Parsed
+from datadesk.core.domain import EditionKey
 from datadesk.core.records import ExpectedTables, RecordsFile, RepoRecords
 from datadesk.core.tables.catalog import TABLES, TableEntry, entry
 from datadesk.core.tables.supp_common import listed_as
@@ -44,10 +46,11 @@ def test_fy2010_revenues_pass_their_gate() -> None:
 
 
 @pytest.mark.enable_socket
-def test_each_table_passes_alone_in_every_report() -> None:
-    edition = report()
+@pytest.mark.parametrize("of", REPORTS, ids=EditionKey.id)
+def test_each_table_passes_alone_in_every_report(of: EditionKey) -> None:
+    edition = report(of)
     assert [document.table for document in edition.parsed] == [REVENUES]
-    assert edition.gate.passed
+    assert edition.gate.passed, render_text(edition.report, edition.gate)
 
 
 def undivided(edition: CheckedEdition) -> list[tuple[str, str, tuple[int, ...], dict[str, str]]]:

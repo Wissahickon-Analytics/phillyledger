@@ -1,0 +1,49 @@
+[[acknowledgment]]
+id = "supplemental-fy2015-community-development-office-of-housing-increase"
+kind = "source_omission"
+root = "supplemental-community-development-office-of-housing-increase"
+reason = "On page 59, the total of Locally Generated Non-Tax Revenue, which prints no label, prints an increase of 4,746.78, the increase of Commerce alone. The Office of Housing prints an increase of 31,016.47, and the total leaves it out. So the total is 31,016.47 under the sum of its lines and under the difference of its own two actuals, 1,395,399.72 and 1,359,636.47. Total Net Revenue prints (4,174,638.97), which is under the difference of its own two actuals, 35,239,231.20 and 39,382,853.70, by the same amount. Two blind reads by gpt-6.3-astra gave each of the 8 numbers that its checks read as our words do."
+reviewed_by = "S12-D"
+reviewed_on = 2027-01-01
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "e87c1aeeca41789711157fa0cfda69034d1a37723533509ccd12179b9502ab67"
+  check = "increase_is_actual_less_prior"
+  table = "supplemental_revenues|fund=phl_fund_community_development"
+  row = "category=locally_generated_non_tax|line=total"
+  column = "increase"
+  residual = "-31016.47"
+  page = 59
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_community_development", "category=locally_generated_non_tax|line=total", "increase", "4746.78"],
+    ["supplemental_revenues|fund=phl_fund_community_development", "category=locally_generated_non_tax|line=total", "actual", "1395399.72"],
+    ["supplemental_revenues|fund=phl_fund_community_development", "category=locally_generated_non_tax|line=total", "prior_actual", "1359636.47"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "e87c1aeeca41789711157fa0cfda69034d1a37723533509ccd12179b9502ab67"
+  check = "increase_is_actual_less_prior"
+  table = "supplemental_revenues|fund=phl_fund_community_development"
+  row = "line=total_net_revenue"
+  column = "increase"
+  residual = "-31016.47"
+  page = 59
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_community_development", "line=total_net_revenue", "increase", "-4174638.97"],
+    ["supplemental_revenues|fund=phl_fund_community_development", "line=total_net_revenue", "actual", "35239231.20"],
+    ["supplemental_revenues|fund=phl_fund_community_development", "line=total_net_revenue", "prior_actual", "39382853.70"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "e87c1aeeca41789711157fa0cfda69034d1a37723533509ccd12179b9502ab67"
+  check = "sections_add_up"
+  table = "supplemental_revenues|fund=phl_fund_community_development"
+  row = "category=locally_generated_non_tax|line=total"
+  column = "increase"
+  residual = "-31016.47"
+  page = 59
+  operands = [
+    ["supplemental_revenues|fund=phl_fund_community_development", "category=locally_generated_non_tax|line=total", "increase", "4746.78"],
+    ["supplemental_revenues|fund=phl_fund_community_development", "category=locally_generated_non_tax|department=phl_dept_commerce", "increase", "4746.78"],
+    ["supplemental_revenues|fund=phl_fund_community_development", "category=locally_generated_non_tax|department=phl_dept_office_of_housing_and_community_development", "increase", "31016.47"],
+  ]
