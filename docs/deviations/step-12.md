@@ -245,12 +245,19 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   Contributions" by "100 Personal Services:" over it. Every report also prints the class as "100
   Pension Contributions" with no heading, in another statement or under another agency, so the group
   in the key would give one class two keys. The heading itself keeps `class_group`. Section 7.1.
-- **Three more agencies are numbered** (January 1, 2027, S12-E). The plan knew "Zoning Code
-  Commission" of FY2010 page 32. "Health" stands twice on FY2009 page 78, and "Director of Finance"
-  twice in the Aviation fund of FY2015 to FY2017 (SUPOP-Q114). A row that prints once under either
-  takes no number. An acknowledgment may not target a key with a number, and FY2016 page 84 has a
-  failing subtotal with one. `test_the_agencies_that_a_statement_prints_twice_are_the_ones_listed`.
+- **One more agency is numbered** (January 1, 2027, S12-E). The plan knew "Zoning Code Commission" of
+  FY2010 page 32. "Health" stands twice on FY2009 page 78 (SUPOP-Q114). A row that prints once under
+  either takes no number. `test_the_agencies_that_a_statement_prints_twice_are_the_ones_listed`.
   Section 5.2.
+- **The debt service of the Aviation fund has keys of its own** (January 2, 2027, S12-E, a choice of
+  the run). FY2015 to FY2017 print "Director of Finance:" twice, and a failing subtotal of FY2016
+  page 84 had a number in its key, which no acknowledgment may target. The second block holds only
+  class 700, so its rows take `class_group=700 debt service` and the first block has the keys of every
+  other report. The agency stays the one that the page prints. Three other ways were weighed: a unit
+  that no page prints, a number on the second block alone, which still could not be acknowledged, and
+  the Sinking Fund Commission, which the reports around these print over the same three classes.
+  `test_the_debt_service_of_an_agency_printed_twice_has_keys_of_its_own` and
+  `test_a_second_block_with_another_class_keeps_its_number`. Sections 5.2 and 7.1.
 - **The banner's last "Fund" ends its name** (January 1, 2027, S12-E). `split_statements` took the
   words before the first, which read "General Fund - Budget Stabilization Reserve Fund" of FY2024 page
   33 as the General Fund. No banner of the net revenue prints the word twice, and none of its
@@ -285,9 +292,8 @@ why, the run that shows it, and the design section updated. Fact numbers refer t
   a sum or a difference that the page does not give, in 11 of the 23 reports: FY2009 8, FY2010 1,
   FY2011 9, FY2012 3, FY2016 6, FY2017 6, FY2018 2, FY2020 6, FY2021 2, FY2022 3 and FY2023 10.
   `test_each_table_passes_alone_in_every_report` fails for the 11 until part 2 of S12-E acknowledges
-  them. Two stops take no acknowledgment. `check_all_missing` blocks the Parks & Recreation fund of
-  FY2012 on pages 77 and 78, as it does page 76 (SUPOP-Q94), and the failing subtotal of FY2016 page
-  84 has a numbered key. No design section changes.
+  them. One stop takes no acknowledgment. `check_all_missing` blocks the Parks & Recreation fund of
+  FY2012 on pages 77 and 78, where nothing was spent (SUPOP-Q94). No design section changes.
 - **Cell counts of the plan change** (January 1, 2027, S12-E). The throwaway parse of fact 3 joined
   no split number, and 32 of its 55 counts for these tables hold. The largest changes are the
   agencies of FY2021, 4,211 and not 4,122, and of FY2025, 4,265 and not 4,205. The agencies of

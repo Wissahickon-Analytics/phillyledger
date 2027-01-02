@@ -347,6 +347,54 @@ def test_an_agency_printed_twice_is_numbered() -> None:
     ]
 
 
+# SUPOP-Q114, FY2016 pages 83 and 84.
+def test_the_debt_service_of_an_agency_printed_twice_has_keys_of_its_own() -> None:
+    of, finance = table(83, 84, year=2016, of=AGENCY_CLASSES), "phl_dept_finance"
+    whole, debt = RowKey.of(agency=finance), f"agency={finance}|class_group=700 debt service"
+    assert [
+        (row.page, row.label.printed, str(row.key), text(row.cells[1]))
+        for row in of.rows
+        if row.key == whole or (row.page == 84 and dict(row.key.parts).get("agency") == finance)
+    ] == [
+        (83, "Director of Finance:", str(whole), ""),
+        (84, "", f"agency={finance}|line=subtotal", "62,534,884.81"),
+        (84, "Director of Finance:", debt, ""),
+        (
+            84,
+            "700 Debt Service - Principal",
+            f"agency={finance}|class=phl_class_debt_service_principal|class_group=700 debt service",
+            "60,215,000.00",
+        ),
+        (
+            84,
+            "700 Debt Service - Interest",
+            f"agency={finance}|class=phl_class_debt_service_interest|class_group=700 debt service",
+            "63,190,128.00",
+        ),
+        (
+            84,
+            "700 Short-Term Interest",
+            f"agency={finance}|class=phl_class_short_term_interest|class_group=700 debt service",
+            "100,000.00",
+        ),
+        (84, "", f"{debt}|line=subtotal", "123,505,128.00"),
+    ]
+    subtotal = RowKey.of(agency=finance, class_group="700 debt service", line="subtotal")
+    assert len(child_keys(of, subtotal)) == 3
+    assert [key for key in child_keys(of, TOTAL) if finance in key] == [
+        f"agency={finance}|line=subtotal",
+        str(subtotal),
+    ]
+
+
+def test_a_second_block_with_another_class_keeps_its_number() -> None:
+    changed = word_changed(page(84, 2016), "700", "800")
+    of, _ = read(page(83, 2016), changed)
+    finance = [row for row in of.rows if dict(row.key.parts).get("agency") == "phl_dept_finance"]
+    headings = [str(row.key) for row in finance if row.label.printed == "Director of Finance:"]
+    assert headings == [f"agency=phl_dept_finance|occurrence={number}" for number in (1, 2)]
+
+
 # SUPOP-Q115, FY2021 page 75.
 def test_the_two_lines_of_a_class_are_one_row_with_the_amounts_of_either() -> None:
     of = table(75, 76, year=2021, of=AGENCY_CLASSES)
@@ -428,7 +476,9 @@ def expected_children(of: Table) -> list[str]:
     """Return the total under each agency's name, or its classes where it prints no total."""
     agencies: list[list[Row]] = [[]]
     for row in of.rows:
-        if {*dict(row.key.parts)} <= {"agency", "occurrence"}:
+        names = {name for name, _ in row.key.parts}
+        # "100 Personal Services:" heads classes, and its key has the parts of an agency's.
+        if names <= {"agency", "occurrence", "class_group"} and not row.label.text[:1].isdigit():
             agencies.append([])
         if row.kind in (RowKind.ITEM, RowKind.SUBTOTAL):
             agencies[-1].append(row)
@@ -473,9 +523,6 @@ def test_the_agencies_that_a_statement_prints_twice_are_the_ones_listed() -> Non
     assert twice == {
         (2009, "phl_fund_acute_care_hospital", "phl_dept_public_health"),
         (2010, "phl_fund_general", "phl_dept_zoning_code_commission"),
-        (2015, "phl_fund_aviation", "phl_dept_finance"),
-        (2016, "phl_fund_aviation", "phl_dept_finance"),
-        (2017, "phl_fund_aviation", "phl_dept_finance"),
     }
 
 

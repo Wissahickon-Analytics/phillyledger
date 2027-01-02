@@ -550,7 +550,7 @@ SUPOP-Q110	datadesk.core.tables.supp_activity.parse_agencies	The office is keyed
 SUPOP-Q111	datadesk.core.tables.supp_activity.parse_agencies	A class named twice under one agency, as its last line, is the agency's total. Its printed label is published.
 SUPOP-Q112	datadesk.core.tables.supp_activity.parse_agencies	A heading is told by its words, from a closed list of offices, and no indent is read.
 SUPOP-Q113	DATA:Acknowledgment	A blank cell is published as null and a dash as zero, and each total that leaves the amount out fails.
-SUPOP-Q114	checkedtables.assemble.Occurrences	Its two blocks are numbered in print order.
+SUPOP-Q114	checkedtables.assemble.Occurrences	Its two blocks are numbered in print order, but for a second block of debt service alone, whose keys take class_group.
 SUPOP-Q115	datadesk.core.tables.supp_activity.parse_funds	The two lines are one row, a WARN joined_label.
 SUPOP-Q116	datadesk.core.tables.supp_by_source.GRAMMAR	One rule keys both labels, and the printed one is published.
 SUPOP-Q117	NOT_HANDLED	Each statement is published as it prints, and no check of step 12 compares two statements.

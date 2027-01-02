@@ -70,6 +70,8 @@ _HEADING, _ITEM, _SUBTOTAL, _TOTAL = (
 )
 _ABSENT, _PRESENT = Values.ABSENT, Values.PRESENT
 _LINE_SUBTOTAL = (("line", "subtotal"),)
+# What `_FUND_GRAMMAR` makes of "700 Debt Service:", which heads classes on FY2003 page 22.
+_DEBT_SERVICE = "700 debt service"
 _CODE = r"\d00\b"
 # The classes that stand under "100 Personal Services:" and "700 Debt Service:", with no number.
 _PARTS = (
@@ -422,6 +424,35 @@ def _units(rows: Sequence[KeyedRow]) -> tuple[KeyedRow, ...]:
     return rekeyed(named, key)
 
 
+def _debt_service(rows: Sequence[KeyedRow]) -> tuple[KeyedRow, ...]:
+    """Key the second block of an agency by its debt service, where it holds nothing else.
+
+    SUPOP-Q114: the Aviation fund of FY2015 to FY2017 prints "Director of Finance:" twice, the
+    second time over "700 Debt Service - Principal", "700 Debt Service - Interest" and "700
+    Short-Term Interest" alone. The reports around them print those three under "Sinking Fund
+    Commission:". Each row of that block takes the group of its classes, so the first block needs no
+    number and keeps the keys that it has in every other report. Two blocks of other classes stay
+    numbered, as on FY2009 page 78 and FY2010 page 32.
+    """
+    blocks: dict[str, list[list[KeyedRow]]] = {}
+    for row in rows:
+        parts = dict(row.key.parts)
+        if "agency" in parts:
+            own = blocks.setdefault(parts["agency"], [])
+            if not own or parts.keys() <= {"agency", "occurrence"}:
+                own.append([])
+            own[-1].append(row)
+    keys: dict[RowKey, RowKey] = {}
+    for own in blocks.values():
+        classes = [row for row in own[-1] if row.kind is _ITEM]
+        if len(own) == 2 and classes and all(_is(r"700\b", row.raw) for row in classes):
+            for block, group in zip(own, ({}, {"class_group": _DEBT_SERVICE}), strict=True):
+                for row in block:
+                    parts = {name: each for name, each in row.key.parts if name != "occurrence"}
+                    keys[row.key] = RowKey.of(**parts, **group)
+    return rekeyed(rows, lambda key: keys.get(key, key))
+
+
 def _last_totals(rows: Sequence[KeyedRow]) -> tuple[KeyedRow, ...]:
     """Give the one total under an agency to the agency, and the one of a fund to the fund.
 
@@ -479,7 +510,7 @@ def _agency_rows(raws: Sequence[RawRow], fund: str) -> tuple[RowMatch, tuple[Key
             key = RowKey.of(agency=dict(row.key.parts)["agency"], line="unlabeled")
             rows.append(replace(row, key=key, raw=unlabeled, label=_label(unlabeled)))
     named = with_ids(rows, "agency", {} if unprinted is None else dict((unprinted,)))
-    return matched, _last_totals(_units(named))
+    return matched, _last_totals(_debt_service(_units(named)))
 
 
 def _agencies(

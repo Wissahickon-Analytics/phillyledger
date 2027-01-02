@@ -5878,8 +5878,8 @@ def activity_checks(table: str, era: str) -> CheckSet: ...
   it, and their keys add `fund_group=general_fund`.
 - **An agency's key holds its unit.** `unit` is one of 20 parts of the Director of Finance and of the
   Mayor's Office, told by its words, since the indents differ from report to report (SUPOP-Q112).
-  A class under "100 Personal Services:" or "700 Debt Service:" is a class of its own, so no key of
-  one holds `class_group`.
+  A class under "100 Personal Services:" or "700 Debt Service:" is a class of its own, so its key
+  holds no `class_group`.
 - **A total with no label closes what stands open**: the office first, then its agency. Most print
   none, and some "x" or "Department Total" (SUPOP-Q108). Where one total stands under an agency with
   one office it is the agency's, and where a fund of one agency prints one total it is the fund's.
@@ -5887,8 +5887,9 @@ def activity_checks(table: str, era: str) -> CheckSet: ...
   fund prints no heading over "Office of Director of Finance:" (SUPOP-Q110), and the HealthChoices and
   Water Residual funds print their one agency in some reports only (SUPOP-Q07).
 - **An agency that one statement prints twice is numbered** with `Occurrences("agency")` (SUPOP-Q114).
-  It is "Zoning Code Commission" of FY2010 page 32, "Health" of FY2009 page 78, and "Director of
-  Finance" of the Aviation fund in FY2015 to FY2017.
+  It is "Zoning Code Commission" of FY2010 page 32 and "Health" of FY2009 page 78. Where each class
+  of the second block is a 700 class, its rows take `class_group=700 debt service` and neither block
+  has a number. That is "Director of Finance" of the Aviation fund in FY2015 to FY2017.
 - **A class that prints no label has the key `line=unlabeled`** (FY2021 page 56, SUPOP-Q105).
 - **Three lines that print no amounts of their own are left out, with a WARN**: a dash beside a
   heading, a dash beside an amount, and a line of dashes with no label (SUPOP-Q107).
@@ -6631,7 +6632,7 @@ spellings (change 11).
 | BiB obligation history | grammar | `dept` (the registry id of the running section's department), `class` (a class id), `line` for `total` and `total_general_fund` | department, class |
 | BiB fund summary | closed, by period | fund in the table instance; `line` | fund |
 | BiB revenue schedule | grammar, text or scan | fund and category in the instance; `agency`, `refine`, `label` for a source, `group`, `tax`, `label` for a tax of the General Fund, `line` for a subtotal, a total and the recap | fund, department |
-| Supplemental activity by class | grammar | fund in the instance; `agency`, with `occurrence` where a statement prints it twice, `unit`, `class_group` for a heading over classes, `class`; `line` for a subtotal, a total and the one class with no label | fund, department, class |
+| Supplemental activity by class | grammar | fund in the instance; `agency`, with `occurrence` where a statement prints it twice, `unit`, `class_group` for a heading over classes and for an agency's second block of debt service, `class`; `line` for a subtotal, a total and the one class with no label | fund, department, class |
 | Supplemental summaries | grammar | `fund_group`, `fund`; `line` for a group's total and the grand total | fund |
 | Supplemental revenues by source | grammar | as the supplemental revenues | fund |
 | Supplemental revenues | grammar | fund in the instance; `category`, then `tax_group` and `tax`, or `department`, `source_group` and `source`, then `label`; `line` for a subtotal and a total | fund, department |

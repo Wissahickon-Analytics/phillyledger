@@ -36,7 +36,7 @@ def named(row: Row) -> str | None:
             return parts[next(iter(parts))]
         case ["fund", "fund_group"]:
             return parts["fund"]
-        case [*_, "class"] | [*_, "class", "unit"]:
+        case [*_, "class"] | [*_, "class", "unit" | "class_group"]:
             return parts["class"]
         case _:
             return None
