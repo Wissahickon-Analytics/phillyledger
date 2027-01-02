@@ -189,3 +189,151 @@ reviewed_on = 2027-01-01
     ["supplemental_revenues|fund=phl_fund_water", "category=revenue_from_other_funds|line=total", "prior_actual", "27733667.26"],
     ["supplemental_revenues|fund=phl_fund_water", "category=revenue_from_other_governments|line=total", "prior_actual", "2631400.30"],
   ]
+
+[[acknowledgment]]
+id = "supplemental-fy2011-general-building-standards-heading"
+kind = "source_typo"
+root = "supplemental-general-building-standards-heading"
+reason = "On page 28, the heading Board of Building Standards prints 173,735.00 as a final appropriation and again as encumbrances, and no obligations. The total line under it prints a final appropriation of 71,601.00 and a dash as its encumbrances, which are the sums of the two class lines, and leaves the 173,735.00 out. Page 32 prints 173,735.00 as the final appropriation of 500 Contrib,Indemnities & Refunds of the First Judicial District. Two blind reads by gpt-6.3-astra gave each of the 9 numbers, dashes and blanks that its checks read as our words do."
+reviewed_by = "S12-E"
+reviewed_on = 2027-01-02
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "5d6ae033d189d5e425a3b6936ac9460c0fd64e558447f435967415a158ed5e9e"
+  check = "obligations_are_encumbrances_and_expenditures"
+  table = "supplemental_agency_by_class|fund=phl_fund_general"
+  row = "agency=phl_dept_l_and_i_board_of_building_standards"
+  column = "obligations"
+  page = 28
+  operands = [
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_l_and_i_board_of_building_standards", "obligations", "blank"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_l_and_i_board_of_building_standards", "encumbrances", "173735.00"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "5d6ae033d189d5e425a3b6936ac9460c0fd64e558447f435967415a158ed5e9e"
+  check = "sections_add_up"
+  table = "supplemental_agency_by_class|fund=phl_fund_general"
+  row = "agency=phl_dept_l_and_i_board_of_building_standards|line=subtotal"
+  column = "encumbrances"
+  residual = "-173735.00"
+  page = 28
+  operands = [
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_l_and_i_board_of_building_standards|line=subtotal", "encumbrances", "0"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_l_and_i_board_of_building_standards", "encumbrances", "173735.00"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_l_and_i_board_of_building_standards|class=phl_class_materials_supplies", "encumbrances", "0"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_l_and_i_board_of_building_standards|class=phl_class_personal_services", "encumbrances", "0"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "5d6ae033d189d5e425a3b6936ac9460c0fd64e558447f435967415a158ed5e9e"
+  check = "sections_add_up"
+  table = "supplemental_agency_by_class|fund=phl_fund_general"
+  row = "agency=phl_dept_l_and_i_board_of_building_standards|line=subtotal"
+  column = "final"
+  residual = "-173735.00"
+  page = 28
+  operands = [
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_l_and_i_board_of_building_standards|line=subtotal", "final", "71601.00"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_l_and_i_board_of_building_standards", "final", "173735.00"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_l_and_i_board_of_building_standards|class=phl_class_materials_supplies", "final", "59.00"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_l_and_i_board_of_building_standards|class=phl_class_personal_services", "final", "71542.00"],
+  ]
+
+[[acknowledgment]]
+id = "supplemental-fy2011-general-office-of-housing-line-not-printed"
+kind = "source_arithmetic"
+reason = "On page 26, Office of Housing prints one class line, 200 Purchase of Services, and a total line that is over it by 471,408.00 in the final appropriation, 471,407.98 in expenditures and in obligations, and 0.02 in the balance. On page 25, 800 Payments to Other Funds of the whole fund prints a final appropriation of 30,291,654.00, which is 471,408.00 over the sum of the 800 lines that the agencies print on pages 26 to 32. Page 53 prints 471,407.98 as an actual revenue of the Grants Revenue Fund, Office of Housing Recycling Receipts Payables to Grants Fund. Two blind reads by gpt-6.3-astra gave each of the 8 numbers that its checks read as our words do."
+reviewed_by = "S12-E"
+reviewed_on = 2027-01-02
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "5d6ae033d189d5e425a3b6936ac9460c0fd64e558447f435967415a158ed5e9e"
+  check = "sections_add_up"
+  table = "supplemental_agency_by_class|fund=phl_fund_general"
+  row = "agency=phl_dept_office_of_housing_and_community_development|line=subtotal"
+  column = "expenditures"
+  residual = "471407.98"
+  page = 26
+  operands = [
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_office_of_housing_and_community_development|line=subtotal", "expenditures", "1700208.98"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_office_of_housing_and_community_development|class=phl_class_purchase_of_services", "expenditures", "1228801.00"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "5d6ae033d189d5e425a3b6936ac9460c0fd64e558447f435967415a158ed5e9e"
+  check = "sections_add_up"
+  table = "supplemental_agency_by_class|fund=phl_fund_general"
+  row = "agency=phl_dept_office_of_housing_and_community_development|line=subtotal"
+  column = "final"
+  residual = "471408.00"
+  page = 26
+  operands = [
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_office_of_housing_and_community_development|line=subtotal", "final", "2800000.00"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_office_of_housing_and_community_development|class=phl_class_purchase_of_services", "final", "2328592.00"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "5d6ae033d189d5e425a3b6936ac9460c0fd64e558447f435967415a158ed5e9e"
+  check = "sections_add_up"
+  table = "supplemental_agency_by_class|fund=phl_fund_general"
+  row = "agency=phl_dept_office_of_housing_and_community_development|line=subtotal"
+  column = "obligations"
+  residual = "471407.98"
+  page = 26
+  operands = [
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_office_of_housing_and_community_development|line=subtotal", "obligations", "2251407.98"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_office_of_housing_and_community_development|class=phl_class_purchase_of_services", "obligations", "1780000.00"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "5d6ae033d189d5e425a3b6936ac9460c0fd64e558447f435967415a158ed5e9e"
+  check = "sections_add_up"
+  table = "supplemental_agency_by_class|fund=phl_fund_general"
+  row = "agency=phl_dept_office_of_housing_and_community_development|line=subtotal"
+  column = "unencumbered"
+  residual = "0.02"
+  page = 26
+  operands = [
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_office_of_housing_and_community_development|line=subtotal", "unencumbered", "548592.02"],
+    ["supplemental_agency_by_class|fund=phl_fund_general", "agency=phl_dept_office_of_housing_and_community_development|class=phl_class_purchase_of_services", "unencumbered", "548592.00"],
+  ]
+
+[[acknowledgment]]
+id = "supplemental-fy2011-community-development-total-leaves-out-commerce"
+kind = "source_omission"
+reason = "On page 63, the Totals of the Community Development Fund print expenditures of 46,484,423.48, which leave out the 3,726,402.30 of Commerce. The obligations of the Totals, 77,375,871.84, count it, so they are 3,726,402.30 over the encumbrances and expenditures of the same line. Page 62 prints the expenditures of the fund as 50,210,825.78, with the amount in. Two blind reads by gpt-6.3-astra gave each of the 9 numbers that its checks read as our words do."
+reviewed_by = "S12-E"
+reviewed_on = 2027-01-02
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "5d6ae033d189d5e425a3b6936ac9460c0fd64e558447f435967415a158ed5e9e"
+  check = "obligations_are_encumbrances_and_expenditures"
+  table = "supplemental_agency_by_class|fund=phl_fund_community_development"
+  row = "line=total"
+  column = "obligations"
+  residual = "3726402.30"
+  page = 63
+  operands = [
+    ["supplemental_agency_by_class|fund=phl_fund_community_development", "line=total", "obligations", "77375871.84"],
+    ["supplemental_agency_by_class|fund=phl_fund_community_development", "line=total", "encumbrances", "27165046.06"],
+    ["supplemental_agency_by_class|fund=phl_fund_community_development", "line=total", "expenditures", "46484423.48"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "5d6ae033d189d5e425a3b6936ac9460c0fd64e558447f435967415a158ed5e9e"
+  check = "sections_add_up"
+  table = "supplemental_agency_by_class|fund=phl_fund_community_development"
+  row = "line=total"
+  column = "expenditures"
+  residual = "-3726402.30"
+  page = 63
+  operands = [
+    ["supplemental_agency_by_class|fund=phl_fund_community_development", "line=total", "expenditures", "46484423.48"],
+    ["supplemental_agency_by_class|fund=phl_fund_community_development", "agency=phl_dept_city_planning_commission|class=phl_class_personal_services", "expenditures", "156912.00"],
+    ["supplemental_agency_by_class|fund=phl_fund_community_development", "agency=phl_dept_commerce|line=subtotal", "expenditures", "3726402.30"],
+    ["supplemental_agency_by_class|fund=phl_fund_community_development", "agency=phl_dept_finance|line=subtotal", "expenditures", "2631009.66"],
+    ["supplemental_agency_by_class|fund=phl_fund_community_development", "agency=phl_dept_law|class=phl_class_personal_services", "expenditures", "201552.02"],
+    ["supplemental_agency_by_class|fund=phl_fund_community_development", "agency=phl_dept_licenses_and_inspections|class=phl_class_personal_services", "expenditures", "605961.00"],
+    ["supplemental_agency_by_class|fund=phl_fund_community_development", "agency=phl_dept_office_of_housing_and_community_development|line=subtotal", "expenditures", "42888988.80"],
+  ]

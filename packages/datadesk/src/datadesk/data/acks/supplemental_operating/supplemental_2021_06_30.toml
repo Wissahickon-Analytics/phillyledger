@@ -544,3 +544,38 @@ reviewed_on = 2027-01-01
     ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_funds|line=total", "increase", "0"],
     ["supplemental_revenues|fund=phl_fund_grants_revenue", "category=revenue_from_other_governments|line=total", "increase", "189034103.61"],
   ]
+
+[[acknowledgment]]
+id = "supplemental-fy2021-car-rental-obligations"
+kind = "source_typo"
+reason = "On page 63, 200 Purchase of Services and the Totals of the Car Rental Tax Fund each print encumbrances of 0.00, expenditures of 7,000,000.00 and obligations of 0.00, so the obligations are 7,000,000.00 under the two. Page 12 prints obligations of 7,000,000.00 for the fund. Two blind reads by gpt-6.3-astra gave each of the 6 numbers that its checks read as our words do."
+reviewed_by = "S12-E"
+reviewed_on = 2027-01-02
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "edbf962eaf78069cc114f96b11f467ee7bbf82b30bcdde5f10d428295d70da37"
+  check = "obligations_are_encumbrances_and_expenditures"
+  table = "supplemental_fund_by_class|fund=phl_fund_car_rental_tax"
+  row = "class=phl_class_purchase_of_services"
+  column = "obligations"
+  residual = "-7000000.00"
+  page = 63
+  operands = [
+    ["supplemental_fund_by_class|fund=phl_fund_car_rental_tax", "class=phl_class_purchase_of_services", "obligations", "0.00"],
+    ["supplemental_fund_by_class|fund=phl_fund_car_rental_tax", "class=phl_class_purchase_of_services", "encumbrances", "0.00"],
+    ["supplemental_fund_by_class|fund=phl_fund_car_rental_tax", "class=phl_class_purchase_of_services", "expenditures", "7000000.00"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "edbf962eaf78069cc114f96b11f467ee7bbf82b30bcdde5f10d428295d70da37"
+  check = "obligations_are_encumbrances_and_expenditures"
+  table = "supplemental_fund_by_class|fund=phl_fund_car_rental_tax"
+  row = "line=total"
+  column = "obligations"
+  residual = "-7000000.00"
+  page = 63
+  operands = [
+    ["supplemental_fund_by_class|fund=phl_fund_car_rental_tax", "line=total", "obligations", "0.00"],
+    ["supplemental_fund_by_class|fund=phl_fund_car_rental_tax", "line=total", "encumbrances", "0.00"],
+    ["supplemental_fund_by_class|fund=phl_fund_car_rental_tax", "line=total", "expenditures", "7000000.00"],
+  ]

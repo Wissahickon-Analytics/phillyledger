@@ -235,3 +235,101 @@ reviewed_on = 2027-01-01
     ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|department=phl_dept_public_health|label=medicare pnh|source_group=federal", "increase", "-62791.66"],
     ["supplemental_revenues|fund=phl_fund_general", "category=revenue_from_other_governments|department=phl_dept_public_health|label=summer food inspection|source_group=federal", "increase", "0"],
   ]
+
+[[acknowledgment]]
+id = "supplemental-fy2016-aviation-finance-contributions-balance"
+kind = "source_typo"
+reason = "On page 83, 500 Contributions, Indemnities & Taxes of the Office of the Director of Finance prints its appropriations on its first line and a dash in each column on its second. Its final appropriation is 1,194,613.81 and its balance a dash. The total line of the office, the total line of Director of Finance on page 84 and the Totals of the Aviation Fund on page 84 print balances of 1,655,640.00, 5,859,459.65 and 76,095,682.22. Each is 1,194,613.81 under its own final appropriation less its obligations. Page 12 prints the balance of the fund as 77,290,296.03, with the amount in. Two blind reads by gpt-6.3-astra gave each of the 12 numbers and dashes that its checks read as our words do."
+reviewed_by = "S12-E"
+reviewed_on = 2027-01-02
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "4e5f1dc97d30b8a410a153d6cbd7569f74acd52dac4fed45b46b5f116c821586"
+  check = "unencumbered_is_final_less_obligations"
+  table = "supplemental_agency_by_class|fund=phl_fund_aviation"
+  row = "agency=phl_dept_finance|class=phl_class_contributions_indemnities_taxes|unit=office_of_the_director_of_finance"
+  column = "unencumbered"
+  residual = "-1194613.81"
+  page = 83
+  operands = [
+    ["supplemental_agency_by_class|fund=phl_fund_aviation", "agency=phl_dept_finance|class=phl_class_contributions_indemnities_taxes|unit=office_of_the_director_of_finance", "unencumbered", "0"],
+    ["supplemental_agency_by_class|fund=phl_fund_aviation", "agency=phl_dept_finance|class=phl_class_contributions_indemnities_taxes|unit=office_of_the_director_of_finance", "final", "1194613.81"],
+    ["supplemental_agency_by_class|fund=phl_fund_aviation", "agency=phl_dept_finance|class=phl_class_contributions_indemnities_taxes|unit=office_of_the_director_of_finance", "obligations", "0"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "4e5f1dc97d30b8a410a153d6cbd7569f74acd52dac4fed45b46b5f116c821586"
+  check = "unencumbered_is_final_less_obligations"
+  table = "supplemental_agency_by_class|fund=phl_fund_aviation"
+  row = "agency=phl_dept_finance|line=subtotal"
+  column = "unencumbered"
+  residual = "-1194613.81"
+  page = 84
+  operands = [
+    ["supplemental_agency_by_class|fund=phl_fund_aviation", "agency=phl_dept_finance|line=subtotal", "unencumbered", "5859459.65"],
+    ["supplemental_agency_by_class|fund=phl_fund_aviation", "agency=phl_dept_finance|line=subtotal", "final", "62534884.81"],
+    ["supplemental_agency_by_class|fund=phl_fund_aviation", "agency=phl_dept_finance|line=subtotal", "obligations", "55480811.35"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "4e5f1dc97d30b8a410a153d6cbd7569f74acd52dac4fed45b46b5f116c821586"
+  check = "unencumbered_is_final_less_obligations"
+  table = "supplemental_agency_by_class|fund=phl_fund_aviation"
+  row = "agency=phl_dept_finance|line=subtotal|unit=office_of_the_director_of_finance"
+  column = "unencumbered"
+  residual = "-1194613.81"
+  page = 83
+  operands = [
+    ["supplemental_agency_by_class|fund=phl_fund_aviation", "agency=phl_dept_finance|line=subtotal|unit=office_of_the_director_of_finance", "unencumbered", "1655640.00"],
+    ["supplemental_agency_by_class|fund=phl_fund_aviation", "agency=phl_dept_finance|line=subtotal|unit=office_of_the_director_of_finance", "final", "5340613.81"],
+    ["supplemental_agency_by_class|fund=phl_fund_aviation", "agency=phl_dept_finance|line=subtotal|unit=office_of_the_director_of_finance", "obligations", "2490360.00"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "4e5f1dc97d30b8a410a153d6cbd7569f74acd52dac4fed45b46b5f116c821586"
+  check = "unencumbered_is_final_less_obligations"
+  table = "supplemental_agency_by_class|fund=phl_fund_aviation"
+  row = "line=total"
+  column = "unencumbered"
+  residual = "-1194613.81"
+  page = 84
+  operands = [
+    ["supplemental_agency_by_class|fund=phl_fund_aviation", "line=total", "unencumbered", "76095682.22"],
+    ["supplemental_agency_by_class|fund=phl_fund_aviation", "line=total", "final", "440383000.00"],
+    ["supplemental_agency_by_class|fund=phl_fund_aviation", "line=total", "obligations", "363092703.97"],
+  ]
+
+[[acknowledgment]]
+id = "supplemental-fy2016-county-liquid-fuels-balances"
+kind = "source_arithmetic"
+reason = "On page 34, 300 Materials and Supplies prints a balance of 614.00, which is 10,000.00 over its final appropriation of 226,330.00 less its obligations of 235,716.00. 400 Equipment prints one of 5,426.00, which is 10,000.00 under 110,000.00 less 94,574.00. The two cancel in the Totals. Two blind reads by gpt-6.3-astra gave each of the 6 numbers that its checks read as our words do."
+reviewed_by = "S12-E"
+reviewed_on = 2027-01-02
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "4e5f1dc97d30b8a410a153d6cbd7569f74acd52dac4fed45b46b5f116c821586"
+  check = "unencumbered_is_final_less_obligations"
+  table = "supplemental_fund_by_class|fund=phl_fund_county_liquid_fuels"
+  row = "class=phl_class_equipment"
+  column = "unencumbered"
+  residual = "-10000.00"
+  page = 34
+  operands = [
+    ["supplemental_fund_by_class|fund=phl_fund_county_liquid_fuels", "class=phl_class_equipment", "unencumbered", "5426.00"],
+    ["supplemental_fund_by_class|fund=phl_fund_county_liquid_fuels", "class=phl_class_equipment", "final", "110000.00"],
+    ["supplemental_fund_by_class|fund=phl_fund_county_liquid_fuels", "class=phl_class_equipment", "obligations", "94574.00"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "4e5f1dc97d30b8a410a153d6cbd7569f74acd52dac4fed45b46b5f116c821586"
+  check = "unencumbered_is_final_less_obligations"
+  table = "supplemental_fund_by_class|fund=phl_fund_county_liquid_fuels"
+  row = "class=phl_class_materials_supplies"
+  column = "unencumbered"
+  residual = "10000.00"
+  page = 34
+  operands = [
+    ["supplemental_fund_by_class|fund=phl_fund_county_liquid_fuels", "class=phl_class_materials_supplies", "unencumbered", "614.00"],
+    ["supplemental_fund_by_class|fund=phl_fund_county_liquid_fuels", "class=phl_class_materials_supplies", "final", "226330.00"],
+    ["supplemental_fund_by_class|fund=phl_fund_county_liquid_fuels", "class=phl_class_materials_supplies", "obligations", "235716.00"],
+  ]

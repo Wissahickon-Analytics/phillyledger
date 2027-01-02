@@ -309,3 +309,135 @@ reviewed_on = 2027-01-01
     ["supplemental_revenues|fund=phl_fund_general", "line=total_net_revenue", "actual", "3637880857.21"],
     ["supplemental_revenues|fund=phl_fund_general", "line=total_net_revenue", "prior_actual", "3722842393.47"],
   ]
+
+[[acknowledgment]]
+id = "supplemental-fy2009-summary-enterprise-total-repeats-water"
+kind = "source_omission"
+reason = "On page 12, Total Enterprise Funds prints the six amounts of the Water line and leaves out Water Residual and Aviation. It is under the sum of the three funds by 382,171,000.00 in the original and the final appropriations, 22,160,465.08 in encumbrances, 284,505,154.38 in expenditures, 306,665,619.46 in obligations and 75,505,380.54 in the unencumbered balance. Total Operating Funds adds the same six amounts, so it leaves the two funds out too. Two blind reads by gpt-6.3-astra gave each of the 24 numbers and dashes that its checks read as our words do."
+reviewed_by = "S12-E"
+reviewed_on = 2027-01-02
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "30dd02c6ba34e67f4119531026ee889d985fe618d383aa687d7e1fcf60387d1a"
+  check = "sections_add_up"
+  table = "supplemental_summary_activity"
+  row = "fund_group=enterprise_funds|line=total"
+  column = "encumbrances"
+  residual = "-22160465.08"
+  page = 12
+  operands = [
+    ["supplemental_summary_activity", "fund_group=enterprise_funds|line=total", "encumbrances", "41216812.19"],
+    ["supplemental_summary_activity", "fund=phl_fund_aviation|fund_group=enterprise_funds", "encumbrances", "22160465.08"],
+    ["supplemental_summary_activity", "fund=phl_fund_residual|fund_group=enterprise_funds", "encumbrances", "0"],
+    ["supplemental_summary_activity", "fund=phl_fund_water|fund_group=enterprise_funds", "encumbrances", "41216812.19"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "30dd02c6ba34e67f4119531026ee889d985fe618d383aa687d7e1fcf60387d1a"
+  check = "sections_add_up"
+  table = "supplemental_summary_activity"
+  row = "fund_group=enterprise_funds|line=total"
+  column = "expenditures"
+  residual = "-284505154.38"
+  page = 12
+  operands = [
+    ["supplemental_summary_activity", "fund_group=enterprise_funds|line=total", "expenditures", "520978713.67"],
+    ["supplemental_summary_activity", "fund=phl_fund_aviation|fund_group=enterprise_funds", "expenditures", "280319691.74"],
+    ["supplemental_summary_activity", "fund=phl_fund_residual|fund_group=enterprise_funds", "expenditures", "4185462.64"],
+    ["supplemental_summary_activity", "fund=phl_fund_water|fund_group=enterprise_funds", "expenditures", "520978713.67"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "30dd02c6ba34e67f4119531026ee889d985fe618d383aa687d7e1fcf60387d1a"
+  check = "sections_add_up"
+  table = "supplemental_summary_activity"
+  row = "fund_group=enterprise_funds|line=total"
+  column = "final"
+  residual = "-382171000.00"
+  page = 12
+  operands = [
+    ["supplemental_summary_activity", "fund_group=enterprise_funds|line=total", "final", "592384000.00"],
+    ["supplemental_summary_activity", "fund=phl_fund_aviation|fund_group=enterprise_funds", "final", "362301000.00"],
+    ["supplemental_summary_activity", "fund=phl_fund_residual|fund_group=enterprise_funds", "final", "19870000.00"],
+    ["supplemental_summary_activity", "fund=phl_fund_water|fund_group=enterprise_funds", "final", "592384000.00"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "30dd02c6ba34e67f4119531026ee889d985fe618d383aa687d7e1fcf60387d1a"
+  check = "sections_add_up"
+  table = "supplemental_summary_activity"
+  row = "fund_group=enterprise_funds|line=total"
+  column = "obligations"
+  residual = "-306665619.46"
+  page = 12
+  operands = [
+    ["supplemental_summary_activity", "fund_group=enterprise_funds|line=total", "obligations", "562195525.86"],
+    ["supplemental_summary_activity", "fund=phl_fund_aviation|fund_group=enterprise_funds", "obligations", "302480156.82"],
+    ["supplemental_summary_activity", "fund=phl_fund_residual|fund_group=enterprise_funds", "obligations", "4185462.64"],
+    ["supplemental_summary_activity", "fund=phl_fund_water|fund_group=enterprise_funds", "obligations", "562195525.86"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "30dd02c6ba34e67f4119531026ee889d985fe618d383aa687d7e1fcf60387d1a"
+  check = "sections_add_up"
+  table = "supplemental_summary_activity"
+  row = "fund_group=enterprise_funds|line=total"
+  column = "original"
+  residual = "-382171000.00"
+  page = 12
+  operands = [
+    ["supplemental_summary_activity", "fund_group=enterprise_funds|line=total", "original", "592384000.00"],
+    ["supplemental_summary_activity", "fund=phl_fund_aviation|fund_group=enterprise_funds", "original", "362301000.00"],
+    ["supplemental_summary_activity", "fund=phl_fund_residual|fund_group=enterprise_funds", "original", "19870000.00"],
+    ["supplemental_summary_activity", "fund=phl_fund_water|fund_group=enterprise_funds", "original", "592384000.00"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "30dd02c6ba34e67f4119531026ee889d985fe618d383aa687d7e1fcf60387d1a"
+  check = "sections_add_up"
+  table = "supplemental_summary_activity"
+  row = "fund_group=enterprise_funds|line=total"
+  column = "unencumbered"
+  residual = "-75505380.54"
+  page = 12
+  operands = [
+    ["supplemental_summary_activity", "fund_group=enterprise_funds|line=total", "unencumbered", "30188474.14"],
+    ["supplemental_summary_activity", "fund=phl_fund_aviation|fund_group=enterprise_funds", "unencumbered", "59820843.18"],
+    ["supplemental_summary_activity", "fund=phl_fund_residual|fund_group=enterprise_funds", "unencumbered", "15684537.36"],
+    ["supplemental_summary_activity", "fund=phl_fund_water|fund_group=enterprise_funds", "unencumbered", "30188474.14"],
+  ]
+
+[[acknowledgment]]
+id = "supplemental-fy2009-aviation-fire-equipment-balance"
+kind = "source_typo"
+reason = "On page 89, 400 Equipment of Fire in the Aviation Fund prints an original and a final appropriation of 40,000.00 and nothing in the columns after them. The total line of Fire prints a balance of 329,395.58, which is 40,000.00 under its final appropriation less its obligations. The balance of the Totals on page 90, 59,780,843.18, is 40,000.00 under in the same way. Two blind reads by gpt-6.3-astra gave each of the 6 numbers that its checks read as our words do."
+reviewed_by = "S12-E"
+reviewed_on = 2027-01-02
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "30dd02c6ba34e67f4119531026ee889d985fe618d383aa687d7e1fcf60387d1a"
+  check = "unencumbered_is_final_less_obligations"
+  table = "supplemental_agency_by_class|fund=phl_fund_aviation"
+  row = "agency=phl_dept_fire|line=subtotal"
+  column = "unencumbered"
+  residual = "-40000.00"
+  page = 89
+  operands = [
+    ["supplemental_agency_by_class|fund=phl_fund_aviation", "agency=phl_dept_fire|line=subtotal", "unencumbered", "329395.58"],
+    ["supplemental_agency_by_class|fund=phl_fund_aviation", "agency=phl_dept_fire|line=subtotal", "final", "5848000.00"],
+    ["supplemental_agency_by_class|fund=phl_fund_aviation", "agency=phl_dept_fire|line=subtotal", "obligations", "5478604.42"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "30dd02c6ba34e67f4119531026ee889d985fe618d383aa687d7e1fcf60387d1a"
+  check = "unencumbered_is_final_less_obligations"
+  table = "supplemental_agency_by_class|fund=phl_fund_aviation"
+  row = "line=total"
+  column = "unencumbered"
+  residual = "-40000.00"
+  page = 90
+  operands = [
+    ["supplemental_agency_by_class|fund=phl_fund_aviation", "line=total", "unencumbered", "59780843.18"],
+    ["supplemental_agency_by_class|fund=phl_fund_aviation", "line=total", "final", "362301000.00"],
+    ["supplemental_agency_by_class|fund=phl_fund_aviation", "line=total", "obligations", "302480156.82"],
+  ]

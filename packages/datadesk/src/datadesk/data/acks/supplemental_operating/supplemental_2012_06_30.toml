@@ -1,0 +1,48 @@
+[[acknowledgment]]
+id = "supplemental-fy2012-summary-parks-recreation-balance"
+kind = "source_typo"
+reason = "On page 12, Parks & Recreation Pgm Facil prints an original and a final appropriation of 136,000.00 and a dash in each column after them. Total Special Revenue Funds prints a balance of 572,972,218.83 and Total Operating Funds one of 727,824,663.88, and each is 136,000.00 under its own final appropriation less its obligations. Page 77 prints 136,000.00 as the balance of the fund. Two blind reads by gpt-6.3-astra gave each of the 9 numbers and dashes that its checks read as our words do."
+reviewed_by = "S12-E"
+reviewed_on = 2027-01-02
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "70b062589b092bf7f0f4f3eea1c210f4db3c6a0c1c0e8656be7ce6efb8f3fb8a"
+  check = "unencumbered_is_final_less_obligations"
+  table = "supplemental_summary_activity"
+  row = "fund=phl_fund_parks_recreation_programs|fund_group=special_revenue_funds"
+  column = "unencumbered"
+  residual = "-136000.00"
+  page = 12
+  operands = [
+    ["supplemental_summary_activity", "fund=phl_fund_parks_recreation_programs|fund_group=special_revenue_funds", "unencumbered", "0"],
+    ["supplemental_summary_activity", "fund=phl_fund_parks_recreation_programs|fund_group=special_revenue_funds", "final", "136000.00"],
+    ["supplemental_summary_activity", "fund=phl_fund_parks_recreation_programs|fund_group=special_revenue_funds", "obligations", "0"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "70b062589b092bf7f0f4f3eea1c210f4db3c6a0c1c0e8656be7ce6efb8f3fb8a"
+  check = "unencumbered_is_final_less_obligations"
+  table = "supplemental_summary_activity"
+  row = "fund_group=special_revenue_funds|line=total"
+  column = "unencumbered"
+  residual = "-136000.00"
+  page = 12
+  operands = [
+    ["supplemental_summary_activity", "fund_group=special_revenue_funds|line=total", "unencumbered", "572972218.83"],
+    ["supplemental_summary_activity", "fund_group=special_revenue_funds|line=total", "final", "2769098027.00"],
+    ["supplemental_summary_activity", "fund_group=special_revenue_funds|line=total", "obligations", "2195989808.17"],
+  ]
+
+  [[acknowledgment.expects]]
+  doc_sha256 = "70b062589b092bf7f0f4f3eea1c210f4db3c6a0c1c0e8656be7ce6efb8f3fb8a"
+  check = "unencumbered_is_final_less_obligations"
+  table = "supplemental_summary_activity"
+  row = "line=total_operating_funds"
+  column = "unencumbered"
+  residual = "-136000.00"
+  page = 12
+  operands = [
+    ["supplemental_summary_activity", "line=total_operating_funds", "unencumbered", "727824663.88"],
+    ["supplemental_summary_activity", "line=total_operating_funds", "final", "7360142630.00"],
+    ["supplemental_summary_activity", "line=total_operating_funds", "obligations", "6632181966.12"],
+  ]
